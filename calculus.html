@@ -1,0 +1,2669 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>미적분 초월함수 마스터북 — 공식과 유도과정 인터랙티브 교과서</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Pretendard, Noto Serif KR & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS with cdnjs Automatic Fallback -->
+  <link id="katex-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+        onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css';" />
+  <script id="katex-js" defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+          onload="window.__onKatexReady && window.__onKatexReady();"
+          onerror="this.onerror=null;this.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js';"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image: radial-gradient(#E2E8F0 0.8px, transparent 0.8px);
+      background-size: 22px 22px;
+    }
+
+    .font-book-title {
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    /* NOTE: Never use !important on KaTeX internal layout classes (.katex, .katex-html, .vlist-t, .frac-line, .base) */
+    .math-stack .math-line .katex {
+      font-size: 1.06em;
+    }
+    .font-scale-sm .math-stack .math-line .katex { font-size: 0.96em; }
+    .font-scale-md .math-stack .math-line .katex { font-size: 1.07em; }
+    .font-scale-lg .math-stack .math-line .katex { font-size: 1.20em; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Step Reveal Animation */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .step-reveal {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+
+    /* Global Typography Scaling */
+    .font-scale-sm .card-prose { font-size: 0.86rem; line-height: 1.65; }
+    .font-scale-md .card-prose { font-size: 0.95rem; line-height: 1.72; }
+    .font-scale-lg .card-prose { font-size: 1.06rem; line-height: 1.78; }
+
+    input[type="range"] {
+      accent-color: #4F46E5;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 font-scale-md">
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <!-- Left: Book Title & Overall Chapter Progress Bar -->
+      <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-book-title font-bold text-lg shadow-xs shrink-0">
+            ∫
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200/80">고등 미적분</span>
+              <span class="hidden xl:inline text-xs text-slate-400">Interactive Digital Textbook</span>
+            </div>
+            <h1 class="font-book-title font-bold text-sm sm:text-base md:text-lg text-slate-900 truncate">
+              미적분 초월함수 마스터북
+            </h1>
+          </div>
+        </div>
+
+        <!-- Chapter Progress Gauge (Desktop & Tablet) -->
+        <div class="hidden sm:flex flex-col items-start pl-4 border-l border-slate-200 shrink-0">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <span class="text-slate-500">학습 진도</span>
+            <span id="progress-count" class="text-indigo-700 font-mono">0 / 7장</span>
+            <span id="progress-percent" class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[11px]">0%</span>
+          </div>
+          <div class="w-28 md:w-36 h-2 bg-slate-200 rounded-full overflow-hidden mt-1">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Font Scale, Global Expand/Collapse, Mobile TOC Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Font / Formula Size Controls -->
+        <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" role="group" aria-label="글자 및 수식 크기 조절">
+          <button type="button" onclick="setFontScale('sm')" data-scale="sm" class="scale-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-900 transition">가-</button>
+          <button type="button" onclick="setFontScale('md')" data-scale="md" class="scale-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-indigo-600 shadow-2xs transition">가</button>
+          <button type="button" onclick="setFontScale('lg')" data-scale="lg" class="scale-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-900 transition">가+</button>
+        </div>
+
+        <!-- Global Expand / Collapse All Derivations in Current Chapter -->
+        <div class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80">
+          <button type="button" id="expand-all-global-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-white hover:text-indigo-600 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            <span>유도 전체 펼치기</span>
+          </button>
+          <button type="button" id="collapse-all-global-btn" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-white hover:text-slate-900 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+            <span>모두 접기</span>
+          </button>
+        </div>
+
+        <!-- Mobile/Tablet Right TOC Drawer Toggle -->
+        <button type="button" id="mobile-menu-btn" aria-label="목차 열기" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 active:scale-95 transition shadow-2xs">
+          <span>목차</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+  <!-- Main Book Layout: Left Wide Content + Right Sticky TOC Sidebar -->
+  <div class="max-w-7xl w-full mx-auto flex-1 flex relative">
+
+    <!-- Left Main Learning Content -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div id="chapter-content" class="max-w-4xl mx-auto space-y-6">
+        <!-- Dynamically rendered chapter content -->
+      </div>
+
+      <!-- Bottom Chapter Navigation & Completion Control -->
+      <div class="max-w-4xl mx-auto mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <button type="button" id="prev-chapter-btn" class="flex items-center justify-center sm:justify-start gap-3 px-5 py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-slate-700 shadow-2xs transition disabled:opacity-40 disabled:pointer-events-none">
+          <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <div class="text-left min-w-0">
+            <div class="text-[11px] text-slate-400 font-medium">이전 장</div>
+            <div id="prev-chapter-title" class="text-sm font-bold text-slate-800 truncate">이전 챕터 없음</div>
+          </div>
+        </button>
+
+        <div class="flex flex-col items-center justify-center gap-1.5">
+          <button type="button" id="chapter-complete-btn" onclick="toggleCurrentChapterComplete()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition active:scale-95 flex items-center gap-1.5">
+            <span>이 장 전체 학습 완료 체크</span>
+          </button>
+          <div class="text-center text-xs text-slate-400 font-mono" id="page-indicator">
+            Chapter 1 / 7
+          </div>
+        </div>
+
+        <button type="button" id="next-chapter-btn" class="flex items-center justify-center sm:justify-end gap-3 px-5 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition disabled:opacity-40 disabled:pointer-events-none">
+          <div class="text-right min-w-0">
+            <div class="text-[11px] text-indigo-200 font-medium">다음 장</div>
+            <div id="next-chapter-title" class="text-sm font-bold truncate">제2장. 지수함수와 로그함수의 미분</div>
+          </div>
+          <svg class="w-5 h-5 text-indigo-100 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Right Sticky Table of Contents Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 right-0 z-50 lg:z-30 w-72 sm:w-80 h-[calc(100vh-4rem)] bg-white/95 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none border-l border-slate-200/90 p-4 sm:p-5 overflow-y-auto transform translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out shrink-0">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-4">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            <span>차례 (목차)</span>
+          </div>
+          <button type="button" id="close-sidebar-btn" class="lg:hidden p-1.5 text-slate-400 hover:text-slate-700 rounded-lg" aria-label="목차 닫기">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Mobile Progress Indicator inside Drawer -->
+        <div class="sm:hidden mb-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+            <span>전체 학습 진도</span>
+            <span id="mobile-progress-label" class="font-mono text-indigo-600">0 / 7장 (0%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="mobile-progress-fill" class="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Chapter List -->
+        <nav id="chapter-nav" class="space-y-1.5" aria-label="챕터 목차">
+          <!-- Dynamically populated -->
+        </nav>
+
+        <!-- Mobile Quick Global Controls -->
+        <div class="mt-4 pt-3 border-t border-slate-100 flex md:hidden gap-1.5">
+          <button type="button" onclick="expandAllCurrentChapter(true)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+            유도 전체 펼치기
+          </button>
+          <button type="button" onclick="expandAllCurrentChapter(false)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">
+            모두 접기
+          </button>
+        </div>
+
+        <!-- Reset Progress & Tip Box -->
+        <div class="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">
+            <p class="font-bold text-indigo-900 mb-1 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>학습 가이드</span>
+            </p>
+            각 공식 카드의 <strong>[한 단계씩 유도 보기]</strong>로 쉼표 없이 줄바꿈된 단계별 전개를 확인하고 5종의 <strong>인터랙티브 그래프 시뮬레이터</strong>로 기하학적 직관을 익혀 보세요.
+          </div>
+
+          <button type="button" id="reset-progress-btn" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>학습 진도 초기화</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-medium">
+      <span id="toast-badge" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toast-message">알림</span>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces confirm()) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="font-book-title font-bold text-lg text-slate-900 mb-2">학습 진도를 초기화할까요?</h3>
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed">저장된 모든 챕터 완료 표시가 초기화됩니다.<br>계속하시겠습니까?</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">취소</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEDICATED PARSER: splitMathLines(tex) — NO COMMAS, VERTICAL STACKING
+    // =========================================================================
+    const raw = String.raw;
+
+    /**
+     * Cleans leading/trailing LaTeX spacing macros (\quad, \qquad, \;, \, etc.)
+     * left over around removed commas or line breaks.
+     */
+    function cleanLineSpacing(str) {
+      let s = (str || '').trim();
+      const leadOrTrailSpace = /^(?:\\qquad|\\quad|\\;|\\,|\\:|\\!|\s)+|(?:\\qquad|\\quad|\\;|\\,|\\:|\\!|\s)+$/g;
+      return s.replace(leadOrTrailSpace, '').trim();
+    }
+
+    /**
+     * Helper: splits a single segment at top-level (depth === 0 for {}, (), [])
+     * \implies, \iff, \xrightarrow{...} so each implication starts a new line.
+     */
+    function splitAtTopLevelArrows(segment) {
+      const results = [];
+      let cur = '';
+      let braceDepth = 0;
+      let parenDepth = 0;
+      let bracketDepth = 0;
+      let i = 0;
+
+      while (i < segment.length) {
+        const ch = segment[i];
+        if (ch === '{') { braceDepth++; cur += ch; i++; continue; }
+        if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); cur += ch; i++; continue; }
+        if (ch === '(') { parenDepth++; cur += ch; i++; continue; }
+        if (ch === ')') { parenDepth = Math.max(0, parenDepth - 1); cur += ch; i++; continue; }
+        if (ch === '[') { bracketDepth++; cur += ch; i++; continue; }
+        if (ch === ']') { bracketDepth = Math.max(0, bracketDepth - 1); cur += ch; i++; continue; }
+
+        if (braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) {
+          const rest = segment.slice(i);
+          const arrowMatch = rest.match(/^(\\implies|\\iff|\\xrightarrow\{[^{}]*\})/);
+          if (arrowMatch) {
+            const left = cleanLineSpacing(cur);
+            if (left) results.push(left);
+            cur = arrowMatch[1] + ' ';
+            i += arrowMatch[1].length;
+            continue;
+          }
+        }
+        cur += ch;
+        i++;
+      }
+      const tail = cleanLineSpacing(cur);
+      if (tail) results.push(tail);
+      return results;
+    }
+
+    /**
+     * Helper: if a single line contains 2 or more top-level '=' signs (e.g., A = B = C = D),
+     * keeps `A = B` on the first line (indent: false) and splits `= C`, `= D` onto
+     * subsequent indented lines (indent: true). Single `u = \ln x` stays on 1 line.
+     */
+    function splitMultiEqualsChain(lineTex) {
+      const eqPositions = [];
+      let braceDepth = 0;
+      let parenDepth = 0;
+      let bracketDepth = 0;
+
+      for (let i = 0; i < lineTex.length; i++) {
+        const ch = lineTex[i];
+        if (ch === '{') { braceDepth++; continue; }
+        if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); continue; }
+        if (ch === '(') { parenDepth++; continue; }
+        if (ch === ')') { parenDepth = Math.max(0, parenDepth - 1); continue; }
+        if (ch === '[') { bracketDepth++; continue; }
+        if (ch === ']') { bracketDepth = Math.max(0, bracketDepth - 1); continue; }
+
+        if (braceDepth === 0 && parenDepth === 0 && bracketDepth === 0 && ch === '=') {
+          const prev = i > 0 ? lineTex[i - 1] : '';
+          const next = i + 1 < lineTex.length ? lineTex[i + 1] : '';
+          if (prev !== '\\' && prev !== '<' && prev !== '>' && prev !== '!' && prev !== '=' && next !== '=') {
+            eqPositions.push(i);
+          }
+        }
+      }
+
+      if (eqPositions.length < 2) {
+        return [{ tex: lineTex, indent: false }];
+      }
+
+      const out = [];
+      // First line contains `A = B` (up to the 2nd '=' sign)
+      const firstLine = cleanLineSpacing(lineTex.slice(0, eqPositions[1]));
+      if (firstLine) out.push({ tex: firstLine, indent: false });
+
+      // Subsequent lines start from each subsequent '=' sign (`= C`, `= D`, ...)
+      for (let k = 1; k < eqPositions.length; k++) {
+        const start = eqPositions[k];
+        const end = k + 1 < eqPositions.length ? eqPositions[k + 1] : lineTex.length;
+        const part = cleanLineSpacing(lineTex.slice(start, end));
+        if (part) out.push({ tex: part, indent: true });
+      }
+      return out;
+    }
+
+    /**
+     * Master parser `splitMathLines(tex)`:
+     * 1. Removes every top-level comma (depth === 0 for {}, (), []) completely,
+     *    trims surrounding spacing macros (\quad, \;, \,), and breaks into separate lines.
+     * 2. Breaks before top-level \quad / \qquad domain conditions (e.g., (n \neq -1)).
+     * 3. Breaks before top-level \implies, \iff, \xrightarrow{...}.
+     * 4. Splits multi-step equal chains (2 or more top-level '=') onto indented lines.
+     * Returns Array<{ tex: string, indent: boolean }>.
+     */
+    function splitMathLines(tex) {
+      const input = (tex || '').trim();
+      if (!input) return [];
+
+      // Step 1: Split at all top-level commas (removing the comma itself), explicit '\\',
+      // and top-level \quad / \qquad followed by a parenthesized condition '(...)'
+      const commaSplitSegments = [];
+      let cur = '';
+      let braceDepth = 0;
+      let parenDepth = 0;
+      let bracketDepth = 0;
+      let i = 0;
+
+      while (i < input.length) {
+        const ch = input[i];
+        if (ch === '{') { braceDepth++; cur += ch; i++; continue; }
+        if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); cur += ch; i++; continue; }
+        if (ch === '(') { parenDepth++; cur += ch; i++; continue; }
+        if (ch === ')') { parenDepth = Math.max(0, parenDepth - 1); cur += ch; i++; continue; }
+        if (ch === '[') { bracketDepth++; cur += ch; i++; continue; }
+        if (ch === ']') { bracketDepth = Math.max(0, bracketDepth - 1); cur += ch; i++; continue; }
+
+        if (braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) {
+          // Top-level comma: delete comma and break line
+          if (ch === ',') {
+            const seg = cleanLineSpacing(cur);
+            if (seg) commaSplitSegments.push(seg);
+            cur = '';
+            i++;
+            continue;
+          }
+          // Explicit LaTeX newline '\\'
+          if (ch === '\\' && input[i + 1] === '\\') {
+            const seg = cleanLineSpacing(cur);
+            if (seg) commaSplitSegments.push(seg);
+            cur = '';
+            i += 2;
+            continue;
+          }
+          // Top-level \quad or \qquad before a condition '(' or '\text{'
+          const rest = input.slice(i);
+          const condMatch = rest.match(/^(\\qquad|\\quad)\s*(?=\(|\\text\{)/);
+          if (condMatch) {
+            const seg = cleanLineSpacing(cur);
+            if (seg) commaSplitSegments.push(seg);
+            cur = '';
+            i += condMatch[0].length;
+            continue;
+          }
+        }
+
+        cur += ch;
+        i++;
+      }
+      const lastSeg = cleanLineSpacing(cur);
+      if (lastSeg) commaSplitSegments.push(lastSeg);
+
+      // Step 2: Split each segment at top-level arrows (\implies, \iff, \xrightarrow)
+      const arrowSplitLines = [];
+      commaSplitSegments.forEach(seg => {
+        splitAtTopLevelArrows(seg).forEach(line => arrowSplitLines.push(line));
+      });
+
+      // Step 3: Split multi-equals chains onto indented lines
+      const finalLines = [];
+      arrowSplitLines.forEach(line => {
+        splitMultiEqualsChain(line).forEach(item => finalLines.push(item));
+      });
+
+      return finalLines;
+    }
+
+    /**
+     * Renders a vertical stack of `<div class="math-line">` blocks using `splitMathLines(tex)`.
+     * Zero commas, zero horizontal overflow, clean vertical line breaks.
+     */
+    function mathBlock(tex, extraClass = '') {
+      const lines = splitMathLines(tex);
+      const linesHtml = lines.map(lineObj => {
+        const indentClass = lineObj.indent ? 'pl-4 sm:pl-6 border-l-2 border-indigo-200/80' : '';
+        return `<div class="math-line block w-full py-1 leading-relaxed ${indentClass}"><span class="katex-slot inline-block max-w-full" data-display="0" data-displaystyle="1" data-tex="${encodeURIComponent(lineObj.tex)}"></span></div>`;
+      }).join('');
+      return `<div class="math-stack flex flex-col items-start gap-1 py-0.5 ${extraClass}">${linesHtml}</div>`;
+    }
+
+    /**
+     * Converts inline $...$ and display $$...$$ delimiters inside narrative/note text
+     * into safe <span class="katex-slot" data-tex="..."> placeholders, preserving <br> tags.
+     */
+    function formatRichText(text) {
+      if (!text) return '';
+      let out = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, tex) => {
+        return `<span class="katex-slot block my-1.5" data-display="1" data-tex="${encodeURIComponent(tex.trim())}"></span>`;
+      });
+      out = out.replace(/\$([^$\n]+?)\$/g, (_, tex) => {
+        return `<span class="katex-slot inline-block align-middle mx-0.5" data-display="0" data-tex="${encodeURIComponent(tex.trim())}"></span>`;
+      });
+      return out;
+    }
+
+    /**
+     * Renders all .katex-slot elements inside rootEl once window.katex is available.
+     */
+    const __katexRenderQueue = new Set();
+
+    function renderMath(rootEl = document) {
+      if (typeof window.katex === 'undefined') {
+        __katexRenderQueue.add(rootEl);
+        return;
+      }
+      const slots = rootEl.querySelectorAll('.katex-slot');
+      slots.forEach(slot => {
+        if (slot.dataset.rendered === '1') return;
+        const encoded = slot.dataset.tex || '';
+        const rawTex = decodeURIComponent(encoded);
+        const isDisplay = slot.dataset.display === '1';
+        const forceDisplayStyle = slot.dataset.displaystyle === '1';
+        const texToRender = forceDisplayStyle ? `\\displaystyle ${rawTex}` : rawTex;
+
+        try {
+          window.katex.render(texToRender, slot, {
+            displayMode: isDisplay,
+            throwOnError: false,
+            strict: false
+          });
+          slot.dataset.rendered = '1';
+        } catch (err) {
+          slot.textContent = rawTex;
+        }
+      });
+    }
+
+    window.__onKatexReady = function () {
+      renderMath(document);
+      __katexRenderQueue.forEach(el => renderMath(el));
+      __katexRenderQueue.clear();
+    };
+
+    // =========================================================================
+    // 2. CURRICULUM DATA: ALL 7 CHAPTERS (ZERO COMMAS IN FORMULAS & NOTES)
+    // =========================================================================
+    const CHAPTERS = [
+      {
+        id: 1,
+        shortTitle: '제1장. 지수함수와 로그함수의 극한',
+        subTopics: [
+          '1-1. 지수·로그함수의 극한 기본 성질',
+          '1-2. 무리수 e의 정의',
+          '1-3. 자연로그와 자연지수함수의 극한',
+          '1-4. 일반 밑의 로그·지수함수의 극한'
+        ],
+        title: '제1장: 지수함수와 로그함수의 극한',
+        subtitle: '밑의 범위에 따른 지수·로그 극한 성질부터 무리수 e의 정의와 초월함수 극한 4대 공식 유도까지',
+        intro: raw`지수함수와 로그함수의 기본 극한 성질을 바탕으로 무리수 $e$를 정의하고<br>이를 이용해 초월함수 미분의 출발점이 되는 4가지 핵심 극한 공식을 단계별로 유도합니다.`,
+        simulationIds: ['sim-e'],
+        formulas: [
+          {
+            id: 'f1-1',
+            section: '1-1. 지수·로그함수의 극한 기본 성질',
+            category: '1-1. 지수·로그 극한 성질',
+            title: raw`밑 $a > 1$ 과 $0 < a < 1$ 에 따른 지수·로그함수의 극한`,
+            formulaLatex: raw`a > 1 \implies \lim_{x \to \infty} a^x = \infty, \lim_{x \to -\infty} a^x = 0, \lim_{x \to \infty} \log_a x = \infty, \lim_{x \to +0} \log_a x = -\infty, 0 < a < 1 \implies \lim_{x \to \infty} a^x = 0, \lim_{x \to -\infty} a^x = \infty, \lim_{x \to \infty} \log_a x = -\infty, \lim_{x \to +0} \log_a x = \infty`,
+            summary: raw`밑의 크기에 따른 지수함수와 로그함수의 단조증가·단조감소 성질 및 점근선 거동을 정리합니다.`,
+            steps: [
+              {
+                badge: '밑 a > 1 일 때 (단조증가)',
+                note: raw`밑이 $1$보다 크면 지수함수 $y = a^x$는 실수 전체에서 증가하며 $x$축($y=0$)을 점근선으로 가집니다.<br>로그함수 $y = \log_a x$는 $x > 0$에서 증가하며 $y$축($x=0$)을 점근선으로 가집니다.`,
+                math: raw`a > 1, \lim_{x \to \infty} a^x = \infty, \lim_{x \to -\infty} a^x = 0, \lim_{x \to \infty} \log_a x = \infty, \lim_{x \to +0} \log_a x = -\infty`
+              },
+              {
+                badge: '밑 0 < a < 1 일 때 (단조감소)',
+                note: raw`밑이 $0$과 $1$ 사이면 지수함수와 로그함수 모두 단조감소하므로 양의 무한대와 음의 무한대 방향의 극한이 반대가 됩니다.`,
+                math: raw`0 < a < 1, \lim_{x \to \infty} a^x = 0, \lim_{x \to -\infty} a^x = \infty, \lim_{x \to \infty} \log_a x = -\infty, \lim_{x \to +0} \log_a x = \infty`
+              }
+            ]
+          },
+          {
+            id: 'f1-2',
+            section: '1-2. 무리수 e의 정의',
+            category: '1-2. 무리수 e의 정의',
+            title: raw`무리수 $e$의 극한 정의와 두 가지 표현`,
+            formulaLatex: raw`\lim_{x \to 0} (1+x)^{\frac{1}{x}} = e, \lim_{x \to \infty} \left(1+\frac{1}{x}\right)^x = e, e \approx 2.718281828\cdots`,
+            summary: raw`밑이 $1$에 가까워지고 지수가 무한히 커지는 부정형($1^\infty$ 꼴)의 극한값으로 새로운 무리수 $e$를 정의합니다.`,
+            steps: [
+              {
+                badge: '1단계: 이항정리와 단조증가·유계성',
+                note: raw`자연수 $n$에 대하여 $a_n = \left(1+\frac{1}{n}\right)^n$을 이항정리로 전개하면 항의 개수와 각 항의 크기가 모두 증가합니다(단조증가).<br>동시에 $\frac{1}{k!} \le \frac{1}{2^{k-1}}$이므로 $a_n < 1 + 1 + \frac{1}{2} + \frac{1}{2^2} + \cdots + \frac{1}{2^{n-1}} < 3$으로 위로 유계이므로 수렴합니다.`,
+                math: raw`2 \le \left(1+\frac{1}{n}\right)^n < 3 \implies \lim_{n \to \infty}\left(1+\frac{1}{n}\right)^n = e`
+              },
+              {
+                badge: '2단계: 변수 치환 (1/x = t)',
+                note: raw`실수 $x \to \infty$일 때 $\frac{1}{x} = t$로 치환하면 $t \to +0$이고 $x = \frac{1}{t}$입니다.<br>좌극한 $t \to -0$에서도 $t = -\frac{1}{u}$ ($u \to \infty$)로 치환하면 같은 값 $e$로 수렴합니다.`,
+                math: raw`\frac{1}{x} = t, x = \frac{1}{t}, \lim_{x \to \infty} \left(1+\frac{1}{x}\right)^x = \lim_{t \to +0} (1+t)^{\frac{1}{t}} = e \implies \lim_{x \to 0} (1+x)^{\frac{1}{x}} = e`
+              }
+            ]
+          },
+          {
+            id: 'f1-3',
+            section: '1-3. 자연로그와 자연지수함수의 극한',
+            category: '1-3. 자연로그 · 자연지수 극한',
+            title: raw`자연로그와 자연지수함수의 핵심 극한 공식`,
+            formulaLatex: raw`\lim_{x \to 0} \frac{\ln(1+x)}{x} = 1, \lim_{x \to 0} \frac{e^x - 1}{x} = 1`,
+            summary: raw`자연로그의 극한은 로그의 지수 성질과 연속성을 이용하고<br>자연지수함수의 극한은 $e^x - 1 = t$ 치환을 통해 유도합니다.`,
+            steps: [
+              {
+                badge: '1단계: 자연로그 극한 유도',
+                note: raw`분모의 $x$를 계수 $\frac{1}{x}$로 분리한 뒤 로그의 성질 $k \ln A = \ln(A^k)$를 적용합니다.<br>자연로그함수 $y = \ln t$는 $t > 0$에서 연속이므로 극한 기호를 진수 안으로 이동시킬 수 있습니다.`,
+                math: raw`\lim_{x \to 0} \frac{\ln(1+x)}{x} = \lim_{x \to 0} \frac{1}{x}\ln(1+x) = \lim_{x \to 0} \ln(1+x)^{\frac{1}{x}} = \ln\left(\lim_{x \to 0}(1+x)^{\frac{1}{x}}\right) = \ln e = 1`
+              },
+              {
+                badge: '2단계: 자연지수 극한 변수 치환',
+                note: raw`분자 $e^x - 1 = t$로 치환하면 $e^x = 1 + t$이므로 로그의 정의에 의해 $x = \ln(1+t)$입니다.<br>$x \to 0$일 때 $t \to 0$이 됩니다.`,
+                math: raw`e^x - 1 = t, e^x = 1 + t, x = \ln(1+t), x \to 0 \implies t \to 0`
+              },
+              {
+                badge: '3단계: 역수 변형 후 극한 계산',
+                note: raw`치환한 식의 분모와 분자를 $t$로 나눈 뒤 1단계에서 증명한 자연로그 극한을 대입합니다.`,
+                math: raw`\lim_{x \to 0} \frac{e^x - 1}{x} = \lim_{t \to 0} \frac{t}{\ln(1+t)} = \lim_{t \to 0} \frac{1}{\frac{\ln(1+t)}{t}} = \frac{1}{1} = 1`
+              }
+            ]
+          },
+          {
+            id: 'f1-4',
+            section: '1-4. 일반 밑의 로그·지수함수의 극한',
+            category: '1-4. 일반 밑(a) 로그 · 지수 극한',
+            title: raw`밑이 $a$인 로그함수와 지수함수의 극한 ($a > 0$ 단 $a \neq 1$)`,
+            formulaLatex: raw`\lim_{x \to 0} \frac{\log_a(1+x)}{x} = \frac{1}{\ln a}, \lim_{x \to 0} \frac{a^x - 1}{x} = \ln a`,
+            summary: raw`밑변환 공식 $\log_a M = \frac{\ln M}{\ln a}$과 변수 치환을 적용하여 일반 밑 $a$에 대한 극한을 유도합니다.`,
+            steps: [
+              {
+                badge: '1단계: 밑변환 공식으로 로그 극한 유도',
+                note: raw`$\log_a(1+x) = \frac{\ln(1+x)}{\ln a}$로 밑을 $e$로 변환한 뒤 상수 $\frac{1}{\ln a}$을 극한 앞으로 꺼냅니다.`,
+                math: raw`\log_a(1+x) = \frac{\ln(1+x)}{\ln a}, \lim_{x \to 0} \frac{\log_a(1+x)}{x} = \frac{1}{\ln a}\lim_{x \to 0} \frac{\ln(1+x)}{x} = \frac{1}{\ln a} \cdot 1 = \frac{1}{\ln a}`
+              },
+              {
+                badge: '2단계: 변수 치환으로 지수 극한 유도',
+                note: raw`$a^x - 1 = t$로 치환하면 $x = \log_a(1+t)$이고 $x \to 0$일 때 $t \to 0$입니다.<br>1단계에서 유도한 로그 극한의 역수가 되어 $\ln a$를 얻습니다.`,
+                math: raw`a^x - 1 = t, x = \log_a(1+t), \lim_{x \to 0} \frac{a^x - 1}{x} = \lim_{t \to 0} \frac{t}{\log_a(1+t)} = \lim_{t \to 0} \frac{1}{\frac{\log_a(1+t)}{t}} = \frac{1}{\frac{1}{\ln a}} = \ln a`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: '제2장. 지수함수와 로그함수의 미분',
+        subTopics: [
+          '2-1. 지수함수의 도함수',
+          '2-2. 로그함수의 도함수'
+        ],
+        title: '제2장: 지수함수와 로그함수의 미분',
+        subtitle: '도함수의 정의식과 제1장의 극한 공식을 결합하여 유도하는 지수·로그 도함수',
+        intro: raw`도함수의 정의 $f'(x) = \lim_{h \to 0}\frac{f(x+h)-f(x)}{h}$에 제1장의 지수·로그 극한 공식을 대입하여<br>지수함수와 로그함수의 도함수를 유도합니다.`,
+        formulas: [
+          {
+            id: 'f2-1',
+            section: '2-1. 지수함수의 도함수',
+            category: '2-1. 지수함수 도함수',
+            title: raw`지수함수 $y = e^x$ 와 $y = a^x$ 의 도함수 ($a > 0$ 단 $a \neq 1$)`,
+            formulaLatex: raw`(e^x)' = e^x, (a^x)' = a^x \ln a`,
+            summary: raw`자연지수함수 $e^x$은 미분해도 자기 자신이 그대로 유지되며<br>밑이 $a$인 지수함수 $a^x$은 상수 $\ln a$가 곱해집니다.`,
+            steps: [
+              {
+                badge: '1단계: 자연지수함수 e^x 도함수 유도',
+                note: raw`$f(x) = e^x$을 도함수의 정의에 대입하고 지수법칙 $e^{x+h} = e^x \cdot e^h$를 이용해 $e^x$을 묶어냅니다.<br>제1장의 $\lim_{h \to 0}\frac{e^h - 1}{h} = 1$을 적용합니다.`,
+                math: raw`(e^x)' = \lim_{h \to 0} \frac{e^{x+h} - e^x}{h} = \lim_{h \to 0} \frac{e^x(e^h - 1)}{h} = e^x \lim_{h \to 0} \frac{e^h - 1}{h} = e^x \cdot 1 = e^x`
+              },
+              {
+                badge: '2단계: 일반 지수함수 a^x 도함수 유도',
+                note: raw`같은 방식으로 $f(x) = a^x$에 도함수 정의를 적용하고 $\lim_{h \to 0}\frac{a^h - 1}{h} = \ln a$를 대입합니다.`,
+                math: raw`(a^x)' = \lim_{h \to 0} \frac{a^{x+h} - a^x}{h} = a^x \lim_{h \to 0} \frac{a^h - 1}{h} = a^x \ln a`
+              }
+            ]
+          },
+          {
+            id: 'f2-2',
+            section: '2-2. 로그함수의 도함수',
+            category: '2-2. 로그함수 도함수',
+            title: raw`로그함수 $\ln x$ 와 $\ln|x|$ 및 $\log_a x$ 의 도함수`,
+            formulaLatex: raw`(\ln x)' = \frac{1}{x} \quad (x > 0), (\ln|x|)' = \frac{1}{x} \quad (x \neq 0), (\log_a x)' = \frac{1}{x \ln a} \quad (x > 0)`,
+            summary: raw`로그함수를 미분하면 초월함수가 유리함수 $\frac{1}{x}$로 변환됩니다.<br>$x > 0$과 $x < 0$으로 경우를 나누어 절댓값 로그의 도함수도 증명합니다.`,
+            steps: [
+              {
+                badge: '1단계: x > 0 일 때 (ln x)\' 유도',
+                note: raw`$x > 0$일 때 도함수 정의와 로그의 성질 $\ln(x+h)-\ln x = \ln\left(1+\frac{h}{x}\right)$를 적용합니다.<br>분모에 $\frac{h}{x}$가 오도록 식을 변형한 뒤 극한값 $1$을 대입합니다.`,
+                math: raw`(\ln x)' = \lim_{h \to 0} \frac{\ln(x+h)-\ln x}{h} = \lim_{h \to 0} \frac{1}{h}\ln\left(1+\frac{h}{x}\right) = \lim_{h \to 0} \frac{1}{x}\cdot\frac{\ln\left(1+\frac{h}{x}\right)}{\frac{h}{x}} = \frac{1}{x} \cdot 1 = \frac{1}{x}`
+              },
+              {
+                badge: '2단계: x < 0 일 때 경우 나누기 → (ln|x|)\' 완성',
+                note: raw`$x < 0$이면 $|x| = -x > 0$이므로 $\ln|x| = \ln(-x)$입니다.<br>합성함수 미분법(연쇄법칙)을 적용하면 음수 부호가 상쇄되어 $x > 0$일 때와 동일한 $\frac{1}{x}$이 됩니다.`,
+                math: raw`x > 0 \implies (\ln|x|)' = (\ln x)' = \frac{1}{x}, x < 0 \implies (\ln|x|)' = \{\ln(-x)\}' = \frac{1}{-x} \cdot (-x)' = \frac{1}{-x} \cdot (-1) = \frac{1}{x}`
+              },
+              {
+                badge: '3단계: 일반 로그함수 log_a x 도함수 유도',
+                note: raw`밑변환 공식 $\log_a x = \frac{\ln x}{\ln a}$을 적용하여 상수 $\frac{1}{\ln a}$을 분리합니다.`,
+                math: raw`(\log_a x)' = \left(\frac{\ln x}{\ln a}\right)' = \frac{1}{\ln a} \cdot (\ln x)' = \frac{1}{x \ln a}`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: '제3장. 삼각함수의 덧셈정리와 극한',
+        subTopics: [
+          '3-1. 삼각함수의 덧셈정리 · 배각 · 반각',
+          '3-2. 삼각함수의 극한 핵심 공식'
+        ],
+        title: '제3장: 삼각함수의 덧셈정리와 극한',
+        subtitle: '단위원과 코사인법칙으로 유도하는 덧셈정리·배각·반각공식 및 넓이 비교와 조임정리',
+        intro: raw`삼각함수의 도함수를 유도하기 위한 두 가지 핵심 도구인 <strong>삼각함수의 덧셈정리</strong>와 <strong>삼각함수의 극한 $\lim_{x \to 0}\frac{\sin x}{x}=1$</strong>을<br>기하학적 원리로부터 엄밀하게 유도합니다.`,
+        simulationIds: ['sim-squeeze'],
+        formulas: [
+          {
+            id: 'f3-1',
+            section: '3-1. 삼각함수의 덧셈정리',
+            category: '3-1. 덧셈정리 · 배각 · 반각공식',
+            title: raw`삼각함수의 덧셈정리 및 배각공식과 반각공식`,
+            formulaLatex: raw`\cos(\alpha \mp \beta) = \cos\alpha\cos\beta \pm \sin\alpha\sin\beta, \sin(\alpha \pm \beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta, \tan(\alpha \pm \beta) = \frac{\tan\alpha \pm \tan\beta}{1 \mp \tan\alpha\tan\beta}, \sin 2\alpha = 2\sin\alpha\cos\alpha, \cos 2\alpha = \cos^2\alpha - \sin^2\alpha = 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha, \sin^2\frac{\alpha}{2} = \frac{1-\cos\alpha}{2}, \cos^2\frac{\alpha}{2} = \frac{1+\cos\alpha}{2}`,
+            summary: raw`단위원 위의 두 점 사이의 거리를 좌표 공식과 코사인법칙으로 비교해 덧셈정리를 유도하고<br>배각공식과 반각공식까지 순차적으로 확장합니다.`,
+            steps: [
+              {
+                badge: '1단계: 두 점 거리 공식 vs 코사인법칙 → cos(α ± β)',
+                note: raw`단위원 위의 두 점 $P(\cos\alpha, \sin\alpha)$와 $Q(\cos\beta, \sin\beta)$에 대해 $PQ^2$을 좌표 거리 공식으로 전개하면 $2 - 2(\cos\alpha\cos\beta + \sin\alpha\sin\beta)$입니다.<br>$\triangle OPQ$의 코사인법칙에서 $PQ^2 = 1^2 + 1^2 - 2\cos(\alpha-\beta)$이므로 비교하면 $\cos(\alpha-\beta)$가 유도됩니다.<br>$\beta$ 대신 $-\beta$를 대입하면 $\cos(\alpha+\beta)$를 얻습니다.`,
+                math: raw`PQ^2 = (\cos\alpha - \cos\beta)^2 + (\sin\alpha - \sin\beta)^2 = 2 - 2(\cos\alpha\cos\beta + \sin\alpha\sin\beta), 2 - 2\cos(\alpha-\beta) = 2 - 2(\cos\alpha\cos\beta + \sin\alpha\sin\beta) \implies \cos(\alpha-\beta) = \cos\alpha\cos\beta + \sin\alpha\sin\beta \implies \cos(\alpha+\beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta`
+              },
+              {
+                badge: '2단계: sin(α ± β) 및 tan(α ± β) 유도',
+                note: raw`$\sin(\alpha+\beta) = \cos\left\{\frac{\pi}{2}-(\alpha+\beta)\right\} = \cos\left\{\left(\frac{\pi}{2}-\alpha\right)-\beta\right\}$에 코사인 덧셈정리를 적용합니다.<br>$\tan(\alpha\pm\beta) = \frac{\sin(\alpha\pm\beta)}{\cos(\alpha\pm\beta)}$의 분모와 분자를 $\cos\alpha\cos\beta$로 나누어 탄젠트 공식을 얻습니다.`,
+                math: raw`\sin(\alpha+\beta) = \cos\left\{\left(\frac{\pi}{2}-\alpha\right)-\beta\right\} = \sin\alpha\cos\beta + \cos\alpha\sin\beta, \sin(\alpha-\beta) = \sin\alpha\cos\beta - \cos\alpha\sin\beta, \tan(\alpha\pm\beta) = \frac{\sin\alpha\cos\beta \pm \cos\alpha\sin\beta}{\cos\alpha\cos\beta \mp \sin\alpha\sin\beta} = \frac{\tan\alpha \pm \tan\beta}{1 \mp \tan\alpha\tan\beta}`
+              },
+              {
+                badge: '3단계: 배각공식 및 반각공식 유도',
+                note: raw`덧셈정리에 $\beta = \alpha$를 대입하면 배각공식이 됩니다.<br>$\cos 2\theta = 1 - 2\sin^2\theta = 2\cos^2\theta - 1$에 $\theta = \frac{\alpha}{2}$를 대입해 정리하면 반각공식을 얻습니다.`,
+                math: raw`\sin 2\alpha = 2\sin\alpha\cos\alpha, \cos 2\alpha = \cos^2\alpha - \sin^2\alpha = 2\cos^2\alpha - 1 = 1 - 2\sin^2\alpha, \sin^2\frac{\alpha}{2} = \frac{1 - \cos\alpha}{2}, \cos^2\frac{\alpha}{2} = \frac{1 + \cos\alpha}{2}`
+              }
+            ]
+          },
+          {
+            id: 'f3-2',
+            section: '3-2. 삼각함수의 극한 핵심 공식',
+            category: '3-2. 삼각함수 극한 3대 공식',
+            title: raw`삼각함수의 극한 핵심 공식 (단 $x$는 라디안)`,
+            formulaLatex: raw`\lim_{x \to 0} \frac{\sin x}{x} = 1, \lim_{x \to 0} \frac{\tan x}{x} = 1, \lim_{x \to 0} \frac{1 - \cos x}{x^2} = \frac{1}{2}`,
+            summary: raw`단위원에서 세 도형의 넓이 대소 관계와 조임정리로 $\lim_{x \to 0}\frac{\sin x}{x}=1$을 증명하고<br>이를 이용해 $\tan x$와 $1-\cos x$의 극한을 차례로 유도합니다.`,
+            steps: [
+              {
+                badge: '1단계: 넓이 부등식과 조임정리 → sin x / x 극한',
+                note: raw`$0 < x < \frac{\pi}{2}$일 때 단위원에서 $\triangle OAP$의 넓이 $\frac{1}{2}\sin x$ < 부채꼴 $OAP$의 넓이 $\frac{1}{2}x$ < 외접 직각삼각형 $OAT$의 넓이 $\frac{1}{2}\tan x$입니다.<br>역수를 취해 조임정리를 적용하고 $x < 0$일 때는 $x = -t$로 치환하여 좌극한과 우극한이 같음을 보입니다.`,
+                math: raw`\frac{1}{2}\sin x < \frac{1}{2}x < \frac{1}{2}\tan x \implies \cos x < \frac{\sin x}{x} < 1 \implies \lim_{x \to 0} \frac{\sin x}{x} = 1`
+              },
+              {
+                badge: '2단계: tan x / x 극한 유도',
+                note: raw`$\tan x = \frac{\sin x}{\cos x}$로 분리한 뒤 1단계의 결과와 $\lim_{x \to 0}\cos x = 1$을 곱합니다.`,
+                math: raw`\lim_{x \to 0} \frac{\tan x}{x} = \lim_{x \to 0} \left(\frac{\sin x}{x} \cdot \frac{1}{\cos x}\right) = 1 \cdot \frac{1}{1} = 1`
+              },
+              {
+                badge: '3단계: (1 - cos x) / x² 극한 유도',
+                note: raw`분모와 분자에 $1 + \cos x$를 곱하면 분자가 $1 - \cos^2 x = \sin^2 x$로 변형되어 $\left(\frac{\sin x}{x}\right)^2$을 만들 수 있습니다.`,
+                math: raw`\lim_{x \to 0} \frac{1 - \cos x}{x^2} = \lim_{x \to 0} \frac{(1 - \cos x)(1 + \cos x)}{x^2(1 + \cos x)} = \lim_{x \to 0} \frac{\sin^2 x}{x^2(1 + \cos x)} = \lim_{x \to 0} \left(\frac{\sin x}{x}\right)^2 \cdot \frac{1}{1 + \cos x} = 1^2 \cdot \frac{1}{2} = \frac{1}{2}`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: '제4장. 삼각함수의 미분',
+        subTopics: [
+          '4-1. 사인·코사인함수의 도함수',
+          '4-2. 나머지 4종 삼각함수 도함수'
+        ],
+        title: '제4장: 삼각함수의 미분',
+        subtitle: '덧셈정리와 삼각함수 극한으로 유도하는 6대 삼각함수의 도함수',
+        intro: raw`제3장에서 증명한 삼각함수의 덧셈정리와 극한 공식을 도함수의 정의에 대입하여 $\sin x$와 $\cos x$를 미분하고<br>이어서 몫의 미분법을 적용해 나머지 4종 삼각함수의 도함수를 완성합니다.`,
+        simulationIds: ['sim-tangent'],
+        formulas: [
+          {
+            id: 'f4-1',
+            section: '4-1. 사인함수와 코사인함수의 도함수',
+            category: '4-1. sin x · cos x 도함수',
+            title: raw`사인함수와 코사인함수의 도함수`,
+            formulaLatex: raw`(\sin x)' = \cos x, (\cos x)' = -\sin x`,
+            summary: raw`도함수 정의식에서 $\sin(x+h)$와 $\cos(x+h)$를 덧셈정리로 전개한 뒤 극한을 취합니다.<br>$\cos x$를 미분할 때는 덧셈정리의 마이너스 부호 때문에 $-\sin x$가 됩니다.`,
+            steps: [
+              {
+                badge: '1단계: 보조 극한 lim (cos h - 1)/h = 0 확인',
+                note: raw`제3장의 $\lim_{h \to 0}\frac{1-\cos h}{h^2} = \frac{1}{2}$을 이용하면 $\lim_{h \to 0}\frac{\cos h - 1}{h}$이 $0$임을 바로 확인할 수 있습니다.`,
+                math: raw`\lim_{h \to 0} \frac{\cos h - 1}{h} = \lim_{h \to 0} \left(-\frac{1 - \cos h}{h^2} \cdot h\right) = -\frac{1}{2} \cdot 0 = 0`
+              },
+              {
+                badge: '2단계: (sin x)\' 도함수 유도',
+                note: raw`$\sin(x+h) = \sin x\cos h + \cos x\sin h$를 도함수 정의에 대입하고 $\sin x$와 $\cos x$로 묶어 극한을 계산합니다.`,
+                math: raw`(\sin x)' = \lim_{h \to 0} \frac{\sin(x+h)-\sin x}{h} = \lim_{h \to 0} \frac{\sin x\cos h + \cos x\sin h - \sin x}{h} = \sin x \lim_{h \to 0}\frac{\cos h - 1}{h} + \cos x \lim_{h \to 0}\frac{\sin h}{h} = \sin x \cdot 0 + \cos x \cdot 1 = \cos x`
+              },
+              {
+                badge: '3단계: (cos x)\' 도함수 유도',
+                note: raw`$\cos(x+h) = \cos x\cos h - \sin x\sin h$를 대입하면 $-\sin x \cdot \frac{\sin h}{h}$ 항이 남아 $-\sin x$가 됩니다.`,
+                math: raw`(\cos x)' = \lim_{h \to 0} \frac{\cos(x+h)-\cos x}{h} = \lim_{h \to 0} \frac{\cos x\cos h - \sin x\sin h - \cos x}{h} = \cos x \lim_{h \to 0}\frac{\cos h - 1}{h} - \sin x \lim_{h \to 0}\frac{\sin h}{h} = \cos x \cdot 0 - \sin x \cdot 1 = -\sin x`
+              }
+            ]
+          },
+          {
+            id: 'f4-2',
+            section: '4-2. 몫의 미분법을 통한 나머지 삼각함수 도함수',
+            category: '4-2. tan · cot · sec · csc 도함수',
+            title: raw`$\tan x$ 와 $\cot x$ 및 $\sec x$ 와 $\csc x$ 의 도함수`,
+            formulaLatex: raw`(\tan x)' = \sec^2 x, (\cot x)' = -\csc^2 x, (\sec x)' = \sec x \tan x, (\csc x)' = -\csc x \cot x`,
+            summary: raw`$\sin x$와 $\cos x$의 분수 꼴로 고친 뒤 몫의 미분법과 항등식 $\sin^2 x + \cos^2 x = 1$을 적용합니다.`,
+            steps: [
+              {
+                badge: '1단계: (tan x)\' 와 (cot x)\' 유도',
+                note: raw`$\tan x = \frac{\sin x}{\cos x}$와 $\cot x = \frac{\cos x}{\sin x}$에 몫의 미분법을 적용합니다.`,
+                math: raw`(\tan x)' = \left(\frac{\sin x}{\cos x}\right)' = \frac{\cos^2 x + \sin^2 x}{\cos^2 x} = \frac{1}{\cos^2 x} = \sec^2 x, (\cot x)' = \left(\frac{\cos x}{\sin x}\right)' = \frac{-\sin^2 x - \cos^2 x}{\sin^2 x} = -\frac{1}{\sin^2 x} = -\csc^2 x`
+              },
+              {
+                badge: '2단계: (sec x)\' 와 (csc x)\' 유도',
+                note: raw`$\sec x = \frac{1}{\cos x}$와 $\csc x = \frac{1}{\sin x}$에 역수 미분법 $\left(\frac{1}{g}\right)' = -\frac{g'}{g^2}$을 적용합니다.`,
+                math: raw`(\sec x)' = \left(\frac{1}{\cos x}\right)' = \frac{\sin x}{\cos^2 x} = \frac{1}{\cos x}\cdot\frac{\sin x}{\cos x} = \sec x\tan x, (\csc x)' = \left(\frac{1}{\sin x}\right)' = -\frac{\cos x}{\sin^2 x} = -\frac{1}{\sin x}\cdot\frac{\cos x}{\sin x} = -\csc x\cot x`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: '제5장. 여러 가지 미분법',
+        subTopics: [
+          '5-1. 함수의 몫의 미분법',
+          '5-2. 합성함수와 로그미분법',
+          '5-3. 매개변수로 나타낸 함수의 미분법',
+          '5-4. 음함수의 미분법',
+          '5-5. 역함수의 미분법',
+          '5-6. 이계도함수'
+        ],
+        title: '제5장: 여러 가지 미분법',
+        subtitle: '몫의 미분법 · 연쇄법칙과 로그미분법 · 매개변수 · 음함수 · 역함수 미분법 및 이계도함수',
+        intro: raw`분수 함수, 합성함수, 거듭제곱꼴 함수, 매개변수 곡선, 음함수 방정식, 역함수 등 다양한 형태의 함수를 미분하는<br>6가지 핵심 기법의 유도 원리와 기하학적 의미를 단계별로 익힙니다.`,
+        simulationIds: ['sim-param', 'sim-inverse'],
+        formulas: [
+          {
+            id: 'f5-1',
+            section: '5-1. 함수의 몫의 미분법',
+            category: '5-1. 함수의 몫의 미분법',
+            title: raw`역수·분수 함수의 미분법과 음의 정수 지수 $(x^n)' = nx^{n-1}$ 증명`,
+            formulaLatex: raw`\left\{\frac{1}{g(x)}\right\}' = -\frac{g'(x)}{\{g(x)\}^2}, \left\{\frac{f(x)}{g(x)}\right\}' = \frac{f'(x)g(x) - f(x)g'(x)}{\{g(x)\}^2}, (x^n)' = nx^{n-1} \quad (n\text{은 음의 정수})`,
+            summary: raw`도함수 정의로 역수 함수의 도함수를 먼저 유도한 뒤<br>곱의 미분법과 결합하여 일반 분수 함수와 음의 정수 지수 미분을 증명합니다.`,
+            steps: [
+              {
+                badge: '1단계: 역수 함수 {1/g(x)}\' 유도',
+                note: raw`도함수의 정의식에서 분자를 통분한 뒤 미분가능한 함수 $g(x)$의 연속성($\lim_{h \to 0}g(x+h)=g(x)$)을 이용합니다.`,
+                math: raw`\left\{\frac{1}{g(x)}\right\}' = \lim_{h \to 0}\frac{\frac{1}{g(x+h)} - \frac{1}{g(x)}}{h} = -\lim_{h \to 0}\frac{g(x+h)-g(x)}{h} \cdot \lim_{h \to 0}\frac{1}{g(x+h)g(x)} = -\frac{g'(x)}{\{g(x)\}^2}`
+              },
+              {
+                badge: '2단계: 분수 함수 {f(x)/g(x)}\' 유도',
+                note: raw`$\frac{f(x)}{g(x)} = f(x)\cdot\frac{1}{g(x)}$로 보고 곱의 미분법을 적용한 뒤 $\{g(x)\}^2$으로 통분합니다.`,
+                math: raw`\left\{\frac{f(x)}{g(x)}\right\}' = f'(x)\cdot\frac{1}{g(x)} + f(x)\cdot\left\{-\frac{g'(x)}{\{g(x)\}^2}\right\} = \frac{f'(x)g(x) - f(x)g'(x)}{\{g(x)\}^2}`
+              },
+              {
+                badge: '3단계: 음의 정수 지수 (x^n)\' 증명',
+                note: raw`$n = -m$ ($m$은 양의 정수)이라 하면 $x^n = \frac{1}{x^m}$이므로 1단계의 역수 미분법을 적용할 수 있습니다.`,
+                math: raw`n = -m, (x^n)' = \left(\frac{1}{x^m}\right)' = -\frac{mx^{m-1}}{x^{2m}} = -mx^{-m-1} = nx^{n-1}`
+              }
+            ]
+          },
+          {
+            id: 'f5-2',
+            section: '5-2. 합성함수와 로그미분법',
+            category: '5-2. 연쇄법칙 & 로그미분법',
+            title: raw`연쇄법칙과 초월함수 합성 미분 · 로그미분법 $(x^x)'$ 및 실수 지수 $(x^\alpha)'$ 증명`,
+            formulaLatex: raw`\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}, \{f(g(x))\}' = f'(g(x))g'(x), \{e^{f(x)}\}' = e^{f(x)}f'(x), \{\ln|f(x)|\}' = \frac{f'(x)}{f(x)}, (x^x)' = x^x(\ln x + 1) \quad (x > 0), (x^\alpha)' = \alpha x^{\alpha-1} \quad (\alpha\text{는 실수})`,
+            summary: raw`증분 비율 $\frac{\Delta y}{\Delta u}\cdot\frac{\Delta u}{\Delta x}$로 연쇄법칙을 유도하고<br>밑과 지수에 모두 변수가 있거나 실수 지수인 함수는 양변에 자연로그를 취해 미분합니다.`,
+            steps: [
+              {
+                badge: '1단계: 연쇄법칙 증분 유도 및 Δu = 0 보충',
+                note: raw`$u = g(x)$와 $y = f(u)$에서 $\Delta u \neq 0$일 때 $\frac{\Delta y}{\Delta x} = \frac{\Delta y}{\Delta u}\cdot\frac{\Delta u}{\Delta x}$에 $\Delta x \to 0$을 취합니다.<br>$x$ 근방에서 $\Delta u = 0$이 반복되는 상수 구간에서도 $g'(x) = 0$이고 $\Delta y = 0$이므로 $\frac{dy}{dx} = 0 = f'(g(x))g'(x)$가 엄밀하게 성립합니다.`,
+                math: raw`\frac{dy}{dx} = \lim_{\Delta x \to 0}\frac{\Delta y}{\Delta x} = \lim_{\Delta u \to 0}\frac{\Delta y}{\Delta u} \cdot \lim_{\Delta x \to 0}\frac{\Delta u}{\Delta x} = \frac{dy}{du}\cdot\frac{du}{dx} = f'(g(x))g'(x)`
+              },
+              {
+                badge: '2단계: 초월함수 합성 미분 공식',
+                note: raw`연쇄법칙을 $e^u$과 $\ln|u|$ ($u = f(x)$)에 각각 적용하여 합성 도함수를 얻습니다.`,
+                math: raw`\{e^{f(x)}\}' = e^{f(x)}f'(x), \{\ln|f(x)|\}' = \frac{f'(x)}{f(x)} \quad (f(x) \neq 0)`
+              },
+              {
+                badge: '3단계: 로그미분법 (x^x)\' 및 실수 지수 (x^α)\' 증명',
+                note: raw`$y = x^x$ ($x>0$)는 양변에 자연로그를 취해 $\ln y = x\ln x$를 $x$에 대해 미분합니다.<br>마찬가지로 $y = x^\alpha$ ($\alpha \in \mathbb{R}$)에 $\ln y = \alpha\ln x$를 미분하면 모든 실수 지수에서 거듭제곱 미분법이 성립함을 보일 수 있습니다.`,
+                math: raw`\ln y = x\ln x \implies \frac{y'}{y} = \ln x + 1 \implies (x^x)' = x^x(\ln x + 1), \ln y = \alpha\ln x \implies \frac{y'}{y} = \frac{\alpha}{x} \implies (x^\alpha)' = \frac{\alpha}{x}\cdot x^\alpha = \alpha x^{\alpha-1}`
+              }
+            ]
+          },
+          {
+            id: 'f5-3',
+            section: '5-3. 매개변수로 나타낸 함수의 미분법',
+            category: '5-3. 매개변수 함수 미분법',
+            title: raw`매개변수로 나타낸 함수 $x = f(t)$ 와 $y = g(t)$ 의 도함수`,
+            formulaLatex: raw`\frac{dy}{dx} = \frac{\frac{dy}{dt}}{\frac{dx}{dt}} = \frac{g'(t)}{f'(t)} \quad (f'(t) \neq 0)`,
+            summary: raw`매개변수 $t$의 증분 $\Delta t$로 분모와 분자를 나눈 뒤 극한을 취하여 곡선 위의 접선 기울기를 구합니다.`,
+            steps: [
+              {
+                badge: '1단계: 증분 비율 변형 및 극한 적용',
+                note: raw`$\Delta t \neq 0$일 때 $\frac{\Delta y}{\Delta x} = \frac{\Delta y / \Delta t}{\Delta x / \Delta t}$로 변형한 뒤 $\Delta t \to 0$일 때 연속성에 의해 $\Delta x \to 0$임을 이용합니다.`,
+                math: raw`\frac{dy}{dx} = \lim_{\Delta x \to 0}\frac{\Delta y}{\Delta x} = \frac{\lim_{\Delta t \to 0}\frac{\Delta y}{\Delta t}}{\lim_{\Delta t \to 0}\frac{\Delta x}{\Delta t}} = \frac{\frac{dy}{dt}}{\frac{dx}{dt}} = \frac{g'(t)}{f'(t)}`
+              },
+              {
+                badge: '2단계: 사이클로이드 접선 기울기 적용 예시',
+                note: raw`반지름 $r$인 원이 구를 때 자취 $x = r(t-\sin t)$와 $y = r(1-\cos t)$를 각각 $t$로 미분하여 나눕니다.`,
+                math: raw`\frac{dx}{dt} = r(1 - \cos t), \frac{dy}{dt} = r\sin t \implies \frac{dy}{dx} = \frac{r\sin t}{r(1 - \cos t)} = \frac{\sin t}{1 - \cos t} \quad (t \neq 2n\pi)`
+              }
+            ]
+          },
+          {
+            id: 'f5-4',
+            section: '5-4. 음함수의 미분법',
+            category: '5-4. 음함수의 미분법',
+            title: raw`음함수 $F(x, y) = 0$ 의 미분법과 원·타원의 접선 기울기`,
+            formulaLatex: raw`\frac{d}{dx}(y^n) = ny^{n-1}\frac{dy}{dx}, x^2 + y^2 = r^2 \implies \frac{dy}{dx} = -\frac{x}{y} \quad (y \neq 0), \frac{x^2}{a^2} + \frac{y^2}{b^2} = 1 \implies \frac{dy}{dx} = -\frac{b^2 x}{a^2 y} \quad (y \neq 0)`,
+            summary: raw`$y$를 $x$의 함수로 간주하여 $y$가 포함된 항을 미분할 때마다 연쇄법칙에 의해 $\frac{dy}{dx}$를 곱합니다.`,
+            steps: [
+              {
+                badge: '1단계: 음함수 연쇄법칙 원리',
+                note: raw`$y$가 $x$의 함수이므로 $h(y)$를 $x$에 대해 미분할 때는 먼저 $y$로 미분한 뒤 $\frac{dy}{dx}$를 곱합니다.`,
+                math: raw`\frac{d}{dx}\{h(y)\} = h'(y)\frac{dy}{dx}, \frac{d}{dx}(y^n) = ny^{n-1}\frac{dy}{dx}`
+              },
+              {
+                badge: '2단계: 원과 타원의 접선 기울기 유도',
+                note: raw`원 $x^2+y^2=r^2$과 타원 $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$의 양변을 각각 $x$에 대하여 미분하고 $\frac{dy}{dx}$에 관해 정리합니다.`,
+                math: raw`2x + 2y\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = -\frac{x}{y}, \frac{2x}{a^2} + \frac{2y}{b^2}\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = -\frac{b^2 x}{a^2 y}`
+              }
+            ]
+          },
+          {
+            id: 'f5-5',
+            section: '5-5. 역함수의 미분법',
+            category: '5-5. 역함수의 미분법',
+            title: raw`역함수의 미분법과 대칭점에서의 기울기 역수 관계`,
+            formulaLatex: raw`\frac{dx}{dy} = \frac{1}{\frac{dy}{dx}} \quad \left(\frac{dy}{dx} \neq 0\right), g = f^{-1} \implies g'(x) = \frac{1}{f'(g(x))}, f(a) = b \implies (f^{-1})'(b) = g'(b) = \frac{1}{f'(a)} \quad (f'(a) \neq 0)`,
+            summary: raw`항등식 $f(g(x)) = x$의 양변을 미분하면 원래 함수와 역함수의 $y=x$ 대칭점에서의 접선 기울기 곱이 $1$임을 얻습니다.`,
+            steps: [
+              {
+                badge: '1단계: 항등식 f(g(x)) = x 양변 미분',
+                note: raw`역함수의 정의에 의해 성립하는 항등식 $f(g(x)) = x$의 양변을 $x$에 대하여 연쇄법칙으로 미분합니다.`,
+                math: raw`\{f(g(x))\}' = (x)' \implies f'(g(x)) \cdot g'(x) = 1 \implies g'(x) = \frac{1}{f'(g(x))}`
+              },
+              {
+                badge: '2단계: 대칭점 (a, b) 와 (b, a) 의 기울기 역수 관계',
+                note: raw`$f(a) = b \iff g(b) = a$이므로 $x = b$를 대입하면 $f'(a) \cdot g'(b) = 1$을 얻습니다.`,
+                math: raw`g(b) = a \implies g'(b) = \frac{1}{f'(g(b))} = \frac{1}{f'(a)} \implies f'(a) \cdot g'(b) = 1`
+              }
+            ]
+          },
+          {
+            id: 'f5-6',
+            section: '5-6. 이계도함수',
+            category: '5-6. 이계도함수',
+            title: raw`이계도함수 $f''(x)$ 의 정의와 초월함수 반복 미분 규칙`,
+            formulaLatex: raw`f''(x) = \frac{d^2 y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right), (e^{kx})'' = k^2 e^{kx}, (\sin kx)'' = -k^2 \sin kx`,
+            summary: raw`도함수 $f'(x)$를 한 번 더 미분한 함수로<br>곡선의 오목·볼록과 변곡점을 판정하는 핵심 도구가 됩니다.`,
+            steps: [
+              {
+                badge: '1단계: 초월함수 반복 미분 규칙 유도',
+                note: raw`연쇄법칙을 두 번 연속 적용하면 $e^{kx}$는 $k^2$이 곱해지고 $\sin kx$는 부호가 반전되며 $-k^2$이 곱해집니다.`,
+                math: raw`(e^{kx})' = ke^{kx} \implies (e^{kx})'' = k^2 e^{kx}, (\sin kx)' = k\cos kx \implies (\sin kx)'' = -k^2\sin kx`
+              },
+              {
+                badge: '2단계: 그래프의 오목·볼록 및 변곡점 판정',
+                note: raw`$f''(x) > 0$인 구간에서는 접선 기울기 $f'(x)$가 증가하므로 그래프가 <strong>아래로 볼록</strong>합니다.<br>$f''(x) < 0$인 구간에서는 그래프가 <strong>위로 볼록</strong>하며 $f''(x)$의 부호가 바뀌는 점이 <strong>변곡점</strong>입니다.`,
+                math: raw`f''(x) > 0 \implies \text{아래로 볼록}, f''(x) < 0 \implies \text{위로 볼록}`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 6,
+        shortTitle: '제6장. 초월함수의 부정적분',
+        subTopics: [
+          '6-1. 거듭제곱과 유리함수의 부정적분',
+          '6-2. 지수함수의 부정적분',
+          '6-3. 삼각함수 기본 6종의 부정적분',
+          '6-4. 치환적분법과 로그형 적분',
+          '6-5. 부분적분법과 ln x 부정적분'
+        ],
+        title: '제6장: 초월함수의 부정적분',
+        subtitle: '미분의 역연산부터 치환적분법 · 부분적분법 핵심 공식의 단계별 유도까지',
+        intro: raw`$F'(x) = f(x)$일 때 $\int f(x)\,dx = F(x) + C$인 미분의 역연산 원리와<br>연쇄법칙·곱의 미분법에서 유도되는 <strong>치환적분법</strong> 및 <strong>부분적분법</strong>의 핵심 공식을 5개 소단원으로 정리합니다.`,
+        formulas: [
+          {
+            id: 'f6-1',
+            section: '6-1. 거듭제곱과 유리함수의 부정적분',
+            category: '6-1. 거듭제곱 · 1/x 부정적분',
+            title: raw`함수 $y = x^n$ ($n$은 실수)과 $y = \frac{1}{x}$ 및 $(ax+b)^n$ 의 부정적분`,
+            formulaLatex: raw`\int x^n\,dx = \frac{1}{n+1}x^{n+1} + C \quad (n \neq -1), \int \frac{1}{x}\,dx = \ln|x| + C \quad (x \neq 0), \int (ax+b)^n\,dx = \frac{1}{a(n+1)}(ax+b)^{n+1} + C \quad (a \neq 0 \text{ 및 } n \neq -1), \int \frac{1}{ax+b}\,dx = \frac{1}{a}\ln|ax+b| + C \quad (a \neq 0)`,
+            summary: raw`다항함수에서 배운 거듭제곱 적분 공식을 모든 실수 지수($n \neq -1$)로 확장하고<br>$n = -1$인 특수 경우($\frac{1}{x}$)는 절댓값 로그 $\ln|x| + C$로 적분합니다.`,
+            steps: [
+              {
+                badge: '1단계: 실수 지수 (n ≠ -1) 미분 역연산 확인',
+                note: raw`제5장에서 증명한 실수 지수 미분 $(x^\alpha)' = \alpha x^{\alpha-1}$을 역방향으로 적용합니다.<br>우변 $\frac{1}{n+1}x^{n+1}+C$를 미분하면 피적분함수 $x^n$이 됩니다.`,
+                math: raw`\left(\frac{1}{n+1}x^{n+1} + C\right)' = \frac{1}{n+1}\cdot(n+1)x^n = x^n \implies \int x^n\,dx = \frac{1}{n+1}x^{n+1} + C \quad (n \neq -1)`
+              },
+              {
+                badge: '2단계: n = -1 일 때 → ln|x| + C 유도',
+                note: raw`$x > 0$일 때 $(\ln x)' = \frac{1}{x}$이고 $x < 0$일 때 $\{\ln(-x)\}' = \frac{1}{x}$이므로<br>두 구간을 절댓값으로 통합하면 $\int \frac{1}{x}\,dx = \ln|x| + C$를 얻습니다.`,
+                math: raw`(\ln|x|)' = \frac{1}{x} \quad (x \neq 0) \implies \int \frac{1}{x}\,dx = \ln|x| + C`
+              },
+              {
+                badge: '3단계: 일차식 합성 (ax + b) 꼴 확장',
+                note: raw`연쇄법칙에 의해 일차식 $ax+b$를 미분할 때 속미분 계수 $a$가 곱해지므로<br>적분할 때는 역수 $\frac{1}{a}$을 곱해 상쇄합니다.`,
+                math: raw`\left\{\frac{1}{a}\ln|ax+b|\right\}' = \frac{1}{a}\cdot\frac{a}{ax+b} = \frac{1}{ax+b} \implies \int \frac{1}{ax+b}\,dx = \frac{1}{a}\ln|ax+b| + C`
+              }
+            ]
+          },
+          {
+            id: 'f6-2',
+            section: '6-2. 지수함수의 부정적분',
+            category: '6-2. 지수함수 부정적분',
+            title: raw`지수함수 $y = e^x$ 와 $y = e^{ax+b}$ 및 $y = a^x$ 의 부정적분`,
+            formulaLatex: raw`\int e^x\,dx = e^x + C, \int e^{ax+b}\,dx = \frac{1}{a}e^{ax+b} + C \quad (a \neq 0), \int a^x\,dx = \frac{a^x}{\ln a} + C \quad (a > 0 \text{ 단 } a \neq 1)`,
+            summary: raw`지수함수 미분에서 곱해졌던 상수 $a$와 $\ln a$는 적분에서 역수로 나누어 상쇄합니다.`,
+            steps: [
+              {
+                badge: '1단계: 자연지수함수 e^x 및 e^{ax+b} 적분 유도',
+                note: raw`$(e^x)' = e^x$이고 연쇄법칙에 의해 $(e^{ax+b})' = a e^{ax+b}$이므로 양변을 $a$로 나눈 뒤 적분합니다.`,
+                math: raw`(e^x)' = e^x \implies \int e^x\,dx = e^x + C, \left(\frac{1}{a}e^{ax+b}\right)' = \frac{1}{a}\cdot a e^{ax+b} = e^{ax+b} \implies \int e^{ax+b}\,dx = \frac{1}{a}e^{ax+b} + C`
+              },
+              {
+                badge: '2단계: 일반 지수함수 a^x 적분 유도',
+                note: raw`$(a^x)' = a^x \ln a$이므로 양변을 상수 $\ln a$로 나눈 뒤 부정적분을 취합니다.`,
+                math: raw`\left(\frac{a^x}{\ln a}\right)' = \frac{a^x \ln a}{\ln a} = a^x \implies \int a^x\,dx = \frac{a^x}{\ln a} + C`
+              }
+            ]
+          },
+          {
+            id: 'f6-3',
+            section: '6-3. 삼각함수 기본 6종의 부정적분',
+            category: '6-3. 삼각함수 부정적분 6종',
+            title: raw`삼각함수 기본 6종의 부정적분 (단 $C$는 적분상수)`,
+            formulaLatex: raw`\int \sin x\,dx = -\cos x + C, \int \cos x\,dx = \sin x + C, \int \sec^2 x\,dx = \tan x + C, \int \csc^2 x\,dx = -\cot x + C, \int \sec x\tan x\,dx = \sec x + C, \int \csc x\cot x\,dx = -\csc x + C`,
+            summary: raw`제4장에서 유도한 삼각함수 도함수 6개를 역방향으로 적용합니다.<br>적분 결과가 $\cos$ · $\cot$ · $\csc$ 인 경우 음수 부호($-$)가 붙습니다.`,
+            steps: [
+              {
+                badge: '1단계: 사인·코사인 부정적분 유도',
+                note: raw`$(\cos x)' = -\sin x$이므로 양변에 $-1$을 곱해 적분하면 $\int \sin x\,dx = -\cos x + C$입니다.`,
+                math: raw`(-\cos x)' = \sin x \implies \int \sin x\,dx = -\cos x + C, (\sin x)' = \cos x \implies \int \cos x\,dx = \sin x + C`
+              },
+              {
+                badge: '2단계: 시컨트·코시컨트 계열 4종 부정적분 유도',
+                note: raw`제4장의 도함수 공식 $(\tan x)' = \sec^2 x$ 및 $(\cot x)' = -\csc^2 x$와 $(\sec x)' = \sec x\tan x$ 및 $(\csc x)' = -\csc x\cot x$의 양변을 적분합니다.`,
+                math: raw`(\tan x)' = \sec^2 x \implies \int \sec^2 x\,dx = \tan x + C, (-\cot x)' = \csc^2 x \implies \int \csc^2 x\,dx = -\cot x + C, (\sec x)' = \sec x\tan x \implies \int \sec x\tan x\,dx = \sec x + C, (-\csc x)' = \csc x\cot x \implies \int \csc x\cot x\,dx = -\csc x + C`
+              }
+            ]
+          },
+          {
+            id: 'f6-4',
+            section: '6-4. 치환적분법과 로그형 적분',
+            category: '6-4. 치환적분 · tan x · cot x 적분',
+            title: raw`치환적분법과 $\int \frac{f'(x)}{f(x)}\,dx$ 및 $\int \tan x\,dx$ 와 $\int \cot x\,dx$`,
+            formulaLatex: raw`\int f(g(x))g'(x)\,dx = \int f(t)\,dt \quad (t = g(x)), \int \frac{f'(x)}{f(x)}\,dx = \ln|f(x)| + C, \int \tan x\,dx = -\ln|\cos x| + C, \int \cot x\,dx = \ln|\sin x| + C`,
+            summary: raw`합성함수 미분법(연쇄법칙)의 역연산인 치환적분법을 유도하고<br>분수 꼴 $\frac{f'(x)}{f(x)}$ 및 $\tan x$와 $\cot x$의 부정적분 공식을 완성합니다.`,
+            steps: [
+              {
+                badge: '1단계: 연쇄법칙 역연산 → 치환적분법 유도',
+                note: raw`$F'(t) = f(t)$일 때 연쇄법칙 $\{F(g(x))\}' = F'(g(x))g'(x) = f(g(x))g'(x)$의 양변을 $x$에 대해 적분합니다.`,
+                math: raw`\{F(g(x))\}' = f(g(x))g'(x) \implies \int f(g(x))g'(x)\,dx = F(g(x)) + C = \int f(t)\,dt`
+              },
+              {
+                badge: '2단계: 분모 미분이 분자인 꼴 ∫ f\'(x)/f(x) dx 유도',
+                note: raw`분모 $f(x) = t$로 치환하면 $f'(x)\,dx = dt$이므로 기본 공식 $\int \frac{1}{t}\,dt = \ln|t|+C$를 적용할 수 있습니다.`,
+                math: raw`f(x) = t \implies f'(x)\,dx = dt \implies \int \frac{f'(x)}{f(x)}\,dx = \int \frac{1}{t}\,dt = \ln|t| + C = \ln|f(x)| + C`
+              },
+              {
+                badge: '3단계: tan x 및 cot x 부정적분 유도',
+                note: raw`$\tan x = \frac{\sin x}{\cos x}$에서 분모 $\cos x = t$로 치환하면 $-\sin x\,dx = dt$가 됩니다.<br>$\cot x = \frac{\cos x}{\sin x}$에서는 분모 $\sin x = u$로 치환하면 $\cos x\,dx = du$가 됩니다.`,
+                math: raw`\int \tan x\,dx = \int \frac{\sin x}{\cos x}\,dx = -\int \frac{(\cos x)'}{\cos x}\,dx = -\ln|\cos x| + C, \int \cot x\,dx = \int \frac{\cos x}{\sin x}\,dx = \int \frac{(\sin x)'}{\sin x}\,dx = \ln|\sin x| + C`
+              }
+            ]
+          },
+          {
+            id: 'f6-5',
+            section: '6-5. 부분적분법과 ln x 부정적분',
+            category: '6-5. 부분적분법 · ∫ ln x dx',
+            title: raw`부분적분법 공식과 $\int \ln x\,dx$ 의 단계별 유도`,
+            formulaLatex: raw`\int f(x)g'(x)\,dx = f(x)g(x) - \int f'(x)g(x)\,dx, \int \ln x\,dx = x\ln x - x + C \quad (x > 0)`,
+            summary: raw`곱의 미분법 $\{f(x)g(x)\}' = f'(x)g(x) + f(x)g'(x)$의 양변을 적분하여 부분적분법을 유도하고<br>이를 대표 유형인 $\int \ln x\,dx$에 적용합니다.`,
+            steps: [
+              {
+                badge: '1단계: 곱의 미분법 양변 적분 → 부분적분법 유도',
+                note: raw`곱의 미분법 항등식의 양변을 $x$에 대하여 부정적분한 뒤 $\int f(x)g'(x)\,dx$를 좌변에 남기고 이항합니다.`,
+                math: raw`\{f(x)g(x)\}' = f'(x)g(x) + f(x)g'(x) \implies f(x)g(x) = \int f'(x)g(x)\,dx + \int f(x)g'(x)\,dx \implies \int f(x)g'(x)\,dx = f(x)g(x) - \int f'(x)g(x)\,dx`
+              },
+              {
+                badge: '2단계: ∫ ln x dx 에 부분적분법 적용',
+                note: raw`$\ln x = 1 \cdot \ln x$로 보고 미분하기 쉬운 함수 $f(x) = \ln x$와 적분하기 쉬운 함수 $g'(x) = 1$을 선택합니다.`,
+                math: raw`f(x) = \ln x \implies f'(x) = \frac{1}{x}, g'(x) = 1 \implies g(x) = x, \int 1 \cdot \ln x\,dx = x\ln x - \int \left(\frac{1}{x} \cdot x\right)\,dx = x\ln x - \int 1\,dx = x\ln x - x + C`
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 7,
+        shortTitle: '제7장. 공식 총정리표 & 빈칸 퀴즈',
+        subTopics: [
+          '공식 총정리 비교표',
+          '유도 빈칸 채우기 퀴즈 (12문항)'
+        ],
+        title: '제7장: 공식 총정리 비교표 & 유도 빈칸 퀴즈',
+        subtitle: '영역별 필터와 검색이 가능한 공식 총정리표 및 12문항 유도과정 빈칸 챌린지',
+        intro: raw`지금까지 유도한 모든 공식을 영역별 필터와 검색창으로 한눈에 비교하고<br>유도 과정의 결정적인 한 줄을 맞히는 <strong>12문항 객관식 퀴즈</strong>로 학습을 마무리하세요.`,
+        isSummaryChapter: true,
+        formulas: []
+      }
+    ];
+
+    // Summary Table Master Data for Chapter 7 (Zero commas, KaTeX-rendered formulas & conditions)
+    const SUMMARY_TABLE_DATA = [
+      { type: '지수·로그', name: '자연상수 e 정의', latex: raw`\lim_{x \to 0}(1+x)^{\frac{1}{x}} = e, \lim_{x \to \infty}\left(1+\frac{1}{x}\right)^x = e`, condition: raw`$\text{밑} \to 1 \quad \text{지수} \to \pm\infty$`, keyIdea: '이항정리 단조증가·유계 및 치환' },
+      { type: '지수·로그', name: '로그함수 극한', latex: raw`\lim_{x \to 0} \frac{\ln(1+x)}{x} = 1, \lim_{x \to 0} \frac{\log_a(1+x)}{x} = \frac{1}{\ln a}`, condition: raw`$a > 0 \quad (a \neq 1)$`, keyIdea: '로그 지수 성질 및 밑변환 공식' },
+      { type: '지수·로그', name: '지수함수 극한', latex: raw`\lim_{x \to 0} \frac{e^x - 1}{x} = 1, \lim_{x \to 0} \frac{a^x - 1}{x} = \ln a`, condition: raw`$a > 0 \quad (a \neq 1)$`, keyIdea: 'e^x - 1 = t 변수 치환' },
+      { type: '지수·로그', name: '지수함수 도함수', latex: raw`(e^x)' = e^x, (a^x)' = a^x \ln a`, condition: raw`$a > 0 \quad (a \neq 1)$`, keyIdea: '도함수 정의 및 지수 극한' },
+      { type: '지수·로그', name: '로그함수 도함수', latex: raw`(\ln |x|)' = \frac{1}{x}, (\log_a |x|)' = \frac{1}{x \ln a}`, condition: raw`$x \neq 0 \quad (a > 0 \text{ 단 } a \neq 1)$`, keyIdea: 'h/x 치환 및 음수 구간 연쇄미분' },
+      { type: '삼각 극한·미분', name: '사인·탄젠트 극한', latex: raw`\lim_{x \to 0} \frac{\sin x}{x} = 1, \lim_{x \to 0} \frac{\tan x}{x} = 1`, condition: raw`$x\text{는 라디안}(\text{rad})$`, keyIdea: '단위원 넓이 비교 및 조임정리' },
+      { type: '삼각 극한·미분', name: '코사인 파생 극한', latex: raw`\lim_{x \to 0} \frac{1 - \cos x}{x^2} = \frac{1}{2}`, condition: raw`$\text{분모 } x^2 \text{ 차수 주의}$`, keyIdea: '분모·분자에 (1 + cos x) 곱' },
+      { type: '삼각 극한·미분', name: '사인·코사인 도함수', latex: raw`(\sin x)' = \cos x, (\cos x)' = -\sin x`, condition: raw`$x\text{는 라디안}(\text{rad})$`, keyIdea: '도함수 정의 및 덧셈정리 전개' },
+      { type: '삼각 극한·미분', name: '탄젠트·코탄젠트 도함수', latex: raw`(\tan x)' = \sec^2 x, (\cot x)' = -\csc^2 x`, condition: raw`$\cos x \neq 0 \quad \sin x \neq 0$`, keyIdea: '몫의 미분법' },
+      { type: '삼각 극한·미분', name: '시컨트·코시컨트 도함수', latex: raw`(\sec x)' = \sec x\tan x, (\csc x)' = -\csc x\cot x`, condition: raw`$\cos x \neq 0 \quad \sin x \neq 0$`, keyIdea: '역수 함수 몫의 미분법' },
+      { type: '여러 가지 미분법', name: '함수의 몫의 미분법', latex: raw`\left\{\frac{1}{g(x)}\right\}' = -\frac{g'(x)}{\{g(x)\}^2}, \left\{\frac{f(x)}{g(x)}\right\}' = \frac{f'(x)g(x) - f(x)g'(x)}{\{g(x)\}^2}`, condition: raw`$g(x) \neq 0$`, keyIdea: '곱의 미분 및 역수 미분' },
+      { type: '여러 가지 미분법', name: '합성함수 연쇄법칙', latex: raw`\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}, \{f(g(x))\}' = f'(g(x))g'(x)`, condition: raw`$\Delta u = 0 \text{ 구간 포함 성립}$`, keyIdea: '증분 비율 Δy/Δu · Δu/Δx' },
+      { type: '여러 가지 미분법', name: '로그미분법 & 실수 지수', latex: raw`\{\ln|f(x)|\}' = \frac{f'(x)}{f(x)}, (x^\alpha)' = \alpha x^{\alpha-1}`, condition: raw`$f(x) \neq 0 \quad \alpha \in \mathbb{R}$`, keyIdea: '양변 자연로그 취해 미분' },
+      { type: '여러 가지 미분법', name: '매개변수 함수 미분법', latex: raw`\frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{g'(t)}{f'(t)}`, condition: raw`$f'(t) \neq 0$`, keyIdea: '증분 비율 (Δy/Δt)/(Δx/Δt)' },
+      { type: '여러 가지 미분법', name: '음함수의 미분법', latex: raw`\frac{d}{dx}(y^n) = ny^{n-1}\frac{dy}{dx}, x^2 + y^2 = r^2 \implies \frac{dy}{dx} = -\frac{x}{y}`, condition: raw`$y \neq 0$`, keyIdea: 'y를 x의 함수로 보고 연쇄법칙' },
+      { type: '여러 가지 미분법', name: '역함수의 미분법', latex: raw`(f^{-1})'(x) = \frac{1}{f'(f^{-1}(x))}, g'(b) = \frac{1}{f'(a)}`, condition: raw`$f(a) = b \quad f'(a) \neq 0$`, keyIdea: '항등식 f(g(x)) = x 양변 미분' },
+      { type: '여러 가지 미분법', name: '이계도함수', latex: raw`f''(x) = \frac{d^2y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right), (\sin kx)'' = -k^2\sin kx`, condition: raw`$f''(x) > 0 \text{ 아래로 볼록}$`, keyIdea: '도함수를 한 번 더 미분' },
+      { type: '부정적분', name: '거듭제곱 & 1/x 적분', latex: raw`\int x^n\,dx = \frac{1}{n+1}x^{n+1}+C \quad (n \neq -1), \int \frac{1}{x}\,dx = \ln|x|+C`, condition: raw`$n \neq -1 \quad x \neq 0$`, keyIdea: '미분의 역연산 및 절댓값 통합' },
+      { type: '부정적분', name: '지수함수 부정적분', latex: raw`\int e^{ax+b}\,dx = \frac{1}{a}e^{ax+b}+C, \int a^x\,dx = \frac{a^x}{\ln a}+C`, condition: raw`$a \neq 0 \quad (a > 0 \text{ 단 } a \neq 1)$`, keyIdea: '미분의 역연산' },
+      { type: '부정적분', name: '삼각함수 부정적분', latex: raw`\int \sin x\,dx = -\cos x+C, \int \tan x\,dx = -\ln|\cos x|+C`, condition: raw`$\cos x \neq 0$`, keyIdea: '미분의 역연산 및 치환적분' },
+      { type: '부정적분', name: '치환 & 부분적분 공식', latex: raw`\int \frac{f'(x)}{f(x)}\,dx = \ln|f(x)|+C, \int \ln x\,dx = x\ln x - x + C`, condition: raw`$f(x) \neq 0 \quad x > 0$`, keyIdea: '연쇄법칙 및 곱의 미분 역연산' }
+    ];
+
+    // Summary Table Master Data for Chapter 7 (Zero commas in formulas & notes)
+    const SUMMARY_TABLE_DATA = [
+      { type: '지수·로그', name: '자연상수 e 정의', latex: raw`\lim_{x \to 0}(1+x)^{\frac{1}{x}} = e, \lim_{x \to \infty}\left(1+\frac{1}{x}\right)^x = e`, condition: '밑 → 1 및 지수 → ±∞', keyIdea: '이항정리 단조증가·유계 및 치환' },
+      { type: '지수·로그', name: '로그함수 극한', latex: raw`\lim_{x \to 0} \frac{\ln(1+x)}{x} = 1, \lim_{x \to 0} \frac{\log_a(1+x)}{x} = \frac{1}{\ln a}`, condition: 'a > 0 (단 a ≠ 1)', keyIdea: '로그 지수 성질 및 밑변환 공식' },
+      { type: '지수·로그', name: '지수함수 극한', latex: raw`\lim_{x \to 0} \frac{e^x - 1}{x} = 1, \lim_{x \to 0} \frac{a^x - 1}{x} = \ln a`, condition: 'a > 0 (단 a ≠ 1)', keyIdea: 'e^x - 1 = t 변수 치환' },
+      { type: '지수·로그', name: '지수함수 도함수', latex: raw`(e^x)' = e^x, (a^x)' = a^x \ln a`, condition: 'a > 0 (단 a ≠ 1)', keyIdea: '도함수 정의 및 지수 극한' },
+      { type: '지수·로그', name: '로그함수 도함수', latex: raw`(\ln |x|)' = \frac{1}{x}, (\log_a |x|)' = \frac{1}{x \ln a}`, condition: 'x ≠ 0 (진수조건)', keyIdea: 'h/x 치환 및 음수 구간 연쇄미분' },
+      { type: '삼각 극한/미분', name: '사인·탄젠트 극한', latex: raw`\lim_{x \to 0} \frac{\sin x}{x} = 1, \lim_{x \to 0} \frac{\tan x}{x} = 1`, condition: 'x는 라디안(rad)', keyIdea: '단위원 넓이 비교 및 조임정리' },
+      { type: '삼각 극한/미분', name: '코사인 파생 극한', latex: raw`\lim_{x \to 0} \frac{1 - \cos x}{x^2} = \frac{1}{2}`, condition: '분모 x² 차수 주의', keyIdea: '분모·분자에 (1 + cos x) 곱' },
+      { type: '삼각 극한/미분', name: '사인·코사인 도함수', latex: raw`(\sin x)' = \cos x, (\cos x)' = -\sin x`, condition: 'x는 라디안', keyIdea: '도함수 정의 및 덧셈정리 전개' },
+      { type: '삼각 극한/미분', name: '탄젠트·코탄젠트 도함수', latex: raw`(\tan x)' = \sec^2 x, (\cot x)' = -\csc^2 x`, condition: '분모 ≠ 0', keyIdea: '몫의 미분법' },
+      { type: '삼각 극한/미분', name: '시컨트·코시컨트 도함수', latex: raw`(\sec x)' = \sec x\tan x, (\csc x)' = -\csc x\cot x`, condition: '분모 ≠ 0', keyIdea: '역수 함수 몫의 미분법' },
+      { type: '여러 가지 미분법', name: '함수의 몫의 미분법', latex: raw`\left\{\frac{1}{g(x)}\right\}' = -\frac{g'(x)}{\{g(x)\}^2}, \left\{\frac{f(x)}{g(x)}\right\}' = \frac{f'(x)g(x) - f(x)g'(x)}{\{g(x)\}^2}`, condition: 'g(x) ≠ 0', keyIdea: '곱의 미분 및 역수 미분' },
+      { type: '여러 가지 미분법', name: '합성함수 연쇄법칙', latex: raw`\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}, \{f(g(x))\}' = f'(g(x))g'(x)`, condition: 'Δu = 0 구간 포함 성립', keyIdea: '증분 비율 Δy/Δu · Δu/Δx' },
+      { type: '여러 가지 미분법', name: '로그미분법 & 실수 지수', latex: raw`\{\ln|f(x)|\}' = \frac{f'(x)}{f(x)}, (x^\alpha)' = \alpha x^{\alpha-1}`, condition: 'f(x) ≠ 0 및 α는 실수', keyIdea: '양변 자연로그 취해 미분' },
+      { type: '여러 가지 미분법', name: '매개변수 함수 미분법', latex: raw`\frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{g'(t)}{f'(t)}`, condition: 'f\'(t) ≠ 0', keyIdea: '증분 비율 (Δy/Δt)/(Δx/Δt)' },
+      { type: '여러 가지 미분법', name: '음함수의 미분법', latex: raw`\frac{d}{dx}(y^n) = ny^{n-1}\frac{dy}{dx}, x^2 + y^2 = r^2 \implies \frac{dy}{dx} = -\frac{x}{y}`, condition: 'dy/dx 존재 구간', keyIdea: 'y를 x의 함수로 보고 연쇄법칙' },
+      { type: '여러 가지 미분법', name: '역함수의 미분법', latex: raw`(f^{-1})'(x) = \frac{1}{f'(f^{-1}(x))}, g'(b) = \frac{1}{f'(a)}`, condition: 'f(a) = b 및 f\'(a) ≠ 0', keyIdea: '항등식 f(g(x)) = x 양변 미분' },
+      { type: '여러 가지 미분법', name: '이계도함수', latex: raw`f''(x) = \frac{d^2y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right), (\sin kx)'' = -k^2\sin kx`, condition: 'f\'\'(x) > 0 아래로 볼록', keyIdea: '도함수를 한 번 더 미분' },
+      { type: '부정적분', name: '거듭제곱 & 1/x 적분', latex: raw`\int x^n\,dx = \frac{x^{n+1}}{n+1}+C \quad (n \neq -1), \int \frac{1}{x}\,dx = \ln|x|+C`, condition: '진수 절댓값 |x| 필수', keyIdea: '미분의 역연산' },
+      { type: '부정적분', name: '지수함수 부정적분', latex: raw`\int e^{ax+b}\,dx = \frac{1}{a}e^{ax+b}+C, \int a^x\,dx = \frac{a^x}{\ln a}+C`, condition: 'a ≠ 0 (단 a > 0 및 a ≠ 1)', keyIdea: '미분의 역연산' },
+      { type: '부정적분', name: '삼각함수 부정적분', latex: raw`\int \sin x\,dx = -\cos x+C, \int \tan x\,dx = -\ln|\cos x|+C`, condition: 'co- 결과는 음수 부호', keyIdea: '미분의 역연산 및 치환적분' },
+      { type: '부정적분', name: '치환 & 부분적분 공식', latex: raw`\int \frac{f'(x)}{f(x)}\,dx = \ln|f(x)|+C, \int \ln x\,dx = x\ln x - x + C`, condition: 'x > 0 (ln x)', keyIdea: '연쇄법칙 및 곱의 미분 역연산' }
+    ];
+
+    // 12-Question Derivation Quiz Bank
+    const QUIZ_QUESTIONS = [
+      {
+        id: 'q1',
+        tag: '제1장 · 지수함수 극한',
+        question: raw`$\lim_{x \to 0} \frac{a^x - 1}{x} = \ln a$를 유도하기 위해 $a^x - 1 = t$로 치환하면 $x$는 $t$에 관한 어떤 식으로 표현될까요?`,
+        contextMath: raw`\lim_{x \to 0} \frac{a^x - 1}{x} = \lim_{t \to 0} \frac{t}{[ \quad \text{빈칸} \quad ]}`,
+        options: [
+          { label: raw`$\log_a(1+t)$`, correct: true },
+          { label: raw`$a^{1+t}$`, correct: false },
+          { label: raw`$\ln(a+t)$`, correct: false },
+          { label: raw`$\frac{\ln t}{\ln a}$`, correct: false }
+        ],
+        explanation: raw`$a^x - 1 = t \iff a^x = 1+t$이므로<br>로그의 정의에 의해 $x = \log_a(1+t)$가 됩니다.`
+      },
+      {
+        id: 'q2',
+        tag: '제2장 · 로그함수 미분',
+        question: raw`$x < 0$일 때 $(\ln|x|)' = \{\ln(-x)\}'$을 구하면 $\frac{1}{x}$이 되는 이유로 가장 알맞은 것은 무엇일까요?`,
+        contextMath: raw`\{\ln(-x)\}' = \frac{1}{-x} \cdot [ \quad \text{빈칸} \quad ] = \frac{1}{x}`,
+        options: [
+          { label: raw`$(-x)' = -1$`, correct: true },
+          { label: raw`$(-x)' = 1$`, correct: false },
+          { label: raw`$\ln(-1) = -1$`, correct: false },
+          { label: raw`$|x| = x$`, correct: false }
+        ],
+        explanation: raw`연쇄법칙에 의해 $\{\ln(-x)\}' = \frac{1}{-x} \cdot (-x)' = \frac{1}{-x} \cdot (-1) = \frac{1}{x}$이 성립합니다.`
+      },
+      {
+        id: 'q3',
+        tag: '제3장 · 코사인 파생 극한',
+        question: raw`$\lim_{x \to 0} \frac{1 - \cos x}{x^2} = \frac{1}{2}$를 유도할 때 분모와 분자에 공통으로 곱해야 하는 식은 무엇일까요?`,
+        contextMath: raw`\lim_{x \to 0} \frac{1 - \cos x}{x^2} = \lim_{x \to 0} \frac{(1 - \cos x)\cdot [ \quad \text{빈칸} \quad ]}{x^2 \cdot [ \quad \text{빈칸} \quad ]}`,
+        options: [
+          { label: raw`$1 + \cos x$`, correct: true },
+          { label: raw`$1 - \sin x$`, correct: false },
+          { label: raw`$\sin x$`, correct: false },
+          { label: raw`$1 + \tan x$`, correct: false }
+        ],
+        explanation: raw`분모와 분자에 $1+\cos x$를 곱하면 분자가 $1 - \cos^2 x = \sin^2 x$로 변형되어 $\left(\frac{\sin x}{x}\right)^2$을 만들 수 있습니다.`
+      },
+      {
+        id: 'q4',
+        tag: '제4장 · 삼각함수 미분',
+        question: raw`$(\sec x)' = \left(\frac{1}{\cos x}\right)'$을 몫의 미분법으로 정리할 때 올바른 유도 결과는 무엇일까요?`,
+        contextMath: raw`(\sec x)' = -\frac{(\cos x)'}{\cos^2 x} = \frac{\sin x}{\cos^2 x} = [ \quad \text{빈칸} \quad ]`,
+        options: [
+          { label: raw`$\sec x \tan x$`, correct: true },
+          { label: raw`$-\sec x \tan x$`, correct: false },
+          { label: raw`$\csc x \cot x$`, correct: false },
+          { label: raw`$\sec^2 x$`, correct: false }
+        ],
+        explanation: raw`$\frac{\sin x}{\cos^2 x} = \frac{1}{\cos x} \cdot \frac{\sin x}{\cos x} = \sec x \tan x$가 됩니다.`
+      },
+      {
+        id: 'q5',
+        tag: '제5장 · 몫의 미분법',
+        question: raw`분수 함수 $\frac{f(x)}{g(x)} = f(x) \cdot \frac{1}{g(x)}$에 곱의 미분법을 적용하여 몫의 미분법을 유도할 때 빈칸에 들어갈 식은 무엇일까요?`,
+        contextMath: raw`\left\{\frac{f(x)}{g(x)}\right\}' = f'(x)\cdot\frac{1}{g(x)} + f(x)\cdot [ \quad \text{빈칸} \quad ] = \frac{f'(x)g(x) - f(x)g'(x)}{\{g(x)\}^2}`,
+        options: [
+          { label: raw`$-\frac{g'(x)}{\{g(x)\}^2}$`, correct: true },
+          { label: raw`$\frac{g'(x)}{\{g(x)\}^2}$`, correct: false },
+          { label: raw`$-\frac{1}{g'(x)}$`, correct: false },
+          { label: raw`$\frac{1}{\{g(x)\}^2}$`, correct: false }
+        ],
+        explanation: raw`역수 함수 미분 공식 $\left\{\frac{1}{g(x)}\right\}' = -\frac{g'(x)}{\{g(x)\}^2}$을 대입한 뒤 통분하면 몫의 미분법이 유도됩니다.`
+      },
+      {
+        id: 'q6',
+        tag: '제5장 · 로그미분법',
+        question: raw`$y = x^x$ ($x>0$)의 양변에 자연로그를 취해 $\ln y = x \ln x$를 얻은 후 양변을 $x$에 대하여 미분할 때 좌변의 결과는 무엇일까요?`,
+        contextMath: raw`\frac{d}{dx}(\ln y) = \ln x + 1 \implies [ \quad \text{빈칸} \quad ] = \ln x + 1`,
+        options: [
+          { label: raw`$\frac{y'}{y}$`, correct: true },
+          { label: raw`$\frac{1}{y}$`, correct: false },
+          { label: raw`$y \cdot y'$`, correct: false },
+          { label: raw`$\ln y'$`, correct: false }
+        ],
+        explanation: raw`$y$는 $x$의 함수이므로<br>연쇄법칙에 의해 $\frac{d}{dx}(\ln y) = \frac{1}{y} \cdot \frac{dy}{dx} = \frac{y'}{y}$입니다.`
+      },
+      {
+        id: 'q7',
+        tag: '제5장 · 매개변수 미분',
+        question: raw`사이클로이드 $x = r(t - \sin t)$ 및 $y = r(1 - \cos t)$에서 매개변수 $t$에 대한 접선의 기울기 $\frac{dy}{dx}$를 유도하면 무엇일까요?`,
+        contextMath: raw`\frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{r\sin t}{[ \quad \text{빈칸} \quad ]} \quad (t \neq 2n\pi)`,
+        options: [
+          { label: raw`$r(1 - \cos t)$`, correct: true },
+          { label: raw`$r(1 + \cos t)$`, correct: false },
+          { label: raw`$r(\cos t - 1)$`, correct: false },
+          { label: raw`$r\sin t$`, correct: false }
+        ],
+        explanation: raw`$x = r(t - \sin t)$를 $t$에 대하여 미분하면 $\frac{dx}{dt} = r(1 - \cos t)$입니다.`
+      },
+      {
+        id: 'q8',
+        tag: '제5장 · 음함수 미분',
+        question: raw`타원 $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$의 양변을 $x$에 대하여 음함수 미분하여 정리한 접선의 기울기 $\frac{dy}{dx}$는 무엇일까요?`,
+        contextMath: raw`\frac{2x}{a^2} + \frac{2y}{b^2}\frac{dy}{dx} = 0 \implies \frac{dy}{dx} = [ \quad \text{빈칸} \quad ] \quad (y \neq 0)`,
+        options: [
+          { label: raw`$-\frac{b^2 x}{a^2 y}$`, correct: true },
+          { label: raw`$-\frac{a^2 x}{b^2 y}$`, correct: false },
+          { label: raw`$\frac{b^2 x}{a^2 y}$`, correct: false },
+          { label: raw`$-\frac{x}{y}$`, correct: false }
+        ],
+        explanation: raw`$\frac{2y}{b^2}\frac{dy}{dx} = -\frac{2x}{a^2}$이므로 양변에 $\frac{b^2}{2y}$를 곱하면 $\frac{dy}{dx} = -\frac{b^2 x}{a^2 y}$가 됩니다.`
+      },
+      {
+        id: 'q9',
+        tag: '제5장 · 역함수 미분',
+        question: raw`미분가능한 함수 $f(x)$의 역함수 $g(x) = f^{-1}(x)$에서 $f(2) = 5$이고 $f'(2) = 3$일 때 항등식 $f(g(x)) = x$로부터 유도되는 $g'(5)$의 값은 무엇일까요?`,
+        contextMath: raw`g'(5) = \frac{1}{f'(g(5))} = [ \quad \text{빈칸} \quad ]`,
+        options: [
+          { label: raw`$\frac{1}{3}$`, correct: true },
+          { label: raw`$\frac{1}{5}$`, correct: false },
+          { label: raw`$3$`, correct: false },
+          { label: raw`$-\frac{1}{3}$`, correct: false }
+        ],
+        explanation: raw`$f(2) = 5$이므로 $g(5) = 2$입니다.<br>따라서 $g'(5) = \frac{1}{f'(g(5))} = \frac{1}{f'(2)} = \frac{1}{3}$입니다.`
+      },
+      {
+        id: 'q10',
+        tag: '제5장 · 이계도함수',
+        question: raw`$y = \sin(3x)$의 이계도함수 $y''$을 연쇄법칙을 두 번 적용하여 유도하면 무엇일까요?`,
+        contextMath: raw`y' = 3\cos(3x) \implies y'' = [ \quad \text{빈칸} \quad ]`,
+        options: [
+          { label: raw`$-9\sin(3x)$`, correct: true },
+          { label: raw`$9\sin(3x)$`, correct: false },
+          { label: raw`$-3\sin(3x)$`, correct: false },
+          { label: raw`$9\cos(3x)$`, correct: false }
+        ],
+        explanation: raw`$y' = 3\cos(3x)$를 한 번 더 미분하면 $3 \cdot (-\sin(3x)) \cdot 3 = -9\sin(3x)$가 됩니다.`
+      },
+      {
+        id: 'q11',
+        tag: '제6장 · 치환적분 유도',
+        question: raw`$\int \tan x\,dx = \int \frac{\sin x}{\cos x}\,dx$에서 $\cos x = t$로 치환할 때 $\sin x\,dx$는 무엇으로 바뀌나요?`,
+        contextMath: raw`\cos x = t \implies -\sin x\,dx = dt \implies \int \frac{\sin x}{\cos x}\,dx = \int \frac{[ \quad \text{빈칸} \quad ]}{t}\,dt`,
+        options: [
+          { label: raw`$-1$`, correct: true },
+          { label: raw`$1$`, correct: false },
+          { label: raw`$t$`, correct: false },
+          { label: raw`$-t$`, correct: false }
+        ],
+        explanation: raw`$-\sin x\,dx = dt$이므로 $\sin x\,dx = -dt$가 되어 피적분함수는 $\frac{-1}{t}$이 됩니다.`
+      },
+      {
+        id: 'q12',
+        tag: '제6장 · 부분적분 유도',
+        question: raw`$\int \ln x\,dx$를 부분적분법 $\int f(x)g'(x)\,dx = f(x)g(x) - \int f'(x)g(x)\,dx$로 유도할 때 올바른 식은 무엇일까요?`,
+        contextMath: raw`\int 1 \cdot \ln x\,dx = x\ln x - \int [ \quad \text{빈칸} \quad ]\,dx`,
+        options: [
+          { label: raw`$\frac{1}{x} \cdot x$`, correct: true },
+          { label: raw`$\ln x \cdot x$`, correct: false },
+          { label: raw`$\frac{1}{x^2} \cdot x$`, correct: false },
+          { label: raw`$1 \cdot \ln x$`, correct: false }
+        ],
+        explanation: raw`$f(x) = \ln x \implies f'(x) = \frac{1}{x}$이고 $g'(x) = 1 \implies g(x) = x$이므로<br>$\int f'(x)g(x)\,dx = \int \left(\frac{1}{x}\cdot x\right)\,dx = \int 1\,dx = x$가 됩니다.`
+      }
+    ];
+
+    // =========================================================================
+    // 3. SANDBOX-SAFE LOCALSTORAGE & STATE MANAGEMENT
+    // =========================================================================
+    const STORAGE_KEY = 'kr_calculus_masterbook_v4';
+
+    const SafeStorage = {
+      get(key) {
+        try {
+          return window.localStorage ? window.localStorage.getItem(key) : null;
+        } catch (e) {
+          return null;
+        }
+      },
+      set(key, val) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, val);
+          }
+        } catch (e) {
+          // Ignore sandboxed iframe SecurityError gracefully
+        }
+      }
+    };
+
+    let state = {
+      currentChapter: 1,
+      completedChapters: [],
+      revealedSteps: {}, // { formulaId: countOfRevealedSteps }
+      quizAnswers: {},   // { questionId: selectedOptionIndex }
+      tableFilter: '전체',
+      tableSearch: '',
+      fontScale: 'md'
+    };
+
+    function loadState() {
+      const rawSaved = SafeStorage.get(STORAGE_KEY);
+      if (!rawSaved) return;
+      try {
+        const parsed = JSON.parse(rawSaved);
+        if (Array.isArray(parsed.completedChapters)) {
+          state.completedChapters = parsed.completedChapters.filter(id => Number.isInteger(id) && id >= 1 && id <= CHAPTERS.length);
+        }
+        if (Number.isInteger(parsed.currentChapter) && parsed.currentChapter >= 1 && parsed.currentChapter <= CHAPTERS.length) {
+          state.currentChapter = parsed.currentChapter;
+        }
+        if (['sm', 'md', 'lg'].includes(parsed.fontScale)) {
+          state.fontScale = parsed.fontScale;
+        }
+      } catch (e) {
+        // Ignore corrupted JSON
+      }
+    }
+
+    function saveState() {
+      SafeStorage.set(STORAGE_KEY, JSON.stringify({
+        currentChapter: state.currentChapter,
+        completedChapters: state.completedChapters,
+        fontScale: state.fontScale
+      }));
+    }
+
+    function setFontScale(scale) {
+      state.fontScale = scale;
+      document.body.classList.remove('font-scale-sm', 'font-scale-md', 'font-scale-lg');
+      document.body.classList.add(`font-scale-${scale}`);
+      document.querySelectorAll('.scale-btn').forEach(btn => {
+        if (btn.dataset.scale === scale) {
+          btn.className = 'scale-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-white text-indigo-600 shadow-2xs transition';
+        } else {
+          btn.className = 'scale-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-500 hover:text-slate-900 transition';
+        }
+      });
+      saveState();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isAlert = false) {
+      const box = document.getElementById('toast-box');
+      const badge = document.getElementById('toast-badge');
+      document.getElementById('toast-message').textContent = msg;
+      badge.className = `w-2 h-2 rounded-full shrink-0 ${isAlert ? 'bg-amber-400' : 'bg-emerald-400'}`;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 4. PROGRESS BAR, RIGHT TOC SIDEBAR & CHAPTER COMPLETION
+    // =========================================================================
+    function updateProgressUI() {
+      const done = state.completedChapters.length;
+      const total = CHAPTERS.length;
+      const pct = Math.round((done / total) * 100);
+
+      document.getElementById('progress-count').textContent = `${done} / ${total}장`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      const mobLabel = document.getElementById('mobile-progress-label');
+      const mobFill = document.getElementById('mobile-progress-fill');
+      if (mobLabel) mobLabel.textContent = `${done} / ${total}장 (${pct}%)`;
+      if (mobFill) mobFill.style.width = `${pct}%`;
+
+      updateChapterCompleteBtn();
+    }
+
+    function updateChapterCompleteBtn() {
+      const btn = document.getElementById('chapter-complete-btn');
+      if (!btn) return;
+      const isDone = state.completedChapters.includes(state.currentChapter);
+      if (isDone) {
+        btn.className = 'px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-2xs hover:bg-emerald-700 transition active:scale-95 flex items-center gap-1.5';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span>이 장 학습 완료됨 (해제하려면 클릭)</span>
+        `;
+      } else {
+        btn.className = 'px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition active:scale-95 flex items-center gap-1.5';
+        btn.innerHTML = `
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>
+          <span>이 장 전체 학습 완료 체크</span>
+        `;
+      }
+    }
+
+    function toggleCurrentChapterComplete() {
+      const chId = state.currentChapter;
+      const chapter = CHAPTERS.find(c => c.id === chId);
+      const idx = state.completedChapters.indexOf(chId);
+      if (idx >= 0) {
+        state.completedChapters.splice(idx, 1);
+        showToast(`${chapter.shortTitle} 완료 표시가 해제되었습니다.`, true);
+      } else {
+        state.completedChapters.push(chId);
+        showToast(`${chapter.shortTitle} 학습을 완료했습니다!`);
+      }
+      saveState();
+      updateProgressUI();
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('chapter-nav');
+      if (!nav) return;
+      nav.innerHTML = CHAPTERS.map(ch => {
+        const isActive = ch.id === state.currentChapter;
+        const isDone = state.completedChapters.includes(ch.id);
+
+        return `
+          <div class="rounded-xl transition ${isActive ? 'bg-indigo-50/90 border border-indigo-200' : 'hover:bg-slate-50 border border-transparent'}">
+            <button type="button" onclick="goToChapter(${ch.id})" class="w-full text-left px-3 py-2.5 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs sm:text-[13px] font-bold leading-snug ${isActive ? 'text-indigo-900' : 'text-slate-700'}">
+                  ${ch.shortTitle}
+                </div>
+              </div>
+              <span class="shrink-0 mt-0.5">
+                ${isDone
+                  ? `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500 text-white" title="학습 완료">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                     </span>`
+                  : `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-mono font-bold ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-200/80 text-slate-500'}">${ch.id}</span>`
+                }
+              </span>
+            </button>
+            ${isActive && ch.subTopics && ch.subTopics.length > 0 ? `
+              <ul class="px-3 pb-2.5 pt-0.5 space-y-1 border-t border-indigo-100/80">
+                ${ch.subTopics.map(sub => `
+                  <li class="text-[11px] text-indigo-700/90 font-medium pl-2 border-l-2 border-indigo-300 truncate">${sub}</li>
+                `).join('')}
+              </ul>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function goToChapter(chapterId) {
+      state.currentChapter = chapterId;
+      saveState();
+      closeMobileSidebar();
+      renderChapter();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. FORMULA CARD & STEP-BY-STEP DERIVATION INTERACTIONS
+    // =========================================================================
+    function revealNextStep(formulaId, totalSteps) {
+      const curr = state.revealedSteps[formulaId] || 0;
+      if (curr < totalSteps) {
+        state.revealedSteps[formulaId] = curr + 1;
+        renderChapter();
+      }
+    }
+
+    function toggleAllStepsForFormula(formulaId, totalSteps) {
+      const curr = state.revealedSteps[formulaId] || 0;
+      if (curr >= totalSteps) {
+        state.revealedSteps[formulaId] = 0;
+      } else {
+        state.revealedSteps[formulaId] = totalSteps;
+      }
+      renderChapter();
+    }
+
+    function expandAllCurrentChapter(expand) {
+      const chapter = CHAPTERS.find(c => c.id === state.currentChapter);
+      if (!chapter || !chapter.formulas) return;
+      chapter.formulas.forEach(f => {
+        state.revealedSteps[f.id] = expand ? f.steps.length : 0;
+      });
+      renderChapter();
+    }
+
+    function renderFormulaCard(formula) {
+      const revealedCount = state.revealedSteps[formula.id] || 0;
+      const totalSteps = formula.steps.length;
+      const isAllRevealed = revealedCount >= totalSteps;
+
+      const stepsHtml = formula.steps.slice(0, revealedCount).map((step, sIdx) => `
+        <div class="step-reveal relative pl-4 sm:pl-5 py-3 pr-3.5 rounded-xl bg-slate-50/90 border border-slate-200/80">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-indigo-600 text-white">
+              Step ${sIdx + 1}
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+              ${step.badge}
+            </span>
+          </div>
+          <p class="card-prose text-slate-700 mb-2">${formatRichText(step.note)}</p>
+          <div class="step-math bg-white rounded-lg px-3.5 py-2.5 border border-slate-200/70 text-slate-900 max-w-full">
+            ${mathBlock(step.math)}
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition hover:border-indigo-200">
+          <!-- Card Top Header -->
+          <div class="px-5 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/70">
+                ${formula.category}
+              </span>
+              <span class="text-xs text-slate-400 font-medium">${formula.section}</span>
+            </div>
+            <span class="text-xs font-mono text-slate-400">유도 ${revealedCount} / ${totalSteps} 단계</span>
+          </div>
+
+          <!-- Main Formula Display -->
+          <div class="p-5 sm:p-6">
+            <h3 class="font-bold text-base sm:text-lg text-slate-900 mb-3">
+              ${formatRichText(formula.title)}
+            </h3>
+
+            <div class="formula-math rounded-2xl bg-indigo-50/60 border border-indigo-200/80 px-3.5 sm:px-4 py-3.5 mb-3 text-slate-900 max-w-full">
+              ${mathBlock(formula.formulaLatex)}
+            </div>
+
+            <p class="card-prose text-slate-600 mb-4">
+              ${formatRichText(formula.summary)}
+            </p>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button"
+                onclick="revealNextStep('${formula.id}', ${totalSteps})"
+                ${isAllRevealed ? 'disabled' : ''}
+                class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs transition active:scale-95 disabled:opacity-45 disabled:pointer-events-none">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                <span>${isAllRevealed ? '모든 유도 단계 완료' : `한 단계씩 유도 보기 (${revealedCount + 1}/${totalSteps})`}</span>
+              </button>
+
+              <button type="button"
+                onclick="toggleAllStepsForFormula('${formula.id}', ${totalSteps})"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200/80 text-slate-700 transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  ${isAllRevealed
+                    ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>'
+                    : '<path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>'}
+                </svg>
+                <span>${isAllRevealed ? '접기' : '전체 유도 펼치기'}</span>
+              </button>
+            </div>
+
+            <!-- Revealed Derivation Steps -->
+            ${revealedCount > 0 ? `
+              <div class="mt-4 pt-4 border-t border-slate-100 space-y-2.5">
+                ${stepsHtml}
+              </div>
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 6. 5 INTERACTIVE CANVAS SIMULATIONS
+    // =========================================================================
+    function renderSimulationBlock(simId) {
+      if (simId === 'sim-e') {
+        return `
+          <section class="bg-white rounded-2xl border border-indigo-200/90 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white">인터랙티브 시뮬레이션 1</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mt-1">자연상수 $e$ 수렴 시뮬레이터</h3>
+              </div>
+              <div class="text-xs font-mono bg-slate-100 px-3 py-1.5 rounded-xl text-slate-700">
+                $e = 2.718281828\cdots$
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+              슬라이더로 $x$ 값을 $0$에 가깝게 조절하며 $f(x) = (1+x)^{1/x}$ 그래프와 수렴값 및 오차 $|f(x) - e|$를 실시간으로 확인해 보세요.
+            </p>
+            <div class="w-full h-56 sm:h-64 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden mb-4">
+              <canvas id="canvas-sim-e" class="w-full h-full block"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+              <div class="sm:col-span-2">
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span>변수 $x$ 조절 ($x \to 0$)</span>
+                  <span id="sim-e-x-val" class="font-mono text-indigo-600">x = 0.200</span>
+                </div>
+                <input id="sim-e-slider" type="range" min="-0.85" max="1.5" step="0.01" value="0.20" oninput="drawSimE()" class="w-full cursor-pointer" />
+                <div class="flex justify-between text-[11px] text-slate-400 font-mono mt-0.5">
+                  <span>-0.85</span>
+                  <span>0 (극한점)</span>
+                  <span>+1.50</span>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-xs space-y-1 font-mono">
+                <div class="flex justify-between"><span class="text-slate-500">(1+x)^(1/x):</span><span id="sim-e-fx-val" class="font-bold text-indigo-700">2.48832</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">오차 |f(x)-e|:</span><span id="sim-e-err-val" class="font-bold text-rose-600">0.22996</span></div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (simId === 'sim-squeeze') {
+        return `
+          <section class="bg-white rounded-2xl border border-indigo-200/90 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white">인터랙티브 시뮬레이션 2</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mt-1">단위원 넓이 비교 및 조임정리 시뮬레이터 ($\frac{\sin\theta}{\theta} \to 1$)</h3>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mb-4">
+              중심각 $\theta$를 $0$으로 줄여 보면서 <strong>내접 삼각형 $\triangle OAP$ &lt; 부채꼴 $OAP$ &lt; 외접 직각삼각형 $\triangle OAT$</strong>의 넓이 부등식과 $\frac{\sin\theta}{\theta}$의 수렴을 시각화합니다.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div class="w-full h-60 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden">
+                <canvas id="canvas-sim-squeeze" class="w-full h-full block"></canvas>
+              </div>
+              <div class="space-y-3">
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                  <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                    <span>중심각 $\theta$ (라디안)</span>
+                    <span id="sim-sq-theta-val" class="font-mono text-indigo-600">0.70 rad (40.1°)</span>
+                  </div>
+                  <input id="sim-sq-slider" type="range" min="0.05" max="1.25" step="0.01" value="0.70" oninput="drawSimSqueeze()" class="w-full cursor-pointer" />
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs font-mono space-y-1.5">
+                  <div class="flex justify-between text-emerald-700"><span>① 내접 △OAP (½sinθ):</span><span id="sim-sq-tri1" class="font-bold">0.3221</span></div>
+                  <div class="flex justify-between text-indigo-700"><span>② 부채꼴 OAP (½θ):</span><span id="sim-sq-sec" class="font-bold">0.3500</span></div>
+                  <div class="flex justify-between text-amber-700"><span>③ 외접 △OAT (½tanθ):</span><span id="sim-sq-tri2" class="font-bold">0.4211</span></div>
+                  <div class="pt-2 border-t border-slate-200 flex justify-between text-slate-900 text-sm">
+                    <span class="font-sans font-bold">조임 비율 sinθ / θ :</span>
+                    <span id="sim-sq-ratio" class="font-bold text-indigo-600">0.92031</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (simId === 'sim-tangent') {
+        return `
+          <section class="bg-white rounded-2xl border border-indigo-200/90 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white">인터랙티브 시뮬레이션 3</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mt-1">초월함수 접선 기울기 &amp; 도함수 추적기</h3>
+              </div>
+              <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+                <button type="button" onclick="setTangentFunc('sin')" data-tfunc="sin" class="tfunc-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-2xs">sin x</button>
+                <button type="button" onclick="setTangentFunc('cos')" data-tfunc="cos" class="tfunc-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">cos x</button>
+                <button type="button" onclick="setTangentFunc('exp')" data-tfunc="exp" class="tfunc-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">e^x</button>
+                <button type="button" onclick="setTangentFunc('ln')" data-tfunc="ln" class="tfunc-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">ln x</button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+              실선 원함수 $y=f(x)$ 위의 점 $x=a$에서의 <strong>접선 기울기</strong>가 점선 도함수 그래프 $y=f'(x)$의 함숫값과 일치함을 동시에 확인하세요.
+            </p>
+            <div class="w-full h-60 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden mb-3">
+              <canvas id="canvas-sim-tangent" class="w-full h-full block"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="sm:col-span-2">
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span>접점 $x = a$ 이동</span>
+                  <span id="sim-tan-x-val" class="font-mono text-indigo-600">a = 0.80</span>
+                </div>
+                <input id="sim-tan-slider" type="range" min="-2.5" max="2.5" step="0.05" value="0.80" oninput="drawSimTangent()" class="w-full cursor-pointer" />
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-xs font-mono space-y-1">
+                <div class="flex justify-between"><span class="text-slate-500">f(a):</span><span id="sim-tan-fy" class="font-bold text-slate-800">0.717</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">접선기울기 f'(a):</span><span id="sim-tan-dy" class="font-bold text-rose-600">0.697</span></div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (simId === 'sim-param') {
+        return `
+          <section class="bg-white rounded-2xl border border-indigo-200/90 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white">인터랙티브 시뮬레이션 4</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mt-1">매개변수 곡선(사이클로이드 &amp; 타원) 접선 시뮬레이터</h3>
+              </div>
+              <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+                <button type="button" onclick="setParamCurve('cycloid')" data-pcurve="cycloid" class="pcurve-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-2xs">사이클로이드</button>
+                <button type="button" onclick="setParamCurve('ellipse')" data-pcurve="ellipse" class="pcurve-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600">타원 (3cos t &amp; 2sin t)</button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+              매개변수 $t$ 슬라이더를 움직이면서 곡선 위의 점과 접선 벡터 $(\frac{dx}{dt}, \frac{dy}{dt})$ 및 기울기 $\frac{dy}{dx}$를 실시간으로 확인해 보세요.
+            </p>
+            <div class="w-full h-60 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden mb-3">
+              <canvas id="canvas-sim-param" class="w-full h-full block"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="sm:col-span-2">
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span>매개변수 $t$ 조절</span>
+                  <span id="sim-param-t-val" class="font-mono text-indigo-600">t = 1.40 rad</span>
+                </div>
+                <input id="sim-param-slider" type="range" min="0.2" max="6.08" step="0.04" value="1.40" oninput="drawSimParam()" class="w-full cursor-pointer" />
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-xs font-mono space-y-1">
+                <div class="flex justify-between"><span class="text-slate-500">접선 벡터:</span><span id="sim-param-vec" class="font-bold text-emerald-700">(0.83 / 0.99)</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">기울기 dy/dx:</span><span id="sim-param-slope" class="font-bold text-rose-600">1.187</span></div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      if (simId === 'sim-inverse') {
+        return `
+          <section class="bg-white rounded-2xl border border-indigo-200/90 shadow-xs p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-600 text-white">인터랙티브 시뮬레이션 5</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 mt-1">$y=x$ 대칭점에서의 접선 기울기 역수 관계 시뮬레이터</h3>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+              $f(x) = e^{0.6x}$ 위의 점 $P(a, b)$와 직선 $y=x$ 대칭인 역함수 $g(x) = f^{-1}(x)$ 위의 점 $Q(b, a)$에서의 접선 기울기 곱 $f'(a)\cdot g'(b) = 1$을 실시간으로 비교하세요.
+            </p>
+            <div class="w-full h-64 rounded-xl bg-slate-50 border border-slate-200 overflow-hidden mb-3">
+              <canvas id="canvas-sim-inverse" class="w-full h-full block"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+              <div class="sm:col-span-2">
+                <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                  <span>점 $P(a, b)$ 의 $x$좌표 $a$ 조절</span>
+                  <span id="sim-inv-a-val" class="font-mono text-indigo-600">a = 1.00</span>
+                </div>
+                <input id="sim-inv-slider" type="range" min="-0.8" max="2.2" step="0.05" value="1.00" oninput="drawSimInverse()" class="w-full cursor-pointer" />
+              </div>
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 text-xs font-mono space-y-1">
+                <div class="flex justify-between"><span class="text-indigo-700">f'(a) [P 기울기]:</span><span id="sim-inv-fa" class="font-bold">1.093</span></div>
+                <div class="flex justify-between"><span class="text-emerald-700">g'(b) [Q 기울기]:</span><span id="sim-inv-gb" class="font-bold">0.915</span></div>
+                <div class="flex justify-between border-t border-slate-100 pt-1"><span class="text-slate-600">f'(a) × g'(b):</span><span class="font-bold text-rose-600">1.000</span></div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+      return '';
+    }
+
+    // Canvas Drawing Implementations (Retina HiDPI Ready)
+    function setupHiDPICanvas(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      const parentRect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : rect;
+      const width = rect.width || parentRect.width;
+      const height = rect.height || parentRect.height;
+      if (width === 0 || height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: width, h: height };
+    }
+
+    function drawSimE() {
+      const canvas = document.getElementById('canvas-sim-e');
+      const slider = document.getElementById('sim-e-slider');
+      if (!canvas || !slider) return;
+      const setup = setupHiDPICanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      let xVal = parseFloat(slider.value);
+      if (Math.abs(xVal) < 0.005) xVal = xVal >= 0 ? 0.005 : -0.005;
+      const fxVal = Math.pow(1 + xVal, 1 / xVal);
+      const errVal = Math.abs(fxVal - Math.E);
+
+      document.getElementById('sim-e-x-val').textContent = `x = ${xVal.toFixed(3)}`;
+      document.getElementById('sim-e-fx-val').textContent = fxVal.toFixed(5);
+      document.getElementById('sim-e-err-val').textContent = errVal.toFixed(5);
+
+      ctx.clearRect(0, 0, w, h);
+
+      const xMin = -0.95, xMax = 1.65;
+      const yMin = 1.2, yMax = 4.2;
+      const toPx = x => ((x - xMin) / (xMax - xMin)) * (w - 60) + 42;
+      const toPy = y => h - 28 - ((y - yMin) / (yMax - yMin)) * (h - 48);
+
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      [2, Math.E, 3, 4].forEach(yv => {
+        ctx.beginPath();
+        ctx.moveTo(42, toPy(yv));
+        ctx.lineTo(w - 18, toPy(yv));
+        ctx.stroke();
+      });
+
+      ctx.strokeStyle = '#94A3B8';
+      ctx.beginPath();
+      ctx.moveTo(toPx(0), 16);
+      ctx.lineTo(toPx(0), h - 24);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(42, toPy(Math.E));
+      ctx.lineTo(w - 18, toPy(Math.E));
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 11px JetBrains Mono, sans-serif';
+      ctx.fillText('y = e ≈ 2.71828', w - 115, toPy(Math.E) - 6);
+
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let started = false;
+      for (let x = -0.9; x <= 1.6; x += 0.015) {
+        if (Math.abs(x) < 0.015) {
+          started = false;
+          continue;
+        }
+        const y = Math.pow(1 + x, 1 / x);
+        if (y < yMin || y > yMax) continue;
+        if (!started) {
+          ctx.moveTo(toPx(x), toPy(y));
+          started = true;
+        } else {
+          ctx.lineTo(toPx(x), toPy(y));
+        }
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(toPx(0), toPy(Math.E), 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      const px = toPx(xVal);
+      const py = toPy(Math.min(Math.max(fxVal, yMin), yMax));
+      ctx.fillStyle = '#E11D48';
+      ctx.beginPath();
+      ctx.arc(px, py, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1E293B';
+      ctx.font = 'bold 11px JetBrains Mono, sans-serif';
+      ctx.fillText(`x=${xVal.toFixed(2)} → ${fxVal.toFixed(3)}`, Math.min(px + 8, w - 125), Math.max(py - 8, 22));
+    }
+
+    function drawSimSqueeze() {
+      const canvas = document.getElementById('canvas-sim-squeeze');
+      const slider = document.getElementById('sim-sq-slider');
+      if (!canvas || !slider) return;
+      const setup = setupHiDPICanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const theta = parseFloat(slider.value);
+      const deg = (theta * 180) / Math.PI;
+      const tri1 = 0.5 * Math.sin(theta);
+      const sec = 0.5 * theta;
+      const tri2 = 0.5 * Math.tan(theta);
+      const ratio = Math.sin(theta) / theta;
+
+      document.getElementById('sim-sq-theta-val').textContent = `${theta.toFixed(2)} rad (${deg.toFixed(1)}°)`;
+      document.getElementById('sim-sq-tri1').textContent = tri1.toFixed(4);
+      document.getElementById('sim-sq-sec').textContent = sec.toFixed(4);
+      document.getElementById('sim-sq-tri2').textContent = tri2.toFixed(4);
+      document.getElementById('sim-sq-ratio').textContent = ratio.toFixed(5);
+
+      ctx.clearRect(0, 0, w, h);
+      const ox = 48;
+      const oy = h - 34;
+      const R = Math.min(w - 110, h - 55, 175);
+
+      const ax = ox + R;
+      const ay = oy;
+      const px = ox + R * Math.cos(theta);
+      const py = oy - R * Math.sin(theta);
+      const tx = ox + R;
+      const ty = oy - R * Math.tan(theta);
+
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ax, ay);
+      ctx.lineTo(tx, Math.max(ty, 8));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(79, 70, 229, 0.22)';
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.arc(ox, oy, R, -theta, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(ax, ay);
+      ctx.lineTo(px, py);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 12px Pretendard, sans-serif';
+      ctx.fillText('O', ox - 16, oy + 4);
+      ctx.fillText('A', ax - 6, ay + 16);
+      ctx.fillText('P', px - 14, py - 6);
+      if (ty > 14) ctx.fillText('T', tx + 6, ty + 4);
+      ctx.fillStyle = '#4F46E5';
+      ctx.fillText('θ', ox + 24, oy - 6);
+    }
+
+    let currentTangentFunc = 'sin';
+    function setTangentFunc(fn) {
+      currentTangentFunc = fn;
+      document.querySelectorAll('.tfunc-btn').forEach(b => {
+        b.className = b.dataset.tfunc === fn
+          ? 'tfunc-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-2xs'
+          : 'tfunc-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
+      });
+      const slider = document.getElementById('sim-tan-slider');
+      if (slider) {
+        if (fn === 'ln') {
+          slider.min = '0.25';
+          slider.max = '3.5';
+          if (parseFloat(slider.value) < 0.25) slider.value = '1.00';
+        } else {
+          slider.min = '-2.5';
+          slider.max = '2.5';
+        }
+      }
+      drawSimTangent();
+    }
+
+    function drawSimTangent() {
+      const canvas = document.getElementById('canvas-sim-tangent');
+      const slider = document.getElementById('sim-tan-slider');
+      if (!canvas || !slider) return;
+      const setup = setupHiDPICanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const a = parseFloat(slider.value);
+      const evalF = x => {
+        if (currentTangentFunc === 'sin') return Math.sin(x);
+        if (currentTangentFunc === 'cos') return Math.cos(x);
+        if (currentTangentFunc === 'exp') return Math.exp(x);
+        return Math.log(x);
+      };
+      const evalDF = x => {
+        if (currentTangentFunc === 'sin') return Math.cos(x);
+        if (currentTangentFunc === 'cos') return -Math.sin(x);
+        if (currentTangentFunc === 'exp') return Math.exp(x);
+        return 1 / x;
+      };
+
+      const fa = evalF(a);
+      const dfa = evalDF(a);
+      document.getElementById('sim-tan-x-val').textContent = `a = ${a.toFixed(2)}`;
+      document.getElementById('sim-tan-fy').textContent = fa.toFixed(3);
+      document.getElementById('sim-tan-dy').textContent = dfa.toFixed(3);
+
+      ctx.clearRect(0, 0, w, h);
+      const xMin = currentTangentFunc === 'ln' ? -0.3 : -3.0;
+      const xMax = currentTangentFunc === 'ln' ? 3.8 : 3.0;
+      const yMin = -2.2, yMax = 3.2;
+
+      const toPx = x => ((x - xMin) / (xMax - xMin)) * (w - 40) + 20;
+      const toPy = y => h - 20 - ((y - yMin) / (yMax - yMin)) * (h - 40);
+
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(20, toPy(0));
+      ctx.lineTo(w - 20, toPy(0));
+      ctx.moveTo(toPx(0), 15);
+      ctx.lineTo(toPx(0), h - 15);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#E11D48';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let started = false;
+      for (let x = xMin; x <= xMax; x += 0.04) {
+        if (currentTangentFunc === 'ln' && x <= 0.08) continue;
+        const y = evalDF(x);
+        if (y < yMin - 1 || y > yMax + 1) { started = false; continue; }
+        if (!started) { ctx.moveTo(toPx(x), toPy(y)); started = true; }
+        else ctx.lineTo(toPx(x), toPy(y));
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      started = false;
+      for (let x = xMin; x <= xMax; x += 0.04) {
+        if (currentTangentFunc === 'ln' && x <= 0.05) continue;
+        const y = evalF(x);
+        if (y < yMin - 1 || y > yMax + 1) { started = false; continue; }
+        if (!started) { ctx.moveTo(toPx(x), toPy(y)); started = true; }
+        else ctx.lineTo(toPx(x), toPy(y));
+      }
+      ctx.stroke();
+
+      const dxSpan = 1.1;
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(toPx(a - dxSpan), toPy(fa - dfa * dxSpan));
+      ctx.lineTo(toPx(a + dxSpan), toPy(fa + dfa * dxSpan));
+      ctx.stroke();
+
+      ctx.fillStyle = '#4F46E5';
+      ctx.beginPath();
+      ctx.arc(toPx(a), toPy(fa), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#E11D48';
+      ctx.beginPath();
+      ctx.arc(toPx(a), toPy(dfa), 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 11px Pretendard, sans-serif';
+      ctx.fillStyle = '#4F46E5';
+      ctx.fillText('실선: f(x)', 28, 22);
+      ctx.fillStyle = '#E11D48';
+      ctx.fillText("점선: f'(x)", 95, 22);
+      ctx.fillStyle = '#059669';
+      ctx.fillText('초록: 접선', 165, 22);
+    }
+
+    let currentParamCurve = 'cycloid';
+    function setParamCurve(curve) {
+      currentParamCurve = curve;
+      document.querySelectorAll('.pcurve-btn').forEach(b => {
+        b.className = b.dataset.pcurve === curve
+          ? 'pcurve-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-2xs'
+          : 'pcurve-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600';
+      });
+      drawSimParam();
+    }
+
+    function drawSimParam() {
+      const canvas = document.getElementById('canvas-sim-param');
+      const slider = document.getElementById('sim-param-slider');
+      if (!canvas || !slider) return;
+      const setup = setupHiDPICanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const t = parseFloat(slider.value);
+      let x, y, dxdt, dydt;
+      if (currentParamCurve === 'cycloid') {
+        x = t - Math.sin(t);
+        y = 1 - Math.cos(t);
+        dxdt = 1 - Math.cos(t);
+        dydt = Math.sin(t);
+      } else {
+        x = 3 * Math.cos(t);
+        y = 2 * Math.sin(t);
+        dxdt = -3 * Math.sin(t);
+        dydt = 2 * Math.cos(t);
+      }
+      const slope = Math.abs(dxdt) < 1e-4 ? Infinity : dydt / dxdt;
+
+      document.getElementById('sim-param-t-val').textContent = `t = ${t.toFixed(2)} rad`;
+      document.getElementById('sim-param-vec').textContent = `dx/dt=${dxdt.toFixed(2)} | dy/dt=${dydt.toFixed(2)}`;
+      document.getElementById('sim-param-slope').textContent = Number.isFinite(slope) ? slope.toFixed(3) : '∞ (수직접선)';
+
+      ctx.clearRect(0, 0, w, h);
+      const xMin = currentParamCurve === 'cycloid' ? -0.5 : -3.8;
+      const xMax = currentParamCurve === 'cycloid' ? 6.8 : 3.8;
+      const yMin = currentParamCurve === 'cycloid' ? -0.4 : -2.6;
+      const yMax = currentParamCurve === 'cycloid' ? 2.5 : 2.6;
+
+      const toPx = vx => ((vx - xMin) / (xMax - xMin)) * (w - 40) + 20;
+      const toPy = vy => h - 20 - ((vy - yMin) / (yMax - yMin)) * (h - 40);
+
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(20, toPy(0));
+      ctx.lineTo(w - 20, toPy(0));
+      ctx.moveTo(toPx(0), 15);
+      ctx.lineTo(toPx(0), h - 15);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let s = 0; s <= Math.PI * 2 + 0.02; s += 0.04) {
+        const cx = currentParamCurve === 'cycloid' ? s - Math.sin(s) : 3 * Math.cos(s);
+        const cy = currentParamCurve === 'cycloid' ? 1 - Math.cos(s) : 2 * Math.sin(s);
+        if (s === 0) ctx.moveTo(toPx(cx), toPy(cy));
+        else ctx.lineTo(toPx(cx), toPy(cy));
+      }
+      ctx.stroke();
+
+      const px = toPx(x);
+      const py = toPy(y);
+      const vLen = Math.hypot(dxdt, dydt) || 1;
+      const ux = dxdt / vLen;
+      const uy = dydt / vLen;
+
+      ctx.strokeStyle = '#E11D48';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(px - ux * 65, py + uy * 65);
+      ctx.lineTo(px + ux * 65, py - uy * 65);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + dxdt * 22, py - dydt * 22);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawSimInverse() {
+      const canvas = document.getElementById('canvas-sim-inverse');
+      const slider = document.getElementById('sim-inv-slider');
+      if (!canvas || !slider) return;
+      const setup = setupHiDPICanvas(canvas);
+      if (!setup) return;
+      const { ctx, w, h } = setup;
+
+      const a = parseFloat(slider.value);
+      const k = 0.6;
+      const b = Math.exp(k * a);
+      const fa = k * b;
+      const gb = 1 / fa;
+
+      document.getElementById('sim-inv-a-val').textContent = `a = ${a.toFixed(2)}`;
+      document.getElementById('sim-inv-fa').textContent = fa.toFixed(3);
+      document.getElementById('sim-inv-gb').textContent = gb.toFixed(3);
+
+      ctx.clearRect(0, 0, w, h);
+      const size = Math.min(w, h) - 28;
+      const leftPad = (w - size) / 2;
+      const topPad = (h - size) / 2;
+      const vMin = -1.2, vMax = 4.2;
+
+      const toPx = v => leftPad + ((v - vMin) / (vMax - vMin)) * size;
+      const toPy = v => topPad + size - ((v - vMin) / (vMax - vMin)) * size;
+
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(toPx(vMin), toPy(0));
+      ctx.lineTo(toPx(vMax), toPy(0));
+      ctx.moveTo(toPx(0), toPy(vMin));
+      ctx.lineTo(toPx(0), toPy(vMax));
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(toPx(vMin), toPy(vMin));
+      ctx.lineTo(toPx(vMax), toPy(vMax));
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      let started = false;
+      for (let x = vMin; x <= vMax; x += 0.04) {
+        const y = Math.exp(k * x);
+        if (y > vMax) continue;
+        if (!started) { ctx.moveTo(toPx(x), toPy(y)); started = true; }
+        else ctx.lineTo(toPx(x), toPy(y));
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      started = false;
+      for (let x = 0.08; x <= vMax; x += 0.04) {
+        const y = Math.log(x) / k;
+        if (y < vMin || y > vMax) continue;
+        if (!started) { ctx.moveTo(toPx(x), toPy(y)); started = true; }
+        else ctx.lineTo(toPx(x), toPy(y));
+      }
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = '#E11D48';
+      ctx.beginPath();
+      ctx.moveTo(toPx(a), toPy(b));
+      ctx.lineTo(toPx(b), toPy(a));
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#4F46E5';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(toPx(a - 0.8), toPy(b - fa * 0.8));
+      ctx.lineTo(toPx(a + 0.8), toPy(b + fa * 0.8));
+      ctx.stroke();
+
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(toPx(b - 0.8), toPy(a - gb * 0.8));
+      ctx.lineTo(toPx(b + 0.8), toPy(a + gb * 0.8));
+      ctx.stroke();
+
+      ctx.fillStyle = '#4F46E5';
+      ctx.beginPath();
+      ctx.arc(toPx(a), toPy(b), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#059669';
+      ctx.beginPath();
+      ctx.arc(toPx(b), toPy(a), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 11px Pretendard, sans-serif';
+      ctx.fillStyle = '#4F46E5';
+      ctx.fillText(`P(a=${a.toFixed(1)} | b=${b.toFixed(1)})`, toPx(a) - 48, toPy(b) - 10);
+      ctx.fillStyle = '#059669';
+      ctx.fillText(`Q(b=${b.toFixed(1)} | a=${a.toFixed(1)})`, toPx(b) + 8, toPy(a) + 14);
+    }
+
+    // =========================================================================
+    // 7. CHAPTER 7: MASTER SUMMARY TABLE & 12-QUESTION QUIZ
+    // =========================================================================
+    function setTableFilter(cat) {
+      state.tableFilter = cat;
+      renderChapter();
+    }
+
+    function setTableSearch(val) {
+      state.tableSearch = val;
+      const tbody = document.getElementById('summary-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = buildSummaryTableRows();
+      renderMath(tbody);
+    }
+
+    function buildSummaryTableRows() {
+      const q = state.tableSearch.trim().toLowerCase();
+      const filtered = SUMMARY_TABLE_DATA.filter(row => {
+        const matchCat = state.tableFilter === '전체' || row.type === state.tableFilter;
+        const matchSearch = !q ||
+          row.name.toLowerCase().includes(q) ||
+          row.type.toLowerCase().includes(q) ||
+          row.condition.toLowerCase().includes(q) ||
+          row.keyIdea.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        return `<tr><td colspan="5" class="py-8 text-center text-sm text-slate-400">검색 조건에 일치하는 공식이 없습니다.</td></tr>`;
+      }
+
+      return filtered.map(row => {
+        const badgeStyle =
+          row.type === '지수·로그' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
+          row.type === '삼각 극한·미분' ? 'bg-violet-50 text-violet-700 border-violet-200' :
+          row.type === '여러 가지 미분법' ? 'bg-amber-50 text-amber-800 border-amber-200' :
+          'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+        return `
+          <tr class="border-b border-slate-100 hover:bg-slate-50/90 transition align-top">
+            <td class="py-3 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeStyle}">${row.type}</span></td>
+            <td class="py-3 px-3 text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">${row.name}</td>
+            <td class="py-3 px-3 text-xs sm:text-sm text-slate-900">${mathBlock(row.latex)}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${formatRichText(row.condition)}</td>
+            <td class="py-3 px-3 text-xs font-medium text-slate-700">${row.keyIdea}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function answerQuiz(questionId, optionIdx) {
+      state.quizAnswers[questionId] = optionIdx;
+      renderChapter();
+    }
+
+    function retryWrongQuiz() {
+      QUIZ_QUESTIONS.forEach(q => {
+        const ans = state.quizAnswers[q.id];
+        if (ans !== undefined && q.options[ans] && !q.options[ans].correct) {
+          delete state.quizAnswers[q.id];
+        }
+      });
+      renderChapter();
+      showToast('틀린 문제만 초기화했습니다. 다시 도전해 보세요!');
+    }
+
+    function resetQuiz() {
+      state.quizAnswers = {};
+      renderChapter();
+      showToast('12문항 퀴즈가 모두 초기화되었습니다.');
+    }
+
+    function renderSummaryAndQuizChapter() {
+      const categories = ['전체', '지수·로그', '삼각 극한·미분', '여러 가지 미분법', '부정적분'];
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      const correctCount = QUIZ_QUESTIONS.filter(q => {
+        const ans = state.quizAnswers[q.id];
+        return ans !== undefined && q.options[ans] && q.options[ans].correct;
+      }).length;
+      const hasWrong = QUIZ_QUESTIONS.some(q => {
+        const ans = state.quizAnswers[q.id];
+        return ans !== undefined && q.options[ans] && !q.options[ans].correct;
+      });
+
+      const tableSection = `
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">공식 총정리 비교표</span>
+              <h3 class="font-bold text-lg text-slate-900 mt-1">고등 미적분 핵심 공식 마스터 테이블</h3>
+            </div>
+            <div class="relative w-full sm:w-64">
+              <input type="text" value="${state.tableSearch.replace(/"/g, '&quot;')}" oninput="setTableSearch(this.value)" placeholder="공식명 또는 유도 원리 검색..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-hidden focus:border-indigo-500 focus:bg-white transition" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            ${categories.map(cat => `
+              <button type="button" onclick="setTableFilter('${cat}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${state.tableFilter === cat ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'}">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Responsive Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-3">분류</th>
+                  <th class="py-2.5 px-3">공식명</th>
+                  <th class="py-2.5 px-3">핵심 수식 (줄바꿈)</th>
+                  <th class="py-2.5 px-3">주의 조건</th>
+                  <th class="py-2.5 px-3">유도 핵심 원리</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body">
+                ${buildSummaryTableRows()}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      const quizSection = `
+        <section class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">유도과정 실전 점검</span>
+              <h3 class="font-bold text-lg text-slate-900 mt-1">유도 빈칸 채우기 퀴즈 (12문항)</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="px-3.5 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900 font-mono">
+                현재 점수: ${correctCount} / ${QUIZ_QUESTIONS.length} (응시 ${answeredCount})
+              </div>
+              ${hasWrong ? `
+                <button type="button" onclick="retryWrongQuiz()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white transition">
+                  오답만 다시 풀기
+                </button>
+              ` : ''}
+              <button type="button" onclick="resetQuiz()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                전체 초기화
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            ${QUIZ_QUESTIONS.map((q, idx) => {
+              const selected = state.quizAnswers[q.id];
+              const isAnswered = selected !== undefined;
+              return `
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/70 border border-slate-200/90">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold text-indigo-700">${q.tag}</span>
+                    <span class="text-xs font-mono font-bold text-slate-400">Q${idx + 1} / 12</span>
+                  </div>
+                  <p class="card-prose font-semibold text-slate-900 mb-3">${formatRichText(q.question)}</p>
+                  <div class="bg-white rounded-xl px-3.5 py-2.5 border border-slate-200 mb-3 text-slate-900">
+                    ${mathBlock(q.contextMath)}
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${q.options.map((opt, oIdx) => {
+                      let btnClass = 'bg-white border-slate-200 hover:border-indigo-400 text-slate-800';
+                      if (isAnswered) {
+                        if (opt.correct) {
+                          btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-500';
+                        } else if (selected === oIdx) {
+                          btnClass = 'bg-rose-50 border-rose-500 text-rose-900 ring-1 ring-rose-500';
+                        } else {
+                          btnClass = 'bg-white/60 border-slate-200 text-slate-400';
+                        }
+                      }
+                      return `
+                        <button type="button" onclick="answerQuiz('${q.id}', ${oIdx})" class="text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium transition flex items-center gap-2.5 ${btnClass}">
+                          <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-mono font-bold flex items-center justify-center shrink-0">${oIdx + 1}</span>
+                          <span class="min-w-0">${formatRichText(opt.label)}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${isAnswered ? `
+                    <div class="mt-3 p-3 rounded-xl text-xs sm:text-sm leading-relaxed ${q.options[selected].correct ? 'bg-emerald-50/90 text-emerald-900 border border-emerald-200' : 'bg-rose-50/90 text-rose-900 border border-rose-200'}">
+                      <strong class="mr-1.5">${q.options[selected].correct ? '정답입니다!' : '오답입니다.'}</strong>
+                      ${formatRichText(q.explanation)}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+
+      return tableSection + quizSection;
+    }
+
+    // =========================================================================
+    // 8. MAIN CHAPTER RENDERER & NAVIGATION UPDATER
+    // =========================================================================
+    function renderChapter() {
+      const chapter = CHAPTERS.find(c => c.id === state.currentChapter) || CHAPTERS[0];
+      const container = document.getElementById('chapter-content');
+      if (!container) return;
+
+      const headerHtml = `
+        <header class="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 sm:p-7">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-indigo-600 text-white">CHAPTER 0${chapter.id}</span>
+            ${(chapter.subTopics || []).map(sub => `
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-600">${sub}</span>
+            `).join('')}
+          </div>
+          <h2 class="font-book-title font-bold text-xl sm:text-2xl md:text-3xl text-slate-900 mb-2">
+            ${chapter.title}
+          </h2>
+          <p class="text-sm sm:text-base font-medium text-indigo-700 mb-3">
+            ${chapter.subtitle}
+          </p>
+          <p class="card-prose text-slate-600 leading-relaxed pt-3 border-t border-slate-100">
+            ${formatRichText(chapter.intro)}
+          </p>
+        </header>
+      `;
+
+      let bodyHtml = '';
+      if (chapter.isSummaryChapter) {
+        bodyHtml = renderSummaryAndQuizChapter();
+      } else {
+        const simsHtml = (chapter.simulationIds || []).map(id => renderSimulationBlock(id)).join('');
+        const formulasHtml = (chapter.formulas || []).map(f => renderFormulaCard(f)).join('');
+        bodyHtml = simsHtml + formulasHtml;
+      }
+
+      container.innerHTML = headerHtml + bodyHtml;
+
+      // Render all KaTeX slots safely
+      renderMath(container);
+
+      // Update pagination buttons
+      const prevBtn = document.getElementById('prev-chapter-btn');
+      const nextBtn = document.getElementById('next-chapter-btn');
+      const prevCh = CHAPTERS.find(c => c.id === chapter.id - 1);
+      const nextCh = CHAPTERS.find(c => c.id === chapter.id + 1);
+
+      prevBtn.disabled = !prevCh;
+      document.getElementById('prev-chapter-title').textContent = prevCh ? prevCh.shortTitle : '첫 번째 장입니다';
+
+      nextBtn.disabled = !nextCh;
+      document.getElementById('next-chapter-title').textContent = nextCh ? nextCh.shortTitle : '마지막 장입니다';
+
+      document.getElementById('page-indicator').textContent = `Chapter ${chapter.id} / ${CHAPTERS.length}`;
+
+      updateProgressUI();
+      renderSidebar();
+
+      // Draw active canvas simulations on next animation frame
+      requestAnimationFrame(() => {
+        drawSimE();
+        drawSimSqueeze();
+        drawSimTangent();
+        drawSimParam();
+        drawSimInverse();
+      });
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & EVENT LISTENERS (ENSURES KATEX READY)
+    // =========================================================================
+    function initApp() {
+      loadState();
+      setFontScale(state.fontScale);
+      renderChapter();
+
+      if (typeof window.katex !== 'undefined') {
+        window.__onKatexReady();
+      } else {
+        const katexCheck = setInterval(() => {
+          if (typeof window.katex !== 'undefined') {
+            clearInterval(katexCheck);
+            window.__onKatexReady();
+          }
+        }, 50);
+      }
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+      document.getElementById('expand-all-global-btn').addEventListener('click', () => expandAllCurrentChapter(true));
+      document.getElementById('collapse-all-global-btn').addEventListener('click', () => expandAllCurrentChapter(false));
+
+      document.getElementById('prev-chapter-btn').addEventListener('click', () => {
+        if (state.currentChapter > 1) goToChapter(state.currentChapter - 1);
+      });
+      document.getElementById('next-chapter-btn').addEventListener('click', () => {
+        if (state.currentChapter < CHAPTERS.length) goToChapter(state.currentChapter + 1);
+      });
+
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        state.completedChapters = [];
+        saveState();
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        updateProgressUI();
+        renderSidebar();
+        showToast('모든 학습 진도가 초기화되었습니다.', true);
+      });
+
+      window.addEventListener('resize', () => {
+        drawSimE();
+        drawSimSqueeze();
+        drawSimTangent();
+        drawSimParam();
+        drawSimInverse();
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
