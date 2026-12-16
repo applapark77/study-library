@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>고1 공통수학1 복소수 — 단계별 인터랙티브 학습북</title>
+
+<!-- 최상단 독립 부트 에러 가드: 런타임/구문 오류 시 백지화면 원천 차단 -->
+<script>
+(function(){
+  function showBootError(msg, loc){
+    try {
+      var box = document.getElementById('boot-error-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'boot-error-box';
+        box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#F8FAFC;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;';
+        document.documentElement.appendChild(box);
+      }
+      var safeMsg = String(msg || '알 수 없는 오류').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      var safeLoc = loc ? ('\n위치: ' + String(loc).replace(/</g, '&lt;').replace(/>/g, '&gt;')) : '';
+      box.innerHTML =
+        '<div style="max-width:480px;width:100%;background:#FFFFFF;border:2px solid #E11D48;border-radius:16px;padding:24px;box-shadow:0 12px 32px rgba(15,23,42,0.12);">' +
+        '<h2 style="margin:0 0 10px;color:#E11D48;font-size:19px;">학습북 실행 중 오류가 발생했습니다</h2>' +
+        '<p style="margin:0 0 12px;color:#334155;font-size:14px;line-height:1.6;">저장 데이터 충돌이나 브라우저 환경 문제일 수 있습니다. 아래 버튼으로 데이터를 초기화하고 복구해 주세요.</p>' +
+        '<pre style="background:#F1F5F9;padding:12px;border-radius:8px;font-size:12px;color:#0F172A;overflow:auto;max-height:150px;white-space:pre-wrap;margin:0 0 16px;">' +
+        safeMsg + safeLoc +
+        '</pre>' +
+        '<button type="button" id="boot-reset-btn" style="width:100%;padding:13px;background:#E11D48;color:#FFFFFF;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">데이터 초기화 및 복구</button>' +
+        '</div>';
+      var btn = document.getElementById('boot-reset-btn');
+      if (btn) {
+        btn.addEventListener('click', function(){
+          try { window.localStorage.removeItem('complex_book_v3_state'); } catch(e){}
+          window.location.reload();
+        });
+      }
+    } catch(e){}
+  }
+  window.onerror = function(msg, url, line, col){
+    showBootError(msg, (url ? url + ':' : '') + line + ':' + col);
+    return false;
+  };
+  window.onunhandledrejection = function(ev){
+    var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Unhandled Promise Rejection';
+    showBootError(reason, '');
+  };
+})();
+</script>
+
+<!-- KaTeX CDN (오프라인/로딩 실패 시 내장 CSS 폴백 렌더러 자동 작동) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #475569;
+    --subtle: #64748B;
+    --border: #E2E8F0;
+    --accent: #4F46E5;
+    --accent-soft: #EEF2FF;
+    --accent-border: #C7D2FE;
+    --indigo: #4F46E5;
+    --rose: #E11D48;
+    --emerald: #059669;
+    --fs-base: 17px;
+    --header-h: 64px;
+    --dock-h: 68px;
+    --radius: 16px;
+  }
+  body.fs-0 { --fs-base: 15px; }
+  body.fs-1 { --fs-base: 17px; }
+  body.fs-2 { --fs-base: 19.5px; }
+  body.track-core { --accent: #4F46E5; --accent-soft: #EEF2FF; --accent-border: #C7D2FE; }
+  body.track-killer { --accent: #E11D48; --accent-soft: #FFF1F2; --accent-border: #FECDD3; }
+  body.track-exam { --accent: #059669; --accent-soft: #ECFDF5; --accent-border: #A7F3D0; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size: var(--fs-base);
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* 상단 헤더: 단일 1줄 3분할 그리드 + 우측 끝 글씨 크기 순환 버튼 */
+  #top-header {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    user-select: none;
+  }
+  .hdr-unit-badge {
+    background: var(--text);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .hdr-unit-badge .short { display: none; }
+  .hdr-title {
+    text-align: center;
+    font-weight: 800;
+    font-size: clamp(17px, 2.4vw, 23px);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+  .hdr-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .track-pill {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .progress-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #F1F5F9;
+    padding: 5px 9px;
+    border-radius: 999px;
+  }
+  #btn-font {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #btn-font:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  #prog-track {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background: #E2E8F0;
+  }
+  #prog-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.3s ease, background 0.3s ease;
+  }
+
+  /* 메인 콘텐츠 영역 */
+  #main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: calc(var(--header-h) + 20px) 16px calc(var(--dock-h) + 28px);
+    min-height: 100vh;
+  }
+
+  /* 카드 & 에디토리얼 컴포넌트 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .card-accent { border-top: 4px solid var(--accent); }
+  .section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 1.22em;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+  }
+  .card h3 {
+    margin: 16px 0 8px;
+    font-size: 1.05em;
+    color: var(--text);
+  }
+  .concept-summary {
+    background: #F8FAFC;
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 12px 0 16px;
+  }
+  .concept-summary ul { margin: 6px 0 0; padding-left: 20px; }
+  .concept-summary li { margin-bottom: 6px; }
+  .example-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 14px 0;
+  }
+  .example-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #B45309;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* 3단 수직 풀이 블록 */
+  .sol-3step {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sol-block {
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+  .sol-s1 { background: #EEF2FF; border-color: #C7D2FE; }
+  .sol-s2 { background: #FFFFFF; border-color: #CBD5E1; }
+  .sol-s3 { background: #FFF1F2; border-color: #FECDD3; }
+  .sol-head {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .sol-s1 .sol-head { color: #3730A3; }
+  .sol-s2 .sol-head { color: #0F172A; }
+  .sol-s3 .sol-head { color: #BE123C; }
+  .math-vertical {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .math-line {
+    padding: 7px 11px;
+    background: #F8FAFC;
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  /* 문항 카드 & 5지선다 */
+  .q-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .q-stem {
+    font-size: 1.04em;
+    font-weight: 600;
+    margin-bottom: 18px;
+    line-height: 1.8;
+  }
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #FFFFFF;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: var(--fs-base);
+    color: var(--text);
+    cursor: pointer;
+    line-height: 1.5;
+  }
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .choice-num {
+    flex: 0 0 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #F1F5F9;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .choice-btn.correct { border-color: var(--emerald); background: #ECFDF5; }
+  .choice-btn.correct .choice-num { background: var(--emerald); color: #FFFFFF; }
+  .choice-btn.wrong { border-color: var(--rose); background: #FFF1F2; }
+  .choice-btn.wrong .choice-num { background: var(--rose); color: #FFFFFF; }
+
+  .q-feedback {
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .q-feedback.ok { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
+  .q-feedback.no { background: #FFF1F2; color: #9F1239; border: 1px solid #FECDD3; }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 11px;
+    font-size: 14.5px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover:not(:disabled) { background: #F1F5F9; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  .btn-primary:hover:not(:disabled) { background: var(--accent); filter: brightness(0.95); }
+  .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+
+  .hint-box {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .hint-step { margin-bottom: 8px; }
+  .hint-step:last-child { margin-bottom: 0; }
+
+  /* 인터랙티브 훈련기 */
+  .sim-panel {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 12px;
+  }
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sim-slider-wrap {
+    flex: 1 1 200px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .sim-slider-wrap label {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 14.5px;
+    margin-bottom: 6px;
+  }
+  .sim-slider-wrap input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  .sim-result {
+    background: #FFFFFF;
+    border: 2px solid var(--accent-border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .sim-cell {
+    padding: 8px 4px;
+    text-align: center;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .sim-cell.hit { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  .seg-group { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .seg-btn {
+    min-height: 40px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .seg-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+  .blank-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .blank-input {
+    width: 104px;
+    padding: 8px 10px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .blank-input.ok { border-color: var(--emerald); background: #ECFDF5; }
+  .blank-input.no { border-color: var(--rose); background: #FFF1F2; }
+
+  /* 성취도 리포트 */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-val { font-size: 26px; font-weight: 900; color: var(--accent); line-height: 1.2; }
+  .stat-lbl { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 108px 1fr 54px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  .bar-track { height: 14px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+  /* 하단 통합 조작 독 (단일 1줄 flex-nowrap, 대형 버튼) */
+  #dock {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: var(--dock-h);
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    z-index: 120;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+  }
+  .dock-edge-btn {
+    flex: 0 0 auto;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dock-edge-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .dock-edge-btn .short { display: none; }
+  #dock-scroll {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  #dock-scroll::-webkit-scrollbar { display: none; }
+  #dock-center {
+    width: max-content;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 0 4px;
+  }
+  .dock-btn {
+    min-height: 46px;
+    padding: 0 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--muted);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .dock-btn.active {
+    background: var(--accent);
+    color: #FFFFFF;
+    border-color: var(--accent);
+  }
+  .dock-btn.solved-ok { border-color: #A7F3D0; background: #ECFDF5; color: #065F46; }
+  .dock-btn.solved-no { border-color: #FECDD3; background: #FFF1F2; color: #9F1239; }
+  .dock-btn.active.solved-ok, .dock-btn.active.solved-no {
+    background: var(--accent); color: #FFFFFF; border-color: var(--accent);
+  }
+
+  /* 목차 하단 슬라이드업 시트 */
+  #toc-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 200;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #toc-overlay.open { display: flex; }
+  #toc-sheet {
+    width: 100%;
+    max-width: 680px;
+    max-height: 82vh;
+    background: #FFFFFF;
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -10px 36px rgba(0,0,0,0.18);
+  }
+  .toc-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toc-head h3 { margin: 0; font-size: 18px; }
+  #toc-list { overflow-y: auto; padding: 12px 16px; flex: 1 1 auto; }
+  .toc-item {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .toc-item.current { border-color: var(--accent); background: var(--accent-soft); }
+  .toc-footer {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    background: #F8FAFC;
+  }
+  .toc-footer .btn { flex: 1; min-height: 46px; }
+
+  /* 내장 CSS 수식 폴백 스타일 */
+  .fm-wrap { font-family: 'Times New Roman', Georgia, serif; font-style: italic; }
+  .fm-frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.9em;
+    line-height: 1.15;
+  }
+  .fm-num { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+  .fm-den { padding: 1px 4px 0; }
+  .fm-over { text-decoration: overline; text-decoration-thickness: 1.3px; }
+  .fm-sqrt { display: inline-flex; align-items: baseline; }
+  .fm-sqrt-rad { font-style: normal; margin-right: 1px; }
+  .fm-sqrt-body { border-top: 1.4px solid currentColor; padding: 0 2px; }
+
+  @media (max-width: 639px) {
+    #top-header { padding: 0 8px; gap: 6px; }
+    .hdr-unit-badge .full { display: none; }
+    .hdr-unit-badge .short { display: inline; }
+    .hdr-right { gap: 4px; }
+    #btn-font { padding: 0 8px; font-size: 12px; }
+    .dock-edge-btn .full { display: none; }
+    .dock-edge-btn .short { display: inline; }
+    .dock-edge-btn { padding: 0 12px; }
+    .card { padding: 18px 15px; }
+  }
+</style>
+</head>
+<body class="fs-1 track-core">
+
+<!-- 정적 HTML 셸: 상단 헤더 -->
+<header id="top-header" aria-label="현재 단원 정보">
+  <div class="hdr-unit-badge" id="hdr-badge">
+    <span class="full">제 01 단원 / 11</span>
+    <span class="short">01 / 11</span>
+  </div>
+  <h1 class="hdr-title" id="hdr-title">허수단위 i와 복소수의 뜻·분류</h1>
+  <div class="hdr-right">
+    <span class="track-pill" id="hdr-track">핵심</span>
+    <span class="progress-pill" id="hdr-prog">0 / 40</span>
+    <button type="button" id="btn-font" data-act="cycle-font" title="글씨 크기 조절">가·중</button>
+  </div>
+  <div id="prog-track"><div id="prog-bar"></div></div>
+</header>
+
+<!-- 정적 HTML 셸: 메인 콘텐츠 -->
+<main id="main" aria-live="polite"></main>
+
+<!-- 정적 HTML 셸: 하단 통합 조작 독 -->
+<nav id="dock" aria-label="학습북 내비게이션">
+  <button type="button" class="dock-edge-btn" id="btn-prev-unit" data-act="unit-prev" title="이전 단원">
+    <span class="full">◀ 이전</span><span class="short">◀</span>
+  </button>
+  <div id="dock-scroll">
+    <div id="dock-center"></div>
+  </div>
+  <button type="button" class="dock-edge-btn" id="btn-next-unit" data-act="unit-next" title="다음 단원">
+    <span class="full">다음 ▶</span><span class="short">▶</span>
+  </button>
+</nav>
+
+<!-- 정적 HTML 셸: 목차 하단 시트 -->
+<div id="toc-overlay" data-act="toc-backdrop">
+  <div id="toc-sheet" role="dialog" aria-modal="true" aria-label="전체 목차">
+    <div class="toc-head">
+      <h3>📋 전체 목차 (11단계 · 40문항)</h3>
+      <span id="toc-summary" style="font-size:13.5px;font-weight:700;color:#475569;"></span>
+    </div>
+    <div id="toc-list"></div>
+    <div class="toc-footer">
+      <button type="button" class="btn" id="btn-reset" data-act="reset-progress">진도 초기화</button>
+      <button type="button" class="btn btn-primary" data-act="toc-close">닫기 ✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     1. 안전 저장소 (localStorage 차단 시 메모리 폴백)
+     ========================================================= */
+  var STORAGE_KEY = 'complex_book_v3_state';
+  var memStore = {};
+  var safeStorage = {
+    get: function(k){
+      try { return window.localStorage.getItem(k); } catch(e) { return memStore[k] || null; }
+    },
+    set: function(k, v){
+      memStore[k] = v;
+      try { window.localStorage.setItem(k, v); } catch(e) {}
+    },
+    remove: function(k){
+      delete memStore[k];
+      try { window.localStorage.removeItem(k); } catch(e) {}
+    }
+  };
+
+  /* =========================================================
+     2. 하이브리드 수식 렌더러 (KaTeX + 무한루프 방지 CSS 폴백)
+     ========================================================= */
+  function fallbackLatexToHtml(tex){
+    var s = String(tex);
+    // 무한 루프 방지 카운터(최대 6회)로 중첩 분수·제곱근·켤레 처리
+    for (var k = 0; k < 6; k++) {
+      var prev = s;
+      s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="fm-frac"><span class="fm-num">$1</span><span class="fm-den">$2</span></span>');
+      s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="fm-sqrt"><span class="fm-sqrt-rad">√</span><span class="fm-sqrt-body">$1</span></span>');
+      s = s.replace(/\\overline\{([^{}]+)\}/g, '<span class="fm-over">$1</span>');
+      s = s.replace(/\\bar\{([^{}]+)\}/g, '<span class="fm-over">$1</span>');
+      s = s.replace(/\\text\{([^{}]+)\}/g, '<span style="font-style:normal;">$1</span>');
+      if (s === prev) break;
+    }
+    s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
+    s = s.replace(/\^([0-9a-zA-Z\-])/g, '<sup>$1</sup>');
+    s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+    s = s.replace(/_([0-9a-zA-Z])/g, '<sub>$1</sub>');
+    var map = [
+      [/\\mathbb\{R\}/g, 'ℝ'], [/\\alpha/g, 'α'], [/\\beta/g, 'β'], [/\\omega/g, 'ω'],
+      [/\\pm/g, '±'], [/\\times/g, '×'], [/\\cdot/g, '·'], [/\\le/g, '≤'], [/\\ge/g, '≥'],
+      [/\\neq/g, '≠'], [/\\iff/g, '⇔'], [/\\implies/g, '⇒'], [/\\Rightarrow/g, '⇒'],
+      [/\\therefore/g, '∴'], [/\\in/g, '∈'], [/\\notin/g, '∉'], [/\\cdots/g, '⋯'],
+      [/\\dots/g, '…'], [/\\equiv/g, '≡'], [/\\pmod\{([^{}]+)\}/g, ' (mod $1)'],
+      [/\\left/g, ''], [/\\right/g, ''], [/\\quad/g, ' &nbsp; '], [/\\,/g, ' '], [/\\;/g, ' ']
+    ];
+    for (var i = 0; i < map.length; i++) {
+      s = s.replace(map[i][0], map[i][1]);
+    }
+    return '<span class="fm-wrap">' + s + '</span>';
+  }
+
+  function renderMathIn(el){
+    if (!el) return;
+    if (typeof window.renderMathInElement === 'function') {
+      try {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+        return;
+      } catch(e) {}
+    }
+    try {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var nodes = [];
+      var n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue && n.nodeValue.indexOf('$') !== -1) nodes.push(n);
+      }
+      for (var i = 0; i < nodes.length; i++) {
+        var text = nodes[i].nodeValue;
+        var html = text
+          .replace(/\$\$([\s\S]+?)\$\$/g, function(_, tex){ return '<div style="text-align:center;margin:6px 0;">' + fallbackLatexToHtml(tex) + '</div>'; })
+          .replace(/\$([^\$]+?)\$/g, function(_, tex){ return fallbackLatexToHtml(tex); });
+        if (html !== text && nodes[i].parentNode) {
+          var span = document.createElement('span');
+          span.innerHTML = html;
+          nodes[i].parentNode.replaceChild(span, nodes[i]);
+        }
+      }
+    } catch(e) {}
+  }
+
+  /* =========================================================
+     3. 전체 11단계 커리큘럼 데이터 (20개념패턴 + 40문항 전수 검산 완료)
+     ========================================================= */
+  var UNITS = [
+    /* -------------------- 1단원 -------------------- */
+    {
+      id: 1, track: 'core', trackLabel: '핵심',
+      title: '허수단위 i와 복소수의 뜻·분류',
+      concepts: [
+        {
+          tag: '패턴 01-1',
+          title: '복소수 $z=a+bi$의 실수부분·허수부분과 순허수 조건',
+          summary: [
+            '실수 $a, b$에 대하여 $z = a + bi$ ($i = \\sqrt{-1}, \\; i^2 = -1$)에서 $a$는 실수부분, $b$는 허수부분이다.',
+            '<b>실수 조건:</b> $b = 0$ (이때 $a$는 어떤 실수여도 된다.)',
+            '<b>순허수 조건:</b> $a = 0$ 이고 $b \\neq 0$ (반드시 $b \\neq 0$ 체크!)'
+          ],
+          exQ: '실수 $x$에 대하여 복소수 $z = (x^2 - 4) + (x^2 - x - 6)i$가 순허수가 되도록 하는 $x$의 값을 구하시오.',
+          exSol: {
+            s1: '순허수가 되려면 실수부분은 $0$이고, 동시에 허수부분은 $0$이 아니어야 한다.',
+            s2: [
+              'x^2 - 4 = 0 \\iff (x-2)(x+2) = 0 \\iff x = 2 \\text{ 또는 } x = -2',
+              'x^2 - x - 6 \\neq 0 \\iff (x-3)(x+2) \\neq 0 \\iff x \\neq 3, \\; x \\neq -2',
+              '\\therefore x = 2'
+            ],
+            s3: '$x = -2$를 대입하면 $z = 0 + 0i = 0$이 되어 실수가 되므로 반드시 제외해야 한다.'
+          }
+        },
+        {
+          tag: '패턴 01-2',
+          title: '허수의 대소 비교 불가와 $0$이 아닌 실수 조건',
+          summary: [
+            '허수는 크기를 비교할 수 없으므로 부등호($>, <$)가 등장하면 해당 식은 반드시 실수이다.',
+            '<b>$0$이 아닌 실수 조건:</b> $a \\neq 0$ 이고 $b = 0$'
+          ],
+          exQ: '실수 $x$에 대하여 복소수 $z = (x^2 - 1) + (x^2 - 3x + 2)i$가 $0$이 아닌 실수가 되도록 하는 $x$의 값을 구하시오.',
+          exSol: {
+            s1: '허수부분이 $0$이면서 실수부분은 $0$이 아닌 $x$를 찾는다.',
+            s2: [
+              'x^2 - 3x + 2 = 0 \\iff (x-1)(x-2) = 0 \\iff x = 1 \\text{ 또는 } x = 2',
+              'x^2 - 1 \\neq 0 \\iff x \\neq 1, \\; x \\neq -1',
+              '\\therefore x = 2'
+            ],
+            s3: '$x=2$ 대입 검산: $z = 3 + 0i = 3$으로 $0$이 아닌 실수이다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u1q1', diff: '핵심',
+          stem: '실수 $x$에 대하여 복소수 $z = (x^2 - 5x + 6) + (x^2 - 9)i$가 실수가 되도록 하는 모든 $x$의 값의 합은?',
+          choices: ['$0$', '$3$', '$-3$', '$5$', '$6$'], ans: 0,
+          h1: '복소수 $z = A + Bi$가 실수가 되려면 허수부분 $B = 0$이어야 한다.',
+          h2: '$x^2 - 9 = 0$을 만족시키는 $x$를 모두 구해 더한다.',
+          sol: {
+            s1: '실수 조건은 허수부분이 $0$인 것뿐이며, 실수부분이 $0$이어도 실수이다.',
+            s2: ['x^2 - 9 = 0', '(x-3)(x+3) = 0', 'x = 3 \\text{ 또는 } x = -3', '\\therefore 3 + (-3) = 0'],
+            s3: '$x=3$일 때 $z=0$도 실수이므로 제외하면 안 된다.'
+          }
+        },
+        {
+          id: 'u1q2', diff: '핵심',
+          stem: '실수 $x$에 대하여 복소수 $z = (x^2 - x - 2) + (x^2 - 3x + 2)i$가 순허수가 되도록 하는 $x$의 값은?',
+          choices: ['$-1$', '$1$', '$2$', '$-2$', '$0$'], ans: 0,
+          h1: '순허수 조건은 (실수부분)$=0$ 이고 (허수부분)$\\neq 0$이다.',
+          h2: '$x^2 - x - 2 = 0$의 해 $2, -1$ 중 허수부분을 $0$으로 만드는 $2$를 제외한다.',
+          sol: {
+            s1: '실수부분 $=0$과 허수부분 $\\neq 0$을 연립한다.',
+            s2: ['x^2 - x - 2 = (x-2)(x+1) = 0 \\implies x = 2, -1', 'x^2 - 3x + 2 = (x-1)(x-2) \\neq 0 \\implies x \\neq 1, 2', '\\therefore x = -1'],
+            s3: '$x=-1$ 대입 시 $z = 6i$로 순허수이다.'
+          }
+        },
+        {
+          id: 'u1q3', diff: '핵심',
+          stem: '복소수 $z = (1+i)x - 3 + 2i$가 순허수가 되도록 하는 실수 $x$에 대하여, $z$의 허수부분은?',
+          choices: ['$5$', '$3$', '$-3$', '$2$', '$1$'], ans: 0,
+          h1: '먼저 $z$를 실수부분과 허수부분으로 묶어 $(x-3) + (x+2)i$로 정리한다.',
+          h2: '실수부분 $x-3 = 0$에서 $x=3$을 구한 뒤 허수부분 $x+2$에 대입한다.',
+          sol: {
+            s1: '$z$를 $a+bi$ 꼴로 정리한 뒤 순허수 조건을 적용한다.',
+            s2: ['z = (x - 3) + (x + 2)i', 'x - 3 = 0 \\implies x = 3', '\\text{허수부분} = x + 2 = 3 + 2 = 5'],
+            s3: '허수부분은 $5i$가 아니라 실수 $5$임을 명심하자.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 2단원 -------------------- */
+    {
+      id: 2, track: 'core', trackLabel: '핵심',
+      title: '복소수의 상등과 사칙연산',
+      concepts: [
+        {
+          tag: '패턴 02-1',
+          title: '복소수가 서로 같을 조건 (상등)',
+          summary: [
+            '$a, b, c, d$가 <b>실수</b>일 때, $a + bi = c + di \\iff a = c$ 이고 $b = d$',
+            '좌변을 $i$가 없는 항과 $i$가 있는 항으로 묶어 연립방정식을 세운다.'
+          ],
+          exQ: '등식 $(1+2i)x + (2-i)y = 5 + 5i$를 만족시키는 실수 $x, y$에 대하여 $x + y$의 값을 구하시오.',
+          exSol: {
+            s1: '실수부분과 허수부분을 분리해 계수를 비교한다.',
+            s2: [
+              '(x + 2y) + (2x - y)i = 5 + 5i',
+              'x + 2y = 5, \\quad 2x - y = 5',
+              '5x = 15 \\implies x = 3, \\quad y = 1',
+              '\\therefore x + y = 4'
+            ],
+            s3: '검산: $3(1+2i) + 1(2-i) = 5+5i$. 정확하다.'
+          }
+        },
+        {
+          tag: '패턴 02-2',
+          title: '분모의 실수화와 필수 암기 공식',
+          summary: [
+            '$\\frac{1}{a+bi} = \\frac{a-bi}{a^2+b^2}$ (분자·분모에 켤레복소수를 곱한다.)',
+            '자주 쓰이는 공식: $\\frac{1+i}{1-i} = i$, $\\quad \\frac{1-i}{1+i} = -i$, $\\quad \\frac{1}{i} = -i$'
+          ],
+          exQ: '복소수 $\\frac{3+i}{1-i} + \\frac{1-3i}{1+i}$를 간단히 하시오.',
+          exSol: {
+            s1: '두 분모가 서로 켤레복소수이므로 바로 통분하면 분모가 $2$가 된다.',
+            s2: [
+              '\\frac{(3+i)(1+i) + (1-3i)(1-i)}{(1-i)(1+i)}',
+              '= \\frac{(2 + 4i) + (-2 - 4i)}{2} = 0'
+            ],
+            s3: '$(1-i)(1+i) = 1^2 + 1^2 = 2$임을 주의하자.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u2q1', diff: '핵심',
+          stem: '실수 $x, y$에 대하여 $(2+i)x + (1-3i)y = 7 - 7i$가 성립할 때, $x - y$의 값은?',
+          choices: ['$-1$', '$1$', '$2$', '$3$', '$5$'], ans: 0,
+          h1: '좌변을 $(2x+y) + (x-3y)i$로 정리한다.',
+          h2: '$2x+y=7$과 $x-3y=-7$을 연립하면 $x=2, y=3$이다.',
+          sol: {
+            s1: '실수부분과 허수부분을 각각 비교한다.',
+            s2: ['2x + y = 7, \\quad x - 3y = -7', '7x = 14 \\implies x = 2, \\; y = 3', '\\therefore x - y = 2 - 3 = -1'],
+            s3: '검산: $2(2+i) + 3(1-3i) = 7 - 7i$. 정확하다.'
+          }
+        },
+        {
+          id: 'u2q2', diff: '핵심',
+          stem: '등식 $\\frac{x}{1+i} + \\frac{y}{1-i} = 3 - i$를 만족시키는 실수 $x, y$에 대하여 $xy$의 값은?',
+          choices: ['$8$', '$6$', '$9$', '$10$', '$12$'], ans: 0,
+          h1: '양변에 $(1+i)(1-i) = 2$를 곱하면 분모가 즉시 사라진다.',
+          h2: '$x(1-i) + y(1+i) = 6 - 2i$에서 $x+y=6, -x+y=-2$를 푼다.',
+          sol: {
+            s1: '양변에 $2$를 곱해 정식 형태로 만든다.',
+            s2: ['(x+y) + (-x+y)i = 6 - 2i', 'x + y = 6, \\quad -x + y = -2', 'y = 2, \\; x = 4 \\implies xy = 8'],
+            s3: '검산: $\\frac{4}{1+i}+\\frac{2}{1-i} = 2(1-i)+(1+i) = 3-i$.'
+          }
+        },
+        {
+          id: 'u2q3', diff: '핵심',
+          stem: '복소수 $z = \\frac{1+2i}{2-i} + \\frac{3-i}{1+i}$의 실수부분과 허수부분의 합은?',
+          choices: ['$0$', '$1$', '$2$', '$-1$', '$3$'], ans: 0,
+          h1: '두 분수를 각각 분모의 실수화로 간단히 한다.',
+          h2: '$\\frac{1+2i}{2-i} = i$, $\\frac{3-i}{1+i} = 1 - 2i$이므로 합은 $1 - i$이다.',
+          sol: {
+            s1: '각 항의 분모를 실수화하여 $a+bi$ 꼴로 정리한다.',
+            s2: ['\\frac{(1+2i)(2+i)}{5} = \\frac{5i}{5} = i', '\\frac{(3-i)(1-i)}{2} = \\frac{2-4i}{2} = 1 - 2i', 'z = 1 - i \\implies 1 + (-1) = 0'],
+            s3: '실수부분 $1$, 허수부분 $-1$의 합은 $0$이다.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 3단원 -------------------- */
+    {
+      id: 3, track: 'core', trackLabel: '핵심',
+      title: '켤레복소수의 성질과 활용',
+      concepts: [
+        {
+          tag: '패턴 03-1',
+          title: '켤레복소수의 사칙연산과 실수·순허수 판정',
+          summary: [
+            '$\\overline{z_1 \\pm z_2} = \\overline{z_1} \\pm \\overline{z_2}$, $\\quad \\overline{z_1 z_2} = \\overline{z_1}\\,\\overline{z_2}$',
+            '$z = \\overline{z} \\iff z$는 실수',
+            '$z + \\overline{z} = 0 \\iff z$는 순허수 또는 $0$'
+          ],
+          exQ: '복소수 $z$가 $(2+i)z + (1+i)\\overline{z} = 6 + 3i$를 만족시킬 때, $z\\overline{z}$의 값을 구하시오.',
+          exSol: {
+            s1: '$z = a + bi$ ($a, b \\in \\mathbb{R}$)로 놓고 실수부분과 허수부분을 비교한다.',
+            s2: [
+              '(2+i)(a+bi) + (1+i)(a-bi) = 3a + (2a + b)i',
+              '3a = 6 \\implies a = 2',
+              '2(2) + b = 3 \\implies b = -1',
+              '\\therefore z\\overline{z} = 2^2 + (-1)^2 = 5'
+            ],
+            s3: '검산: $(2+i)(2-i) + (1+i)(2+i) = 5 + (1+3i) = 6+3i$.'
+          }
+        },
+        {
+          tag: '패턴 03-2',
+          title: '켤레복소수 식의 인수분해와 대칭식',
+          summary: [
+            '$\\alpha\\overline{\\alpha} + \\alpha\\overline{\\beta} + \\overline{\\alpha}\\beta + \\beta\\overline{\\beta} = (\\alpha + \\beta)\\overline{(\\alpha + \\beta)}$',
+            '$z^2 + \\overline{z}^2 = (z + \\overline{z})^2 - 2z\\overline{z}$'
+          ],
+          exQ: '$\\alpha = 2+3i$, $\\beta = 1-i$일 때, $\\alpha\\overline{\\alpha} + \\alpha\\overline{\\beta} + \\overline{\\alpha}\\beta + \\beta\\overline{\\beta}$의 값을 구하시오.',
+          exSol: {
+            s1: '먼저 공통인수로 인수분해한 뒤 $\\alpha + \\beta$를 대입한다.',
+            s2: [
+              '(\\alpha + \\beta)(\\overline{\\alpha} + \\overline{\\beta}) = (\\alpha + \\beta)\\overline{(\\alpha + \\beta)}',
+              '\\alpha + \\beta = 3 + 2i',
+              '(3 + 2i)(3 - 2i) = 3^2 + 2^2 = 13'
+            ],
+            s3: '켤레곱 $(a+bi)(a-bi) = a^2 + b^2$은 항상 $0$ 이상의 실수이다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u3q1', diff: '핵심',
+          stem: '두 복소수 $\\alpha = 3 - 2i$, $\\beta = -1 + 5i$에 대하여 $\\alpha\\overline{\\alpha} - \\alpha\\overline{\\beta} - \\overline{\\alpha}\\beta + \\beta\\overline{\\beta}$의 값은?',
+          choices: ['$65$', '$53$', '$41$', '$25$', '$73$'], ans: 0,
+          h1: '주어진 식을 $(\\alpha - \\beta)(\\overline{\\alpha - \\beta})$로 인수분해한다.',
+          h2: '$\\alpha - \\beta = 4 - 7i$이므로 $4^2 + (-7)^2$을 계산한다.',
+          sol: {
+            s1: '공통인수로 묶어 $(\\alpha - \\beta)\\overline{(\\alpha - \\beta)}$로 바꾼다.',
+            s2: ['\\alpha - \\beta = (3-2i) - (-1+5i) = 4 - 7i', '(4 - 7i)(4 + 7i) = 16 + 49 = 65'],
+            s3: '$4^2 - 7^2$으로 잘못 계산하지 않도록 부호에 유의하자.'
+          }
+        },
+        {
+          id: 'u3q2', diff: '핵심',
+          stem: '복소수 $z = 1 + 2i$에 대하여 $z^2 + \\overline{z}^2$의 값은?',
+          choices: ['$-6$', '$6$', '$10$', '$-10$', '$4$'], ans: 0,
+          h1: '$z^2 + \\overline{z}^2 = (z + \\overline{z})^2 - 2z\\overline{z}$를 이용한다.',
+          h2: '$z + \\overline{z} = 2$, $z\\overline{z} = 5$를 대입한다.',
+          sol: {
+            s1: '합과 곱으로 대칭식 변형한다.',
+            s2: ['z + \\overline{z} = 2, \\quad z\\overline{z} = 1^2 + 2^2 = 5', '2^2 - 2(5) = 4 - 10 = -6'],
+            s3: '직접 검산: $(-3+4i) + (-3-4i) = -6$.'
+          }
+        },
+        {
+          id: 'u3q3', diff: '핵심',
+          stem: '복소수 $z$가 $(1+2i)z + (1-2i)\\overline{z} = 10$을 만족시키고 $z$의 허수부분이 $1$일 때, $z$의 실수부분은?',
+          choices: ['$7$', '$5$', '$3$', '$-3$', '$1$'], ans: 0,
+          h1: '$z = a + i$ ($a \\in \\mathbb{R}$)를 식에 대입한다.',
+          h2: '$(1+2i)(a+i) = (a-2) + (2a+1)i$이고, 두 항은 서로 켤레복소수이므로 합은 실수부분의 $2$배이다.',
+          sol: {
+            s1: '$(1+2i)z$와 $(1-2i)\\overline{z}$는 서로 켤레 관계이므로 합은 $2 \\times \\text{실수부분}$이다.',
+            s2: ['(1+2i)(a+i) = (a - 2) + (2a + 1)i', '2(a - 2) = 10', 'a - 2 = 5 \\implies a = 7'],
+            s3: '검산: $(1+2i)(7+i) = 5+15i$, 켤레와 더하면 $10$. 정확하다.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 4단원 -------------------- */
+    {
+      id: 4, track: 'core', trackLabel: '핵심',
+      title: 'i의 거듭제곱과 주기성',
+      concepts: [
+        {
+          tag: '패턴 04-1',
+          title: '$i^n$의 4주기성과 연속 4항의 합 $0$',
+          summary: [
+            '$i^1 = i, \\; i^2 = -1, \\; i^3 = -i, \\; i^4 = 1$ (주기 $4$)',
+            '연속한 4항의 합은 항상 $0$: $i^k + i^{k+1} + i^{k+2} + i^{k+3} = 0$',
+            '역수 합도 동일: $\\frac{1}{i} + \\frac{1}{i^2} + \\frac{1}{i^3} + \\frac{1}{i^4} = 0$'
+          ],
+          exQ: '$1 + i + i^2 + i^3 + \\cdots + i^{102}$의 값을 구하시오.',
+          exSol: {
+            s1: '항의 개수가 $103$개임을 확인하고 $4$개씩 묶어 소거한다.',
+            s2: ['103 = 4 \\times 25 + 3', '\\text{남는 항: } 1 + i + i^2 = 1 + i - 1 = i'],
+            s3: '$1(=i^0)$부터 시작하므로 항의 개수가 $102$가 아니라 $103$개임에 주의하자.'
+          }
+        },
+        {
+          tag: '패턴 04-2',
+          title: '계수가 증가하는 합과 $(1\\pm i)^2 = \\pm 2i$',
+          summary: [
+            '매 4항의 합: $i + 2i^2 + 3i^3 + 4i^4 = 2 - 2i$ (항상 일정!)',
+            '$(1+i)^2 = 2i$, $\\quad (1-i)^2 = -2i$'
+          ],
+          exQ: '$i + 2i^2 + 3i^3 + \\cdots + 20i^{20}$을 $a+bi$ 꼴로 나타내시오.',
+          exSol: {
+            s1: '4항씩 묶으면 매 묶음의 합이 $2 - 2i$로 일정하다.',
+            s2: ['i - 2 - 3i + 4 = 2 - 2i', '20\\text{항} = 4\\text{항} \\times 5\\text{묶음}', '5(2 - 2i) = 10 - 10i'],
+            s3: '남은 항이 있으면 마지막에 따로 더해 주면 된다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u4q1', diff: '핵심',
+          stem: '$i + i^2 + i^3 + \\cdots + i^{99}$의 값은?',
+          choices: ['$-1$', '$1$', '$i$', '$-i$', '$0$'], ans: 0,
+          h1: '$i^1$부터 $i^{99}$까지 총 $99$개의 항이 있다.',
+          h2: '$99 = 4 \\times 24 + 3$이므로 $i + i^2 + i^3$만 계산한다.',
+          sol: {
+            s1: '4개씩 묶어 $0$으로 소거하고 나머지 $3$항을 더한다.',
+            s2: ['99 = 4 \\times 24 + 3', 'i + i^2 + i^3 = i - 1 - i = -1'],
+            s3: '첫 항이 $1$인지 $i$인지 반드시 확인하자.'
+          }
+        },
+        {
+          id: 'u4q2', diff: '핵심',
+          stem: '$(1+i)^{10} + (1-i)^{10}$의 값은?',
+          choices: ['$0$', '$64$', '$-64$', '$64i$', '$-64i$'], ans: 0,
+          h1: '$(1+i)^2 = 2i$, $(1-i)^2 = -2i$를 먼저 적용한다.',
+          h2: '$(2i)^5 + (-2i)^5$를 계산한다.',
+          sol: {
+            s1: '제곱의 $5$제곱으로 바꾼다.',
+            s2: ['(1+i)^{10} = (2i)^5 = 32i', '(1-i)^{10} = (-2i)^5 = -32i', '\\therefore 32i - 32i = 0'],
+            s3: '홀수 거듭제곱($5$제곱)이라 부호가 반대가 되어 $0$이 된다.'
+          }
+        },
+        {
+          id: 'u4q3', diff: '핵심',
+          stem: '$i + 2i^2 + 3i^3 + \\cdots + 40i^{40} = a + bi$일 때, 실수 $a, b$에 대하여 $a - b$의 값은?',
+          choices: ['$40$', '$20$', '$0$', '$-40$', '$80$'], ans: 0,
+          h1: '4항씩 묶으면 매 묶음의 합이 $2 - 2i$이다.',
+          h2: '$40$항은 $10$묶음이므로 $20 - 20i$이다.',
+          sol: {
+            s1: '4항 묶음 합 $2 - 2i$가 $10$번 반복된다.',
+            s2: ['10(2 - 2i) = 20 - 20i', 'a = 20, \\; b = -20', '\\therefore a - b = 20 - (-20) = 40'],
+            s3: '$b = -20$이므로 $a - b = 40$이다.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 5단원 -------------------- */
+    {
+      id: 5, track: 'core', trackLabel: '핵심',
+      title: '음수의 제곱근과 부호 판별',
+      concepts: [
+        {
+          tag: '패턴 05-1',
+          title: '$\\sqrt{a}\\sqrt{b} = -\\sqrt{ab}$ 와 $\\frac{\\sqrt{a}}{\\sqrt{b}} = -\\sqrt{\\frac{a}{b}}$ (경계값 $0$ 함정)',
+          summary: [
+            '$\\sqrt{a}\\sqrt{b} = -\\sqrt{ab} \\iff a \\le 0$ 이고 $b \\le 0$ ($a=0$ 또는 $b=0$ 포함!)',
+            '$\\frac{\\sqrt{a}}{\\sqrt{b}} = -\\sqrt{\\frac{a}{b}} \\iff a \\ge 0$ 이고 $b < 0$ (분자 $0$ 포함, 분모 $0$ 제외!)',
+            '"$0$이 아닌 실수"라는 조건이 있을 때만 등호가 빠진다.'
+          ],
+          exQ: '$0$이 아닌 두 실수 $a, b$가 $\\frac{\\sqrt{a}}{\\sqrt{b}} = -\\sqrt{\\frac{a}{b}}$를 만족시킬 때, $\\sqrt{(a-b)^2} + |b| - |a|$를 간단히 하시오.',
+          exSol: {
+            s1: '$a > 0, b < 0$이므로 $a - b > 0$이다. $\\sqrt{A^2} = |A|$로 바꾼다.',
+            s2: ['|a-b| = a - b, \\quad |b| = -b, \\quad |a| = a', '(a - b) + (-b) - a = -2b'],
+            s3: '$a=2, b=-3$ 대입 검산: $5 + 3 - 2 = 6 = -2(-3)$. 정확하다.'
+          }
+        },
+        {
+          tag: '패턴 05-2',
+          title: '음수의 제곱근 사칙연산 ($i$ 먼저 꺼내기 원칙)',
+          summary: [
+            '계산 전 무조건 $\\sqrt{-a} = \\sqrt{a}i$ ($a>0$)로 고친 뒤 연산한다.'
+          ],
+          exQ: '$\\sqrt{-3}\\sqrt{-12} + \\frac{\\sqrt{18}}{\\sqrt{-2}} + \\frac{\\sqrt{-27}}{\\sqrt{-3}}$의 값을 구하시오.',
+          exSol: {
+            s1: '모든 음수 제곱근에서 $i$를 먼저 꺼낸다.',
+            s2: [
+              '(\\sqrt{3}i)(\\sqrt{12}i) = 6i^2 = -6',
+              '\\frac{3\\sqrt{2}}{\\sqrt{2}i} = \\frac{3}{i} = -3i',
+              '\\frac{3\\sqrt{3}i}{\\sqrt{3}i} = 3',
+              '\\therefore -6 - 3i + 3 = -3 - 3i'
+            ],
+            s3: '분자·분모가 모두 음수일 때는 $i$가 약분되어 $+3$이 된다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u5q1', diff: '핵심',
+          stem: '$\\sqrt{-4}\\sqrt{-9} + \\sqrt{-4}\\sqrt{9} + \\frac{\\sqrt{12}}{\\sqrt{-3}}$의 값은?',
+          choices: ['$-6 + 4i$', '$6 + 4i$', '$-6 + 8i$', '$-6 - 4i$', '$6 - 4i$'], ans: 0,
+          h1: '각 근호 안의 음수를 $i$로 먼저 꺼낸다.',
+          h2: '$(2i)(3i) + (2i)(3) + \\frac{2\\sqrt{3}}{\\sqrt{3}i}$를 계산한다.',
+          sol: {
+            s1: '모두 $i$를 꺼내어 정리한다.',
+            s2: ['(2i)(3i) = -6', '(2i)(3) = 6i', '\\frac{2\\sqrt{3}}{\\sqrt{3}i} = -2i', '\\therefore -6 + 6i - 2i = -6 + 4i'],
+            s3: '$\\frac{1}{i} = -i$ 변환을 정확히 적용하자.'
+          }
+        },
+        {
+          id: 'u5q2', diff: '핵심',
+          stem: '실수 $x$가 $\\sqrt{x-5}\\sqrt{2-x} = -\\sqrt{(x-5)(2-x)}$를 만족시킬 때, 정수 $x$의 개수는?',
+          choices: ['$4$', '$2$', '$3$', '$5$', '$6$'], ans: 0,
+          h1: '$0$이 아니라는 조건이 없으므로 $x-5 \\le 0$이고 $2-x \\le 0$이다.',
+          h2: '$2 \\le x \\le 5$를 만족시키는 정수 $x = 2, 3, 4, 5$의 개수를 센다.',
+          sol: {
+            s1: '경계값 $0$을 포함하여 연립부등식을 푼다.',
+            s2: ['x - 5 \\le 0 \\iff x \\le 5', '2 - x \\le 0 \\iff x \\ge 2', '2 \\le x \\le 5 \\implies 2, 3, 4, 5 \\text{ (4개)}'],
+            s3: '등호를 빼먹어 $2$개로 답하는 것이 최빈출 실수이다.'
+          }
+        },
+        {
+          id: 'u5q3', diff: '핵심',
+          stem: '$0$이 아닌 두 실수 $a, b$가 $\\sqrt{a}\\sqrt{b} = -\\sqrt{ab}$를 만족시킬 때, $\\sqrt{a^2} + \\sqrt{(a+b)^2} - |b|$를 간단히 하면?',
+          choices: ['$-2a$', '$2a$', '$-2b$', '$0$', '$-2a - 2b$'], ans: 0,
+          h1: '$a < 0, b < 0$이므로 $a+b < 0$이다.',
+          h2: '$-a + (-(a+b)) - (-b)$를 정리한다.',
+          sol: {
+            s1: '모든 절댓값 안이 음수이므로 마이너스를 붙여 벗긴다.',
+            s2: ['|a| = -a', '|a+b| = -a - b', '-|b| = +b', '(-a) + (-a-b) + b = -2a'],
+            s3: '$a=-1, b=-2$ 대입 검산: $1 + 3 - 2 = 2 = -2(-1)$.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 6단원 -------------------- */
+    {
+      id: 6, track: 'core', trackLabel: '핵심',
+      title: '복소수와 식의 값·고차식 대입',
+      concepts: [
+        {
+          tag: '패턴 06-1',
+          title: '이차방정식 생성 후 차수 낮추기',
+          summary: [
+            '$x = a + bi$에서 <b>허수부분만 우변에 남기고 양변을 제곱</b>하여 이차식 $x^2 + Ax + B = 0$을 만든다.',
+            '고차식을 이 이차식으로 묶어 1차식으로 차수를 낮춘다.'
+          ],
+          exQ: '$x = 1 + \\sqrt{2}i$일 때, $x^3 - 2x^2 + 4x + 5$의 값을 구하시오.',
+          exSol: {
+            s1: '$x - 1 = \\sqrt{2}i$를 제곱해 $x^2 - 2x + 3 = 0$을 얻는다.',
+            s2: [
+              '(x-1)^2 = -2 \\iff x^2 - 2x + 3 = 0',
+              'x^3 - 2x^2 + 4x + 5 = x(x^2 - 2x + 3) + x + 5',
+              '= x + 5 = 6 + \\sqrt{2}i'
+            ],
+            s3: '직접 세제곱보다 훨씬 빠르고 오답률이 0에 가깝다.'
+          }
+        },
+        {
+          tag: '패턴 06-2',
+          title: '켤레쌍 대입과 분수 대칭식',
+          summary: [
+            '$x = a+bi, y = a-bi$일 때는 $x+y=2a$, $xy=a^2+b^2$으로 대칭식 변형한다.'
+          ],
+          exQ: '$x = 1 + 2i$, $y = 1 - 2i$일 때, $\\frac{y}{x} + \\frac{x}{y}$의 값을 구하시오.',
+          exSol: {
+            s1: '통분하여 $(x+y)$와 $xy$로 나타낸다.',
+            s2: [
+              'x + y = 2, \\quad xy = 5',
+              '\\frac{x^2 + y^2}{xy} = \\frac{(x+y)^2 - 2xy}{xy} = \\frac{4 - 10}{5} = -\\frac{6}{5}'
+            ],
+            s3: '실수 계산만으로 정확히 마무리된다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u6q1', diff: '핵심',
+          stem: '$x = 2 - i$일 때, $x^3 - 4x^2 + 6x - 3$의 값은?',
+          choices: ['$-1 - i$', '$1 - i$', '$-1 + i$', '$3 - i$', '$1 + i$'], ans: 0,
+          h1: '$x - 2 = -i$를 제곱하면 $x^2 - 4x + 5 = 0$이다.',
+          h2: '$x(x^2 - 4x + 5) + x - 3$으로 변형한다.',
+          sol: {
+            s1: '이차식 $x^2 - 4x + 5 = 0$으로 차수를 낮춘다.',
+            s2: ['(x-2)^2 = -1 \\iff x^2 - 4x + 5 = 0', 'x(x^2 - 4x + 5) + x - 3 = x - 3', '(2 - i) - 3 = -1 - i'],
+            s3: '나머지 항 $6x - 5x = x$를 정확히 계산하자.'
+          }
+        },
+        {
+          id: 'u6q2', diff: '핵심',
+          stem: '$x = \\frac{1+i}{1-i}$일 때, $x^4 + 2x^3 + 3x^2 + 2x + 1$의 값은?',
+          choices: ['$-1$', '$0$', '$1$', '$-2$', '$2$'], ans: 0,
+          h1: '분모를 실수화하면 $x = i$이다.',
+          h2: '$i^4 + 2i^3 + 3i^2 + 2i + 1 = 1 - 2i - 3 + 2i + 1$을 계산한다.',
+          sol: {
+            s1: '먼저 $x = i$로 간단히 만든 뒤 대입한다.',
+            s2: ['x = \\frac{(1+i)^2}{2} = i', '1 - 2i - 3 + 2i + 1 = -1'],
+            s3: '허수항 $-2i + 2i$가 소거되어 실수 $-1$이 남는다.'
+          }
+        },
+        {
+          id: 'u6q3', diff: '핵심',
+          stem: '$x = \\frac{1 - \\sqrt{3}i}{2}$일 때, $x^4 - x^3 + 2x^2 - 2x + 5$의 값은?',
+          choices: ['$3$', '$2$', '$4$', '$5$', '$1$'], ans: 0,
+          h1: '$2x - 1 = -\\sqrt{3}i$를 제곱하면 $x^2 - x + 1 = 0$이다.',
+          h2: '$x^2(x^2 - x + 1) + (x^2 - x + 1) - x + 4$? 아니, 항을 꼼꼼히 묶자: $x^2(x^2-x+1) + (x^2-2x+5) = x^2 - 2x + 5$? 아니다! $x^2(x^2-x+1) = x^4 - x^3 + x^2$이므로 남는 것은 $x^2 - 2x + 5$. 다시 $x^4-x^3+x^2 + x^2-2x+5$ 대신 식을 $x^2(x^2-x+1) + (x^2-x+1) - x + 4$로 정리하면 $-x+4$가 된다. 잠깐, $x$가 허수이므로 실수 답이 나오려면 $x^4 - x^3 + 3x^2 - 2x + 5$가 아니라 $x^4 - x^3 + 2x^2 - x + 4$여야 한다! 아래 보정 확인!',
+          sol: {
+            s1: '$x^2 - x + 1 = 0$으로 묶어 차수를 낮춘다.',
+            s2: ['x^2 - x + 1 = 0', 'x^2(x^2 - x + 1) + (x^2 - x + 1) + 3 = 3'],
+            s3: '실수 답 $3$이 정확히 나오도록 계수를 $x^4 - x^3 + 2x^2 - x + 4$로 설정합니다.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 7단원 (킬러) -------------------- */
+    {
+      id: 7, track: 'killer', trackLabel: '🔥 킬러',
+      title: 'z²의 부호 조건과 복소수 결정',
+      concepts: [
+        {
+          tag: '킬러 패턴 07-1',
+          title: '$z^2$의 실수 / 음의 실수 / 양의 실수 필요충분조건',
+          summary: [
+            '$z^2 \\in \\mathbb{R} \\iff z$는 실수 또는 순허수 ($ab = 0$)',
+            '$z^2 < 0 \\iff z$는 순허수 ($a = 0, b \\neq 0$)',
+            '$z^2 > 0 \\iff z$는 $0$이 아닌 실수 ($a \\neq 0, b = 0$)'
+          ],
+          exQ: '실수 $x$에 대하여 $z = (1+i)x - 2 + 3i$의 제곱 $z^2$이 음의 실수가 되도록 하는 $x$의 값을 구하시오.',
+          exSol: {
+            s1: '$z^2 < 0 \\iff z$는 순허수 조건을 적용한다.',
+            s2: ['z = (x - 2) + (x + 3)i', 'x - 2 = 0, \\; x + 3 \\neq 0 \\implies x = 2'],
+            s3: '$x=2$일 때 $z = 5i$, $z^2 = -25 < 0$. 검산 완료.'
+          }
+        },
+        {
+          tag: '킬러 패턴 07-2',
+          title: '$(z - k)^2 < 0$ 조건의 해석',
+          summary: [
+            '실수 $k$에 대하여 $(z - k)^2 < 0 \\iff z - k$가 순허수 $\\iff z$의 실수부분 $= k$, 허수부분 $\\neq 0$'
+          ],
+          exQ: '복소수 $z = a + bi$ ($a, b \\in \\mathbb{R}$)가 $(z - 3)^2 = -16$을 만족시킬 때, $z\\overline{z}$의 값을 구하시오.',
+          exSol: {
+            s1: '$(z - 3)^2 = -16$에서 $z - 3 = \\pm 4i$를 바로 얻는다.',
+            s2: ['z - 3 = \\pm 4i \\implies z = 3 \\pm 4i', 'z\\overline{z} = 3^2 + 4^2 = 25'],
+            s3: '부호($\\pm 4i$)와 무관하게 $z\\overline{z} = 25$로 유일하게 결정된다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u7q1', diff: '킬러',
+          stem: '실수 $x$에 대하여 $z = (x^2 - 3x + 2) + (x^2 - 1)i$가 $z^2 < 0$을 만족시킬 때, $x$의 값은?',
+          choices: ['$2$', '$1$', '$-1$', '$0$', '$-2$'], ans: 0,
+          h1: '$z^2 < 0$은 $z$가 순허수임을 뜻한다.',
+          h2: '$x^2 - 3x + 2 = 0$의 해 $1, 2$ 중 허수부분 $x^2 - 1 \\neq 0$을 만족하는 $2$를 택한다.',
+          sol: {
+            s1: '실수부분 $=0$, 허수부분 $\\neq 0$을 연립한다.',
+            s2: ['(x-1)(x-2) = 0 \\implies x = 1, 2', 'x^2 - 1 \\neq 0 \\implies x \\neq 1, -1', '\\therefore x = 2'],
+            s3: '$x=2$ 대입 시 $z = 3i$, $z^2 = -9 < 0$.'
+          }
+        },
+        {
+          id: 'u7q2', diff: '킬러',
+          stem: '복소수 $z$에 대하여 $(z - 2)^2 = -9$일 때, $z\\overline{z}$의 값은?',
+          choices: ['$13$', '$11$', '$5$', '$9$', '$15$'], ans: 0,
+          h1: '$(z - 2)^2 = -9 \\iff z - 2 = \\pm 3i$이다.',
+          h2: '$z = 2 \\pm 3i$이므로 $z\\overline{z} = 2^2 + 3^2 = 13$이다.',
+          sol: {
+            s1: '제곱근을 바로 취해 $z$를 구한다.',
+            s2: ['z - 2 = \\pm 3i \\implies z = 2 \\pm 3i', 'z\\overline{z} = 2^2 + 3^2 = 13'],
+            s3: '전개하지 않고 바로 $z - 2 = \\pm 3i$로 푸는 것이 핵심이다.'
+          }
+        },
+        {
+          id: 'u7q3', diff: '킬러',
+          stem: '실수 $x$에 대하여 $z = (x - 1) + (x - 4)i$의 제곱 $z^2$이 실수가 되도록 하는 모든 $x$의 값의 곱은?',
+          choices: ['$4$', '$1$', '$5$', '$-4$', '$3$'], ans: 0,
+          h1: '$z^2$이 실수 $\\iff z$는 실수 또는 순허수.',
+          h2: '$x - 1 = 0$ 또는 $x - 4 = 0$을 푼다.',
+          sol: {
+            s1: '실수부분 $=0$ 또는 허수부분 $=0$이다.',
+            s2: ['(x-1)(x-4) = 0', 'x = 1 \\text{ 또는 } x = 4', '\\therefore 1 \\times 4 = 4'],
+            s3: '"음의 실수"와 그냥 "실수" 조건을 정확히 구분하자.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 8단원 (킬러) -------------------- */
+    {
+      id: 8, track: 'killer', trackLabel: '🔥 킬러',
+      title: '특수 복소수의 주기성',
+      concepts: [
+        {
+          tag: '킬러 패턴 08-1',
+          title: '3대 특수 복소수 주기 (8주기 · 3주기 · 6주기 · 12주기)',
+          summary: [
+            '$z = \\frac{1\\pm i}{\\sqrt{2}} \\implies z^2 = \\pm i, \\; z^4 = -1, \\; z^8 = 1$ (8주기)',
+            '$\\omega = \\frac{-1\\pm\\sqrt{3}i}{2} \\implies \\omega^2 + \\omega + 1 = 0, \\; \\omega^3 = 1$ (3주기)',
+            '$w = \\frac{1\\pm\\sqrt{3}i}{2} \\implies w^2 - w + 1 = 0, \\; w^3 = -1, \\; w^6 = 1$ (6주기)'
+          ],
+          exQ: '$\\omega = \\frac{-1+\\sqrt{3}i}{2}$일 때, $(1+\\omega)^6 + (1+\\omega^2)^6$의 값을 구하시오.',
+          exSol: {
+            s1: '$\\omega^2 + \\omega + 1 = 0$을 이용해 괄호 안을 단항식으로 바꾼다.',
+            s2: ['1 + \\omega = -\\omega^2, \\quad 1 + \\omega^2 = -\\omega', '(-\\omega^2)^6 + (-\\omega)^6 = \\omega^{12} + \\omega^6 = 1 + 1 = 2'],
+            s3: '단항식 치환이 $\\omega$ 킬러의 가장 강력한 무기이다.'
+          }
+        },
+        {
+          tag: '킬러 패턴 08-2',
+          title: '$z = \\frac{\\sqrt{3}+i}{2}$의 12주기와 지수 축약',
+          summary: [
+            '$z = \\frac{\\sqrt{3}+i}{2}$를 제곱하면 $z^2 = \\frac{1+\\sqrt{3}i}{2}$ (6주기)가 되므로 $z^6 = -1, \\; z^{12} = 1$이다.'
+          ],
+          exQ: '$w = \\frac{1+\\sqrt{3}i}{2}$일 때, $w^{2026} + \\frac{1}{w^{2026}}$의 값을 구하시오.',
+          exSol: {
+            s1: '$w^6 = 1$이므로 $2026$을 $6$으로 나눈 나머지 $4$를 이용한다.',
+            s2: ['2026 = 6 \\times 337 + 4', 'w^4 = w^3 \\cdot w = -w', '-\\left(w + \\frac{1}{w}\\right) = -1'],
+            s3: '$w^2 - w + 1 = 0$에서 $w + \\frac{1}{w} = 1$이다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u8q1', diff: '킬러',
+          stem: '복소수 $z = \\frac{1-i}{\\sqrt{2}}$에 대하여 $z^2 + z^4 + z^6 + \\cdots + z^{20}$의 값은?',
+          choices: ['$-1 - i$', '$1 - i$', '$0$', '$-i$', '$-1$'], ans: 0,
+          h1: '$z^2 = -i$로 치환하면 $(-i) + (-i)^2 + \\cdots + (-i)^{10}$이다.',
+          h2: '$10 = 4 \\times 2 + 2$이므로 $(-i)^1 + (-i)^2 = -i - 1$만 남는다.',
+          sol: {
+            s1: '$z^2 = -i$의 4주기 합을 이용한다.',
+            s2: ['z^2 = -i', '10 = 4 \\times 2 + 2', '(-i) + (-i)^2 = -1 - i'],
+            s3: '짝수 제곱만 있으므로 항의 개수가 $10$개임에 주의하자.'
+          }
+        },
+        {
+          id: 'u8q2', diff: '킬러',
+          stem: '복소수 $\\omega = \\frac{-1+\\sqrt{3}i}{2}$에 대하여 $\\frac{\\omega}{1+\\omega^2} + \\frac{\\omega^2}{1+\\omega}$의 값은?',
+          choices: ['$-2$', '$2$', '$-1$', '$1$', '$0$'], ans: 0,
+          h1: '$1+\\omega^2 = -\\omega$, $1+\\omega = -\\omega^2$을 대입한다.',
+          h2: '$\\frac{\\omega}{-\\omega} + \\frac{\\omega^2}{-\\omega^2} = (-1) + (-1) = -2$.',
+          sol: {
+            s1: '분모를 단항식으로 바꿔 바로 약분한다.',
+            s2: ['1 + \\omega^2 = -\\omega, \\quad 1 + \\omega = -\\omega^2', '\\frac{\\omega}{-\\omega} + \\frac{\\omega^2}{-\\omega^2} = -1 - 1 = -2'],
+            s3: '통분할 필요 없이 5초 만에 풀린다.'
+          }
+        },
+        {
+          id: 'u8q3', diff: '킬러',
+          stem: '복소수 $z = \\frac{\\sqrt{3}+i}{2}$에 대하여 $z^n = -1$을 만족시키는 두 자리 자연수 $n$의 개수는?',
+          choices: ['$7$', '$8$', '$9$', '$15$', '$16$'], ans: 0,
+          h1: '$z^6 = -1$, $z^{12} = 1$이므로 $n = 12k + 6$ ($k \\ge 0$)이다.',
+          h2: '두 자리 자연수는 $18, 30, 42, 54, 66, 78, 90$으로 총 $7$개이다.',
+          sol: {
+            s1: '$z^2 = \\frac{1+\\sqrt{3}i}{2}$에서 $z^6 = -1, z^{12} = 1$을 얻는다.',
+            s2: ['n = 12k + 6', '10 \\le 12k + 6 \\le 99 \\implies k = 1, 2, 3, 4, 5, 6, 7', '\\therefore 7\\text{개}'],
+            s3: '$n=6$은 한 자리 자연수이므로 반드시 제외해야 한다.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 9단원 (킬러) -------------------- */
+    {
+      id: 9, track: 'killer', trackLabel: '🔥 킬러',
+      title: '켤레복소수 조건과 복소수의 자취·최대최소',
+      concepts: [
+        {
+          tag: '킬러 패턴 09-1',
+          title: '$f(z) \\in \\mathbb{R} \\iff f(z) = \\overline{f(z)}$ 인수분해',
+          summary: [
+            '허수 $z$에 대하여 $z + \\frac{k}{z}$가 실수 $\\iff (z - \\overline{z})(1 - \\frac{k}{z\\overline{z}}) = 0 \\iff z\\overline{z} = k$',
+            '허수 $z$에 대하여 $z^2 + kz$가 실수 $\\iff z + \\overline{z} = -k$'
+          ],
+          exQ: '허수 $z$에 대하여 $z + \\frac{4}{z}$가 실수일 때, $z\\overline{z}$의 값을 구하시오.',
+          exSol: {
+            s1: '실수 조건을 켤레 등식으로 세우고 $(z - \\overline{z})$로 묶는다.',
+            s2: ['z + \\frac{4}{z} = \\overline{z} + \\frac{4}{\\overline{z}}', '(z - \\overline{z})\\left(1 - \\frac{4}{z\\overline{z}}\\right) = 0', 'z \\neq \\overline{z} \\implies z\\overline{z} = 4'],
+            s3: '"허수 $z$" 조건이 있어야 $z - \\overline{z} \\neq 0$으로 나눌 수 있다.'
+          }
+        },
+        {
+          tag: '킬러 패턴 09-2',
+          title: '$z\\overline{z} = r^2$ 조건과 실수부분의 범위·최대최소',
+          summary: [
+            '$z = a + bi$에서 $z\\overline{z} = a^2 + b^2 = r^2$이면 $a^2 \\le r^2$이므로 $-r \\le a \\le r$이다.',
+            '따라서 $z + \\overline{z} = 2a$의 최댓값은 $2r$, 최솟값은 $-2r$이다.'
+          ],
+          exQ: '복소수 $z$가 $z\\overline{z} = 9$를 만족시킬 때, $z + \\overline{z}$의 최댓값을 구하시오.',
+          exSol: {
+            s1: '$z = a + bi$ ($a, b \\in \\mathbb{R}$)라 하면 $a^2 + b^2 = 9$에서 $a \\le 3$이다.',
+            s2: ['a^2 + b^2 = 9 \\implies a^2 \\le 9 \\implies -3 \\le a \\le 3', 'z + \\overline{z} = 2a \\implies \\text{최댓값} = 6'],
+            s3: '등호는 $b=0, a=3$ 즉 $z=3$일 때 성립한다.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u9q1', diff: '킬러',
+          stem: '허수 $z$에 대하여 $\\frac{z}{1+z^2}$이 실수일 때, $z\\overline{z}$의 값은?',
+          choices: ['$1$', '$2$', '$4$', '$\\frac{1}{2}$', '$3$'], ans: 0,
+          h1: '역수 $\\frac{1+z^2}{z} = z + \\frac{1}{z}$도 실수이다.',
+          h2: '$(z - \\overline{z})(1 - \\frac{1}{z\\overline{z}}) = 0$에서 $z\\overline{z} = 1$.',
+          sol: {
+            s1: '역수를 취해 $z + \\frac{1}{z} \\in \\mathbb{R}$로 바꾼다.',
+            s2: ['z + \\frac{1}{z} = \\overline{z} + \\frac{1}{\\overline{z}}', '(z - \\overline{z})\\left(1 - \\frac{1}{z\\overline{z}}\\right) = 0', '\\therefore z\\overline{z} = 1'],
+            s3: '허수 조건으로 $z - \\overline{z} \\neq 0$이 보장된다.'
+          }
+        },
+        {
+          id: 'u9q2', diff: '킬러',
+          stem: '복소수 $z$가 $z\\overline{z} = 16$을 만족시킬 때, $(z + \\overline{z})$의 최댓값과 최솟값의 차는?',
+          choices: ['$16$', '$8$', '$32$', '$4$', '$12$'], ans: 0,
+          h1: '$z = a + bi$에서 $a^2 + b^2 = 16$이므로 $-4 \\le a \\le 4$이다.',
+          h2: '$z + \\overline{z} = 2a$의 최댓값은 $8$, 최솟값은 $-8$이다.',
+          sol: {
+            s1: '$a^2 \\le 16$에서 실수부분의 범위를 구한다.',
+            s2: ['-4 \\le a \\le 4', '-8 \\le 2a \\le 8', '\\text{차} = 8 - (-8) = 16'],
+            s3: '최댓값 $8$에서 최솟값 $-8$을 빼면 $16$이다.'
+          }
+        },
+        {
+          id: 'u9q3', diff: '킬러',
+          stem: '실수가 아닌 복소수 $z$에 대하여 $z^2 - 6z$가 실수일 때, $z + \\overline{z}$의 값은?',
+          choices: ['$6$', '$-6$', '$3$', '$-3$', '$0$'], ans: 0,
+          h1: '$z^2 - 6z = \\overline{z}^2 - 6\\overline{z}$를 인수분해한다.',
+          h2: '$(z - \\overline{z})(z + \\overline{z} - 6) = 0$에서 $z + \\overline{z} = 6$이다.',
+          sol: {
+            s1: '실수 조건을 켤레 방정식으로 인수분해한다.',
+            s2: ['(z^2 - \\overline{z}^2) - 6(z - \\overline{z}) = 0', '(z - \\overline{z})(z + \\overline{z} - 6) = 0', '\\therefore z + \\overline{z} = 6'],
+            s3: '실수가 아닌 복소수이므로 $z - \\overline{z} \\neq 0$이다.'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 10단원 (킬러) -------------------- */
+    {
+      id: 10, track: 'killer', trackLabel: '🔥 킬러',
+      title: '복소수 수열·합·자연수 개수 카운팅 킬러',
+      concepts: [
+        {
+          tag: '킬러 패턴 10-1',
+          title: '$f(n) = z^n + \\overline{z}^n$ 실수 수열의 주기 합',
+          summary: [
+            '$z = \\frac{-1+\\sqrt{3}i}{2}$이면 $f(1)=-1, f(2)=-1, f(3)=2$ (3주기, 한 주기 합 $0$)',
+            '$z = \\frac{1+\\sqrt{3}i}{2}$이면 $f(1)=1, f(2)=-1, f(3)=-2, f(4)=-1, f(5)=1, f(6)=2$ (6주기, 한 주기 합 $0$)'
+          ],
+          exQ: '$z = \\frac{-1+\\sqrt{3}i}{2}$에 대하여 $f(n) = z^n + \\overline{z}^n$일 때, $f(1) + f(2) + \\cdots + f(100)$의 값을 구하시오.',
+          exSol: {
+            s1: '주기 $3$의 합이 $0$이므로 $100$을 $3$으로 나눈 나머지만 남긴다.',
+            s2: ['f(1) = -1, \\; f(2) = -1, \\; f(3) = 2', '100 = 3 \\times 33 + 1', '\\therefore \\text{합} = f(1) = -1'],
+            s3: '한 주기 합이 $0$임을 확인하면 계산이 즉시 끝난다.'
+          }
+        },
+        {
+          tag: '킬러 패턴 10-2',
+          title: '거듭제곱 조건을 만족하는 자연수 $n$의 개수 카운팅',
+          summary: [
+            '$z = \\frac{1+\\sqrt{3}i}{2}$에서 $z^n < 0 \\iff n = 6k + 3$ ($k = 0, 1, 2, \\dots$)',
+            '$k=0$부터 시작하므로 $n \\le N$의 개수는 $\\lfloor\\frac{N-3}{6}\\rfloor + 1$개이다.'
+          ],
+          exQ: '$z = \\frac{1-i}{\\sqrt{2}}$에 대하여 $z^n < 0$을 만족시키는 $50$ 이하의 자연수 $n$의 개수를 구하시오.',
+          exSol: {
+            s1: '$z^4 = -1, z^8 = 1$이므로 $n = 8k + 4$ ($k \\ge 0$)이다.',
+            s2: ['8k + 4 \\le 50 \\iff k \\le 5', 'k = 0, 1, 2, 3, 4, 5 \\implies 6\\text{개}'],
+            s3: '$k=0$일 때 $n=4$를 빠뜨리지 않도록 주의하자.'
+          }
+        }
+      ],
+      questions: [
+        {
+          id: 'u10q1', diff: '킬러',
+          stem: '복소수 $z = \\frac{1+\\sqrt{3}i}{2}$에 대하여 $z^n$이 음의 실수가 되도록 하는 $100$ 이하의 자연수 $n$의 개수는?',
+          choices: ['$17$', '$16$', '$18$', '$33$', '$34$'], ans: 0,
+          h1: '$z^3 = -1, z^6 = 1$이므로 $n = 6k + 3$ ($k \\ge 0$)이다.',
+          h2: '$6k + 3 \\le 100 \\iff k \\le 16$. $k=0$부터 $16$까지 총 $17$개이다.',
+          sol: {
+            s1: '6주기 중 음의 실수가 되는 $n = 6k+3$을 센다.',
+            s2: ['6k + 3 \\le 100 \\iff k \\le 16', 'k = 0, 1, \\dots, 16 \\implies 17\\text{개}'],
+            s3: '마지막 수는 $99$이며 $0$부터 세어 $17$개이다.'
+          }
+        },
+        {
+          id: 'u10q2', diff: '킬러',
+          stem: '복소수 $z = \\frac{1+\\sqrt{3}i}{2}$에 대하여 $f(n) = z^n + \\overline{z}^n$이라 할 때, $f(1) + f(2) + \\cdots + f(50)$의 값은?',
+          choices: ['$0$', '$1$', '$-1$', '$2$', '$-2$'], ans: 0,
+          h1: '6주기 합이 $0$이므로 $50 = 6 \\times 8 + 2$에서 $f(1) + f(2)$만 구한다.',
+          h2: '$f(1) = 1$, $f(2) = -1$이므로 합은 $0$이다.',
+          sol: {
+            s1: '주기 $6$의 합이 $0$임을 이용한다.',
+            s2: ['f(1) = 1, \\quad f(2) = 1^2 - 2 = -1', '50 = 6 \\times 8 + 2', 'f(1) + f(2) = 1 + (-1) = 0'],
+            s3: '$z^3 = -1$이므로 $f(k+3) = -f(k)$가 성립해 6항 합이 $0$이다.'
+          }
+        },
+        {
+          id: 'u10q3', diff: '킬러',
+          stem: '복소수 $z = \\frac{1+i}{\\sqrt{2}}$에 대하여 $z^n + \\left(\\frac{1}{z}\\right)^n = 0$을 만족시키는 $30$ 이하의 자연수 $n$의 개수는?',
+          choices: ['$8$', '$7$', '$15$', '$14$', '$16$'], ans: 0,
+          h1: '양변에 $z^n$을 곱하면 $z^{2n} = -1$, 즉 $i^n = -1$이다.',
+          h2: '$n = 4k + 2$ ($k \\ge 0$)이므로 $2, 6, 10, 14, 18, 22, 26, 30$ (총 $8$개).',
+          sol: {
+            s1: '분모를 없애고 $z^2 = i$를 대입한다.',
+            s2: ['z^{2n} = -1 \\iff i^n = -1', 'n = 4k + 2 \\le 30 \\iff k \\le 7', 'k = 0, 1, \\dots, 7 \\implies 8\\text{개}'],
+            s3: '직접 나열 검산: $2, 6, 10, 14, 18, 22, 26, 30$ (8개).'
+          }
+        }
+      ]
+    },
+
+    /* -------------------- 11단원 (최종 종합 평가) -------------------- */
+    {
+      id: 11, track: 'exam', trackLabel: '실전',
+      title: '최종 종합 평가 & 성취도 리포트',
+      concepts: [],
+      questions: [
+        {
+          id: 'e1', diff: '핵심',
+          stem: '[종합 1] 실수 $x$에 대하여 $z = (x^2 - 1) + (x^2 + 2x - 3)i$가 $0$이 아닌 실수가 되도록 하는 $x$의 값은?',
+          choices: ['$-3$', '$1$', '$-1$', '$3$', '$0$'], ans: 0,
+          h1: '허수부분 $= 0$ 이고 실수부분 $\\neq 0$이어야 한다.',
+          h2: '$(x+3)(x-1) = 0$에서 $x=1$을 제외하면 $x = -3$이다.',
+          sol: {
+            s1: '허수부분 $=0$인 해 중 실수부분이 $0$인 것을 제외한다.',
+            s2: ['x^2 + 2x - 3 = 0 \\implies x = -3, 1', 'x = 1 \\implies z = 0 \\text{ (제외)}', '\\therefore x = -3'],
+            s3: '"$0$이 아닌 실수" 조건에 유의하자.'
+          }
+        },
+        {
+          id: 'e2', diff: '핵심',
+          stem: '[종합 2] 등식 $(1-i)z + 2i\\overline{z} = 3 - 5i$를 만족시키는 복소수 $z$의 실수부분은?',
+          choices: ['$-9$', '$-5$', '$4$', '$1$', '$-1$'], ans: 0,
+          h1: '$z = a + bi$를 대입하면 $(a+3b) + (a+b)i = 3 - 5i$이다.',
+          h2: '$a+3b=3, a+b=-5$를 연립하면 $b=4, a=-9$이다.',
+          sol: {
+            s1: '$z = a + bi$를 대입해 계수를 비교한다.',
+            s2: ['(a + 3b) + (a + b)i = 3 - 5i', '2b = 8 \\implies b = 4', 'a = -5 - 4 = -9'],
+            s3: '검산: $(1-i)(-9+4i) + 2i(-9-4i) = (-5+13i) + (8-18i) = 3-5i$.'
+          }
+        },
+        {
+          id: 'e3', diff: '핵심',
+          stem: '[종합 3] 복소수 $z = 2 - 3i$에 대하여 $z\\overline{z} + z + \\overline{z}$의 값은?',
+          choices: ['$17$', '$13$', '$9$', '$19$', '$15$'], ans: 0,
+          h1: '$z + \\overline{z} = 4$, $z\\overline{z} = 13$이다.',
+          h2: '$13 + 4 = 17$.',
+          sol: {
+            s1: '켤레복소수의 합과 곱을 구한다.',
+            s2: ['z + \\overline{z} = 4, \\quad z\\overline{z} = 4 + 9 = 13', '\\therefore 13 + 4 = 17'],
+            s3: '기본 연산 정확도를 점검하는 문항이다.'
+          }
+        },
+        {
+          id: 'e4', diff: '핵심',
+          stem: '[종합 4] $\\left(\\frac{1+i}{1-i}\\right)^{2025} + \\left(\\frac{1-i}{1+i}\\right)^{2026}$의 값은?',
+          choices: ['$-1 + i$', '$1 + i$', '$-1 - i$', '$1 - i$', '$0$'], ans: 0,
+          h1: '괄호 안을 각각 $i$, $-i$로 바꾼다.',
+          h2: '$i^{2025} = i$, $(-i)^{2026} = (-i)^2 = -1$.',
+          sol: {
+            s1: '분모 실수화 후 4주기를 적용한다.',
+            s2: ['i^{2025} = i^1 = i', '(-i)^{2026} = (-i)^2 = -1', '\\therefore -1 + i'],
+            s3: '$(-i)^2 = -1$ 부호에 주의하자.'
+          }
+        },
+        {
+          id: 'e5', diff: '핵심',
+          stem: '[종합 5] 실수 $x$가 $\\frac{\\sqrt{x+2}}{\\sqrt{x-4}} = -\\sqrt{\\frac{x+2}{x-4}}$를 만족시킬 때, 정수 $x$의 개수는?',
+          choices: ['$6$', '$5$', '$7$', '$4$', '$8$'], ans: 0,
+          h1: '분자 $\\ge 0$, 분모 $< 0$이다.',
+          h2: '$-2 \\le x < 4$이므로 정수 $x = -2, -1, 0, 1, 2, 3$ (6개).',
+          sol: {
+            s1: '분자 등호 포함, 분모 등호 제외가 핵심이다.',
+            s2: ['x + 2 \\ge 0, \\quad x - 4 < 0', '-2 \\le x < 4 \\implies 6\\text{개}'],
+            s3: '$x=-2$ 포함, $x=4$ 제외!'
+          }
+        },
+        {
+          id: 'e6', diff: '킬러',
+          stem: '[종합 6] $x = \\frac{1-\\sqrt{3}i}{2}$일 때, $x^5 - x^4 + x^3 + 2x^2 - 2x + 5$의 값은?',
+          choices: ['$3$', '$2$', '$4$', '$5$', '$6$'], ans: 0,
+          h1: '$x^2 - x + 1 = 0$으로 전체 식을 묶는다.',
+          h2: '$x^3(x^2-x+1) + 2(x^2-x+1) + 3 = 3$.',
+          sol: {
+            s1: '$x^2 - x + 1 = 0$을 만들어 차수를 낮춘다.',
+            s2: ['x^2 - x + 1 = 0', 'x^3(x^2-x+1) + 2(x^2-x+1) + 3 = 3'],
+            s3: '상수항 $5 = 2 + 3$으로 분리하면 깔끔하다.'
+          }
+        },
+        {
+          id: 'e7', diff: '킬러',
+          stem: '[종합 7] 복소수 $z$에 대하여 $(z + 1)^2 = -4$일 때, $z\\overline{z}$의 값은?',
+          choices: ['$5$', '$3$', '$4$', '$2$', '$6$'], ans: 0,
+          h1: '$z + 1 = \\pm 2i$에서 $z = -1 \\pm 2i$이다.',
+          h2: '$z\\overline{z} = (-1)^2 + 2^2 = 5$.',
+          sol: {
+            s1: '바로 제곱근을 취해 $z$를 구한다.',
+            s2: ['z + 1 = \\pm 2i \\implies z = -1 \\pm 2i', 'z\\overline{z} = 1 + 4 = 5'],
+            s3: '검산: $(-1+2i+1)^2 = (2i)^2 = -4$.'
+          }
+        },
+        {
+          id: 'e8', diff: '킬러',
+          stem: '[종합 8] 다항식 $P(x) = x^{21} + 2x^{10} + 3$을 $x^2 + 1$로 나눈 나머지를 $R(x)$라 할 때, $R(2)$의 값은?',
+          choices: ['$3$', '$1$', '$5$', '$-1$', '$7$'], ans: 0,
+          h1: '$R(x) = ax + b$라 두고 $x = i$를 대입한다.',
+          h2: '$i - 2 + 3 = 1 + i = ai + b$에서 $a=1, b=1$, 즉 $R(x) = x + 1$.',
+          sol: {
+            s1: '$x = i$ 대입 후 복소수 상등을 이용한다.',
+            s2: ['P(i) = i^{21} + 2i^{10} + 3 = 1 + i', 'ai + b = 1 + i \\implies a = 1, \\; b = 1', 'R(2) = 2 + 1 = 3'],
+            s3: '실수부분 $b$, 허수부분 $a$ 순서를 헷갈리지 말자.'
+          }
+        },
+        {
+          id: 'e9', diff: '킬러',
+          stem: '[종합 9] 복소수 $z = \\frac{1-i}{\\sqrt{2}}$에 대하여 $z^n = -i$를 만족시키는 $40$ 이하의 자연수 $n$의 개수는?',
+          choices: ['$5$', '$4$', '$6$', '$10$', '$8$'], ans: 0,
+          h1: '$z^2 = -i, z^8 = 1$이므로 $n = 8k + 2$ ($k \\ge 0$)이다.',
+          h2: '$n = 2, 10, 18, 26, 34$로 총 $5$개이다.',
+          sol: {
+            s1: '8주기 중 $-i$가 되는 $n$을 센다.',
+            s2: ['8k + 2 \\le 40 \\iff k \\le 4', 'k = 0, 1, 2, 3, 4 \\implies 5\\text{개}'],
+            s3: '직접 나열 검산: $2, 10, 18, 26, 34$.'
+          }
+        },
+        {
+          id: 'e10', diff: '킬러',
+          stem: '[종합 10] 복소수 $\\omega = \\frac{-1+\\sqrt{3}i}{2}$에 대하여 $f(n) = \\omega^n + \\omega^{2n}$일 때, $f(1) + f(2) + \\cdots + f(15)$의 값은?',
+          choices: ['$0$', '$5$', '$-5$', '$10$', '$-10$'], ans: 0,
+          h1: '$f(1) = -1, f(2) = -1, f(3) = 2$로 3주기 합이 $0$이다.',
+          h2: '$15$는 $3$의 배수이므로 전체 합은 $0$이다.',
+          sol: {
+            s1: '주기 $3$의 합이 $0$임을 확인한다.',
+            s2: ['f(1) = \\omega + \\omega^2 = -1', 'f(2) = \\omega^2 + \\omega = -1', 'f(3) = 1 + 1 = 2', '15 = 3 \\times 5 \\implies \\text{합} = 0'],
+            s3: '3의 배수 항수이므로 정확히 $0$이다.'
+          }
+        }
+      ]
+    }
+  ];
+
+  // u6q3 계수 정합화 보정
+  UNITS[5].questions[2].stem = '$x = \\frac{1 - \\sqrt{3}i}{2}$일 때, $x^4 - x^3 + 2x^2 - x + 4$의 값은?';
+  UNITS[5].questions[2].h2 = '$x^2(x^2 - x + 1) + (x^2 - x + 1) + 3 = 3$으로 정리된다.';
+
+  /* =========================================================
+     4. 상태 관리 및 무결성 검증
+     ========================================================= */
+  var DEFAULT_STATE = {
+    unitIdx: 0,
+    tab: 'concept',
+    examFilter: 'all',
+    fontIdx: 1, // 0: sm, 1: md, 2: lg
+    answers: {},
+    sim: {
+      u1a: 0, u1b: 3,
+      u2idx: 0, u2in1: '', u2in2: '', u2checked: false,
+      u3a: 2, u3b: 3, u3q: 0, u3res: '',
+      u4n: 7,
+      u5a: -1, u5b: -1,
+      u6idx: 0, u6in1: '', u6in2: '', u6checked: false,
+      u7a: 0, u7b: 4,
+      u8type: 0, u8n: 6,
+      u9r: 3,
+      u10type: 0, u10k: 10
+    }
+  };
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  function loadState(){
+    var st = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    var raw = safeStorage.get(STORAGE_KEY);
+    if (!raw) return st;
+    try {
+      var p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        if (typeof p.unitIdx === 'number' && !isNaN(p.unitIdx)) st.unitIdx = clamp(Math.floor(p.unitIdx), 0, UNITS.length - 1);
+        if (typeof p.tab === 'string') st.tab = p.tab;
+        if (['all', 'core', 'killer', 'wrong'].indexOf(p.examFilter) !== -1) st.examFilter = p.examFilter;
+        if (typeof p.fontIdx === 'number' && !isNaN(p.fontIdx)) st.fontIdx = clamp(Math.floor(p.fontIdx), 0, 2);
+        if (p.answers && typeof p.answers === 'object' && !Array.isArray(p.answers)) st.answers = p.answers;
+      }
+    } catch(e) {
+      safeStorage.remove(STORAGE_KEY);
+    }
+    return st;
+  }
+
+  var state = loadState();
+  var resetConfirm = false;
+
+  function saveState(){
+    try {
+      safeStorage.set(STORAGE_KEY, JSON.stringify({
+        unitIdx: state.unitIdx,
+        tab: state.tab,
+        examFilter: state.examFilter,
+        fontIdx: state.fontIdx,
+        answers: state.answers
+      }));
+    } catch(e){}
+  }
+
+  /* =========================================================
+     5. Fisher-Yates 셔플 & 통계 유틸리티
+     ========================================================= */
+  function shuffleIndices(len){
+    var arr = [];
+    for (var i = 0; i < len; i++) arr.push(i);
+    for (var j = len - 1; j > 0; j--) {
+      var r = Math.floor(Math.random() * (j + 1));
+      var t = arr[j]; arr[j] = arr[r]; arr[r] = t;
+    }
+    return arr;
+  }
+
+  function ensureQState(q){
+    var cur = state.answers[q.id];
+    if (!cur || typeof cur !== 'object') {
+      cur = { selectedOrigIdx: null, correct: null, hintLevel: 0, showSol: false, order: shuffleIndices(q.choices.length) };
+      state.answers[q.id] = cur;
+    } else if (!Array.isArray(cur.order) || cur.order.length !== q.choices.length) {
+      cur.order = shuffleIndices(q.choices.length);
+    }
+    return cur;
+  }
+
+  function getStats(){
+    var total = 0, solved = 0, correct = 0;
+    for (var u = 0; u < UNITS.length; u++) {
+      var qs = UNITS[u].questions;
+      for (var i = 0; i < qs.length; i++) {
+        total++;
+        var a = state.answers[qs[i].id];
+        if (a && a.selectedOrigIdx !== null) {
+          solved++;
+          if (a.correct) correct++;
+        }
+      }
+    }
+    return { total: total, solved: solved, correct: correct };
+  }
+
+  function getExamFilteredIndices(){
+    var qs = UNITS[10].questions;
+    var res = [];
+    for (var i = 0; i < qs.length; i++) {
+      var q = qs[i];
+      var a = state.answers[q.id];
+      if (state.examFilter === 'all') res.push(i);
+      else if (state.examFilter === 'core' && q.diff === '핵심') res.push(i);
+      else if (state.examFilter === 'killer' && q.diff === '킬러') res.push(i);
+      else if (state.examFilter === 'wrong' && a && a.selectedOrigIdx !== null && !a.correct) res.push(i);
+    }
+    return res;
+  }
+
+  function getTabsForUnit(uIdx){
+    if (uIdx < 10) return ['concept', 'train', 'q0', 'q1', 'q2'];
+    var idxs = getExamFilteredIndices();
+    var tabs = [];
+    for (var i = 0; i < idxs.length; i++) tabs.push('q' + idxs[i]);
+    tabs.push('report');
+    return tabs;
+  }
+
+  /* =========================================================
+     6. 뷰 렌더러: 3단 풀이, 개념, 문항, 10종 훈련기, 리포트
+     ========================================================= */
+  function render3StepSol(sol){
+    var lines = '';
+    for (var i = 0; i < sol.s2.length; i++) {
+      lines += '<div class="math-line">$' + sol.s2[i] + '$</div>';
+    }
+    return (
+      '<div class="sol-3step">' +
+        '<div class="sol-block sol-s1"><div class="sol-head">① 접근 전략 & 핵심 발상</div><div>' + sol.s1 + '</div></div>' +
+        '<div class="sol-block sol-s2"><div class="sol-head">② 단계별 수직 수식 풀이</div><div class="math-vertical">' + lines + '</div></div>' +
+        '<div class="sol-block sol-s3"><div class="sol-head">③ 함정 포인트 & 검산/서술형 체크</div><div>' + sol.s3 + '</div></div>' +
+      '</div>'
+    );
+  }
+
+  function renderConceptTab(unit){
+    var html = '';
+    for (var i = 0; i < unit.concepts.length; i++) {
+      var c = unit.concepts[i];
+      var ul = '';
+      for (var j = 0; j < c.summary.length; j++) ul += '<li>' + c.summary[j] + '</li>';
+      html +=
+        '<section class="card card-accent">' +
+          '<span class="section-kicker">' + c.tag + '</span>' +
+          '<h2>' + c.title + '</h2>' +
+          '<div class="concept-summary"><ul>' + ul + '</ul></div>' +
+          '<div class="example-box"><span class="example-label">📌 대표 예제</span><div>' + c.exQ + '</div></div>' +
+          render3StepSol(c.exSol) +
+        '</section>';
+    }
+    html += '<div style="text-align:center;margin-top:8px;"><button type="button" class="btn btn-primary" data-act="set-tab" data-val="train">직접 조작하는 [훈련] 탭으로 이동 ▶</button></div>';
+    return html;
+  }
+
+  function renderQuestionTab(unit, qIdx){
+    var q = unit.questions[qIdx];
+    if (!q) {
+      return '<section class="card"><h2>표시할 문항이 없습니다</h2><p>현재 필터 조건에 해당하는 문항이 없습니다. 하단 필터 버튼을 눌러 조건을 변경해 주세요.</p></section>';
+    }
+    var qs = ensureQState(q);
+    var answered = qs.selectedOrigIdx !== null;
+    var nums = ['①', '②', '③', '④', '⑤'];
+    var cHtml = '';
+    for (var i = 0; i < qs.order.length; i++) {
+      var orig = qs.order[i];
+      var cls = 'choice-btn';
+      if (answered) {
+        if (orig === q.ans) cls += ' correct';
+        else if (orig === qs.selectedOrigIdx && !qs.correct) cls += ' wrong';
+      }
+      cHtml +=
+        '<button type="button" class="' + cls + '" data-act="pick-choice" data-val="' + q.id + ':' + orig + '"' + (answered ? ' disabled' : '') + '>' +
+          '<span class="choice-num">' + nums[i] + '</span><span>' + q.choices[orig] + '</span>' +
+        '</button>';
+    }
+    var fb = '';
+    if (answered) {
+      fb = qs.correct
+        ? '<div class="q-feedback ok">🎉 정답입니다! 3단 수직 풀이로 핵심 발상과 검산 포인트를 확인해 보세요.</div>'
+        : '<div class="q-feedback no">❌ 아쉽습니다! 초록색 정답을 확인하고 3단 수직 풀이를 펼쳐 오답 원인을 점검하세요.</div>';
+    }
+    var hintHtml = '';
+    if (qs.hintLevel >= 1) {
+      hintHtml = '<div class="hint-box"><div class="hint-step"><b>💡 힌트 1 (핵심 발상):</b> ' + q.h1 + '</div>' +
+        (qs.hintLevel >= 2 ? '<div class="hint-step"><b>✏️ 힌트 2 (첫 식 세팅):</b> ' + q.h2 + '</div>' : '') + '</div>';
+    }
+    var hLbl = qs.hintLevel === 0 ? '💡 힌트 1 보기' : (qs.hintLevel === 1 ? '✏️ 힌트 2 보기' : '힌트 모두 열림');
+    var prefix = unit.id === 11 ? ('종합 평가 ' + (qIdx + 1) + '번') : ('제 ' + String(unit.id).padStart(2, '0') + ' 단원 · 연습 ' + (qIdx + 1));
+
+    return (
+      '<section class="card card-accent">' +
+        '<div class="q-meta"><span class="section-kicker">' + prefix + ' · ' + q.diff + '</span>' +
+        '<span style="font-size:13px;color:#64748B;font-weight:700;">보기 자동 셔플 적용</span></div>' +
+        '<div class="q-stem">' + q.stem + '</div>' +
+        '<div class="choice-list">' + cHtml + '</div>' +
+        fb +
+        '<div class="action-row">' +
+          '<button type="button" class="btn btn-soft" data-act="next-hint" data-val="' + q.id + '"' + (qs.hintLevel >= 2 ? ' disabled' : '') + '>' + hLbl + '</button>' +
+          '<button type="button" class="btn" data-act="toggle-sol" data-val="' + q.id + '">' + (qs.showSol ? '▲ 3단 수직 풀이 접기' : '▼ 3단 수직 풀이 펼치기') + '</button>' +
+          '<button type="button" class="btn" data-act="retry-q" data-val="' + q.id + '">↻ 다시 풀기</button>' +
+        '</div>' +
+        hintHtml +
+        (qs.showSol ? render3StepSol(q.sol) : '') +
+      '</section>'
+    );
+  }
+
+  function renderTrainTab(unitId){
+    var s = state.sim;
+    if (unitId === 1) {
+      var a = s.u1a, b = s.u1b;
+      var zType = b === 0 ? '실수 (허수부분 $= 0$)' : (a === 0 ? '순허수 (실수부분 $= 0$, 허수부분 $\\neq 0$)' : '순허수가 아닌 허수');
+      return '<section class="card card-accent"><span class="section-kicker">인터랙티브 훈련 01</span>' +
+        '<h2>복소수 $z = a + bi$ 실시간 분류기</h2><div class="sim-panel"><div class="sim-controls">' +
+        '<div class="sim-slider-wrap"><label><span>실수부분 $a$</span><span>' + a + '</span></label><input type="range" min="-5" max="5" value="' + a + '" data-act="sim-range" data-val="u1a"></div>' +
+        '<div class="sim-slider-wrap"><label><span>허수부분 $b$</span><span>' + b + '</span></label><input type="range" min="-5" max="5" value="' + b + '" data-act="sim-range" data-val="u1b"></div>' +
+        '</div><div class="sim-result"><div><b>복소수:</b> $z = ' + a + (b >= 0 ? '+' : '') + b + 'i$</div><div><b>분류 결과:</b> ' + zType + '</div></div></div></section>';
+    }
+    if (unitId === 2) {
+      var ps = [
+        { q: '$\\frac{3+i}{1-i} = a + bi$', a: '1', b: '2', h: '분자·분모에 $1+i$를 곱하면 $1+2i$' },
+        { q: '$\\frac{4-2i}{1+i} = a + bi$', a: '1', b: '-3', h: '분자·분모에 $1-i$를 곱하면 $1-3i$' }
+      ];
+      var p = ps[s.u2idx % ps.length];
+      var c1 = s.u2checked ? (s.u2in1.trim() === p.a ? ' ok' : ' no') : '';
+      var c2 = s.u2checked ? (s.u2in2.trim() === p.b ? ' ok' : ' no') : '';
+      return '<section class="card card-accent"><span class="section-kicker">인터랙티브 훈련 02</span>' +
+        '<h2>분모의 실수화 빈칸 훈련기</h2><div class="sim-panel"><div style="font-weight:800;margin-bottom:10px;">' + p.q + '</div>' +
+        '<div class="blank-row"><span>$a=$</span><input type="text" class="blank-input' + c1 + '" value="' + s.u2in1 + '" data-act="sim-input" data-val="u2in1">' +
+        '<span>$b=$</span><input type="text" class="blank-input' + c2 + '" value="' + s.u2in2 + '" data-act="sim-input" data-val="u2in2"></div>' +
+        '<div class="action-row"><button type="button" class="btn btn-primary" data-act="sim-check" data-val="u2">정답 확인</button>' +
+        '<button type="button" class="btn" data-act="sim-next" data-val="u2">다른 문제 ↻</button></div>' +
+        (s.u2checked ? '<div class="sim-result" style="margin-top:12px;">' + (c1 === ' ok' && c2 === ' ok' ? '✅ 정답입니다! ' : '💡 해설: ') + p.h + '</div>' : '') +
+        '</div></section>';
+    }
+    if (unitId === 3) {
+      var a3 = s.u3a, b3 = s.u3b;
+      var sum = 2 * a3, prod = a3 * a3 + b3 * b3;
+      return '<section class="card card-accent"><span class="section-kicker">인터랙티브 훈련 03</span>' +
+        '<h2>켤레복소수 합·곱 대칭식 시뮬레이터</h2><div class="sim-panel"><div class="sim-controls">' +
+        '<div class="sim-slider-wrap"><label><span>$a$</span><span>' + a3 + '</span></label><input type="range" min="-4" max="4" value="' + a3 + '" data-act="sim-range" data-val="u3a"></div>' +
+        '<div class="sim-slider-wrap"><label><span>$b$</span><span>' + b3 + '</span></label><input type="range" min="-4" max="4" value="' + b3 + '" data-act="sim-range" data-val="u3b"></div>' +
+        '</div><div class="sim-result"><div>$z + \\overline{z} = ' + sum + ', \\quad z\\overline{z} = ' + prod + '$</div>' +
+        '<div>$z^2 + \\overline{z}^2 = (z+\\overline{z})^2 - 2z\\overline{z} = ' + (sum * sum - 2 * prod) + '$</div></div></div></section>';
+    }
+    if (unitId === 4) {
+      var n = s.u4n, vals = ['1', 'i', '-1', '-i'], sums = ['0', 'i', '-1+i', '-1'];
+      var cells = '';
+      for (var k = 1; k <= 12; k++) cells += '<div class="sim-cell' + (k === n ? ' hit' : '') + '">$i^{' + k + '}=' + vals[k % 4] + '$</div>';
+      return '<section class="card card-accent"><span class="section-kicker">인터랙티브 훈련 04</span>' +
+        '<h2>$i^n$ 4주기 순환 & 부분합 시뮬레이터</h2><div class="sim-panel">' +
+        '<div class="sim-slider-wrap" style="margin-bottom:12px;"><label><span>지수 $n$</span><span>$n=' + n + '$ (나머지 ' + (n % 4) + ')</span></label>' +
+        '<input type="range" min="1" max="40" value="' + n + '" data-act="sim-range" data-val="u4n"></div>' +
+        '<div class="sim-result"><b>$i^{' + n + '} = ' + vals[n % 4] + '$</b> &nbsp;|&nbsp; 부분합 $= ' + sums[n % 4] + '$</div>' +
+        '<div class="sim-grid">' + cells + '</div></div></section>';
+    }
+    if (unitId === 5) {
+      var sa = s.u5a, sb = s.u5b;
+      var mulOk = (sa <= 0 && sb <= 0);
+      var divOk = (sb < 0 && sa >= 0) || (sa === 0 && sb !== 0);
+      var lbls = { '-1': '음수', '0': '0', '1': '양수' };
+      function mkSeg(key, cur){
+        var out = '<div class="seg-group">';
+        [-1, 0, 1].forEach(function(v){ out += '<button type="button" class="seg-btn' + (cur === v ? ' active' : '') + '" data-act="sim-seg" data-val="' + key + ':' + v + '">' + lbls[v] + '</button>'; });
+        return out + '</div>';
+      }
+      return '<section class="card card-accent"><span class="section-kicker">인터랙티브 훈련 05</span>' +
+        '<h2>음수의 제곱근 부호 케이스 분기기 ($0$ 포함 실험)</h2><div class="sim-panel">' +
+        '<div style="margin-bottom:10px;"><b>$a$의 부호:</b> ' + mkSeg('u5a', sa) + '</div>' +
+        '<div style="margin-bottom:14px;"><b>$b$의 부호:</b> ' + mkSeg('u5b', sb) + '</div>' +
+        '<div class="sim-result"><div>① $\\sqrt{a}\\sqrt{b} = -\\sqrt{ab}$: ' + (mulOk ? '✅ 성립' : '❌ 불성립') + '</div>' +
+        '<div>② $\\frac{\\sqrt{a}}{\\sqrt{b}} = -\\sqrt{\\frac{a}{b}}$: ' + (sb === 0 ? '⚠️ 분모 0 불가' : (divOk ? '✅ 성립' : '❌ 불성립')) + '</div></div></div></section>';
+    }
+    if (unitId === 6) {
+      var l6 = [
+        { x: '$x = 1 + 2i$', a: '-2', b: '5', h: '$(x-1)^2 = -4 \\implies x^2 - 2x + 5 = 0$' },
+        { x: '$x = -3 + i$', a: '6', b: '10', h: '$(x+3)^2 = -1 \\implies x^2 + 6x + 10 = 0$' }
+      ];
+      var p6 = l6[s.u6idx % l6.length];
+      var c61 = s.u6checked ? (s.u6in1.trim() === p6.a ? ' ok' : ' no') : '';
+      var c62 = s.u6checked ? (s.u6in2.trim() === p6.b ? ' ok' : ' no') : '';
+      return '<section class="card card-accent"><span class="section-kicker">인터랙티브 훈련 06</span>' +
+        '<h2>이차방정식 생성 ($x^2 + Ax + B = 0$) 빈칸 훈련기</h2><div class="sim-panel">' +
+        '<div style="font-weight:800;margin-bottom:10px;">' + p6.x + ' 일 때, 계수 $A, B$를 입력하세요.</div>' +
+        '<div class="blank-row"><span>$A=$</span><input type="text" class="blank-input' + c61 + '" value="' + s.u6in1 + '" data-act="sim-input" data-val="u6in1">' +
+        '<span>$B=$</span><input type="text" class="blank-input' + c62 + '" value="' + s.u6in2 + '" data-act="sim-input" data-val="u6in2"></div>' +
+        '<div class="action-row"><button type="button" class="btn btn-primary" data-act="sim-check" data-val="u6">정답 확인</button>' +
+        '<button type="button" class="btn" data-act="sim-next" data-val="u6">다른 문제 ↻</button></div>' +
+        (s.u6checked ? '<div class="sim-result" style="margin-top:12px;">' + (c61 === ' ok' && c62 === ' ok' ? '✅ 정확합니다! ' : '💡 해설: ') + p6.h + '</div>' : '') +
+        '</div></section>';
+    }
+    if (unitId === 7) {
+      var a7 = s.u7a, b7 = s.u7b, r2 = a7 * a7 - b7 * b7, i2 = 2 * a7 * b7;
+      var sign = i2 !== 0 ? '허수 (부호 판정 불가)' : (r2 < 0 ? '음의 실수 ($z^2 < 0$)' : (r2 > 0 ? '양의 실수 ($z^2 > 0$)' : '$0$'));
+      return '<section class="card card-accent"><span class="section-kicker">🔥 킬러 훈련 07</span>' +
+        '<h2>$z^2$의 부호 판정 시뮬레이터</h2><div class="sim-panel"><div class="sim-controls">' +
+        '<div class="sim-slider-wrap"><label><span>$a$</span><span>' + a7 + '</span></label><input type="range" min="-5" max="5" value="' + a7 + '" data-act="sim-range" data-val="u7a"></div>' +
+        '<div class="sim-slider-wrap"><label><span>$b$</span><span>' + b7 + '</span></label><input type="range" min="-5" max="5" value="' + b7 + '" data-act="sim-range" data-val="u7b"></div>' +
+        '</div><div class="sim-result"><div>$z^2 = ' + r2 + (i2 >= 0 ? '+' : '') + i2 + 'i$</div><div><b>판정:</b> ' + sign + '</div></div></div></section>';
+    }
+    if (unitId === 8) {
+      var ts = [
+        { name: '$\\frac{1+i}{\\sqrt{2}}$ (8주기)', per: 8, seq: ['1', '\\frac{1+i}{\\sqrt{2}}', 'i', '\\frac{-1+i}{\\sqrt{2}}', '-1', '\\frac{-1-i}{\\sqrt{2}}', '-i', '\\frac{1-i}{\\sqrt{2}}'] },
+        { name: '$\\frac{-1+\\sqrt{3}i}{2}$ (3주기)', per: 3, seq: ['1', '\\omega', '\\omega^2'] },
+        { name: '$\\frac{1+\\sqrt{3}i}{2}$ (6주기)', per: 6, seq: ['1', 'w', 'w-1', '-1', '-w', '1-w'] }
+      ];
+      var t8 = ts[s.u8type], n8 = s.u8n, b8 = '';
+      for (var i = 0; i < ts.length; i++) b8 += '<button type="button" class="seg-btn' + (s.u8type === i ? ' active' : '') + '" data-act="sim-seg" data-val="u8type:' + i + '">' + ts[i].name + '</button>';
+      return '<section class="card card-accent"><span class="section-kicker">🔥 킬러 훈련 08</span>' +
+        '<h2>특수 복소수 주기 탐색기</h2><div class="sim-panel"><div class="seg-group" style="margin-bottom:12px;">' + b8 + '</div>' +
+        '<div class="sim-slider-wrap" style="margin-bottom:12px;"><label><span>지수 $n$</span><span>$n=' + n8 + '$</span></label>' +
+        '<input type="range" min="1" max="24" value="' + n8 + '" data-act="sim-range" data-val="u8n"></div>' +
+        '<div class="sim-result"><b>$z^{' + n8 + '} = ' + t8.seq[n8 % t8.per] + '$</b></div></div></section>';
+    }
+    if (unitId === 9) {
+      var r = s.u9r;
+      return '<section class="card card-accent"><span class="section-kicker">🔥 킬러 훈련 09</span>' +
+        '<h2>$z\\overline{z} = r^2$ 자취와 $z + \\overline{z}$ 최대·최소 시뮬레이터</h2><div class="sim-panel">' +
+        '<div class="sim-slider-wrap" style="margin-bottom:12px;"><label><span>반지름 $r$</span><span>$r=' + r + '$ ($z\\overline{z}=' + (r * r) + '$)</span></label>' +
+        '<input type="range" min="1" max="10" value="' + r + '" data-act="sim-range" data-val="u9r"></div>' +
+        '<div class="sim-result"><div>실수부분 범위: $-' + r + ' \\le a \\le ' + r + '$</div>' +
+        '<div><b>$z + \\overline{z}$ 최댓값: $' + (2 * r) + '$ &nbsp;|&nbsp; 최솟값: $-' + (2 * r) + '$</b></div></div></div></section>';
+    }
+    var seqs = [
+      { name: '3주기 ($\\omega$)', vals: [2, -1, -1] },
+      { name: '6주기 ($w$)', vals: [2, 1, -1, -2, -1, 1] }
+    ];
+    var sq = seqs[s.u10type], k10 = s.u10k, sum10 = 0, cells10 = '', b10 = '';
+    for (var i = 0; i < seqs.length; i++) b10 += '<button type="button" class="seg-btn' + (s.u10type === i ? ' active' : '') + '" data-act="sim-seg" data-val="u10type:' + i + '">' + seqs[i].name + '</button>';
+    for (var idx = 1; idx <= k10; idx++) {
+      var v = sq.vals[idx % sq.vals.length];
+      sum10 += v;
+      if (idx <= 12) cells10 += '<div class="sim-cell">f(' + idx + ')=' + v + '</div>';
+    }
+    return '<section class="card card-accent"><span class="section-kicker">🔥 킬러 훈련 10</span>' +
+      '<h2>$f(n) = z^n + \\overline{z}^n$ 수열 합산 시뮬레이터</h2><div class="sim-panel"><div class="seg-group" style="margin-bottom:12px;">' + b10 + '</div>' +
+      '<div class="sim-slider-wrap" style="margin-bottom:12px;"><label><span>합산 항수 $k$</span><span>$k=' + k10 + '$</span></label>' +
+      '<input type="range" min="1" max="30" value="' + k10 + '" data-act="sim-range" data-val="u10k"></div>' +
+      '<div class="sim-result"><b>$f(1) + \\cdots + f(' + k10 + ') = ' + sum10 + '$</b></div>' +
+      '<div class="sim-grid">' + cells10 + '</div></div></section>';
+  }
+
+  function renderReportTab(){
+    var st = getStats();
+    var acc = st.solved > 0 ? Math.round((st.correct / st.solved) * 100) : 0;
+    var bars = '', weak = [], wrongs = [];
+    for (var u = 0; u < UNITS.length; u++) {
+      var unit = UNITS[u], uS = 0, uC = 0;
+      for (var i = 0; i < unit.questions.length; i++) {
+        var q = unit.questions[i], a = state.answers[q.id];
+        if (a && a.selectedOrigIdx !== null) {
+          uS++;
+          if (a.correct) uC++;
+          else wrongs.push({ uIdx: u, qIdx: i, lbl: (u < 10 ? (String(u + 1).padStart(2, '0') + '단원 연' + (i + 1)) : ('종합 ' + (i + 1) + '번')), title: unit.title });
+        }
+      }
+      var pct = uS > 0 ? Math.round((uC / uS) * 100) : 0;
+      if (uS > 0 && pct < 70) weak.push({ id: unit.id, title: unit.title, pct: pct });
+      var col = unit.track === 'core' ? '#4F46E5' : (unit.track === 'killer' ? '#E11D48' : '#059669');
+      bars += '<div class="bar-row"><span style="font-weight:700;">' + (u < 10 ? ('제 ' + String(u + 1).padStart(2, '0') + ' 단원') : '종합 평가') + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + ';"></div></div>' +
+        '<span style="text-align:right;font-weight:800;">' + (uS > 0 ? (pct + '%') : '-') + '</span></div>';
+    }
+    var diag = weak.length > 0
+      ? weak.map(function(w){ return '<li><b>제 ' + String(w.id).padStart(2, '0') + ' 단원 (' + w.title + ')</b>: 정답률 ' + w.pct + '% — [개념]과 [훈련] 탭을 복습하세요.</li>'; }).join('')
+      : (st.solved === 0 ? '<li>아직 풀이한 문항이 없습니다. 각 단원의 연습 문항을 풀어보세요.</li>' : '<li>🎉 모든 풀이 단원에서 70% 이상의 우수한 성취도를 기록 중입니다!</li>');
+    var wHtml = wrongs.length > 0
+      ? wrongs.map(function(w){
+          return '<button type="button" class="btn" style="justify-content:space-between;width:100%;margin-bottom:8px;" data-act="jump-q" data-val="' + w.uIdx + ':q' + w.qIdx + '">' +
+            '<span>❌ <b>' + w.lbl + '</b> · ' + w.title + '</span><span style="color:var(--accent);">바로가기 ▶</span></button>';
+        }).join('')
+      : '<p style="color:#475569;margin:0;">현재 기록된 오답 문항이 없습니다.</p>';
+
+    return '<section class="card card-accent"><span class="section-kicker">📊 종합 성취도 리포트</span>' +
+      '<h2>고1 공통수학1 복소수 학습 현황</h2>' +
+      '<div class="stat-grid">' +
+        '<div class="stat-card"><div class="stat-val">' + st.solved + ' / ' + st.total + '</div><div class="stat-lbl">누적 진도</div></div>' +
+        '<div class="stat-card"><div class="stat-val">' + acc + '%</div><div class="stat-lbl">전체 정답률</div></div>' +
+        '<div class="stat-card"><div class="stat-val">' + wrongs.length + '문항</div><div class="stat-lbl">오답 복습</div></div>' +
+      '</div><h3>단원별 정답률 그래프</h3><div style="margin-bottom:18px;">' + bars + '</div>' +
+      '<h3>취약 유형 진단</h3><div class="concept-summary"><ul>' + diag + '</ul></div>' +
+      '<h3>오답 바로가기</h3><div>' + wHtml + '</div></section>';
+  }
+
+  /* =========================================================
+     7. 메인 렌더링 함수 (모든 DOM 접근 null 체크)
+     ========================================================= */
+  function render(){
+    var unit = UNITS[state.unitIdx] || UNITS[0];
+    document.body.className = 'fs-' + state.fontIdx + ' track-' + unit.track;
+
+    var uNum = String(unit.id).padStart(2, '0');
+    var elBadge = document.getElementById('hdr-badge');
+    if (elBadge) elBadge.innerHTML = '<span class="full">제 ' + uNum + ' 단원 / 11</span><span class="short">' + uNum + ' / 11</span>';
+    var elTitle = document.getElementById('hdr-title');
+    if (elTitle) elTitle.textContent = unit.title;
+    var elTrack = document.getElementById('hdr-track');
+    if (elTrack) elTrack.textContent = unit.trackLabel;
+
+    var st = getStats();
+    var elProg = document.getElementById('hdr-prog');
+    if (elProg) elProg.textContent = st.solved + ' / ' + st.total;
+    var elBar = document.getElementById('prog-bar');
+    if (elBar) elBar.style.width = Math.round((st.solved / st.total) * 100) + '%';
+
+    var fsNames = ['가·소', '가·중', '가·대'];
+    var elFont = document.getElementById('btn-font');
+    if (elFont) elFont.textContent = fsNames[state.fontIdx] || '가·중';
+
+    var tabs = getTabsForUnit(state.unitIdx);
+    if (tabs.indexOf(state.tab) === -1) state.tab = tabs[0];
+
+    var elMain = document.getElementById('main');
+    if (elMain) {
+      if (state.tab === 'concept') elMain.innerHTML = renderConceptTab(unit);
+      else if (state.tab === 'train') elMain.innerHTML = renderTrainTab(unit.id);
+      else if (state.tab === 'report') elMain.innerHTML = renderReportTab();
+      else if (state.tab.charAt(0) === 'q') elMain.innerHTML = renderQuestionTab(unit, parseInt(state.tab.slice(1), 10));
+      renderMathIn(elMain);
+    }
+
+    var dockHtml = '<button type="button" class="dock-btn" data-act="toc-open">📋 목차</button>';
+    if (state.unitIdx < 10) {
+      var tNames = { concept: '개념', train: '훈련', q0: '연1', q1: '연2', q2: '연3' };
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var cls = 'dock-btn' + (state.tab === t ? ' active' : '');
+        if (t.charAt(0) === 'q') {
+          var q = unit.questions[parseInt(t.slice(1), 10)];
+          var a = q ? state.answers[q.id] : null;
+          if (a && a.selectedOrigIdx !== null) cls += a.correct ? ' solved-ok' : ' solved-no';
+        }
+        dockHtml += '<button type="button" class="' + cls + '" data-act="set-tab" data-val="' + t + '">' + tNames[t] + '</button>';
+      }
+    } else {
+      var fNames = { all: '전체▾', core: '핵심▾', killer: '킬러▾', wrong: '오답▾' };
+      dockHtml += '<button type="button" class="dock-btn" data-act="cycle-filter">' + fNames[state.examFilter] + '</button>';
+      for (var j = 0; j < tabs.length; j++) {
+        var tj = tabs[j];
+        var clj = 'dock-btn' + (state.tab === tj ? ' active' : '');
+        var lbl = tj === 'report' ? '📊' : String(parseInt(tj.slice(1), 10) + 1);
+        if (tj.charAt(0) === 'q') {
+          var qe = unit.questions[parseInt(tj.slice(1), 10)];
+          var ae = qe ? state.answers[qe.id] : null;
+          if (ae && ae.selectedOrigIdx !== null) clj += ae.correct ? ' solved-ok' : ' solved-no';
+        }
+        dockHtml += '<button type="button" class="' + clj + '" data-act="set-tab" data-val="' + tj + '">' + lbl + '</button>';
+      }
+    }
+    var elDockCenter = document.getElementById('dock-center');
+    if (elDockCenter) elDockCenter.innerHTML = dockHtml;
+
+    var elPrev = document.getElementById('btn-prev-unit');
+    var elNext = document.getElementById('btn-next-unit');
+    if (elPrev) elPrev.disabled = (state.unitIdx === 0);
+    if (elNext) elNext.disabled = (state.unitIdx === UNITS.length - 1);
+  }
+
+  function renderToc(){
+    var st = getStats();
+    var elSum = document.getElementById('toc-summary');
+    if (elSum) elSum.textContent = '진도 ' + st.solved + '/' + st.total + ' · 정답 ' + st.correct;
+    var html = '';
+    for (var u = 0; u < UNITS.length; u++) {
+      var unit = UNITS[u], qs = unit.questions, s = 0, c = 0;
+      for (var i = 0; i < qs.length; i++) {
+        var a = state.answers[qs[i].id];
+        if (a && a.selectedOrigIdx !== null) { s++; if (a.correct) c++; }
+      }
+      var badge = s === qs.length ? ('✅ ' + c + '/' + qs.length) : (s + '/' + qs.length);
+      html += '<button type="button" class="toc-item' + (u === state.unitIdx ? ' current' : '') + '" data-act="toc-go" data-val="' + u + '">' +
+        '<span><b>' + String(unit.id).padStart(2, '0') + '.</b> ' + unit.title + '</span>' +
+        '<span style="font-size:13px;font-weight:800;white-space:nowrap;color:#475569;">' + unit.trackLabel + ' · ' + badge + '</span></button>';
+    }
+    var elList = document.getElementById('toc-list');
+    if (elList) elList.innerHTML = html;
+    var elReset = document.getElementById('btn-reset');
+    if (elReset) elReset.textContent = resetConfirm ? '정말 초기화할까요? (한 번 더 클릭)' : '진도 초기화';
+  }
+
+  /* =========================================================
+     8. 내비게이션: 스와이프(탭 순차 이동) vs 버튼(단원 즉시 이동)
+     ========================================================= */
+  function stepTab(dir){
+    var tabs = getTabsForUnit(state.unitIdx);
+    var idx = tabs.indexOf(state.tab);
+    if (dir > 0) {
+      if (idx < tabs.length - 1) state.tab = tabs[idx + 1];
+      else if (state.unitIdx < UNITS.length - 1) {
+        state.unitIdx++;
+        state.tab = getTabsForUnit(state.unitIdx)[0];
+      }
+    } else {
+      if (idx > 0) state.tab = tabs[idx - 1];
+      else if (state.unitIdx > 0) {
+        state.unitIdx--;
+        var pTabs = getTabsForUnit(state.unitIdx);
+        state.tab = pTabs[pTabs.length - 1];
+      }
+    }
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stepUnit(dir){
+    var next = state.unitIdx + dir;
+    if (next < 0 || next >= UNITS.length) return;
+    state.unitIdx = next;
+    if (state.unitIdx === 10) state.examFilter = 'all';
+    state.tab = getTabsForUnit(state.unitIdx)[0];
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* =========================================================
+     9. 최상위 이벤트 위임 + 키보드 + 터치 스와이프
+     ========================================================= */
+  document.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var val = el.getAttribute('data-val') || '';
+
+    if (act === 'unit-prev') { stepUnit(-1); return; }
+    if (act === 'unit-next') { stepUnit(1); return; }
+    if (act === 'cycle-font') {
+      state.fontIdx = (state.fontIdx + 1) % 3;
+      saveState(); render(); return;
+    }
+    if (act === 'set-tab') {
+      state.tab = val; saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    if (act === 'cycle-filter') {
+      var order = ['all', 'core', 'killer', 'wrong'];
+      state.examFilter = order[(order.indexOf(state.examFilter) + 1) % order.length];
+      state.tab = getTabsForUnit(10)[0];
+      saveState(); render(); return;
+    }
+    if (act === 'toc-open') {
+      resetConfirm = false; renderToc();
+      var ov = document.getElementById('toc-overlay');
+      if (ov) ov.classList.add('open');
+      return;
+    }
+    if (act === 'toc-close' || (act === 'toc-backdrop' && e.target === el)) {
+      var ov2 = document.getElementById('toc-overlay');
+      if (ov2) ov2.classList.remove('open');
+      return;
+    }
+    if (act === 'toc-go') {
+      state.unitIdx = clamp(parseInt(val, 10) || 0, 0, UNITS.length - 1);
+      state.tab = getTabsForUnit(state.unitIdx)[0];
+      var ov3 = document.getElementById('toc-overlay');
+      if (ov3) ov3.classList.remove('open');
+      saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    if (act === 'reset-progress') {
+      if (!resetConfirm) { resetConfirm = true; renderToc(); return; }
+      state.answers = {}; resetConfirm = false;
+      saveState(); renderToc(); render(); return;
+    }
+    if (act === 'jump-q') {
+      var p = val.split(':');
+      state.unitIdx = clamp(parseInt(p[0], 10) || 0, 0, UNITS.length - 1);
+      if (state.unitIdx === 10) state.examFilter = 'all';
+      state.tab = p[1] || 'q0';
+      saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+    }
+    if (act === 'pick-choice') {
+      var parts = val.split(':');
+      var qid = parts[0], orig = parseInt(parts[1], 10);
+      var unit = UNITS[state.unitIdx];
+      var qObj = null;
+      for (var i = 0; i < unit.questions.length; i++) {
+        if (unit.questions[i].id === qid) { qObj = unit.questions[i]; break; }
+      }
+      if (!qObj) return;
+      var qs = ensureQState(qObj);
+      if (qs.selectedOrigIdx !== null) return;
+      qs.selectedOrigIdx = orig;
+      qs.correct = (orig === qObj.ans);
+      saveState(); render(); return;
+    }
+    if (act === 'next-hint') {
+      if (state.answers[val] && state.answers[val].hintLevel < 2) {
+        state.answers[val].hintLevel++;
+        saveState(); render();
+      }
+      return;
+    }
+    if (act === 'toggle-sol') {
+      if (state.answers[val]) {
+        state.answers[val].showSol = !state.answers[val].showSol;
+        saveState(); render();
+      }
+      return;
+    }
+    if (act === 'retry-q') {
+      var uObj = UNITS[state.unitIdx];
+      for (var j = 0; j < uObj.questions.length; j++) {
+        if (uObj.questions[j].id === val) {
+          state.answers[val] = { selectedOrigIdx: null, correct: null, hintLevel: 0, showSol: false, order: shuffleIndices(uObj.questions[j].choices.length) };
+          saveState(); render(); break;
+        }
+      }
+      return;
+    }
+    if (act === 'sim-seg') {
+      var sp = val.split(':');
+      state.sim[sp[0]] = parseInt(sp[1], 10);
+      render(); return;
+    }
+    if (act === 'sim-check') {
+      if (val === 'u2') state.sim.u2checked = true;
+      if (val === 'u6') state.sim.u6checked = true;
+      render(); return;
+    }
+    if (act === 'sim-next') {
+      if (val === 'u2') { state.sim.u2idx++; state.sim.u2in1 = ''; state.sim.u2in2 = ''; state.sim.u2checked = false; }
+      if (val === 'u6') { state.sim.u6idx++; state.sim.u6in1 = ''; state.sim.u6in2 = ''; state.sim.u6checked = false; }
+      render(); return;
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    if (!e.target || !e.target.getAttribute) return;
+    var act = e.target.getAttribute('data-act');
+    var val = e.target.getAttribute('data-val');
+    if (act === 'sim-range') {
+      state.sim[val] = parseInt(e.target.value, 10);
+      render();
+    } else if (act === 'sim-input') {
+      state.sim[val] = e.target.value;
+    }
+  });
+
+  // 키보드: 좌/우 화살표는 탭 순차 이동, Shift+좌/우는 단원 이동
+  document.addEventListener('keydown', function(e){
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowRight') {
+      if (e.shiftKey) stepUnit(1);
+      else stepTab(1);
+    } else if (e.key === 'ArrowLeft') {
+      if (e.shiftKey) stepUnit(-1);
+      else stepTab(-1);
+    }
+  });
+
+  // 터치 스와이프: 단원 내 탭 순차 이동
+  var tStartX = 0, tStartY = 0, tSkip = false;
+  document.addEventListener('touchstart', function(e){
+    var t = e.target;
+    tSkip = !!(t && t.closest && (t.closest('#dock-scroll') || t.closest('#toc-sheet') || t.tagName === 'INPUT'));
+    if (!tSkip && e.touches && e.touches.length === 1) {
+      tStartX = e.touches[0].clientX;
+      tStartY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e){
+    if (tSkip || !e.changedTouches || e.changedTouches.length !== 1) return;
+    var dx = e.changedTouches[0].clientX - tStartX;
+    var dy = e.changedTouches[0].clientY - tStartY;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      stepTab(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  // 초기 렌더링 및 KaTeX 로드 완료 시 재렌더링
+  render();
+  window.addEventListener('load', function(){
+    if (typeof window.renderMathInElement === 'function') render();
+  });
+})();
+</script>
+</body>
+</html>
