@@ -1134,31 +1134,6 @@
       { type: '부정적분', name: '치환 & 부분적분 공식', latex: raw`\int \frac{f'(x)}{f(x)}\,dx = \ln|f(x)|+C, \int \ln x\,dx = x\ln x - x + C`, condition: raw`$f(x) \neq 0 \quad x > 0$`, keyIdea: '연쇄법칙 및 곱의 미분 역연산' }
     ];
 
-    // Summary Table Master Data for Chapter 7 (Zero commas in formulas & notes)
-    const SUMMARY_TABLE_DATA = [
-      { type: '지수·로그', name: '자연상수 e 정의', latex: raw`\lim_{x \to 0}(1+x)^{\frac{1}{x}} = e, \lim_{x \to \infty}\left(1+\frac{1}{x}\right)^x = e`, condition: '밑 → 1 및 지수 → ±∞', keyIdea: '이항정리 단조증가·유계 및 치환' },
-      { type: '지수·로그', name: '로그함수 극한', latex: raw`\lim_{x \to 0} \frac{\ln(1+x)}{x} = 1, \lim_{x \to 0} \frac{\log_a(1+x)}{x} = \frac{1}{\ln a}`, condition: 'a > 0 (단 a ≠ 1)', keyIdea: '로그 지수 성질 및 밑변환 공식' },
-      { type: '지수·로그', name: '지수함수 극한', latex: raw`\lim_{x \to 0} \frac{e^x - 1}{x} = 1, \lim_{x \to 0} \frac{a^x - 1}{x} = \ln a`, condition: 'a > 0 (단 a ≠ 1)', keyIdea: 'e^x - 1 = t 변수 치환' },
-      { type: '지수·로그', name: '지수함수 도함수', latex: raw`(e^x)' = e^x, (a^x)' = a^x \ln a`, condition: 'a > 0 (단 a ≠ 1)', keyIdea: '도함수 정의 및 지수 극한' },
-      { type: '지수·로그', name: '로그함수 도함수', latex: raw`(\ln |x|)' = \frac{1}{x}, (\log_a |x|)' = \frac{1}{x \ln a}`, condition: 'x ≠ 0 (진수조건)', keyIdea: 'h/x 치환 및 음수 구간 연쇄미분' },
-      { type: '삼각 극한/미분', name: '사인·탄젠트 극한', latex: raw`\lim_{x \to 0} \frac{\sin x}{x} = 1, \lim_{x \to 0} \frac{\tan x}{x} = 1`, condition: 'x는 라디안(rad)', keyIdea: '단위원 넓이 비교 및 조임정리' },
-      { type: '삼각 극한/미분', name: '코사인 파생 극한', latex: raw`\lim_{x \to 0} \frac{1 - \cos x}{x^2} = \frac{1}{2}`, condition: '분모 x² 차수 주의', keyIdea: '분모·분자에 (1 + cos x) 곱' },
-      { type: '삼각 극한/미분', name: '사인·코사인 도함수', latex: raw`(\sin x)' = \cos x, (\cos x)' = -\sin x`, condition: 'x는 라디안', keyIdea: '도함수 정의 및 덧셈정리 전개' },
-      { type: '삼각 극한/미분', name: '탄젠트·코탄젠트 도함수', latex: raw`(\tan x)' = \sec^2 x, (\cot x)' = -\csc^2 x`, condition: '분모 ≠ 0', keyIdea: '몫의 미분법' },
-      { type: '삼각 극한/미분', name: '시컨트·코시컨트 도함수', latex: raw`(\sec x)' = \sec x\tan x, (\csc x)' = -\csc x\cot x`, condition: '분모 ≠ 0', keyIdea: '역수 함수 몫의 미분법' },
-      { type: '여러 가지 미분법', name: '함수의 몫의 미분법', latex: raw`\left\{\frac{1}{g(x)}\right\}' = -\frac{g'(x)}{\{g(x)\}^2}, \left\{\frac{f(x)}{g(x)}\right\}' = \frac{f'(x)g(x) - f(x)g'(x)}{\{g(x)\}^2}`, condition: 'g(x) ≠ 0', keyIdea: '곱의 미분 및 역수 미분' },
-      { type: '여러 가지 미분법', name: '합성함수 연쇄법칙', latex: raw`\frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx}, \{f(g(x))\}' = f'(g(x))g'(x)`, condition: 'Δu = 0 구간 포함 성립', keyIdea: '증분 비율 Δy/Δu · Δu/Δx' },
-      { type: '여러 가지 미분법', name: '로그미분법 & 실수 지수', latex: raw`\{\ln|f(x)|\}' = \frac{f'(x)}{f(x)}, (x^\alpha)' = \alpha x^{\alpha-1}`, condition: 'f(x) ≠ 0 및 α는 실수', keyIdea: '양변 자연로그 취해 미분' },
-      { type: '여러 가지 미분법', name: '매개변수 함수 미분법', latex: raw`\frac{dy}{dx} = \frac{dy/dt}{dx/dt} = \frac{g'(t)}{f'(t)}`, condition: 'f\'(t) ≠ 0', keyIdea: '증분 비율 (Δy/Δt)/(Δx/Δt)' },
-      { type: '여러 가지 미분법', name: '음함수의 미분법', latex: raw`\frac{d}{dx}(y^n) = ny^{n-1}\frac{dy}{dx}, x^2 + y^2 = r^2 \implies \frac{dy}{dx} = -\frac{x}{y}`, condition: 'dy/dx 존재 구간', keyIdea: 'y를 x의 함수로 보고 연쇄법칙' },
-      { type: '여러 가지 미분법', name: '역함수의 미분법', latex: raw`(f^{-1})'(x) = \frac{1}{f'(f^{-1}(x))}, g'(b) = \frac{1}{f'(a)}`, condition: 'f(a) = b 및 f\'(a) ≠ 0', keyIdea: '항등식 f(g(x)) = x 양변 미분' },
-      { type: '여러 가지 미분법', name: '이계도함수', latex: raw`f''(x) = \frac{d^2y}{dx^2} = \frac{d}{dx}\left(\frac{dy}{dx}\right), (\sin kx)'' = -k^2\sin kx`, condition: 'f\'\'(x) > 0 아래로 볼록', keyIdea: '도함수를 한 번 더 미분' },
-      { type: '부정적분', name: '거듭제곱 & 1/x 적분', latex: raw`\int x^n\,dx = \frac{x^{n+1}}{n+1}+C \quad (n \neq -1), \int \frac{1}{x}\,dx = \ln|x|+C`, condition: '진수 절댓값 |x| 필수', keyIdea: '미분의 역연산' },
-      { type: '부정적분', name: '지수함수 부정적분', latex: raw`\int e^{ax+b}\,dx = \frac{1}{a}e^{ax+b}+C, \int a^x\,dx = \frac{a^x}{\ln a}+C`, condition: 'a ≠ 0 (단 a > 0 및 a ≠ 1)', keyIdea: '미분의 역연산' },
-      { type: '부정적분', name: '삼각함수 부정적분', latex: raw`\int \sin x\,dx = -\cos x+C, \int \tan x\,dx = -\ln|\cos x|+C`, condition: 'co- 결과는 음수 부호', keyIdea: '미분의 역연산 및 치환적분' },
-      { type: '부정적분', name: '치환 & 부분적분 공식', latex: raw`\int \frac{f'(x)}{f(x)}\,dx = \ln|f(x)|+C, \int \ln x\,dx = x\ln x - x + C`, condition: 'x > 0 (ln x)', keyIdea: '연쇄법칙 및 곱의 미분 역연산' }
-    ];
-
     // 12-Question Derivation Quiz Bank
     const QUIZ_QUESTIONS = [
       {
