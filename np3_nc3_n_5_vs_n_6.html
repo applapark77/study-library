@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>고등수학 순열(nP3)과 조합(nC3) 원리 인터랙티브 탐구 (n=5, n=6)</title>
+  <style>
+    /* ==========================================================================
+       1. 디자인 시스템 및 CSS 변수 (외부 리소스 0, 반응형 모바일/태블릿/PC)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* 단계별 테마 컬러 */
+      --step0-color: #334155;
+      --step0-bg: #f1f5f9;
+      --step1-color: #1d4ed8;
+      --step1-bg: #eff6ff;
+      --step1-border: #3b82f6;
+      --step2-color: #047857;
+      --step2-bg: #ecfdf5;
+      --step2-border: #10b981;
+
+      /* 선택된 앞 3자리(시원한 블루/틸) vs 남은 뒤 자리(따뜻한 코랄/앰버) */
+      --chosen-bg: #e0f2fe;
+      --chosen-text: #0369a1;
+      --chosen-border: #7dd3fc;
+      --unchosen-bg: #ffedd5;
+      --unchosen-text: #c2410c;
+      --unchosen-border: #fdba74;
+
+      /* 중복 흐림 강도 및 가변 폰트 크기 */
+      --dim-opacity: 0.25;
+      --bg-group-opacity: 0.14;
+      --card-font-size: 12.5px;
+    }
+
+    /* [아주 흐리게] 토글 시 */
+    body.dim-ultra {
+      --dim-opacity: 0.08;
+      --bg-group-opacity: 0.07;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. 상단 헤더: N 전환 탭 + 수식 상태 바 + 동적 피드백 영역
+       ========================================================================== */
+    .app-header {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 8px 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      z-index: 25;
+    }
+
+    .header-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .top-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: clamp(14px, 1.8vw, 17px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    /* n=5 / n=6 전환 세그먼트 탭 */
+    .n-tabs {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+
+    .n-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .n-tab-btn.active {
+      background: var(--text-primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    /* 3단계 수식 진행 배너 */
+    .formula-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 860px) {
+      .formula-bar {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    .formula-step {
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-subtle);
+      border-radius: 9px;
+      padding: 5px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .formula-step:hover {
+      border-color: var(--border-strong);
+    }
+
+    .f-step-desc {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.25;
+    }
+
+    .f-step-math {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .formula-step.active-0 {
+      background: #f8fafc;
+      border-color: #475569;
+    }
+    .formula-step.active-0 .f-step-desc { color: #0f172a; }
+    .formula-step.active-0 .f-step-math { background: #334155; color: #fff; border-color: #334155; }
+
+    .formula-step.active-1 {
+      background: var(--step1-bg);
+      border-color: var(--step1-border);
+    }
+    .formula-step.active-1 .f-step-desc { color: #1e3a8a; }
+    .formula-step.active-1 .f-step-math { background: var(--step1-color); color: #fff; border-color: var(--step1-color); }
+
+    .formula-step.active-2 {
+      background: var(--step2-bg);
+      border-color: var(--step2-border);
+    }
+    .formula-step.active-2 .f-step-desc { color: #064e3b; }
+    .formula-step.active-2 .f-step-math { background: var(--step2-color); color: #fff; border-color: var(--step2-color); }
+
+    /* 동적 피드백 배너 + 실시간 카운터 */
+    .feedback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #78350f;
+    }
+
+    @media (max-width: 760px) {
+      .feedback-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 5px;
+      }
+    }
+
+    .feedback-text {
+      flex: 1;
+    }
+
+    .feedback-text strong {
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .tag-blue {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tag-green {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .tag-orange {
+      display: inline-block;
+      background: #ffedd5;
+      color: #9a3412;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .counter-summary {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 7px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      align-self: flex-start;
+    }
+
+    .cnt-vivid { color: #047857; font-size: 13.5px; }
+    .cnt-dim { color: #be123c; }
+
+    /* ==========================================================================
+       3. 중앙 메인 스크롤 영역 (하단 도크 높이만큼 하단 여백 확보)
+       ========================================================================== */
+    .main-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 10px 12px 94px 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .view-wrapper {
+      max-width: 1640px;
+      margin: 0 auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       4. 뷰 1: 전체 나열표 뷰 (n=5 -> 5열, n=6 -> 6열)
+       ========================================================================== */
+    .letters-grid {
+      display: grid;
+      gap: 9px;
+    }
+
+    .letters-grid.cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .letters-grid.cols-6 {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1360px) {
+      .letters-grid.cols-6 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .letters-grid.cols-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .letters-grid.cols-5,
+      .letters-grid.cols-6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .letters-grid.cols-5,
+      .letters-grid.cols-6 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .letter-column {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .letter-col-head {
+      padding: 7px 9px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .col-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .col-pill.is-comb {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .col-pill.is-zero {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .prefix-groups-list {
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 앞 3자리가 같은 짝꿍 그룹 (n=5: 2개씩, n=6: 6개씩 묶음) */
+    .prefix-group-box {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #fafbfd;
+      padding: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .prefix-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    /* ==========================================================================
+       5. 뷰 2: 조합별 묶음 뷰 (n=5 -> 10그룹, n=6 -> 20그룹)
+       ========================================================================== */
+    .comb-groups-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .comb-groups-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .comb-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .comb-card.is-focused-comb {
+      border-color: var(--step2-border);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.18);
+    }
+
+    .comb-card.is-bg-comb {
+      opacity: 0.28;
+    }
+
+    .comb-card-head {
+      padding: 7px 10px;
+      background: #f0fdf4;
+      border-bottom: 1px solid #bbf7d0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .comb-card-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #065f46;
+    }
+
+    .comb-num-badge {
+      background: #059669;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .comb-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: #047857;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 조합 카드 내부 매트릭스: 앞 3자리 3! = 6줄 × 뒤 남은 자리 (n-3)! 열 */
+    .comb-rows-wrap {
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .comb-perm-row {
+      display: grid;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+    }
+
+    /* n=5일 때: 1열(앞3자리 라벨) + 2열(뒤 2! = 2개) */
+    .comb-perm-row.tail-2 {
+      grid-template-columns: 74px repeat(2, minmax(0, 1fr));
+    }
+
+    /* n=6일 때: 1열(앞3자리 라벨) + 3열×2줄 또는 6열 그리드 */
+    .comb-perm-row.tail-6 {
+      grid-template-columns: 74px repeat(3, minmax(0, 1fr));
+    }
+
+    @media (max-width: 540px) {
+      .comb-perm-row.tail-2,
+      .comb-perm-row.tail-6 {
+        grid-template-columns: 62px repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .row-front-label {
+      grid-row: 1 / span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      border-radius: 6px;
+      padding: 3px 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      height: 100%;
+    }
+
+    .comb-perm-row.tail-2 .row-front-label {
+      grid-row: auto;
+    }
+
+    .row-front-sub {
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #0284c7;
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       6. 공통 순열 카드 스타일 (이벤트 위임 타겟 .perm-card)
+       ========================================================================== */
+    .perm-card {
+      width: 100%;
+      border: 1.5px solid transparent;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 3.5px 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      cursor: pointer;
+      font-size: var(--card-font-size);
+      transition:
+        opacity 0.2s ease,
+        background-color 0.14s ease,
+        border-color 0.14s ease,
+        transform 0.1s ease;
+    }
+
+    .perm-card:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .perm-card:active {
+      transform: scale(0.985);
+    }
+
+    .card-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5px;
+    }
+
+    .card-idx {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      min-width: 20px;
+      text-align: right;
+      margin-right: 3px;
+    }
+
+    /* 앞 3자리 배지 */
+    .tok-front {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.38em;
+      height: 1.38em;
+      border-radius: 4px;
+      background: var(--chosen-bg);
+      color: var(--chosen-text);
+      border: 1px solid var(--chosen-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+    }
+
+    .tok-sep {
+      color: #cbd5e1;
+      margin: 0 2px;
+      font-size: 0.88em;
+    }
+
+    /* 뒤 남은 자리 배지 */
+    .tok-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.34em;
+      height: 1.34em;
+      border-radius: 4px;
+      background: var(--unchosen-bg);
+      color: var(--unchosen-text);
+      border: 1px solid var(--unchosen-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.92em;
+    }
+
+    .card-tag {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-tag.empty {
+      display: none;
+    }
+
+    /* 카드 시각 상태 4종 */
+    .perm-card.st-vivid {
+      background: #ffffff;
+      border-color: #e2e8f0;
+    }
+
+    .perm-card.st-rep-perm {
+      background: var(--step1-bg);
+      border-color: var(--step1-border);
+      box-shadow: 0 1px 3px rgba(29, 78, 216, 0.14);
+    }
+    .perm-card.st-rep-perm .card-tag {
+      display: inline-block;
+      background: var(--step1-color);
+      color: #ffffff;
+    }
+
+    .perm-card.st-rep-comb {
+      background: var(--step2-bg);
+      border-color: var(--step2-border);
+      box-shadow: 0 1px 4px rgba(4, 120, 87, 0.18);
+    }
+    .perm-card.st-rep-comb .card-tag {
+      display: inline-block;
+      background: var(--step2-color);
+      color: #ffffff;
+    }
+
+    /* 같은 그룹 내 중복 카드 (연하게 가려짐) */
+    .perm-card.st-dim-dup {
+      opacity: var(--dim-opacity);
+      background: #f1f5f9;
+      border-color: transparent;
+    }
+    .perm-card.st-dim-dup .tok-front,
+    .perm-card.st-dim-dup .tok-back {
+      background: #e2e8f0;
+      color: #64748b;
+      border-color: #cbd5e1;
+      text-decoration: line-through;
+    }
+    .perm-card.st-dim-dup .card-tag {
+      display: inline-block;
+      background: #ffe4e6;
+      color: #be123c;
+    }
+    .perm-card.st-dim-dup:hover {
+      opacity: 0.78;
+      border-color: #94a3b8;
+    }
+
+    /* 집중 탐구 모드일 때 관련 없는 다른 조합 배경 카드 */
+    .perm-card.st-dim-bg {
+      opacity: var(--bg-group-opacity);
+      background: #f8fafc;
+      border-color: transparent;
+    }
+    .perm-card.st-dim-bg:hover {
+      opacity: 0.65;
+    }
+
+    /* ==========================================================================
+       7. 하단 고정 조작 도크 (Bottom-Anchored Dock)
+       ========================================================================== */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-light);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -3px 12px rgba(15, 23, 42, 0.08);
+      z-index: 40;
+    }
+
+    .dock-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .dock-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      white-space: nowrap;
+    }
+
+    .dock-btn:hover {
+      background: #f8fafc;
+    }
+
+    .dock-btn:active {
+      transform: scale(0.97);
+    }
+
+    .dock-btn.active-step0 {
+      background: #334155;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    .dock-btn.active-step1 {
+      background: var(--step1-color);
+      color: #ffffff;
+      border-color: #1e40af;
+    }
+
+    .dock-btn.active-step2 {
+      background: var(--step2-color);
+      color: #ffffff;
+      border-color: #065f46;
+    }
+
+    .dock-btn.active-view {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .dock-btn.active-toggle {
+      background: #be123c;
+      color: #ffffff;
+      border-color: #9f1239;
+    }
+
+    .font-group {
+      display: inline-flex;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .font-group .dock-btn {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 7px 9px;
+    }
+
+    .font-group .dock-btn:first-child {
+      border-right: 1px solid var(--border-light);
+    }
+
+    @media (max-width: 640px) {
+      .dock-btn {
+        font-size: 11px;
+        padding: 6px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 고정 헤더 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="top-bar-row">
+        <div class="app-brand">
+          <h1 class="app-title">고등수학 순열(nP3)과 조합(nC3) 원리 탐구</h1>
+        </div>
+
+        <!-- n=5 vs n=6 전환 탭 -->
+        <div class="n-tabs" role="tablist" aria-label="원소 개수 선택">
+          <button type="button" class="n-tab-btn active" id="tabN5" role="tab" aria-selected="true">
+            5개 중 3개 (5! = 120)
+          </button>
+          <button type="button" class="n-tab-btn" id="tabN6" role="tab" aria-selected="false">
+            6개 중 3개 (6! = 720)
+          </button>
+        </div>
+      </div>
+
+      <!-- 3단계 핵심 수식 진행 배너 -->
+      <div class="formula-bar">
+        <div class="formula-step active-0" id="bannerStep0" role="button" tabindex="0">
+          <span class="f-step-desc" id="descStep0">① 전체 나열 (5명 일렬)</span>
+          <span class="f-step-math" id="mathStep0">5! = 120가지</span>
+        </div>
+        <div class="formula-step" id="bannerStep1" role="button" tabindex="0">
+          <span class="f-step-desc" id="descStep1">② 순열 (뒤 2자리 순서 무시, ÷ 2!)</span>
+          <span class="f-step-math" id="mathStep1">5P3 = 5! / 2! = 60가지</span>
+        </div>
+        <div class="formula-step" id="bannerStep2" role="button" tabindex="0">
+          <span class="f-step-desc" id="descStep2">③ 조합 (뽑힌 3자리 순서 무시, ÷ 3!)</span>
+          <span class="f-step-math" id="mathStep2">5C3 = 5! / (2! × 3!) = 10가지</span>
+        </div>
+      </div>
+
+      <!-- 동적 피드백 배너 & 실시간 카운터 -->
+      <div class="feedback-banner">
+        <div class="feedback-text" id="feedbackText">
+          현재 <strong>5개 중 3개 선택 (n=5, r=3)</strong>의 전체 나열 <strong>5! = 120가지</strong>가 표시됩니다. 단계 버튼을 누르거나 <strong>임의의 카드를 클릭</strong>해 중복 묶음을 집중 탐구해 보세요!
+        </div>
+        <div class="counter-summary" aria-live="polite">
+          <span>선명:</span>
+          <span class="cnt-vivid" id="vividCountEl">120가지</span>
+          <span>/ 중복:</span>
+          <span class="cnt-dim" id="dimCountEl">0가지</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 중앙 메인 스크롤 영역 -->
+  <main class="main-viewport" id="mainViewport">
+    <!-- 뷰 1: 전체 나열표 뷰 -->
+    <div class="view-wrapper" id="viewTableWrap">
+      <div class="letters-grid cols-5" id="lettersGrid"></div>
+    </div>
+
+    <!-- 뷰 2: 조합별 묶음 뷰 -->
+    <div class="view-wrapper hidden" id="viewCombWrap">
+      <div class="comb-groups-grid" id="combGroupsGrid"></div>
+    </div>
+  </main>
+
+  <!-- 최하단 고정 조작 도크 -->
+  <footer class="bottom-dock">
+    <div class="dock-inner">
+      <!-- 단계 버튼 -->
+      <div class="dock-group" role="group" aria-label="단계 선택">
+        <button type="button" class="dock-btn active-step0" id="btnStep0">① 전체 n!</button>
+        <button type="button" class="dock-btn" id="btnStep1">② 순열 nP3</button>
+        <button type="button" class="dock-btn" id="btnStep2">③ 조합 nC3</button>
+      </div>
+
+      <!-- 보기 전환 -->
+      <div class="dock-group" role="group" aria-label="보기 모드 전환">
+        <button type="button" class="dock-btn active-view" id="btnViewTable">전체 나열표</button>
+        <button type="button" class="dock-btn" id="btnViewComb">조합 묶음</button>
+      </div>
+
+      <!-- 중복 표시 강도 토글 -->
+      <button type="button" class="dock-btn" id="btnDimToggle" aria-pressed="false">
+        연하게 보이기
+      </button>
+
+      <!-- 초기화 및 글자 크기 조절 -->
+      <div class="dock-group">
+        <button type="button" class="dock-btn" id="btnReset">↺ 선택 해제</button>
+        <div class="font-group" role="group" aria-label="글자 크기 조절">
+          <button type="button" class="dock-btn" id="btnFontDown" title="글자 작게">가-</button>
+          <button type="button" class="dock-btn" id="btnFontUp" title="글자 크게">가+</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * 고등수학 순열(nP3)과 조합(nC3) 인터랙티브 탐구 앱 (n=5 & n=6)
+     * - 외부 라이브러리 0, 순수 Vanilla JS
+     * - DocumentFragment & 이벤트 위임(Event Delegation)으로 720개 카드 고속 처리
+     */
+    (function () {
+      'use strict';
+
+      // n=5, n=6 사전 계산 데이터 캐시
+      const datasetCache = {
+        5: null,
+        6: null
+      };
+
+      // 애플리케이션 상태
+      const state = {
+        n: 5,               // 5 또는 6
+        step: 0,            // 0: 전체 n!, 1: 순열 nP3, 2: 조합 nC3
+        view: 'table',      // 'table' | 'comb'
+        ultraDim: false,    // false: 연하게 보이기, true: 아주 흐리게
+        focusedId: null,    // 사용자가 직접 클릭해 집중 탐구 중인 카드 id (null이면 전체 보기)
+        // 각 앞 3자리 순열(permKey)별 대표 id
+        permReps: { 5: new Map(), 6: new Map() },
+        // 각 조합(combKey)별 대표 id
+        combReps: { 5: new Map(), 6: new Map() }
+      };
+
+      // ========================================================================
+      // 1. 순열(120 / 720) 및 조합(10 / 20) 데이터 생성기 (메모이제이션)
+      // ========================================================================
+      function getDataset(n) {
+        if (datasetCache[n]) return datasetCache[n];
+
+        const letters = n === 5
+          ? ['A', 'B', 'C', 'D', 'E']
+          : ['A', 'B', 'C', 'D', 'E', 'F'];
+
+        const totalFact = n === 5 ? 120 : 720;
+        const tailSize = n - 3; // n=5 -> 2, n=6 -> 3
+        const tailFact = n === 5 ? 2 : 6;
+        const permCount = totalFact / tailFact; // 60 또는 120
+        const combCount = permCount / 6;        // 10 또는 20
+
+        const perms = [];
+        const permBySeqStr = new Map();
+        const used = new Array(n).fill(false);
+
+        function backtrack(curr) {
+          if (curr.length === n) {
+            perms.push(curr.slice());
+            return;
+          }
+          for (let i = 0; i < n; i++) {
+            if (!used[i]) {
+              used[i] = true;
+              curr.push(letters[i]);
+              backtrack(curr);
+              curr.pop();
+              used[i] = false;
+            }
+          }
+        }
+        backtrack([]);
+
+        const permRankMap = new Map();
+        const combRankMap = new Map();
+        const prefixGroups = [];
+        const prefixGroupMap = new Map();
+
+        const permObjects = perms.map((seq, idx) => {
+          const front = seq.slice(0, 3);
+          const back = seq.slice(3);
+          const permKey = front.join('');
+          const combKey = front.slice().sort().join('');
+
+          const permRank = permRankMap.get(permKey) || 0;
+          permRankMap.set(permKey, permRank + 1);
+
+          const combRank = combRankMap.get(combKey) || 0;
+          combRankMap.set(combKey, combRank + 1);
+
+          const obj = {
+            id: idx,
+            num: idx + 1,
+            seq,
+            seqStr: seq.join(''),
+            startLetter: seq[0],
+            front,
+            back,
+            permKey,
+            combKey,
+            permRank, // 0 .. tailFact-1
+            combRank  // 0 .. (6*tailFact)-1
+          };
+
+          permBySeqStr.set(obj.seqStr, obj);
+
+          if (permRank === 0) {
+            state.permReps[n].set(permKey, obj.id);
+          }
+          if (combRank === 0) {
+            state.combReps[n].set(combKey, obj.id);
+          }
+
+          let pGroup = prefixGroupMap.get(permKey);
+          if (!pGroup) {
+            pGroup = {
+              permKey,
+              startLetter: seq[0],
+              front,
+              items: []
+            };
+            prefixGroupMap.set(permKey, pGroup);
+            prefixGroups.push(pGroup);
+          }
+          pGroup.items.push(obj);
+
+          return obj;
+        });
+
+        // 조합 목록 생성 (n개 중 3개 선택)
+        const combinations = [];
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            for (let k = j + 1; k < n; k++) {
+              const chosen = [letters[i], letters[j], letters[k]];
+              const unchosen = letters.filter((ch) => !chosen.includes(ch));
+              const combKey = chosen.join('');
+
+              // 앞 3자리 3! = 6가지 순열
+              const frontPerms = [
+                [chosen[0], chosen[1], chosen[2]],
+                [chosen[0], chosen[2], chosen[1]],
+                [chosen[1], chosen[0], chosen[2]],
+                [chosen[1], chosen[2], chosen[0]],
+                [chosen[2], chosen[0], chosen[1]],
+                [chosen[2], chosen[1], chosen[0]]
+              ];
+
+              // 뒤 남은 원소 (n-3)! 가지 순열
+              const backPerms = [];
+              const bUsed = new Array(unchosen.length).fill(false);
+              function genBack(curr) {
+                if (curr.length === unchosen.length) {
+                  backPerms.push(curr.slice());
+                  return;
+                }
+                for (let x = 0; x < unchosen.length; x++) {
+                  if (!bUsed[x]) {
+                    bUsed[x] = true;
+                    curr.push(unchosen[x]);
+                    genBack(curr);
+                    curr.pop();
+                    bUsed[x] = false;
+                  }
+                }
+              }
+              genBack([]);
+
+              // 6행 × tailFact열 매트릭스
+              const rows = frontPerms.map((fp) => {
+                const items = backPerms.map((bp) => permBySeqStr.get(fp.concat(bp).join('')));
+                return {
+                  front: fp,
+                  permKey: fp.join(''),
+                  items
+                };
+              });
+
+              combinations.push({
+                combIndex: combinations.length + 1,
+                combKey,
+                chosen,
+                unchosen,
+                backPerms,
+                rows
+              });
+            }
+          }
+        }
+
+        datasetCache[n] = {
+          n,
+          letters,
+          totalFact,
+          tailSize,
+          tailFact,
+          permCount,
+          combCount,
+          perms: permObjects,
+          prefixGroups,
+          combinations
+        };
+
+        return datasetCache[n];
+      }
+
+      // ========================================================================
+      // 2. DOM 참조 & 고속 렌더링 (DocumentFragment + 이벤트 위임)
+      // ========================================================================
+      const lettersGridEl = document.getElementById('lettersGrid');
+      const combGroupsGridEl = document.getElementById('combGroupsGrid');
+      const viewTableWrapEl = document.getElementById('viewTableWrap');
+      const viewCombWrapEl = document.getElementById('viewCombWrap');
+
+      // 현재 렌더링된 DOM 카드 참조 배열 (빠른 O(1) 클래스 업데이트용)
+      let tableCardEls = [];
+      let combCardEls = [];
+      let colCountPillEls = new Map();
+      let combBoxEls = new Map();
+      let combMetaEls = new Map();
+
+      function buildCardHtml(perm, includeNum) {
+        const frontHtml = perm.front
+          .map((ch) => `<span class="tok-front">${ch}</span>`)
+          .join('');
+        const backHtml = perm.back
+          .map((ch) => `<span class="tok-back">${ch}</span>`)
+          .join('');
+        const numHtml = includeNum ? `<span class="card-idx">${perm.num}</span>` : '';
+
+        return `
+          <button type="button" class="perm-card st-vivid" data-id="${perm.id}">
+            <span class="card-left">
+              ${numHtml}
+              ${frontHtml}
+              <span class="tok-sep">|</span>
+              ${backHtml}
+            </span>
+            <span class="card-tag empty"></span>
+          </button>
+        `;
+      }
+
+      function renderCurrentDataset() {
+        const ds = getDataset(state.n);
+        tableCardEls = new Array(ds.totalFact);
+        combCardEls = new Array(ds.totalFact);
+        colCountPillEls.clear();
+        combBoxEls.clear();
+        combMetaEls.clear();
+
+        // 1) 전체 나열표 뷰 렌더링
+        lettersGridEl.className = `letters-grid cols-${ds.n}`;
+        const tableFrag = document.createDocumentFragment();
+        const perColTotal = ds.totalFact / ds.n; // 24 또는 120
+        const perColGroups = perColTotal / ds.tailFact; // 12 또는 20
+
+        ds.letters.forEach((letter) => {
+          const colEl = document.createElement('section');
+          colEl.className = 'letter-column';
+
+          const headEl = document.createElement('div');
+          headEl.className = 'letter-col-head';
+          headEl.innerHTML = `
+            <span>${letter} 시작 (${perColTotal}개)</span>
+            <span class="col-pill" data-col="${letter}">${perColTotal}개</span>
+          `;
+          colEl.appendChild(headEl);
+          colCountPillEls.set(letter, headEl.querySelector('.col-pill'));
+
+          const listEl = document.createElement('div');
+          listEl.className = 'prefix-groups-list';
+
+          const groups = ds.prefixGroups.filter((g) => g.startLetter === letter);
+          const groupsHtmlParts = [];
+
+          groups.forEach((grp) => {
+            const cardsHtml = grp.items.map((p) => buildCardHtml(p, true)).join('');
+            groupsHtmlParts.push(`
+              <div class="prefix-group-box">
+                <div class="prefix-group-header">
+                  <span>앞 [${grp.front.join(' ')}] 고정</span>
+                  <span>뒤 ${ds.tailSize}! = ${ds.tailFact}개 묶음</span>
+                </div>
+                ${cardsHtml}
+              </div>
+            `);
+          });
+
+          listEl.innerHTML = groupsHtmlParts.join('');
+          colEl.appendChild(listEl);
+          tableFrag.appendChild(colEl);
+        });
+
+        lettersGridEl.innerHTML = '';
+        lettersGridEl.appendChild(tableFrag);
+
+        // 렌더링된 카드 참조 수집
+        lettersGridEl.querySelectorAll('.perm-card').forEach((el) => {
+          const id = Number(el.dataset.id);
+          tableCardEls[id] = el;
+        });
+
+        // 2) 조합별 묶음 뷰 렌더링
+        const combFrag = document.createDocumentFragment();
+        const familySize = 6 * ds.tailFact; // 12 또는 36
+
+        ds.combinations.forEach((comb) => {
+          const boxEl = document.createElement('section');
+          boxEl.className = 'comb-card';
+          boxEl.dataset.comb = comb.combKey;
+
+          const headEl = document.createElement('div');
+          headEl.className = 'comb-card-head';
+          headEl.innerHTML = `
+            <div class="comb-card-title">
+              <span class="comb-num-badge">조합 ${comb.combIndex}</span>
+              <span>{${comb.chosen.join(', ')}}</span>
+            </div>
+            <span class="comb-meta">총 ${familySize}가지 (3! × ${ds.tailSize}!)</span>
+          `;
+          boxEl.appendChild(headEl);
+
+          const rowsWrap = document.createElement('div');
+          rowsWrap.className = 'comb-rows-wrap';
+
+          const rowClass = ds.tailFact === 2 ? 'tail-2' : 'tail-6';
+          const rowsHtml = comb.rows.map((row, rIdx) => {
+            const itemsHtml = row.items.map((p) => buildCardHtml(p, false)).join('');
+            return `
+              <div class="comb-perm-row ${rowClass}">
+                <div class="row-front-label">
+                  <span>${row.front.join(' ')}</span>
+                  <span class="row-front-sub">배열 ${rIdx + 1}/6</span>
+                </div>
+                ${itemsHtml}
+              </div>
+            `;
+          }).join('');
+
+          rowsWrap.innerHTML = rowsHtml;
+          boxEl.appendChild(rowsWrap);
+          combFrag.appendChild(boxEl);
+
+          combBoxEls.set(comb.combKey, boxEl);
+          combMetaEls.set(comb.combKey, headEl.querySelector('.comb-meta'));
+        });
+
+        combGroupsGridEl.innerHTML = '';
+        combGroupsGridEl.appendChild(combFrag);
+
+        combGroupsGridEl.querySelectorAll('.perm-card').forEach((el) => {
+          const id = Number(el.dataset.id);
+          combCardEls[id] = el;
+        });
+      }
+
+      // ========================================================================
+      // 3. 시각 상태 업데이트 엔진
+      // ========================================================================
+      const vividCountEl = document.getElementById('vividCountEl');
+      const dimCountEl = document.getElementById('dimCountEl');
+      const feedbackTextEl = document.getElementById('feedbackText');
+
+      function setCardClassAndTag(el, cls, tagText) {
+        if (!el) return;
+        el.className = `perm-card ${cls}`;
+        const tag = el.lastElementChild;
+        if (tagText) {
+          tag.textContent = tagText;
+          tag.className = 'card-tag';
+        } else {
+          tag.textContent = '';
+          tag.className = 'card-tag empty';
+        }
+      }
+
+      function updateVisualState() {
+        const ds = getDataset(state.n);
+        const permRepMap = state.permReps[state.n];
+        const combRepMap = state.combReps[state.n];
+        const focusedPerm = state.focusedId !== null ? ds.perms[state.focusedId] : null;
+
+        let vividCount = 0;
+        const vividPerLetter = {};
+        ds.letters.forEach((l) => { vividPerLetter[l] = 0; });
+
+        const vividPerComb = new Map();
+        ds.combinations.forEach((c) => vividPerComb.set(c.combKey, 0));
+
+        for (let i = 0; i < ds.totalFact; i++) {
+          const p = ds.perms[i];
+          let cls = 'st-vivid';
+          let tag = '';
+
+          if (focusedPerm) {
+            // [집중 탐구 모드]: 사용자가 특정 카드를 클릭했을 때
+            if (p.combKey !== focusedPerm.combKey) {
+              // 다른 조합 가족들은 배경으로 물러남
+              cls = 'st-dim-bg';
+              tag = '';
+            } else if (state.step === 1) {
+              // 순열(nP3) 단계에서 클릭 시: 같은 조합 내 6개의 앞3자리 그룹별 대표 1개씩(총 6개)은 선명, 나머지 뒤 (n-3)! 중복은 연하게
+              const repId = permRepMap.get(p.permKey);
+              if (p.id === repId) {
+                cls = 'st-rep-perm';
+                tag = p.permKey === focusedPerm.permKey ? '선택 대표' : `${ds.n}P3`;
+              } else {
+                cls = 'st-dim-dup';
+                tag = `${ds.tailSize}! 중복`;
+              }
+            } else {
+              // 전체(Step 0) 또는 조합(Step 2)에서 클릭 시: 클릭한 카드 1개만 진하게 대표, 같은 조합 가족 나머지 ((n-3)!*6 - 1)개는 연하게 가림
+              if (p.id === focusedPerm.id) {
+                cls = 'st-rep-comb';
+                tag = '조합 대표';
+              } else {
+                cls = 'st-dim-dup';
+                tag = p.permKey === focusedPerm.permKey ? `${ds.tailSize}! 중복` : '3! 중복';
+              }
+            }
+          } else {
+            // [전체 보기 모드]
+            if (state.step === 0) {
+              cls = 'st-vivid';
+              tag = '';
+            } else if (state.step === 1) {
+              const repId = permRepMap.get(p.permKey);
+              if (p.id === repId) {
+                cls = 'st-rep-perm';
+                tag = `${ds.n}P3`;
+              } else {
+                cls = 'st-dim-dup';
+                tag = `÷${ds.tailSize}!`;
+              }
+            } else if (state.step === 2) {
+              const repId = combRepMap.get(p.combKey);
+              if (p.id === repId) {
+                cls = 'st-rep-comb';
+                tag = `${ds.n}C3`;
+              } else {
+                cls = 'st-dim-dup';
+                const combRep = ds.perms[repId];
+                tag = p.permKey === combRep.permKey ? `${ds.tailSize}! 중복` : '3! 중복';
+              }
+            }
+          }
+
+          const isVivid = (cls === 'st-vivid' || cls === 'st-rep-perm' || cls === 'st-rep-comb');
+          if (isVivid) {
+            vividCount += 1;
+            vividPerLetter[p.startLetter] += 1;
+            vividPerComb.set(p.combKey, vividPerComb.get(p.combKey) + 1);
+          }
+
+          setCardClassAndTag(tableCardEls[i], cls, tag);
+          setCardClassAndTag(combCardEls[i], cls, tag);
+        }
+
+        // 상단 카운터 업데이트
+        vividCountEl.textContent = `${vividCount}가지`;
+        dimCountEl.textContent = `${ds.totalFact - vividCount}가지`;
+
+        // 열 헤더 카운터 업데이트
+        ds.letters.forEach((letter) => {
+          const pill = colCountPillEls.get(letter);
+          if (!pill) return;
+          const cnt = vividPerLetter[letter];
+          pill.className = 'col-pill';
+          if (focusedPerm) {
+            pill.textContent = `탐구 ${cnt}개`;
+            if (cnt > 0) pill.classList.add('is-comb');
+          } else if (state.step === 2) {
+            pill.textContent = `남음 ${cnt}개`;
+            pill.classList.add(cnt === 0 ? 'is-zero' : 'is-comb');
+          } else if (state.step === 1) {
+            pill.textContent = `남음 ${cnt}개 (÷${ds.tailSize}!)`;
+          } else {
+            pill.textContent = `${cnt}개`;
+          }
+        });
+
+        // 조합 카드 헤더 상태 업데이트
+        const familySize = 6 * ds.tailFact;
+        ds.combinations.forEach((comb) => {
+          const boxEl = combBoxEls.get(comb.combKey);
+          const metaEl = combMetaEls.get(comb.combKey);
+          if (!boxEl || !metaEl) return;
+
+          boxEl.classList.remove('is-focused-comb', 'is-bg-comb');
+          if (focusedPerm) {
+            if (focusedPerm.combKey === comb.combKey) {
+              boxEl.classList.add('is-focused-comb');
+            } else {
+              boxEl.classList.add('is-bg-comb');
+            }
+          }
+
+          const cnt = vividPerComb.get(comb.combKey) || 0;
+          if (state.step === 0 && !focusedPerm) {
+            metaEl.textContent = `총 ${familySize}가지 (3! × ${ds.tailSize}!)`;
+          } else if (state.step === 1) {
+            metaEl.textContent = `${familySize} ÷ ${ds.tailSize}! = ${cnt}가지 (순열)`;
+          } else {
+            metaEl.textContent = `${familySize} ÷ (${ds.tailSize}! × 3!) = ${cnt}가지 대표`;
+          }
+        });
+
+        syncHeaderAndDockUI();
+      }
+
+      // ========================================================================
+      // 4. 상단 수식 배너 및 컨트롤 버튼 UI 동기화
+      // ========================================================================
+      const bannerStep0 = document.getElementById('bannerStep0');
+      const bannerStep1 = document.getElementById('bannerStep1');
+      const bannerStep2 = document.getElementById('bannerStep2');
+      const descStep0 = document.getElementById('descStep0');
+      const descStep1 = document.getElementById('descStep1');
+      const descStep2 = document.getElementById('descStep2');
+      const mathStep0 = document.getElementById('mathStep0');
+      const mathStep1 = document.getElementById('mathStep1');
+      const mathStep2 = document.getElementById('mathStep2');
+
+      const tabN5 = document.getElementById('tabN5');
+      const tabN6 = document.getElementById('tabN6');
+      const btnStep0 = document.getElementById('btnStep0');
+      const btnStep1 = document.getElementById('btnStep1');
+      const btnStep2 = document.getElementById('btnStep2');
+      const btnViewTable = document.getElementById('btnViewTable');
+      const btnViewComb = document.getElementById('btnViewComb');
+      const btnDimToggle = document.getElementById('btnDimToggle');
+
+      function syncHeaderAndDockUI() {
+        const ds = getDataset(state.n);
+
+        // N 탭
+        tabN5.classList.toggle('active', state.n === 5);
+        tabN5.setAttribute('aria-selected', String(state.n === 5));
+        tabN6.classList.toggle('active', state.n === 6);
+        tabN6.setAttribute('aria-selected', String(state.n === 6));
+
+        // 수식 배너 텍스트 갱신
+        descStep0.textContent = `① 전체 나열 (${ds.n}명 일렬)`;
+        mathStep0.textContent = `${ds.n}! = ${ds.totalFact}가지`;
+
+        descStep1.textContent = `② 순열 (뒤 ${ds.tailSize}자리 순서 무시, ÷ ${ds.tailSize}!)`;
+        mathStep1.textContent = `${ds.n}P3 = ${ds.n}! / ${ds.tailSize}! = ${ds.permCount}가지`;
+
+        descStep2.textContent = `③ 조합 (뽑힌 3자리 순서 무시, ÷ 3!)`;
+        mathStep2.textContent = `${ds.n}C3 = ${ds.n}! / (${ds.tailSize}! × 3!) = ${ds.combCount}가지`;
+
+        // 활성 단계 강조
+        bannerStep0.className = 'formula-step' + (state.step === 0 ? ' active-0' : '');
+        bannerStep1.className = 'formula-step' + (state.step === 1 ? ' active-1' : '');
+        bannerStep2.className = 'formula-step' + (state.step === 2 ? ' active-2' : '');
+
+        btnStep0.className = 'dock-btn' + (state.step === 0 ? ' active-step0' : '');
+        btnStep1.className = 'dock-btn' + (state.step === 1 ? ' active-step1' : '');
+        btnStep2.className = 'dock-btn' + (state.step === 2 ? ' active-step2' : '');
+
+        btnStep0.textContent = `① 전체 ${ds.n}!`;
+        btnStep1.textContent = `② 순열 ${ds.n}P3`;
+        btnStep2.textContent = `③ 조합 ${ds.n}C3`;
+
+        // 뷰 전환 상태
+        const isTable = state.view === 'table';
+        viewTableWrapEl.classList.toggle('hidden', !isTable);
+        viewCombWrapEl.classList.toggle('hidden', isTable);
+        btnViewTable.classList.toggle('active-view', isTable);
+        btnViewComb.classList.toggle('active-view', !isTable);
+
+        // 흐림 강도 토글
+        document.body.classList.toggle('dim-ultra', state.ultraDim);
+        btnDimToggle.classList.toggle('active-toggle', state.ultraDim);
+        btnDimToggle.setAttribute('aria-pressed', String(state.ultraDim));
+        btnDimToggle.textContent = state.ultraDim ? '아주 흐리게 ON' : '연하게 보이기';
+      }
+
+      // ========================================================================
+      // 5. 이벤트 위임 및 사용자 상호작용 로직
+      // ========================================================================
+      function handleCardSelection(permId) {
+        const ds = getDataset(state.n);
+        const p = ds.perms[permId];
+        if (!p) return;
+
+        // 이미 집중 탐구 중인 동일 카드를 다시 누르면 집중 모드 해제
+        if (state.focusedId === permId) {
+          state.focusedId = null;
+          updateStepBannerMessage();
+          updateVisualState();
+          return;
+        }
+
+        state.focusedId = permId;
+        state.permReps[state.n].set(p.permKey, p.id);
+        state.combReps[state.n].set(p.combKey, p.id);
+
+        const frontStr = p.front.join(' ');
+        const backStr = p.back.join(' ');
+        const unchosenLetters = ds.letters.filter((ch) => !p.front.includes(ch)).join(', ');
+        const chosenSetStr = `{${p.combKey.split('').join(', ')}}`;
+        const familyTotal = 6 * ds.tailFact;
+
+        if (state.step === 1) {
+          feedbackTextEl.innerHTML = `
+            <strong>[집중 탐구 · 순열 ${ds.n}P3]</strong> 앞 3자리 <span class="tag-blue">[${frontStr}]</span> 고정 시 뒤 ${ds.tailSize}자리 <span class="tag-orange">{${unchosenLetters}}</span> 나열 <strong>${ds.tailSize}! = ${ds.tailFact}가지</strong>가 중복됩니다. 대표 <span class="tag-blue">[${frontStr} | ${backStr}]</span> 1개만 남기고 나머지 <strong>${ds.tailFact - 1}개</strong>를 연하게 가렸습니다. (다시 클릭하면 해제)
+          `;
+        } else {
+          feedbackTextEl.innerHTML = `
+            <strong>[집중 탐구 · 조합 ${ds.n}C3]</strong> 조합 <span class="tag-green">${chosenSetStr}</span>은 앞 3자리 순서 <strong>3! = 6가지</strong> × 뒤 ${ds.tailSize}자리 <span class="tag-orange">{${unchosenLetters}}</span> 순서 <strong>${ds.tailSize}! = ${ds.tailFact}가지</strong> = 총 <strong>${familyTotal}가지</strong>가 모두 같은 조합입니다! 대표 <span class="tag-green">[${frontStr} | ${backStr}]</span> 1개만 남기고 나머지 <strong>${familyTotal - 1}개 중복</strong>을 연하게 가렸습니다.
+          `;
+        }
+
+        updateVisualState();
+      }
+
+      // 이벤트 위임: 720개 카드에 개별 리스너를 달지 않고 부모 컨테이너 2곳에서만 위임 처리
+      function onContainerClick(e) {
+        const card = e.target.closest('.perm-card');
+        if (!card) return;
+        const id = Number(card.dataset.id);
+        if (!Number.isNaN(id)) {
+          handleCardSelection(id);
+        }
+      }
+
+      lettersGridEl.addEventListener('click', onContainerClick);
+      combGroupsGridEl.addEventListener('click', onContainerClick);
+
+      function updateStepBannerMessage() {
+        const ds = getDataset(state.n);
+        const familyTotal = 6 * ds.tailFact;
+
+        if (state.step === 0) {
+          feedbackTextEl.innerHTML = `
+            <strong>① 전체 나열 (${ds.n}! = ${ds.totalFact}가지):</strong> ${ds.n}개 원소 {${ds.letters.join(', ')}}를 일렬로 세우는 모든 경우입니다. <strong>② 순열</strong>이나 <strong>③ 조합</strong>을 누르거나 카드를 직접 클릭해 보세요!
+          `;
+        } else if (state.step === 1) {
+          feedbackTextEl.innerHTML = `
+            <strong>② 순열 ${ds.n}P3 = ${ds.n}! / ${ds.tailSize}! = ${ds.totalFact} / ${ds.tailFact} = ${ds.permCount}가지:</strong> 앞 3자리가 같고 뒤 ${ds.tailSize}자리 순서만 다른 <strong>${ds.tailSize}! = ${ds.tailFact}개씩 묶어</strong> 대표 1개만 남기고 나머지 ${ds.tailFact - 1}개씩 연하게 가렸습니다.
+          `;
+        } else if (state.step === 2) {
+          feedbackTextEl.innerHTML = `
+            <strong>③ 조합 ${ds.n}C3 = ${ds.n}! / (${ds.tailSize}! × 3!) = ${ds.totalFact} / ${familyTotal} = ${ds.combCount}가지:</strong> 뽑힌 3자리의 순서(3! = 6배)까지 무시하여 <strong>조합당 ${familyTotal}개씩 묶고</strong> 단 <strong>${ds.combCount}가지 대표</strong>만 남겼습니다.
+          `;
+        }
+      }
+
+      function changeStep(nextStep) {
+        state.step = nextStep;
+        state.focusedId = null;
+        updateStepBannerMessage();
+        updateVisualState();
+      }
+
+      function switchN(nextN) {
+        if (state.n === nextN) return;
+        state.n = nextN;
+        state.focusedId = null;
+        document.getElementById('mainViewport').scrollTop = 0;
+        renderCurrentDataset();
+        updateStepBannerMessage();
+        updateVisualState();
+      }
+
+      // 상단 탭 & 수식 배너 & 하단 도크 이벤트 바인딩
+      tabN5.addEventListener('click', () => switchN(5));
+      tabN6.addEventListener('click', () => switchN(6));
+
+      bannerStep0.addEventListener('click', () => changeStep(0));
+      bannerStep1.addEventListener('click', () => changeStep(1));
+      bannerStep2.addEventListener('click', () => changeStep(2));
+
+      btnStep0.addEventListener('click', () => changeStep(0));
+      btnStep1.addEventListener('click', () => changeStep(1));
+      btnStep2.addEventListener('click', () => changeStep(2));
+
+      btnViewTable.addEventListener('click', () => {
+        state.view = 'table';
+        syncHeaderAndDockUI();
+      });
+
+      btnViewComb.addEventListener('click', () => {
+        state.view = 'comb';
+        syncHeaderAndDockUI();
+      });
+
+      btnDimToggle.addEventListener('click', () => {
+        state.ultraDim = !state.ultraDim;
+        syncHeaderAndDockUI();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        const ds = getDataset(state.n);
+        ds.perms.forEach((p) => {
+          if (p.permRank === 0) state.permReps[state.n].set(p.permKey, p.id);
+          if (p.combRank === 0) state.combReps[state.n].set(p.combKey, p.id);
+        });
+        state.focusedId = null;
+        changeStep(0);
+      });
+
+      // 글자 크기 조절 (가- / 가+)
+      let fontSizePx = 12.5;
+      function applyFontPx(px) {
+        fontSizePx = Math.max(10, Math.min(17.5, px));
+        document.documentElement.style.setProperty('--card-font-size', `${fontSizePx}px`);
+      }
+
+      document.getElementById('btnFontDown').addEventListener('click', () => applyFontPx(fontSizePx - 1));
+      document.getElementById('btnFontUp').addEventListener('click', () => applyFontPx(fontSizePx + 1));
+
+      // 초기 렌더링 실행
+      renderCurrentDataset();
+      updateStepBannerMessage();
+      updateVisualState();
+    })();
+  </script>
+</body>
+</html>
