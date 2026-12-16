@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>인터랙티브 디지털 학습북 서재</title>
+
+<!-- 최상단 독립 부트 에러 가드: 런타임 오류 시 백지화면 원천 차단 -->
+<script>
+(function(){
+  function showBootError(msg, loc){
+    try {
+      var box = document.getElementById('boot-error-box');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'boot-error-box';
+        box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#F8FAFC;display:flex;align-items:center;justify-content:center;padding:24px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;';
+        document.documentElement.appendChild(box);
+      }
+      var safeMsg = String(msg || '알 수 없는 오류').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      var safeLoc = loc ? ('\n위치: ' + String(loc).replace(/</g, '&lt;').replace(/>/g, '&gt;')) : '';
+      box.innerHTML =
+        '<div style="max-width:460px;width:100%;background:#FFFFFF;border:2px solid #E11D48;border-radius:16px;padding:24px;box-shadow:0 12px 32px rgba(15,23,42,0.12);">' +
+        '<h2 style="margin:0 0 10px;color:#E11D48;font-size:19px;">서재 페이지 실행 중 오류가 발생했습니다</h2>' +
+        '<p style="margin:0 0 12px;color:#334155;font-size:14px;line-height:1.6;">캐시 데이터 충돌이나 브라우저 환경 문제일 수 있습니다. 아래 버튼으로 캐시를 초기화하고 복구해 주세요.</p>' +
+        '<pre style="background:#F1F5F9;padding:12px;border-radius:8px;font-size:12px;color:#0F172A;overflow:auto;max-height:150px;white-space:pre-wrap;margin:0 0 16px;">' +
+        safeMsg + safeLoc +
+        '</pre>' +
+        '<button type="button" id="boot-reset-btn" style="width:100%;padding:13px;background:#E11D48;color:#FFFFFF;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">캐시 초기화 및 복구</button>' +
+        '</div>';
+      var btn = document.getElementById('boot-reset-btn');
+      if (btn) {
+        btn.addEventListener('click', function(){
+          try {
+            window.localStorage.removeItem('study_library_sheet_cache_v1');
+            window.localStorage.removeItem('study_library_ui_v1');
+          } catch(e){}
+          window.location.reload();
+        });
+      }
+    } catch(e){}
+  }
+  window.onerror = function(msg, url, line, col){
+    showBootError(msg, (url ? url + ':' : '') + line + ':' + col);
+    return false;
+  };
+  window.onunhandledrejection = function(ev){
+    var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Unhandled Promise Rejection';
+    showBootError(reason, '');
+  };
+})();
+</script>
+
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #0F172A;
+    --muted: #475569;
+    --subtle: #64748B;
+    --border: #E2E8F0;
+    --border-hover: #CBD5E1;
+
+    /* 과목별 포인트 컬러 토큰 */
+    --indigo: #4F46E5; --indigo-soft: #EEF2FF; --indigo-border: #C7D2FE;
+    --emerald: #059669; --emerald-soft: #ECFDF5; --emerald-border: #A7F3D0;
+    --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
+    --cyan: #0891B2; --cyan-soft: #ECFEFF; --cyan-border: #A5F3FC;
+    --rose: #E11D48; --rose-soft: #FFF1F2; --rose-border: #FECDD3;
+    --slate: #475569; --slate-soft: #F1F5F9; --slate-border: #CBD5E1;
+
+    --radius: 16px;
+    --header-h: 66px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* 상단 고정 헤더 */
+  #top-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: var(--header-h);
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+  }
+
+  .hdr-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hdr-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .hdr-emblem {
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+  }
+
+  .hdr-title {
+    margin: 0;
+    font-size: clamp(17px, 2.3vw, 22px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .sync-badge.live {
+    background: var(--emerald-soft);
+    color: #065F46;
+    border-color: var(--emerald-border);
+  }
+
+  .sync-badge.cached {
+    background: var(--amber-soft);
+    color: #92400E;
+    border-color: var(--amber-border);
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #F1F5F9;
+    border-color: var(--border-hover);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--indigo);
+    color: #FFFFFF;
+    border-color: var(--indigo);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #4338CA;
+    border-color: #4338CA;
+  }
+
+  /* 메인 영역 */
+  #main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 22px 16px 40px;
+    min-height: calc(100vh - var(--header-h) - 86px);
+  }
+
+  /* 상단 요약 바 */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .summary-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  }
+
+  .summary-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--subtle);
+    margin-bottom: 2px;
+  }
+
+  .summary-val {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .summary-sub {
+    font-size: 12.5px;
+    color: var(--subtle);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .summary-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--indigo-soft);
+    color: var(--indigo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  /* 필터 칩 & 검색창 */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .filter-scroll {
+    flex: 1 1 360px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 2px;
+  }
+
+  .filter-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: max-content;
+  }
+
+  .pill-btn {
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .pill-btn:hover {
+    background: #F1F5F9;
+    border-color: var(--border-hover);
+  }
+
+  .pill-btn.active {
+    background: var(--text);
+    color: #FFFFFF;
+    border-color: var(--text);
+  }
+
+  .pill-cnt {
+    font-size: 12px;
+    opacity: 0.78;
+    font-weight: 800;
+  }
+
+  .search-wrap {
+    flex: 0 1 290px;
+    min-width: 220px;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 38px 0 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 14.5px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    color: var(--subtle);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--subtle);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .search-clear.visible {
+    display: inline-flex;
+  }
+
+  .search-clear:hover {
+    background: #F1F5F9;
+    color: var(--text);
+  }
+
+  /* 학습북 카드 그리드 */
+  #book-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .book-card {
+    --c-accent: var(--slate);
+    --c-soft: var(--slate-soft);
+    --c-border: var(--slate-border);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    text-decoration: none;
+    color: inherit;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--c-accent);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09);
+    border-color: var(--c-border);
+  }
+
+  .book-card:focus-visible {
+    outline: 3px solid var(--c-accent);
+    outline-offset: 2px;
+  }
+
+  .book-card.theme-indigo { --c-accent: var(--indigo); --c-soft: var(--indigo-soft); --c-border: var(--indigo-border); }
+  .book-card.theme-emerald { --c-accent: var(--emerald); --c-soft: var(--emerald-soft); --c-border: var(--emerald-border); }
+  .book-card.theme-amber { --c-accent: var(--amber); --c-soft: var(--amber-soft); --c-border: var(--amber-border); }
+  .book-card.theme-cyan { --c-accent: var(--cyan); --c-soft: var(--cyan-soft); --c-border: var(--cyan-border); }
+  .book-card.theme-rose { --c-accent: var(--rose); --c-soft: var(--rose-soft); --c-border: var(--rose-border); }
+  .book-card.theme-slate { --c-accent: var(--slate); --c-soft: var(--slate-soft); --c-border: var(--slate-border); }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .subject-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--c-accent);
+    background: var(--c-soft);
+    border: 1px solid var(--c-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .card-count-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--subtle);
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .card-title {
+    margin: 0 0 8px;
+    font-size: 1.18em;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.38;
+  }
+
+  .card-desc {
+    margin: 0;
+    font-size: 0.94em;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .card-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* 진도율 박스 */
+  .prog-box {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+  }
+
+  .prog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .prog-track {
+    height: 8px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .prog-fill {
+    height: 100%;
+    background: var(--c-accent);
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .card-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: var(--c-soft);
+    color: var(--c-accent);
+    font-size: 14.5px;
+    font-weight: 800;
+    border: 1px solid var(--c-border);
+  }
+
+  /* 빈 상태 */
+  .empty-state {
+    grid-column: 1 / -1;
+    background: #FFFFFF;
+    border: 1px dashed var(--border-hover);
+    border-radius: var(--radius);
+    padding: 44px 20px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  /* 하단 푸터 */
+  #footer {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 18px 16px 34px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+    color: var(--subtle);
+  }
+
+  /* 바텀 시트 / 모달 (구글 시트 관리 안내) */
+  #guide-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.5);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  #guide-overlay.open {
+    display: flex;
+  }
+
+  .guide-sheet {
+    width: 100%;
+    max-width: 660px;
+    max-height: 86vh;
+    background: #FFFFFF;
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.22);
+  }
+
+  .guide-head {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .guide-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .guide-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  .guide-section {
+    margin-bottom: 18px;
+  }
+
+  .guide-section h3 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    color: var(--text);
+  }
+
+  .guide-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-top: 8px;
+  }
+
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+    min-width: 460px;
+  }
+
+  .guide-table th, .guide-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-table th {
+    background: #F8FAFC;
+    color: var(--text);
+    font-weight: 800;
+  }
+
+  .url-box {
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--text);
+    word-break: break-all;
+    margin-top: 6px;
+  }
+
+  .guide-foot {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border);
+    background: #F8FAFC;
+    display: flex;
+    gap: 10px;
+  }
+
+  .guide-foot .btn {
+    flex: 1;
+    min-height: 46px;
+  }
+
+  @media (min-width: 720px) {
+    #guide-overlay {
+      align-items: center;
+      padding: 20px;
+    }
+    .guide-sheet {
+      border-radius: 20px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .hdr-inner {
+      gap: 8px;
+    }
+    .hdr-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .search-wrap {
+      flex: 1 1 100%;
+    }
+    #book-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 상단 고정 헤더 -->
+<header id="top-header">
+  <div class="hdr-inner">
+    <div class="hdr-brand">
+      <span class="hdr-emblem" aria-hidden="true">📚</span>
+      <h1 class="hdr-title">인터랙티브 학습북 서재</h1>
+    </div>
+    <div class="hdr-actions">
+      <span class="sync-badge" id="sync-badge">🟡 목록 불러오는 중...</span>
+      <button type="button" class="btn" id="btn-refresh" data-act="refresh-sheet">🔄 목록 새로고침</button>
+    </div>
+  </div>
+</header>
+
+<!-- 메인 콘텐츠 -->
+<main id="main">
+  <!-- 상단 요약 바 -->
+  <section class="summary-bar" aria-label="서재 요약">
+    <div class="summary-card">
+      <div>
+        <div class="summary-label">공개된 학습북</div>
+        <div class="summary-val" id="sum-books">0권</div>
+        <div class="summary-sub" id="sum-subjects">과목별 자동 분류</div>
+      </div>
+      <span class="summary-icon" aria-hidden="true">📖</span>
+    </div>
+    <div class="summary-card">
+      <div>
+        <div class="summary-label">진도 연동 평균 진행률</div>
+        <div class="summary-val" id="sum-avg">-</div>
+        <div class="summary-sub" id="sum-avg-sub">현재 기기 브라우저 기준</div>
+      </div>
+      <span class="summary-icon" aria-hidden="true">📊</span>
+    </div>
+  </section>
+
+  <!-- 필터 칩 & 실시간 검색 -->
+  <div class="controls-bar">
+    <div class="filter-scroll">
+      <div class="filter-pills" id="filter-pills"></div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="text" id="search-input" class="search-input" placeholder="제목, 설명, 과목 검색..." aria-label="학습북 검색">
+      <button type="button" id="search-clear" class="search-clear" data-act="clear-search" aria-label="검색어 지우기">✕</button>
+    </div>
+  </div>
+
+  <!-- 학습북 카드 그리드 -->
+  <section id="book-grid" aria-live="polite"></section>
+</main>
+
+<!-- 하단 푸터 -->
+<footer id="footer">
+  <span>풀이 진도와 오답 기록은 접속한 각자의 기기 브라우저에 독립적으로 저장됩니다.</span>
+  <button type="button" class="btn" data-act="open-guide">📘 구글 시트 관리 안내</button>
+</footer>
+
+<!-- 구글 시트 관리 안내 바텀 시트 / 모달 -->
+<div id="guide-overlay" data-act="guide-backdrop">
+  <div class="guide-sheet" role="dialog" aria-modal="true" aria-label="구글 시트 관리 안내">
+    <div class="guide-head">
+      <h2>📘 구글 시트 관리 안내</h2>
+      <button type="button" class="btn" style="min-height:38px;padding:0 12px;" data-act="close-guide" aria-label="닫기">✕</button>
+    </div>
+    <div class="guide-body">
+      <div class="guide-section">
+        <h3>1. 새 학습북 추가 2단계</h3>
+        <ol style="margin:0;padding-left:20px;line-height:1.75;">
+          <li>새로 만든 단일 HTML 학습북 파일을 이 <code>index.html</code>과 <b>같은 폴더(또는 GitHub Pages 저장소)</b>에 업로드합니다.</li>
+          <li>연결된 구글 시트의 다음 빈 행에 <b>1줄만 입력</b>하면(약 1~5분 내 자동 반영) 서재에 새 카드가 나타납니다.</li>
+        </ol>
+      </div>
+
+      <div class="guide-section">
+        <h3>2. 구글 시트 열 작성법 (1행 헤더 기준)</h3>
+        <div class="guide-table-wrap">
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>과목</th><th>제목</th><th>설명</th><th>파일명</th><th>저장키</th><th>총문항</th><th>공개</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>수학</td>
+                <td>복소수 마스터북</td>
+                <td>고1 공통수학1 11단계</td>
+                <td>complex_numbers_book.html</td>
+                <td>complex_book_v3_state</td>
+                <td>40</td>
+                <td>Y</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <h3>3. 공개 / 숨김 제어</h3>
+        <p style="margin:0;">
+          <code>공개</code> 열에 <b><code>N</code>, <code>FALSE</code>, <code>0</code>, <code>비공개</code></b>를 입력하면 파일을 삭제하지 않고도 서재에서 즉시 숨길 수 있습니다. <b><code>Y</code>, <code>TRUE</code>, <code>1</code> 또는 빈칸</b>이면 공개됩니다.
+        </p>
+      </div>
+
+      <div class="guide-section" style="margin-bottom:0;">
+        <h3>4. 현재 연결된 구글 시트 CSV 주소</h3>
+        <div class="url-box" id="guide-csv-url"></div>
+      </div>
+    </div>
+    <div class="guide-foot">
+      <button type="button" class="btn" id="btn-copy-url" data-act="copy-csv-url">📋 CSV 주소 복사</button>
+      <button type="button" class="btn btn-primary" data-act="close-guide">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     1. 구글 시트 연동 설정 & 내장 기본 폴백 목록
+     ========================================================= */
+  var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRI6IcSrRvttV9ZC17i4dHQeAzR4l_-zOTQyggXRXHn2Lc0Ec-gyjLTINqAjhO5OTqTNsH0fiNK2jfC/pub?gid=0&single=true&output=csv';
+  var CACHE_KEY = 'study_library_sheet_cache_v1';
+
+  var DEFAULT_BOOKS = [
+    {
+      subject: '수학',
+      title: '복소수 마스터북',
+      desc: '고1 공통수학1 핵심·킬러 11단계',
+      file: 'complex_numbers_book.html',
+      storageKey: 'complex_book_v3_state',
+      total: 40,
+      visible: true
+    }
+  ];
+
+  /* =========================================================
+     2. 안전 저장소 (localStorage 차단 시 메모리 폴백)
+     ========================================================= */
+  var memStore = {};
+  var safeStorage = {
+    get: function(k){
+      try { return window.localStorage.getItem(k); } catch(e) { return memStore[k] || null; }
+    },
+    set: function(k, v){
+      memStore[k] = v;
+      try { window.localStorage.setItem(k, v); } catch(e) {}
+    },
+    remove: function(k){
+      delete memStore[k];
+      try { window.localStorage.removeItem(k); } catch(e) {}
+    }
+  };
+
+  /* =========================================================
+     3. RFC 4180 호환 자체 CSV 파서 (BOM, \r\n, 따옴표, "" 지원)
+     ========================================================= */
+  function parseCSV(rawText){
+    if (typeof rawText !== 'string' || !rawText.trim()) return [];
+    var text = rawText.replace(/^\uFEFF/, ''); // UTF-8 BOM 제거
+    var rows = [];
+    var row = [];
+    var field = '';
+    var inQuotes = false;
+
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      var next = text.charAt(i + 1);
+
+      if (inQuotes) {
+        if (ch === '"') {
+          if (next === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field);
+          field = '';
+        } else if (ch === '\r' && next === '\n') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+          i++;
+        } else if (ch === '\n' || ch === '\r') {
+          row.push(field);
+          rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+    }
+
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function isRowVisible(val){
+    var v = String(val == null ? '' : val).trim().toLowerCase();
+    if (v === 'n' || v === 'false' || v === '0' || v === '비공개') return false;
+    return true;
+  }
+
+  function rowsToBooks(rows){
+    if (!Array.isArray(rows) || rows.length < 2) return [];
+    var header = rows[0].map(function(h){ return String(h || '').trim(); });
+
+    function findCol(names, fallbackIdx){
+      for (var i = 0; i < names.length; i++) {
+        var idx = header.indexOf(names[i]);
+        if (idx !== -1) return idx;
+      }
+      return fallbackIdx;
+    }
+
+    var idxSubj = findCol(['과목', 'subject'], 0);
+    var idxTitle = findCol(['제목', 'title'], 1);
+    var idxDesc = findCol(['설명', 'desc', 'description'], 2);
+    var idxFile = findCol(['파일명', 'file', '링크', 'url'], 3);
+    var idxKey = findCol(['저장키', 'storageKey', 'key'], 4);
+    var idxTotal = findCol(['총문항', 'total', '문항수'], 5);
+    var idxPub = findCol(['공개', 'visible', '노출'], 6);
+
+    var books = [];
+    for (var r = 1; r < rows.length; r++) {
+      var cols = rows[r];
+      if (!cols || cols.length === 0) continue;
+      var title = String(cols[idxTitle] || '').trim();
+      var file = String(cols[idxFile] || '').trim();
+      if (!title && !file) continue;
+
+      var visible = isRowVisible(cols[idxPub]);
+      if (!visible) continue;
+
+      var totalNum = parseInt(String(cols[idxTotal] || '').replace(/[^0-9]/g, ''), 10);
+      books.push({
+        subject: String(cols[idxSubj] || '기타').trim() || '기타',
+        title: title || file,
+        desc: String(cols[idxDesc] || '').trim(),
+        file: file || '#',
+        storageKey: String(cols[idxKey] || '').trim(),
+        total: (!isNaN(totalNum) && totalNum > 0) ? totalNum : 0,
+        visible: true
+      });
+    }
+    return books;
+  }
+
+  /* =========================================================
+     4. 과목별 포인트 컬러 & 학습 진도율 자동 읽기
+     ========================================================= */
+  function getSubjectTheme(subject){
+    var s = String(subject || '');
+    if (s.indexOf('수학') !== -1 || s.indexOf('미적') !== -1 || s.indexOf('확률') !== -1 || s.indexOf('기하') !== -1) return 'indigo';
+    if (s.indexOf('영어') !== -1 || s.indexOf('영문') !== -1) return 'emerald';
+    if (s.indexOf('한국사') !== -1 || s.indexOf('역사') !== -1 || s.indexOf('사회') !== -1) return 'amber';
+    if (s.indexOf('과학') !== -1 || s.indexOf('물리') !== -1 || s.indexOf('화학') !== -1 || s.indexOf('생명') !== -1 || s.indexOf('지구') !== -1) return 'cyan';
+    if (s.indexOf('국어') !== -1 || s.indexOf('문학') !== -1 || s.indexOf('독서') !== -1) return 'rose';
+    return 'slate';
+  }
+
+  function readBookProgress(book){
+    if (!book || !book.storageKey || !book.total || book.total <= 0) return null;
+    var raw = safeStorage.get(book.storageKey);
+    if (!raw) return { solved: 0, correct: null, total: book.total, pct: 0 };
+
+    try {
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return { solved: 0, correct: null, total: book.total, pct: 0 };
+
+      var solved = 0;
+      var correct = 0;
+      var hasCorrectInfo = false;
+
+      var candidateKeys = ['answers', 'solved', 'results', 'records', 'progress'];
+      var target = null;
+      for (var i = 0; i < candidateKeys.length; i++) {
+        if (data[candidateKeys[i]] !== undefined && data[candidateKeys[i]] !== null) {
+          target = data[candidateKeys[i]];
+          break;
+        }
+      }
+
+      if (Array.isArray(target)) {
+        for (var a = 0; a < target.length; a++) {
+          var item = target[a];
+          if (item !== null && item !== undefined && item !== false) {
+            solved++;
+            if (item && typeof item === 'object' && typeof item.correct === 'boolean') {
+              hasCorrectInfo = true;
+              if (item.correct) correct++;
+            }
+          }
+        }
+      } else if (target && typeof target === 'object') {
+        var keys = Object.keys(target);
+        for (var k = 0; k < keys.length; k++) {
+          var entry = target[keys[k]];
+          if (entry && typeof entry === 'object') {
+            var isAnswered = (entry.selectedOrigIdx !== null && entry.selectedOrigIdx !== undefined) ||
+                             (entry.selected !== null && entry.selected !== undefined) ||
+                             (entry.done === true) || (entry.solved === true);
+            if (isAnswered) {
+              solved++;
+              if (typeof entry.correct === 'boolean') {
+                hasCorrectInfo = true;
+                if (entry.correct) correct++;
+              } else if (typeof entry.isCorrect === 'boolean') {
+                hasCorrectInfo = true;
+                if (entry.isCorrect) correct++;
+              }
+            }
+          } else if (entry !== null && entry !== undefined && entry !== false && entry !== '') {
+            solved++;
+          }
+        }
+      } else if (typeof target === 'number' && !isNaN(target)) {
+        solved = Math.max(0, Math.floor(target));
+      }
+
+      var pct = Math.min(100, Math.round((solved / book.total) * 100));
+      return {
+        solved: solved,
+        correct: hasCorrectInfo ? correct : null,
+        total: book.total,
+        pct: pct
+      };
+    } catch(e) {
+      return { solved: 0, correct: null, total: book.total, pct: 0 };
+    }
+  }
+
+  /* =========================================================
+     5. 상태 관리 및 캐시 로드
+     ========================================================= */
+  var state = {
+    books: [],
+    filter: 'all',
+    search: '',
+    syncMode: 'loading', // 'loading' | 'live' | 'cached'
+    syncTime: ''
+  };
+
+  function formatHHMM(date){
+    var hh = String(date.getHours()).padStart(2, '0');
+    var mm = String(date.getMinutes()).padStart(2, '0');
+    return hh + ':' + mm;
+  }
+
+  function loadInitialBooks(){
+    var cachedRaw = safeStorage.get(CACHE_KEY);
+    if (cachedRaw) {
+      try {
+        var parsed = JSON.parse(cachedRaw);
+        if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
+          state.books = parsed.books;
+          state.syncMode = 'cached';
+          state.syncTime = parsed.time || '';
+          return;
+        }
+      } catch(e) {
+        safeStorage.remove(CACHE_KEY);
+      }
+    }
+    state.books = DEFAULT_BOOKS.slice();
+    state.syncMode = 'cached';
+  }
+
+  function fetchSheetBooks(){
+    var btn = document.getElementById('btn-refresh');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '🔄 불러오는 중...';
+    }
+
+    var sep = SHEET_CSV_URL.indexOf('?') !== -1 ? '&' : '?';
+    var url = SHEET_CSV_URL + sep + '_t=' + Date.now();
+
+    fetch(url, { cache: 'no-store' })
+      .then(function(res){
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function(csvText){
+        var rows = parseCSV(csvText);
+        var books = rowsToBooks(rows);
+        if (books.length > 0) {
+          state.books = books;
+          state.syncMode = 'live';
+          state.syncTime = formatHHMM(new Date());
+          safeStorage.set(CACHE_KEY, JSON.stringify({
+            books: books,
+            time: state.syncTime
+          }));
+        } else {
+          state.syncMode = 'cached';
+        }
+        renderAll();
+      })
+      .catch(function(){
+        state.syncMode = 'cached';
+        renderAll();
+      })
+      .finally(function(){
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔄 목록 새로고침';
+        }
+      });
+  }
+
+  /* =========================================================
+     6. 유틸리티 & 렌더링
+     ========================================================= */
+  function esc(str){
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function copyToClipboard(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      return true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  function renderSyncBadge(){
+    var el = document.getElementById('sync-badge');
+    if (!el) return;
+    if (state.syncMode === 'live') {
+      el.className = 'sync-badge live';
+      el.textContent = '🟢 구글 시트 연동됨 · ' + state.syncTime;
+    } else {
+      el.className = 'sync-badge cached';
+      el.textContent = '🟡 캐시·기본 목록 표시 중';
+    }
+  }
+
+  function renderSummary(){
+    var elBooks = document.getElementById('sum-books');
+    var elSubj = document.getElementById('sum-subjects');
+    var elAvg = document.getElementById('sum-avg');
+    var elAvgSub = document.getElementById('sum-avg-sub');
+
+    var subjectsMap = {};
+    var linkedCount = 0;
+    var pctSum = 0;
+
+    for (var i = 0; i < state.books.length; i++) {
+      var b = state.books[i];
+      subjectsMap[b.subject] = true;
+      var prog = readBookProgress(b);
+      if (prog) {
+        linkedCount++;
+        pctSum += prog.pct;
+      }
+    }
+
+    var subjCount = Object.keys(subjectsMap).length;
+    if (elBooks) elBooks.textContent = state.books.length + '권';
+    if (elSubj) elSubj.textContent = subjCount > 0 ? ('총 ' + subjCount + '개 과목 분류') : '등록된 과목 없음';
+
+    if (linkedCount > 0) {
+      var avg = Math.round(pctSum / linkedCount);
+      if (elAvg) elAvg.textContent = avg + '%';
+      if (elAvgSub) elAvgSub.textContent = '진도 연동 ' + linkedCount + '권 평균';
+    } else {
+      if (elAvg) elAvg.textContent = '-';
+      if (elAvgSub) elAvgSub.textContent = '진도 연동 학습북 없음';
+    }
+  }
+
+  function renderFilters(){
+    var elPills = document.getElementById('filter-pills');
+    if (!elPills) return;
+
+    var subjects = [];
+    var counts = {};
+    for (var i = 0; i < state.books.length; i++) {
+      var s = state.books[i].subject || '기타';
+      if (!counts[s]) {
+        counts[s] = 0;
+        subjects.push(s);
+      }
+      counts[s]++;
+    }
+
+    if (state.filter !== 'all' && !counts[state.filter]) {
+      state.filter = 'all';
+    }
+
+    var html = '<button type="button" class="pill-btn' + (state.filter === 'all' ? ' active' : '') + '" data-act="set-filter" data-val="all">' +
+      '전체 <span class="pill-cnt">' + state.books.length + '</span></button>';
+
+    for (var j = 0; j < subjects.length; j++) {
+      var subj = subjects[j];
+      html += '<button type="button" class="pill-btn' + (state.filter === subj ? ' active' : '') + '" data-act="set-filter" data-val="' + esc(subj) + '">' +
+        esc(subj) + ' <span class="pill-cnt">' + counts[subj] + '</span></button>';
+    }
+    elPills.innerHTML = html;
+
+    var elClear = document.getElementById('search-clear');
+    if (elClear) {
+      if (state.search.length > 0) elClear.classList.add('visible');
+      else elClear.classList.remove('visible');
+    }
+  }
+
+  function renderGrid(){
+    var grid = document.getElementById('book-grid');
+    if (!grid) return;
+
+    var q = state.search.trim().toLowerCase();
+    var filtered = [];
+    for (var i = 0; i < state.books.length; i++) {
+      var b = state.books[i];
+      if (state.filter !== 'all' && b.subject !== state.filter) continue;
+      if (q) {
+        var hay = (b.title + ' ' + b.desc + ' ' + b.subject).toLowerCase();
+        if (hay.indexOf(q) === -1) continue;
+      }
+      filtered.push(b);
+    }
+
+    if (filtered.length === 0) {
+      grid.innerHTML =
+        '<div class="empty-state">' +
+          '<div style="font-size:30px;margin-bottom:8px;">📭</div>' +
+          '<div style="font-weight:800;color:#0F172A;margin-bottom:4px;">표시할 학습북이 없습니다</div>' +
+          '<div style="font-size:14px;">검색어나 과목 필터를 변경해 보세요.</div>' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    for (var k = 0; k < filtered.length; k++) {
+      var book = filtered[k];
+      var theme = getSubjectTheme(book.subject);
+      var prog = readBookProgress(book);
+
+      var progHtml = '';
+      if (prog) {
+        var rightTxt = prog.solved + ' / ' + prog.total + ' (' + prog.pct + '%)';
+        if (prog.correct !== null && prog.solved > 0) {
+          rightTxt += ' · 정답 ' + prog.correct;
+        }
+        progHtml =
+          '<div class="prog-box">' +
+            '<div class="prog-head"><span>학습 진행률</span><span>' + esc(rightTxt) + '</span></div>' +
+            '<div class="prog-track"><div class="prog-fill" style="width:' + prog.pct + '%;"></div></div>' +
+          '</div>';
+      }
+
+      var countPill = book.total > 0 ? ('<span class="card-count-pill">총 ' + book.total + '문항</span>') : '';
+      var isExt = /^https?:\/\//i.test(book.file);
+      var targetAttr = isExt ? ' target="_blank" rel="noopener"' : '';
+
+      html +=
+        '<a class="book-card theme-' + theme + '" href="' + esc(book.file) + '"' + targetAttr + '>' +
+          '<div>' +
+            '<div class="card-top">' +
+              '<span class="subject-badge">' + esc(book.subject) + '</span>' +
+              countPill +
+            '</div>' +
+            '<h2 class="card-title">' + esc(book.title) + '</h2>' +
+            '<p class="card-desc">' + esc(book.desc || '클릭하여 인터랙티브 학습을 시작하세요.') + '</p>' +
+          '</div>' +
+          '<div class="card-bottom">' +
+            progHtml +
+            '<div class="card-cta"><span>학습 시작하기</span><span aria-hidden="true">' + (isExt ? '↗' : '▶') + '</span></div>' +
+          '</div>' +
+        '</a>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderAll(){
+    renderSyncBadge();
+    renderSummary();
+    renderFilters();
+    renderGrid();
+  }
+
+  /* =========================================================
+     7. 최상위 이벤트 위임 및 진도 자동 갱신
+     ========================================================= */
+  document.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var val = el.getAttribute('data-val') || '';
+
+    if (act === 'refresh-sheet') {
+      fetchSheetBooks();
+      return;
+    }
+
+    if (act === 'set-filter') {
+      state.filter = val;
+      renderFilters();
+      renderGrid();
+      return;
+    }
+
+    if (act === 'clear-search') {
+      state.search = '';
+      var inp = document.getElementById('search-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderFilters();
+      renderGrid();
+      return;
+    }
+
+    if (act === 'open-guide') {
+      var urlEl = document.getElementById('guide-csv-url');
+      if (urlEl) urlEl.textContent = SHEET_CSV_URL;
+      var ov = document.getElementById('guide-overlay');
+      if (ov) ov.classList.add('open');
+      return;
+    }
+
+    if (act === 'close-guide' || (act === 'guide-backdrop' && e.target === el)) {
+      var ov2 = document.getElementById('guide-overlay');
+      if (ov2) ov2.classList.remove('open');
+      return;
+    }
+
+    if (act === 'copy-csv-url') {
+      var btn = document.getElementById('btn-copy-url');
+      if (copyToClipboard(SHEET_CSV_URL) && btn) {
+        btn.textContent = '✅ 복사 완료!';
+        setTimeout(function(){ btn.textContent = '📋 CSV 주소 복사'; }, 1800);
+      }
+      return;
+    }
+  });
+
+  var searchInput = document.getElementById('search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', function(e){
+      state.search = e.target.value || '';
+      renderFilters();
+      renderGrid();
+    });
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      var ov = document.getElementById('guide-overlay');
+      if (ov) ov.classList.remove('open');
+    }
+  });
+
+  // 학습북에서 뒤로가기로 돌아왔을 때 진도율 자동 갱신
+  window.addEventListener('pageshow', function(){
+    renderSummary();
+    renderGrid();
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) {
+      renderSummary();
+      renderGrid();
+    }
+  });
+
+  // 초기 실행: 캐시/기본 목록 즉시 표시 후 백그라운드 시트 동기화
+  loadInitialBooks();
+  renderAll();
+  fetchSheetBooks();
+})();
+</script>
+</body>
+</html>
