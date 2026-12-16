@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>고1 나머지 정리 — 12단계 마스터 에디션 (완전판 · 45문항)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<style>
+:root{
+  --bg:#F8FAFC;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --muted:#64748B;
+  --line:#E2E8F0;
+  --pri:#4F46E5;
+  --pri-dark:#3730A3;
+  --pri-soft:#EEF2FF;
+  --rose:#E11D48;
+  --rose-soft:#FFF1F2;
+  --ok:#059669;
+  --ok-soft:#ECFDF5;
+  --amb:#B45309;
+  --amb-soft:#FFFBEB;
+  --base-fs:17px;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;height:100%;overflow:hidden;
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  line-height:1.75;
+}
+.app{
+  display:flex;flex-direction:column;height:100dvh;width:100%;overflow:hidden;
+}
+
+/* ===== 상단 헤더: 엄격한 단일 1줄 레이아웃 + 우측 끝 글자 크기 버튼 ===== */
+#topbar{
+  flex:0 0 auto;background:var(--card);border-bottom:1px solid var(--line);
+  box-shadow:0 2px 10px rgba(15,23,42,.04);user-select:none;z-index:20;
+}
+.top-row{
+  display:grid;
+  grid-template-columns:minmax(125px, 1fr) auto minmax(125px, 1fr);
+  align-items:center;gap:10px;
+  padding:8px 14px;min-height:56px;white-space:nowrap;
+}
+.top-left{justify-self:start;display:flex;align-items:center;min-width:0;}
+.top-right{justify-self:end;display:flex;align-items:center;gap:6px;min-width:0;}
+.unit-badge{
+  display:inline-flex;align-items:center;
+  font-size:13.5px;font-weight:800;padding:4px 12px;border-radius:999px;
+  color:#FFFFFF;background:var(--pri);letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 2px 6px rgba(79,70,229,.25);
+}
+.unit-badge.killer{background:var(--rose);box-shadow:0 2px 6px rgba(225,29,72,.25);}
+.unit-badge.final{background:var(--ok);box-shadow:0 2px 6px rgba(5,150,105,.25);}
+.u-short{display:none;}
+.top-title{
+  margin:0;font-size:clamp(17px, 2.3vw, 23px);font-weight:800;
+  letter-spacing:-0.02em;color:var(--ink);line-height:1.25;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  min-width:0;max-width:100%;
+}
+.track-badge{
+  font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;
+  background:var(--pri-soft);color:var(--pri-dark);white-space:nowrap;
+}
+.track-badge.killer{background:var(--rose-soft);color:var(--rose);}
+.track-badge.final{background:var(--ok-soft);color:var(--ok);}
+.stat-pill{
+  font-size:12.5px;font-weight:800;color:#334155;background:#F1F5F9;
+  padding:4px 10px;border-radius:999px;white-space:nowrap;
+}
+#btn-fs-top{
+  min-height:36px;padding:0 12px;border-radius:999px;
+  border:1.5px solid #C7D2FE;background:var(--pri-soft);color:var(--pri-dark);
+  font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .1s,background .15s;
+}
+#btn-fs-top:active{transform:scale(.95);}
+.top-pbar{height:3px;width:100%;background:#E2E8F0;overflow:hidden;}
+.top-pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--pri),var(--rose));transition:width .25s ease;}
+
+@media (max-width:640px){
+  .track-badge{display:none;}
+  .top-row{grid-template-columns:auto 1fr auto;gap:8px;padding:8px 10px;}
+}
+@media (max-width:600px){
+  .u-long{display:none;}
+  .u-short{display:inline;}
+  .unit-badge{font-size:12.5px;padding:4px 9px;}
+  .stat-pill{font-size:12px;padding:4px 8px;}
+}
+@media (max-width:420px){
+  .stat-pill{display:none;}
+}
+
+/* ===== 중앙 스크롤 뷰포트 ===== */
+#main{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;padding:18px 14px 36px;
+  font-size:var(--base-fs);
+}
+.wrap{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:22px;box-shadow:0 4px 14px rgba(15,23,42,.04);
+}
+.card h2{margin:0 0 6px;font-size:1.2em;line-height:1.4;letter-spacing:-.02em;}
+.card h3{margin:0 0 10px;font-size:1.06em;color:var(--pri-dark);}
+.sub{margin:0 0 12px;font-size:.9em;color:var(--muted);word-break:keep-all;}
+
+/* 개념 & 패턴 카드 */
+.kbox{
+  background:var(--pri-soft);border-left:4px solid var(--pri);
+  border-radius:12px;padding:14px 16px;margin:10px 0;
+}
+.kbox.killer{background:var(--rose-soft);border-left-color:var(--rose);}
+.kbox ul{margin:0;padding-left:20px;}
+.kbox li{margin:7px 0;font-size:.96em;word-break:keep-all;}
+.pat-tag{
+  display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;
+  border-radius:999px;background:var(--pri-soft);color:var(--pri-dark);margin-bottom:8px;
+}
+.pat-tag.killer{background:var(--rose-soft);color:var(--rose);}
+
+/* 수직 수식 전개 */
+.deriv{
+  background:#F8FAFC;border:1px solid #CBD5E1;border-radius:12px;
+  padding:14px 16px;margin:8px 0;display:flex;flex-direction:column;gap:8px;
+}
+.dline{padding:2px 0;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;}
+.dline.em{
+  margin-top:4px;padding:8px 12px;border-radius:10px;
+  background:var(--pri-soft);color:var(--pri-dark);font-weight:700;
+}
+
+/* 하이브리드 수식 렌더링 (KaTeX + 내장 CSS 폴백) */
+.m-tex{
+  display:inline;font-size:1.04em;
+  font-family:"KaTeX_Main","Times New Roman",Georgia,serif;
+}
+.m-tex-disp{display:block;text-align:center;margin:8px 0;padding:4px 0;}
+.m-frac{
+  display:inline-flex;flex-direction:column;align-items:center;
+  vertical-align:middle;margin:0 2px;font-size:.86em;line-height:1.15;
+}
+.m-frac .m-num{border-bottom:1.2px solid currentColor;padding:0 3px 1px;}
+.m-frac .m-den{padding:1px 3px 0;}
+.m-sqrt{display:inline-flex;align-items:baseline;}
+.m-sqrt .m-rad{border-top:1.2px solid currentColor;padding:0 2px;}
+.katex{font-size:1.05em !important;}
+.katex-display{margin:6px 0 !important;overflow-x:auto;overflow-y:hidden;max-width:100%;}
+
+/* 3단 수직 풀이 */
+.sol3{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.sbox{border-radius:12px;padding:14px 16px;font-size:.96em;word-break:keep-all;}
+.s1{background:var(--pri-soft);border:1px solid #C7D2FE;}
+.s2{background:#FFFFFF;border:1px solid var(--line);}
+.s3{background:var(--amb-soft);border:1px solid #FDE68A;}
+.stag{display:inline-block;font-size:12.5px;font-weight:800;margin-bottom:6px;}
+.s1 .stag{color:var(--pri-dark);}
+.s2 .stag{color:#334155;}
+.s3 .stag{color:var(--amb);}
+
+/* 인터랙티브 훈련기 */
+.lab{
+  background:#F8FAFC;border:1px solid #CBD5E1;border-radius:14px;
+  padding:16px;display:flex;flex-direction:column;gap:12px;
+}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;}
+.lf{display:flex;flex-direction:column;gap:4px;flex:1;min-width:76px;}
+.lf label{font-size:12.5px;font-weight:700;color:var(--muted);}
+.linp{
+  width:100%;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:10px;
+  font-size:15px;background:#fff;color:var(--ink);
+}
+.lbtn{
+  min-height:42px;padding:0 15px;border:none;border-radius:10px;
+  background:#E2E8F0;color:#1E293B;font-weight:700;font-size:14px;cursor:pointer;
+}
+.lbtn.on{background:var(--pri);color:#fff;}
+.lbtn:active{transform:scale(.97);}
+
+/* 객관식 문항 */
+.qhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.qtag{
+  font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:999px;
+  background:var(--pri-soft);color:var(--pri-dark);
+}
+.qtag.killer{background:var(--rose-soft);color:var(--rose);}
+.qtag.ok{background:var(--ok-soft);color:var(--ok);}
+.qstem{font-size:1.03em;font-weight:600;line-height:1.8;margin:0 0 14px;word-break:keep-all;}
+.choices{display:flex;flex-direction:column;gap:9px;}
+.cbtn{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:13px 15px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;color:var(--ink);font-size:.98em;cursor:pointer;transition:all .15s;
+}
+.cbtn:active{transform:scale(.99);}
+.cnum{
+  flex:0 0 26px;height:26px;border-radius:999px;background:#F1F5F9;color:#475569;
+  font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.cbtn.ok{border-color:var(--ok);background:var(--ok-soft);}
+.cbtn.ok .cnum{background:var(--ok);color:#fff;}
+.cbtn.bad{border-color:var(--rose);background:var(--rose-soft);}
+.cbtn.bad .cnum{background:var(--rose);color:#fff;}
+.qtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.tbtn{
+  min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);
+  background:#F8FAFC;color:#334155;font-size:13.5px;font-weight:700;cursor:pointer;
+}
+.tbtn.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri-dark);}
+.hbox{
+  margin-top:10px;padding:12px 15px;border-radius:12px;
+  background:var(--amb-soft);border:1px solid #FDE68A;font-size:.95em;
+  color:#92400E;word-break:keep-all;
+}
+.rban{margin-top:12px;padding:12px 15px;border-radius:12px;font-weight:700;font-size:.95em;}
+.rban.ok{background:var(--ok-soft);color:#065F46;border:1px solid #A7F3D0;}
+.rban.bad{background:var(--rose-soft);color:#9F1239;border:1px solid #FECDD3;}
+
+/* 성취도 리포트 */
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 14px;}
+.sgrid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 16px;}
+.scard{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;}
+.snum{font-size:1.25em;font-weight:800;color:var(--pri-dark);}
+.slbl{font-size:12px;color:var(--muted);margin-top:2px;}
+.rrow{display:flex;flex-direction:column;gap:5px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.92em;}
+.rrow:last-child{border-bottom:none;}
+.rtop{display:flex;justify-content:space-between;gap:8px;}
+.rbar{height:8px;background:#E2E8F0;border-radius:999px;overflow:hidden;}
+.rfill{height:100%;background:var(--ok);border-radius:999px;}
+.rfill.warn{background:#F59E0B;}
+.rfill.low{background:var(--rose);}
+.wchip{
+  display:inline-flex;align-items:center;min-height:36px;padding:0 12px;
+  border-radius:999px;border:1px solid #FECDD3;background:var(--rose-soft);
+  color:var(--rose);font-size:13px;font-weight:700;cursor:pointer;margin:4px 4px 0 0;
+}
+
+/* ===== 하단 1줄 통합 조작 독 (글자 크기 버튼 없음) ===== */
+#bottom-dock{
+  flex:0 0 auto;background:var(--card);border-top:1px solid var(--line);
+  padding:8px 10px max(8px, env(safe-area-inset-bottom));
+  display:flex;align-items:center;flex-wrap:nowrap;gap:8px;
+  box-shadow:0 -4px 16px rgba(15,23,42,.06);z-index:20;
+}
+.dedge{flex:0 0 auto;display:flex;align-items:center;}
+.dmid{
+  flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;
+}
+.dmid::-webkit-scrollbar{display:none;}
+.dmid-in{
+  display:flex;align-items:center;gap:8px;width:max-content;margin:0 auto;padding:1px 2px;
+}
+.dbtn{
+  flex:0 0 auto;min-height:46px;min-width:46px;padding:0 13px;border-radius:12px;
+  border:1.5px solid var(--line);background:#F8FAFC;color:#1E293B;
+  font-size:14.5px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  white-space:nowrap;transition:background .15s,border-color .15s,transform .1s;
+}
+.dbtn:active{transform:scale(.96);}
+.dbtn:disabled{opacity:.35;cursor:default;}
+.dbtn.nav{background:var(--pri-soft);border-color:#C7D2FE;color:var(--pri-dark);padding:0 14px;}
+.dbtn.on{background:var(--pri);border-color:var(--pri);color:#fff;}
+.dbtn.flt{background:var(--rose-soft);border-color:#FECDD3;color:var(--rose);}
+.dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex-shrink:0;}
+.dot.ok{background:var(--ok);}
+.dot.bad{background:var(--rose);}
+.dbtn.on .dot.ok{background:#A7F3D0;}
+.dbtn.on .dot.bad{background:#FECDD3;}
+@media (max-width:520px){
+  .dbtn.nav{min-width:46px;padding:0 12px;}
+  .dbtn.nav .ntxt{display:none;}
+}
+
+/* ===== 하단 슬라이드업 목차 시트 ===== */
+#toc-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;
+  display:none;align-items:flex-end;justify-content:center;
+}
+#toc-overlay.open{display:flex;}
+.sheet{
+  width:100%;max-width:680px;max-height:84dvh;background:var(--card);
+  border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 -8px 30px rgba(0,0,0,.22);
+}
+.shd{
+  padding:14px 18px;border-bottom:1px solid var(--line);font-weight:800;font-size:16px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.sbody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 14px;}
+.tpart{
+  font-size:12px;font-weight:800;color:var(--muted);padding:8px 4px 4px;
+  letter-spacing:.02em;
+}
+.titem{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  padding:11px 14px;margin-bottom:7px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;text-align:left;cursor:pointer;
+}
+.titem.cur{border-color:var(--pri);background:var(--pri-soft);}
+.tl{display:flex;flex-direction:column;min-width:0;}
+.tt{font-size:14.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ts{font-size:12px;color:var(--muted);}
+.tr{font-size:12.5px;font-weight:800;color:var(--pri-dark);white-space:nowrap;}
+.sft{
+  flex:0 0 auto;padding:12px 14px max(12px, env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);display:flex;gap:10px;background:#F8FAFC;
+}
+.sft button{flex:1;min-height:46px;border-radius:12px;font-weight:800;font-size:15px;border:none;cursor:pointer;}
+.breset{background:var(--rose-soft);color:var(--rose);border:1px solid #FECDD3;}
+.bclose{background:#1E293B;color:#fff;}
+
+/* 부트 에러 진단 박스 */
+.errbox{background:var(--rose-soft);border:2px solid var(--rose);border-radius:14px;padding:18px;color:#9F1239;}
+.errbox button{
+  margin-top:12px;min-height:44px;padding:0 16px;border:none;border-radius:10px;
+  background:var(--rose);color:#fff;font-weight:800;font-size:14px;cursor:pointer;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 정적 상단 헤더 (단일 1줄) -->
+  <header id="topbar">
+    <div class="top-row">
+      <div class="top-left">
+        <span id="unit-badge" class="unit-badge"><span class="u-long">제 01 단원 / 12</span><span class="u-short">01/12</span></span>
+      </div>
+      <h1 id="top-title" class="top-title">항등식 세팅과 몫의 변형</h1>
+      <div class="top-right">
+        <span id="track-badge" class="track-badge">핵심</span>
+        <span id="stat-pill" class="stat-pill">0 / 45</span>
+        <button type="button" id="btn-fs-top" data-act="cycle-fs" aria-label="글자 크기 변경">가·중</button>
+      </div>
+    </div>
+    <div class="top-pbar"><div id="top-pfill" class="top-pfill"></div></div>
+  </header>
+
+  <!-- 정적 메인 뷰포트 -->
+  <main id="main">
+    <div class="wrap">
+      <div class="card">
+        <h2>학습북을 불러오는 중입니다...</h2>
+        <p class="sub">12단계 개념·훈련기 및 45문항 데이터를 준비하고 있습니다.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 정적 하단 1줄 통합 조작 독 -->
+  <nav id="bottom-dock" aria-label="하단 조작 메뉴">
+    <div class="dedge">
+      <button type="button" id="btn-prev-unit" class="dbtn nav" data-act="prev-unit">◀<span class="ntxt"> 이전</span></button>
+    </div>
+    <div class="dmid"><div id="dock-mid" class="dmid-in"></div></div>
+    <div class="dedge">
+      <button type="button" id="btn-next-unit" class="dbtn nav" data-act="next-unit"><span class="ntxt">다음 </span>▶</button>
+    </div>
+  </nav>
+</div>
+
+<!-- 정적 목차 슬라이드업 시트 -->
+<div id="toc-overlay" data-act="toc-backdrop">
+  <div class="sheet">
+    <div class="shd">
+      <span>📚 12단계 목차 (총 45문항)</span>
+      <span id="toc-stat" style="font-size:13px;color:var(--pri-dark);">0 / 45</span>
+    </div>
+    <div id="toc-list" class="sbody"></div>
+    <div class="sft">
+      <button type="button" class="breset" data-act="reset-all">진도 초기화</button>
+      <button type="button" class="bclose" data-act="close-toc">닫기 ✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- 1차 독립 부트 에러 가드 -->
+<script>
+(function() {
+  function showDiag(msg) {
+    var m = document.getElementById("main");
+    if (!m) return;
+    m.innerHTML = '<div class="wrap"><div class="errbox">'
+      + '<strong>실행 오류가 감지되었습니다</strong>'
+      + '<div style="margin-top:6px;font-size:14px;word-break:break-all;">' + String(msg) + '</div>'
+      + '<button type="button" id="btn-boot-recover">데이터 초기화 및 복구</button>'
+      + '</div></div>';
+    var btn = document.getElementById("btn-boot-recover");
+    if (btn) {
+      btn.addEventListener("click", function() {
+        try { window.localStorage.removeItem("rem_mastery_12_v4"); } catch (e) {}
+        window.location.reload();
+      });
+    }
+  }
+  window.onerror = function(msg, src, line) {
+    showDiag(msg + " (Line " + (line || 0) + ")");
+    return true;
+  };
+  window.onunhandledrejection = function(ev) {
+    showDiag(ev && ev.reason ? ev.reason : "비동기 처리 오류");
+  };
+})();
+</script>
+
+<!-- 메인 애플리케이션 -->
+<script>
+(function() {
+"use strict";
+
+function byId(id) { return document.getElementById(id); }
+
+/* 버전 관리 safeStorage (localStorage + 메모리 폴백) */
+var STORE_KEY = "rem_mastery_12_v4";
+var memStore = {};
+var safeStorage = {
+  get: function(k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+  },
+  set: function(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = v; }
+  },
+  del: function(k) {
+    try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; }
+  }
+};
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* 하이브리드 수식 렌더링: KaTeX + 내장 CSS 폴백 */
+function texFallback(tex) {
+  var s = esc(tex);
+  s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="m-frac"><span class="m-num">$1</span><span class="m-den">$2</span></span>');
+  s = s.replace(/\\sqrt\{([^{}]+)\}/g, '<span class="m-sqrt">√<span class="m-rad">$1</span></span>');
+  s = s.replace(/\\omega/g, "ω").replace(/\\alpha/g, "α").replace(/\\beta/g, "β").replace(/\\gamma/g, "γ");
+  s = s.replace(/\\times/g, "×").replace(/\\cdot/g, "·").replace(/\\pm/g, "±").replace(/\\neq/g, "≠");
+  s = s.replace(/\\le/g, "≤").replace(/\\ge/g, "≥").replace(/\\equiv/g, "≡").replace(/\\Rightarrow/g, "⇒");
+  s = s.replace(/\\therefore/g, "∴").replace(/\\dots/g, "⋯").replace(/\\ldots/g, "⋯").replace(/\\pmod\{([^{}]+)\}/g, " (mod $1)");
+  s = s.replace(/\\left/g, "").replace(/\\right/g, "").replace(/\\\{/g, "{").replace(/\\\}/g, "}");
+  s = s.replace(/\\text\{([^{}]+)\}/g, "$1").replace(/\\;/g, " ");
+  s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([0-9a-zA-Z])/g, "<sup>$1</sup>");
+  s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([0-9a-zA-Z])/g, "<sub>$1</sub>");
+  return s;
+}
+
+function renderMath(str) {
+  var src = String(str), out = "", i = 0, len = src.length;
+  while (i < len) {
+    if (src.charAt(i) === "$") {
+      var isDisp = (src.charAt(i + 1) === "$");
+      var delim = isDisp ? "$$" : "$";
+      var start = i + delim.length;
+      var end = src.indexOf(delim, start);
+      if (end !== -1) {
+        var expr = src.slice(start, end);
+        if (window.katex && typeof window.katex.renderToString === "function") {
+          try {
+            out += window.katex.renderToString(expr, { throwOnError: false, displayMode: isDisp });
+          } catch (e) {
+            out += '<span class="m-tex' + (isDisp ? ' m-tex-disp' : '') + '">' + texFallback(expr) + '</span>';
+          }
+        } else {
+          out += '<span class="m-tex' + (isDisp ? ' m-tex-disp' : '') + '">' + texFallback(expr) + '</span>';
+        }
+        i = end + delim.length;
+        continue;
+      }
+    }
+    var ch = src.charAt(i);
+    if (ch === "&") out += "&amp;";
+    else if (ch === "<") out += "&lt;";
+    else if (ch === ">") out += "&gt;";
+    else out += ch;
+    i++;
+  }
+  return out;
+}
+
+/* ===== 11단계 커리큘럼 데이터 (모든 패턴에 대표예제 + 3단 수직 풀이 완비, 각 3문항 = 33문항) ===== */
+/* 주의: 모든 문항의 c[0]이 원본 정답이며, 표시 시 Fisher-Yates로 셔플하여 원본 인덱스로 채점함 */
+var STAGES = [
+  {
+    t: "항등식 세팅과 몫의 변형", part: 1,
+    sub: "$P(x)=A(x)Q(x)+R(x)$ 항등식 구조와 $xP(x)$, $P(ax+b)$ 변형 마스터",
+    patterns: [
+      {
+        name: "패턴 1 · 몫 $Q(x)$ 직접 조작",
+        keys: [
+          "$P(x)$를 $ax+b$로 나눈 몫이 $Q(x)$, 나머지가 $R$이면 $P(x)=(ax+b)Q(x)+R$로 세팅한다.",
+          "$ax+b = a\\left(x+\\frac{b}{a}\\right)$로 묶어 $x+\\frac{b}{a}$로 나눈 몫은 $aQ(x)$, 나머지는 그대로 $R$이다."
+        ],
+        ex: {
+          q: "$P(x)$를 $3x-2$로 나눈 몫이 $Q(x)$, 나머지가 $R$일 때, $P(x)$를 $x-\\frac{2}{3}$로 나눈 몫과 나머지를 구하시오.",
+          s1: "$3x-2$에서 최고차항 계수 $3$을 묶어내어 몫 $Q(x)$ 쪽으로 넘깁니다.",
+          s2: [
+            "$P(x) = (3x-2)Q(x) + R$",
+            "$= 3\\left(x-\\frac{2}{3}\\right)Q(x) + R$",
+            "$= \\left(x-\\frac{2}{3}\\right)\\cdot 3Q(x) + R$",
+            "$\\therefore$ 몫: $3Q(x)$, 나머지: $R$"
+          ],
+          s3: "나누는 식이 $\\frac{1}{3}$배 되면 몫은 $3$배가 되지만 상수 나머지 $R$은 변하지 않습니다."
+        }
+      },
+      {
+        name: "패턴 2 · $xP(x)$ 변형과 일차항 재나눗셈",
+        keys: [
+          "양변에 $x$를 곱하면 $xP(x) = x(ax+b)Q(x) + Rx$가 된다.",
+          "남은 일차항 $Rx$는 일차식 $ax+b$로 나눈 나머지가 될 수 없으므로 반드시 한 번 더 나눈다."
+        ],
+        ex: {
+          q: "$P(x)$를 $2x-3$으로 나눈 몫이 $Q(x)$, 나머지가 $R$일 때, $xP(x)$를 $x-\\frac{3}{2}$로 나눈 몫과 나머지를 구하시오.",
+          s1: "항등식 양변에 $x$를 곱한 뒤 $Rx$까지 $x-\\frac{3}{2}$로 묶어내어 상수 나머지만 남깁니다.",
+          s2: [
+            "$xP(x) = x(2x-3)Q(x) + Rx$",
+            "$= 2x\\left(x-\\frac{3}{2}\\right)Q(x) + R\\left(x-\\frac{3}{2}\\right) + \\frac{3}{2}R$",
+            "$= \\left(x-\\frac{3}{2}\\right)\\{2xQ(x)+R\\} + \\frac{3}{2}R$",
+            "$\\therefore$ 몫: $2xQ(x)+R$, 나머지: $\\frac{3}{2}R$"
+          ],
+          s3: "서술형에서 $Rx$를 그대로 나머지로 쓰면 감점됩니다. 나머지의 차수는 나누는 식보다 항상 낮아야 합니다."
+        }
+      }
+    ],
+    lab: {
+      type: "builder", title: "몫·나머지 항등식 자동 변형 시뮬레이터",
+      items: [
+        { q: "$P(x) = (4x-1)Q(x) + R$을 $x-\\frac{1}{4}$로 나눈 몫과 나머지는?", opts: ["몫: $4Q(x)$, 나머지: $R$", "몫: $\\frac{1}{4}Q(x)$, 나머지: $R$", "몫: $4Q(x)$, 나머지: $4R$"], ok: 0, exp: "$4x-1 = 4\\left(x-\\frac{1}{4}\\right)$이므로 $4$가 $Q(x)$에 곱해지고 $R$은 유지됩니다." },
+        { q: "$xP(x) = x(x-2)Q(x) + 5x$를 $x-2$로 나눈 몫과 나머지는?", opts: ["몫: $xQ(x)+5$, 나머지: $10$", "몫: $xQ(x)$, 나머지: $5x$", "몫: $xQ(x)+5$, 나머지: $5$"], ok: 0, exp: "$5x = 5(x-2) + 10$이므로 몫에 $5$가 더해지고 나머지는 $10$입니다." }
+      ]
+    },
+    qs: [
+      { id: "s1q1", tag: "핵심", q: "다항식 $P(x)$를 $3x-1$로 나눈 몫이 $Q(x)$, 나머지가 $R$일 때, $P(x)$를 $x-\\frac{1}{3}$로 나눈 몫과 나머지는?",
+        c: ["몫: $3Q(x)$, 나머지: $R$", "몫: $\\frac{1}{3}Q(x)$, 나머지: $R$", "몫: $3Q(x)$, 나머지: $3R$", "몫: $\\frac{1}{3}Q(x)$, 나머지: $\\frac{1}{3}R$", "몫: $Q(x)$, 나머지: $3R$"],
+        h1: "$3x-1 = 3\\left(x-\\frac{1}{3}\\right)$으로 묶어 $3$을 $Q(x)$ 쪽으로 넘기세요.", h2: "$P(x) = \\left(x-\\frac{1}{3}\\right)\\cdot 3Q(x) + R$",
+        s1: "나누는 식이 $\\frac{1}{3}$배 되면 몫은 $3$배가 되고 상수 나머지는 변하지 않습니다.",
+        s2: ["$P(x) = (3x-1)Q(x) + R$", "$= \\left(x-\\frac{1}{3}\\right)\\cdot 3Q(x) + R$", "$\\therefore$ 몫: $3Q(x)$, 나머지: $R$"],
+        s3: "상수 나머지 $R$에 $3$을 곱하거나 나누는 실수를 피하세요." },
+      { id: "s1q2", tag: "핵심", q: "다항식 $P(x)$를 $2x+1$로 나눈 나머지가 $4$일 때, $xP(x)$를 $x+\\frac{1}{2}$로 나눈 나머지는?",
+        c: ["$-2$", "$2$", "$4$", "$-4$", "$0$"],
+        h1: "일차식으로 나눈 나머지는 $x = -\\frac{1}{2}$을 바로 대입하면 됩니다.", h2: "$P\\left(-\\frac{1}{2}\\right) = 4 \\Rightarrow \\left(-\\frac{1}{2}\\right)P\\left(-\\frac{1}{2}\\right)$",
+        s1: "나머지만 구할 때는 항등식 변형 없이 $x = -\\frac{1}{2}$을 즉시 대입합니다.",
+        s2: ["$P\\left(-\\frac{1}{2}\\right) = 4$", "$xP(x)$에 $x = -\\frac{1}{2}$ 대입", "$\\left(-\\frac{1}{2}\\right)\\times 4 = -2$"],
+        s3: "앞에 곱해진 $x$에도 반드시 $-\\frac{1}{2}$을 대입해야 합니다." },
+      { id: "s1q3", tag: "킬러", q: "다항식 $P(x)$를 $x-2$로 나눈 몫이 $Q(x)$, 나머지가 $5$일 때, $(x+1)P(x)$를 $2x-4$로 나눈 몫은?",
+        c: ["$\\frac{1}{2}(x+1)Q(x) + \\frac{5}{2}$", "$(x+1)Q(x) + 5$", "$2(x+1)Q(x) + 10$", "$\\frac{1}{2}(x+1)Q(x) + 5$", "$\\frac{1}{2}(x+1)Q(x) + \\frac{5}{4}$"],
+        h1: "$2x-4 = 2(x-2)$로 묶고, $5(x+1)$도 $2x-4$로 나누세요.", h2: "$5(x+1) = \\frac{5}{2}(2x-4) + 15$",
+        s1: "$(x+1)P(x)$의 모든 항을 $(2x-4)$로 묶어내야 정확한 몫을 얻습니다.",
+        s2: ["$(x+1)P(x) = (x+1)(x-2)Q(x) + 5(x+1)$", "$= (2x-4)\\cdot\\frac{1}{2}(x+1)Q(x) + \\frac{5}{2}(2x-4) + 15$", "$\\therefore$ 몫: $\\frac{1}{2}(x+1)Q(x) + \\frac{5}{2}$"],
+        s3: "$5(x+1)$을 $2x-4$로 나눈 몫이 $5$가 아니라 $\\frac{5}{2}$임에 주의하세요." }
+    ]
+  },
+  {
+    t: "삼차식 나눗셈 & 나머지 압축 기법", part: 1,
+    sub: "이차식 조건 흡수로 $R(x)=a(x-\\alpha)^2+R_1(x)$ 미지수 1개 압축",
+    patterns: [
+      {
+        name: "패턴 1 · 이차식 조건 흡수 ($a(x-\\alpha)^2 + mx + n$)",
+        keys: [
+          "삼차식 $(x-\\alpha)^2(x-\\beta)$로 나눈 나머지 $R(x)$는 이차 이하이므로 미지수가 원래 3개이다.",
+          "이차식 $(x-\\alpha)^2$으로 나눈 나머지 $mx+n$이 주어지면 $R(x) = a(x-\\alpha)^2 + mx + n$으로 미지수를 1개로 압축한다."
+        ],
+        ex: {
+          q: "$P(x)$를 $(x-1)^2$으로 나눈 나머지가 $3x+2$이고, $x+1$로 나눈 나머지가 $3$일 때, $P(x)$를 $(x-1)^2(x+1)$로 나눈 나머지를 구하시오.",
+          s1: "나머지 $R(x)$를 $(x-1)^2$으로 나눈 나머지가 $3x+2$이므로 $R(x)=a(x-1)^2+3x+2$로 둡니다.",
+          s2: [
+            "$P(x) = (x-1)^2(x+1)Q(x) + a(x-1)^2 + 3x + 2$",
+            "$P(-1) = 3$ 대입: $a(-2)^2 + 3(-1) + 2 = 3$",
+            "$4a - 1 = 3 \\Rightarrow a = 1$",
+            "$\\therefore R(x) = (x-1)^2 + 3x + 2 = x^2 + x + 3$"
+          ],
+          s3: "검산: $R(1)=5$ ($3\\cdot 1+2=5$ 일치), $R(-1)=1-1+3=3$ 일치."
+        }
+      },
+      {
+        name: "패턴 2 · 허근 이차식 $(x^2+x+1, x^2+1)$ 포함 삼차식 압축",
+        keys: [
+          "실근이 없는 이차식 $A(x)$라도 항등식 원리이므로 $R(x) = aA(x) + R_1(x)$ 압축이 동일하게 성립한다.",
+          "남은 일차식 조건 $P(\\beta)=k$를 대입하면 $a$가 즉시 결정된다."
+        ],
+        ex: {
+          q: "$P(x)$를 $x^2+1$로 나눈 나머지가 $2x-1$이고, $x-1$로 나눈 나머지가 $5$일 때, $P(x)$를 $(x^2+1)(x-1)$로 나눈 나머지를 구하시오.",
+          s1: "$R(x)=a(x^2+1)+2x-1$로 두고 $x=1$을 대입합니다.",
+          s2: [
+            "$R(x) = a(x^2+1) + 2x - 1$",
+            "$R(1) = 2a + 1 = 5 \\Rightarrow a = 2$",
+            "$\\therefore R(x) = 2(x^2+1) + 2x - 1 = 2x^2 + 2x + 1$"
+          ],
+          s3: "실근을 대입할 수 없는 이차식일수록 압축 기법이 필수입니다."
+        }
+      }
+    ],
+    lab: {
+      type: "builder", title: "삼차식 나머지 미지수 3개→1개 압축 변환기",
+      items: [
+        { q: "$(x-2)^2$ 나머지 $2x-1$, $(x-3)$ 나머지 $7$ $\\Rightarrow$ $R(x)$ 압축 식은?", opts: ["$a(x-2)^2 + 2x - 1$", "$a(x-3)^2 + 2x - 1$", "$a(x-2)(x-3) + 2x - 1$"], ok: 0, exp: "이차식 $(x-2)^2$으로 나눈 나머지가 $2x-1$이므로 $a(x-2)^2+2x-1$입니다." },
+        { q: "위 식에서 $R(3)=7$을 대입해 구한 $a$의 값은?", opts: ["$a = 2$", "$a = 1$", "$a = 3$"], ok: 0, exp: "$a(3-2)^2 + 2(3) - 1 = a + 5 = 7 \\Rightarrow a = 2$입니다." }
+      ]
+    },
+    qs: [
+      { id: "s2q1", tag: "핵심", q: "$P(x)$를 $x^2+1$로 나눈 나머지가 $x+1$이고, $x-1$로 나눈 나머지가 $4$일 때, $P(x)$를 $(x^2+1)(x-1)$로 나눈 나머지는?",
+        c: ["$x^2+x+2$", "$x^2+x+1$", "$2x^2+x+1$", "$x^2-x+2$", "$2x^2+x+2$"],
+        h1: "$R(x) = a(x^2+1) + x + 1$로 설정하세요.", h2: "$R(1) = 2a + 2 = 4 \\Rightarrow a = 1$",
+        s1: "이차식 $(x^2+1)$로 나눈 나머지를 이용해 삼차식 나머지를 압축합니다.",
+        s2: ["$R(x) = a(x^2+1) + x + 1$", "$R(1) = 2a + 2 = 4 \\Rightarrow a = 1$", "$\\therefore R(x) = x^2 + x + 2$"],
+        s3: "검산: $R(1)=4$, $(x^2+x+2)\\div(x^2+1)$ 나머지 $x+1$ 일치." },
+      { id: "s2q2", tag: "핵심", q: "$P(x)$를 $(x-2)^2$으로 나눈 나머지가 $2x-1$이고, $x-3$으로 나눈 나머지가 $7$일 때, $P(x)$를 $(x-2)^2(x-3)$으로 나눈 나머지의 상수항은?",
+        c: ["$7$", "$5$", "$3$", "$9$", "$-1$"],
+        h1: "$R(x) = a(x-2)^2 + 2x - 1$에 $x=3$을 대입하세요.", h2: "$a = 2 \\Rightarrow R(0)$ 계산",
+        s1: "$a$를 구한 뒤 $R(0)$을 계산하면 전개 없이 상수항을 바로 얻습니다.",
+        s2: ["$R(x) = a(x-2)^2 + 2x - 1$", "$R(3) = a + 5 = 7 \\Rightarrow a = 2$", "$\\therefore R(0) = 2(-2)^2 - 1 = 7$"],
+        s3: "전개하면 $R(x) = 2x^2-6x+7$로 상수항 $7$이 일치합니다." },
+      { id: "s2q3", tag: "킬러", q: "$P(x)$를 $x^2-x+1$로 나눈 나머지가 $2x-5$이고, $x+1$로 나눈 나머지가 $-1$일 때, $P(x)$를 $x^3+1$로 나눈 나머지 $R(x)$에 대하여 $R(2)$의 값은?",
+        c: ["$5$", "$3$", "$7$", "$1$", "$9$"],
+        h1: "$x^3+1 = (x+1)(x^2-x+1)$로 인수분해됩니다.", h2: "$R(x) = a(x^2-x+1) + 2x - 5$에 $x=-1$ 대입",
+        s1: "$x^3+1$이 주어진 두 식의 곱임을 간파하고 압축 공식을 적용합니다.",
+        s2: ["$R(x) = a(x^2-x+1) + 2x - 5$", "$R(-1) = 3a - 7 = -1 \\Rightarrow a = 2$", "$\\therefore R(2) = 2(4-2+1) + 4 - 5 = 5$"],
+        s3: "$x=-1$ 대입 시 $(-1)^2-(-1)+1 = 3$ 부호 실수에 주의하세요." }
+    ]
+  },
+  {
+    t: "몫의 연쇄 나눗셈 & 연조립제법", part: 1,
+    sub: "$Q(x)$ 재나눗셈 역추적과 $(x-a)^n$ 내림차순 연조립제법 고속 전개",
+    patterns: [
+      {
+        name: "패턴 1 · 몫 $Q(x)$의 연쇄 나눗셈 치환",
+        keys: [
+          "$P(x)=(x-\\alpha)Q(x)+r_1$에서 $Q(x)=(x-\\beta)Q_2(x)+r_2$를 통째로 대입한다.",
+          "전개하면 $(x-\\alpha)(x-\\beta)Q_2(x) + r_2(x-\\alpha) + r_1$로 이차식 나머지가 즉시 나온다."
+        ],
+        ex: {
+          q: "$P(x)$를 $x-1$로 나눈 몫이 $Q(x)$, 나머지가 $4$이고, $Q(x)$를 $x-3$으로 나눈 나머지가 $2$일 때, $P(x)$를 $(x-1)(x-3)$으로 나눈 나머지를 구하시오.",
+          s1: "$Q(x)=(x-3)Q_2(x)+2$를 원래 식에 대입해 전개합니다.",
+          s2: [
+            "$P(x) = (x-1)\\{(x-3)Q_2(x)+2\\} + 4$",
+            "$= (x-1)(x-3)Q_2(x) + 2(x-1) + 4$",
+            "$\\therefore$ 나머지: $2x + 2$"
+          ],
+          s3: "검산: $P(1)=4$, $P(3)=2\\cdot 2+4=8$ ($2\\cdot 3+2=8$ 일치)."
+        }
+      },
+      {
+        name: "패턴 2 · $(x-p)^n$ 내림차순 연조립제법",
+        keys: [
+          "$a(x-p)^3+b(x-p)^2+c(x-p)+d$의 계수는 $p$로 연조립제법을 3회 수행한 나머지를 역순으로 적은 것이다.",
+          "1차 나머지 $= d$, 2차 나머지 $= c$, 3차 나머지 $= b$, 최종 몫 $= a$."
+        ],
+        ex: {
+          q: "$x^3-2x^2+3x+1 = a(x-1)^3+b(x-1)^2+c(x-1)+d$일 때, $a+b+c+d$의 값을 구하시오.",
+          s1: "$p=1$로 연조립제법을 3회 수행하여 $d, c, b, a$를 순차적으로 구합니다.",
+          s2: [
+            "1차 조립제법($p=1$): 몫 $x^2-x+2$, 나머지 $d = 3$",
+            "2차 조립제법($p=1$): 몫 $x$, 나머지 $c = 2$",
+            "3차 조립제법($p=1$): 몫 $a = 1$, 나머지 $b = 1$",
+            "$\\therefore a+b+c+d = 1+1+2+3 = 7$"
+          ],
+          s3: "빠른 검산: $x=2$ 대입 시 좌변 $8-8+6+1=7$, 우변 $a+b+c+d=7$ 일치!"
+        }
+      }
+    ],
+    lab: { type: "synth", title: "실시간 연조립제법 계산 시뮬레이터" },
+    qs: [
+      { id: "s3q1", tag: "핵심", q: "$P(x)$를 $x-1$로 나눈 몫이 $Q(x)$, 나머지가 $2$이고, $Q(x)$를 $x-2$로 나눈 나머지가 $3$일 때, $P(x)$를 $(x-1)(x-2)$로 나눈 나머지는?",
+        c: ["$3x-1$", "$3x+1$", "$2x+3$", "$3x-2$", "$2x-1$"],
+        h1: "$Q(x) = (x-2)Q_2(x) + 3$을 $P(x)$ 식에 대입하세요.", h2: "$P(x) = (x-1)\\{(x-2)Q_2(x)+3\\} + 2$",
+        s1: "몫 $Q(x)$의 나눗셈 식을 원래 항등식에 그대로 치환해 전개합니다.",
+        s2: ["$P(x) = (x-1)\\{(x-2)Q_2(x) + 3\\} + 2$", "$= (x-1)(x-2)Q_2(x) + 3x - 1$", "$\\therefore$ 나머지: $3x - 1$"],
+        s3: "검산: $P(1)=2$, $P(2)=1\\cdot 3+2=5$ ($3(2)-1=5$ 일치)." },
+      { id: "s3q2", tag: "핵심", q: "$2x^3-5x^2+4x-1 = a(x-1)^3+b(x-1)^2+c(x-1)+d$일 때, $b+c$의 값은?",
+        c: ["$1$", "$2$", "$0$", "$3$", "$-1$"],
+        h1: "계수 $[2, -5, 4, -1]$에 $p=1$로 연조립제법을 3번 적용하세요.", h2: "1차 $d=0$, 2차 $c=0$, 3차 $b=1$, $a=2$",
+        s1: "$p=1$로 연조립제법을 순차 적용하면 $d, c, b, a$가 차례로 나옵니다.",
+        s2: ["1차($p=1$): 몫 $2x^2-3x+1$, $d = 0$", "2차($p=1$): 몫 $2x-1$, $c = 0$", "3차($p=1$): 몫 $a = 2$, $b = 1$", "$\\therefore b + c = 1$"],
+        s3: "검산: $2(x-1)^3+(x-1)^2$에 $x=2$ 대입 시 $3$, 원식 $16-20+8-1=3$ 일치." },
+      { id: "s3q3", tag: "킬러", q: "$x^3+ax^2+bx+c = (x-2)^3+3(x-2)^2-2(x-2)+5$일 때, 이 다항식을 $x-1$로 나눈 나머지는?",
+        c: ["$9$", "$7$", "$5$", "$11$", "$3$"],
+        h1: "우변을 전개하지 말고 $x=1$을 바로 대입하세요!", h2: "$(-1)^3 + 3(-1)^2 - 2(-1) + 5$",
+        s1: "$x-1$로 나눈 나머지는 $P(1)$이므로 우변에 $x=1$을 즉시 대입합니다.",
+        s2: ["$P(1) = (1-2)^3 + 3(1-2)^2 - 2(1-2) + 5$", "$= -1 + 3 + 2 + 5 = 9$"],
+        s3: "$a, b, c$를 구하려고 전개하면 불필요한 시간이 낭비됩니다." }
+    ]
+  },
+  {
+    t: "인수정리 & 보조다항식 H(x) 3대 패턴", part: 1,
+    sub: "$P(k)=c$ 상수형, $P(k)=ak+b$ 일차형, $kP(k)=c$ 분수형 통합 정복",
+    patterns: [
+      {
+        name: "패턴 1 · 상수형 & 일차형 ($P(k)=ak+b$)",
+        keys: [
+          "$P(1)=2, P(2)=4, P(3)=6$이면 $H(x) = P(x) - 2x$가 $(x-1)(x-2)(x-3)$을 인수로 가진다.",
+          "최고차항 계수가 주어지지 않으면 반드시 미지수 $a$를 앞에 붙인다."
+        ],
+        ex: {
+          q: "최고차항 계수가 $1$인 삼차식 $P(x)$가 $P(1)=2, P(2)=4, P(3)=6$을 만족할 때, $P(4)$를 구하시오.",
+          s1: "$H(x)=P(x)-2x$로 정의하면 $H(1)=H(2)=H(3)=0$입니다.",
+          s2: [
+            "$P(x) - 2x = (x-1)(x-2)(x-3)$",
+            "$P(x) = (x-1)(x-2)(x-3) + 2x$",
+            "$\\therefore P(4) = 3\\times 2\\times 1 + 8 = 14$"
+          ],
+          s3: "마지막에 $+2x$에 $x=4$를 대입해 더하는 것을 잊지 마세요."
+        }
+      },
+      {
+        name: "패턴 2 · 분수형 ($P(k)=\\frac{c}{k} \\Rightarrow kP(k)-c=0$)",
+        keys: [
+          "$P(1)=1, P(2)=\\frac{1}{2}, P(3)=\\frac{1}{3}$은 분모를 없애 $H(x) = xP(x) - 1$로 다항식화한다.",
+          "이때 $xP(x)-1$의 차수가 $P(x)$보다 $1$ 커지므로, $x=0$ 대입($-1 = a\\cdot(-1)(-2)(-3)$)으로 최고차항 계수 $a$를 구한다!"
+        ],
+        ex: {
+          q: "이차식 $P(x)$가 $P(1)=1, P(2)=\\frac{1}{2}, P(3)=\\frac{1}{3}$을 만족할 때, $xP(x)-1$의 최고차항 계수를 구하시오.",
+          s1: "$xP(x)-1 = a(x-1)(x-2)(x-3)$에 $x=0$을 대입합니다.",
+          s2: [
+            "$xP(x) - 1 = a(x-1)(x-2)(x-3)$",
+            "$x=0$ 대입: $-1 = a(-1)(-2)(-3) = -6a$",
+            "$\\therefore a = \\frac{1}{6}$"
+          ],
+          s3: "$x=0$을 대입하면 $P(0)$이 소거되어 $a$가 즉시 결정됩니다."
+        }
+      }
+    ],
+    lab: {
+      type: "builder", title: "보조다항식 H(x) 패턴 선택 & 빈칸 조립 훈련기",
+      items: [
+        { q: "$P(1)=1, P(2)=\\frac{1}{2}, P(3)=\\frac{1}{3} \\Rightarrow$ 다항식 $H(x)$는?", opts: ["$H(x) = xP(x) - 1$", "$H(x) = P(x) - x$", "$H(x) = P(x) - \\frac{1}{x}$"], ok: 0, exp: "분모를 없애 다항식으로 만들기 위해 양변에 $x$를 곱해 $xP(x)-1$로 둡니다." },
+        { q: "$P(1)=1, P(2)=4, P(3)=9 \\Rightarrow$ 보조다항식 $H(x)$는?", opts: ["$H(x) = P(x) - x^2$", "$H(x) = P(x) - 2x$", "$H(x) = xP(x) - 1$"], ok: 0, exp: "$P(k)=k^2$이므로 $P(x)-x^2$이 $1, 2, 3$을 근으로 가집니다." }
+      ]
+    },
+    qs: [
+      { id: "s4q1", tag: "핵심", q: "최고차항 계수가 $1$인 삼차식 $P(x)$가 $P(1)=1, P(2)=4, P(3)=9$를 만족할 때, $P(4)$의 값은?",
+        c: ["$22$", "$16$", "$18$", "$20$", "$24$"],
+        h1: "$H(x) = P(x) - x^2$으로 두세요.", h2: "$P(x) = (x-1)(x-2)(x-3) + x^2$",
+        s1: "$P(k)-k^2=0$의 세 근이 $1, 2, 3$임을 이용합니다.",
+        s2: ["$P(x) - x^2 = (x-1)(x-2)(x-3)$", "$\\therefore P(4) = 3\\cdot 2\\cdot 1 + 4^2 = 6 + 16 = 22$"],
+        s3: "$4^2=16$을 더하는 것을 잊지 마세요." },
+      { id: "s4q2", tag: "킬러", q: "이차다항식 $P(x)$가 $P(1)=1, P(2)=\\frac{1}{2}, P(3)=\\frac{1}{3}$을 만족할 때, $P(4)$의 값은?",
+        c: ["$\\frac{1}{2}$", "$1$", "$\\frac{1}{4}$", "$0$", "$2$"],
+        h1: "$H(x) = xP(x) - 1 = a(x-1)(x-2)(x-3)$으로 두세요.", h2: "$x=0$ 대입: $-1 = -6a \\Rightarrow a = \\frac{1}{6}$",
+        s1: "양변에 $x$를 곱해 삼차식 $xP(x)-1$을 만들고 $x=0$ 대입으로 $a$를 구합니다.",
+        s2: ["$xP(x) - 1 = a(x-1)(x-2)(x-3)$", "$x=0$ 대입: $-1 = -6a \\Rightarrow a = \\frac{1}{6}$", "$x=4$ 대입: $4P(4) - 1 = \\frac{1}{6}(3\\cdot 2\\cdot 1) = 1$", "$\\therefore 4P(4) = 2 \\Rightarrow P(4) = \\frac{1}{2}$"],
+        s3: "이차식 $P(x)$에 $x$를 곱하면 삼차식이 되므로 미지수 $a$가 $1$개만 남습니다." },
+      { id: "s4q3", tag: "킬러", q: "삼차다항식 $P(x)$가 $P(1)=1, P(2)=2, P(3)=3, P(4)=10$을 만족할 때, $P(5)$의 값은?",
+        c: ["$29$", "$25$", "$27$", "$31$", "$23$"],
+        h1: "최고차항 계수가 없으므로 $P(x)-x = a(x-1)(x-2)(x-3)$으로 두세요.", h2: "$P(4)=10 \\Rightarrow 10-4 = 6a \\Rightarrow a = 1$",
+        s1: "최고차항 계수 $a$를 $P(4)=10$ 조건으로 결정한 뒤 $P(5)$를 구합니다.",
+        s2: ["$P(x) - x = a(x-1)(x-2)(x-3)$", "$x=4$ 대입: $10 - 4 = 6a \\Rightarrow a = 1$", "$\\therefore P(5) = 1\\cdot(4\\cdot 3\\cdot 2) + 5 = 29$"],
+        s3: "최고차항 계수가 $1$이라고 함부로 가정하지 마세요." }
+    ]
+  },
+  {
+    t: "큰 수의 나머지(음수 보정) & 차수 내리기", part: 1,
+    sub: "치환 후 음수 나머지 양수 보정 & $x^n = ax+b$ 고차식 차수 축소",
+    patterns: [
+      {
+        name: "패턴 1 · 큰 수 치환과 음수 나머지 보정",
+        keys: [
+          "밑 $a$를 나누는 수 $b$에 가까운 기준수 $x$로 치환해 다항식 나눗셈으로 바꾼다.",
+          "자연수 나눗셈의 나머지는 $0 \\le r < b$이므로 음수 $-k$가 나오면 반드시 $b-k$로 보정한다."
+        ],
+        ex: {
+          q: "$99^{10}$을 $100$으로 나눈 나머지와 $101^9$을 $102$로 나눈 나머지의 합을 구하시오.",
+          s1: "각각 $x=100$, $y=102$로 치환하여 $(-1)^n$ 꼴을 만들고 음수 나머지를 보정합니다.",
+          s2: [
+            "$x=100$: $(x-1)^{10} \\div x$의 나머지 $= (-1)^{10} = 1$",
+            "$y=102$: $(y-1)^9 \\div y$의 나머지 $= (-1)^9 = -1$",
+            "음수 보정: $-1 + 102 = 101$",
+            "$\\therefore$ 합 $= 1 + 101 = 102$"
+          ],
+          s3: "지수가 홀수일 때 $(-1)^n = -1$이 되므로 나누는 수를 더해 양수로 보정합니다."
+        }
+      },
+      {
+        name: "패턴 2 · 거듭제곱 묶기와 차수 내리기",
+        keys: [
+          "$2^{29} \\div 9$처럼 밑과 나누는 수가 멀 때는 $2^3=8=9-1$처럼 $1$ 차이 나는 거듭제곱으로 묶는다.",
+          "남는 인수($2^2=4$)는 앞으로 빼내고, 결과에 곱한 뒤 다시 $0 \\le r < b$ 범위로 보정한다."
+        ],
+        ex: {
+          q: "$2^{29}$을 $9$로 나눈 나머지를 구하시오.",
+          s1: "$2^3 = 8$을 기준으로 지수를 $29 = 3\\times 9 + 2$로 분리합니다.",
+          s2: [
+            "$2^{29} = 2^2 \\cdot (2^3)^9 = 4 \\cdot 8^9$",
+            "$x=9$ 치환: $4(x-1)^9 \\div x \\Rightarrow 4(-1)^9 = -4$",
+            "음수 보정: $-4 + 9 = 5$",
+            "$\\therefore$ 나머지 $= 5$"
+          ],
+          s3: "$-4$를 그대로 답하지 않도록 최종 범위를 꼭 확인하세요."
+        }
+      }
+    ],
+    lab: { type: "bignum", title: "큰 수 거듭제곱 음수 나머지 보정 실험실" },
+    qs: [
+      { id: "s5q1", tag: "핵심", q: "$2^{30}$을 $7$로 나눈 나머지는?",
+        c: ["$1$", "$2$", "$4$", "$6$", "$3$"],
+        h1: "$7$에 가장 가까운 $2$의 거듭제곱은 $2^3 = 8$입니다.", h2: "$2^{30} = 8^{10} = (7+1)^{10}$",
+        s1: "$8 = 7+1$로 변형하면 $(x+1)^{10}$을 $x$로 나눈 나머지와 같습니다.",
+        s2: ["$2^{30} = (2^3)^{10} = 8^{10}$", "$x=7$ 치환: $(x+1)^{10} \\div x$의 나머지 $= 1^{10} = 1$"],
+        s3: "나누는 수 $7$과 $1$ 차이 나는 $2^3=8$을 기준 단위로 잡으세요." },
+      { id: "s5q2", tag: "핵심", q: "$2^{29}$을 $9$로 나눈 나머지는?",
+        c: ["$5$", "$4$", "$2$", "$7$", "$1$"],
+        h1: "$2^{29} = 4 \\times (2^3)^9 = 4 \\times 8^9$ 입니다.", h2: "$x=9$ 치환: $4(x-1)^9 \\Rightarrow$ 나머지 $-4 \\Rightarrow$ 보정 $+9$",
+        s1: "지수를 $3$의 배수로 분리한 뒤 음수 나머지 $-4$에 $9$를 더해 보정합니다.",
+        s2: ["$2^{29} = 4 \\cdot 8^9$", "$x=9$ 치환: $4(x-1)^9 \\div x \\Rightarrow -4$", "음수 보정: $-4 + 9 = 5$"],
+        s3: "$-4$를 그대로 답하지 않도록 $0 \\le r < 9$ 범위를 확인하세요." },
+      { id: "s5q3", tag: "킬러", q: "$15^{11} + 16^{11}$을 $17$로 나눈 나머지는?",
+        c: ["$8$", "$0$", "$1$", "$9$", "$16$"],
+        h1: "$17=x$ 치환 시 $(-2)^{11} + (-1)^{11}$입니다. $2^4 = 16 \\equiv -1 \\pmod{17}$ 이용!", h2: "$(-2)^{11} = -8\\cdot 16^2 \\equiv -8(-1)^2 = -8$",
+        s1: "$2^4=16=17-1$을 이용하면 $(-2)^{11}$을 아주 작게 줄일 수 있습니다.",
+        s2: ["$(-2)^{11} = -8\\cdot(2^4)^2 = -8\\cdot 16^2 \\equiv -8(-1)^2 = -8 \\pmod{17}$", "$(-1)^{11} = -1$", "합 $= -9 \\Rightarrow$ 음수 보정: $-9 + 17 = 8$"],
+        s3: "검산: $-2049 = 17\\times(-121) + 8 \\Rightarrow$ 나머지 $8$ 완벽 일치!" }
+    ]
+  },
+  {
+    t: "완전제곱식 나눗셈 & 약분 킬러", part: 1,
+    sub: "$x^n(x^2+ax+b)$를 $(x-k)^2$으로 나눌 때 인수분해 후 양변 약분",
+    patterns: [
+      {
+        name: "패턴 1 · $(x-k)^2$ 나눗셈과 $(x-k)$ 약분 킬러",
+        keys: [
+          "항등식 $x^n(x^2+ax+b) = (x-k)^2Q(x) + k^n(x-k)$에 먼저 $x=k$를 대입해 $b=-ka-k^2$을 얻는다.",
+          "$x^2+ax+b = (x-k)(x+a+k)$로 인수분해한 뒤, 양변을 $(x-k)$로 약분하고 다시 $x=k$를 대입한다!"
+        ],
+        ex: {
+          q: "$x^n(x^2+ax+b)$를 $(x-2)^2$으로 나눈 나머지가 $2^n(x-2)$일 때, 상수 $a, b$를 구하시오.",
+          s1: "$x=2$ 대입으로 $(x-2)$ 인수를 추출하고, 양변을 $(x-2)$로 약분한 뒤 다시 $x=2$를 대입합니다.",
+          s2: [
+            "$x=2$ 대입: $2^n(4+2a+b) = 0 \\Rightarrow b = -2a-4$",
+            "$x^2+ax+b = (x-2)(x+a+2)$",
+            "$(x-2)$ 약분: $x^n(x+a+2) = (x-2)Q(x) + 2^n$",
+            "$x=2$ 재대입: $2^n(a+4) = 2^n \\Rightarrow a+4 = 1$",
+            "$\\therefore a = -3, \\; b = 2$"
+          ],
+          s3: "$2^n \\neq 0$이므로 약분 후 양변을 $2^n$으로 나눌 수 있습니다."
+        }
+      }
+    ],
+    lab: {
+      type: "builder", title: "완전제곱식 약분 킬러 단계별 제거 훈련기",
+      items: [
+        { q: "$x^n(x^2+ax+b) = (x-3)^2Q(x) + 3^n(x-3)$에서 $x=3$ 대입 후 인수분해한 식은?", opts: ["$(x-3)(x+a+3)$", "$(x-3)(x+a-3)$", "$(x-3)(x-a+3)$"], ok: 0, exp: "$b = -3a-9$이므로 $x^2+ax-3a-9 = (x-3)(x+a+3)$입니다." },
+        { q: "$(x-3)$ 약분 후 $x=3$을 다시 대입해 얻는 방정식은?", opts: ["$a + 6 = 1$", "$a + 3 = 1$", "$a + 6 = 3$"], ok: 0, exp: "$3^n(3+a+3) = 3^n \\Rightarrow a+6 = 1 \\Rightarrow a = -5, b = 6$입니다." }
+      ]
+    },
+    qs: [
+      { id: "s6q1", tag: "핵심", q: "$x^n(x^2+ax+b)$를 $(x-3)^2$으로 나눈 나머지가 $3^n(x-3)$일 때, $a+b$의 값은?",
+        c: ["$1$", "$0$", "$2$", "$-1$", "$3$"],
+        h1: "$x=3$ 대입 후 $(x-3)(x+a+3)$으로 인수분해하세요.", h2: "약분 후 $x=3$ 대입: $a+6 = 1 \\Rightarrow a = -5$",
+        s1: "완전제곱식 약분 킬러 2회 대입 절차를 그대로 적용합니다.",
+        s2: ["$x^2+ax+b = (x-3)(x+a+3)$", "약분 후 $x=3$: $3^n(a+6) = 3^n \\Rightarrow a = -5$", "$b = -3(-5)-9 = 6$", "$\\therefore a + b = 1$"],
+        s3: "공식화: 나머지가 $k^n(x-k)$이면 항상 $x^2+ax+b = (x-k)(x-k+1)$입니다." },
+      { id: "s6q2", tag: "킬러", q: "$x^n(x^2+ax+b)$를 $(x-1)^2$으로 나눈 나머지가 $2(x-1)$일 때, $a-b$의 값은?",
+        c: ["$1$", "$-1$", "$0$", "$3$", "$-3$"],
+        h1: "나머지가 $1^n(x-1)$이 아니라 $2(x-1)$임에 주의하세요!", h2: "약분 후 $x=1$ 대입: $a+2 = 2 \\Rightarrow a = 0$",
+        s1: "우변의 계수가 $2$이므로 약분 후 $x=1$ 대입 시 $a+2=2$가 됩니다.",
+        s2: ["$x^2+ax+b = (x-1)(x+a+1)$", "약분: $x^n(x+a+1) = (x-1)Q(x) + 2$", "$x=1$ 대입: $a+2 = 2 \\Rightarrow a = 0, \\; b = -1$", "$\\therefore a - b = 0 - (-1) = 1$"],
+        s3: "$b=-1$이므로 $a-b = 1$ 부호 실수에 주의하세요." },
+      { id: "s6q3", tag: "킬러", q: "$x^n(x^2+ax+b)$를 $(x+1)^2$으로 나눈 나머지가 $(-1)^n(x+1)$일 때, $ab$의 값은?",
+        c: ["$6$", "$0$", "$2$", "$-2$", "$-6$"],
+        h1: "$k=-1$인 경우입니다. $x=-1$ 대입 후 $(x+1)$로 약분하세요.", h2: "$x^2+ax+b = (x+1)(x+a-1)$, 약분 후 $x=-1$ 대입: $a-2 = 1$",
+        s1: "부호에 주의하여 $x=-1$을 대입하고 $(x+1)$을 약분합니다.",
+        s2: ["$x^2+ax+b = (x+1)(x+a-1)$", "약분 후 $x=-1$: $(-1)^n(a-2) = (-1)^n$", "$a = 3, \\; b = a-1 = 2$", "$\\therefore ab = 6$"],
+        s3: "검산: $x^2+3x+2 = (x+1)(x+2)$, $x=-1$ 대입 시 $(-1)^n(1)$ 일치!" }
+    ]
+  },
+  {
+    t: "복소수 ω 순환주기 (x²±x+1)", part: 2,
+    sub: "$x^2+x+1=0$ ($\\omega^3=1$, 3주기) & $x^2-x+1=0$ ($\\omega^3=-1$, 6주기) 차수 붕괴",
+    patterns: [
+      {
+        name: "패턴 1 · $x^2+x+1=0$ ($\\omega^3=1$, 3주기)",
+        keys: [
+          "한 허근 $\\omega$에 대해 $\\omega^3 = 1$, $\\omega^2 = -\\omega - 1$이 성립한다.",
+          "$P(\\omega)$를 $a\\omega + b$로 축약하면 나머지 $R(x) = ax + b$가 즉시 도출된다."
+        ],
+        ex: {
+          q: "다항식 $x^{20}+x^{10}+1$을 $x^2+x+1$로 나눈 나머지를 구하시오.",
+          s1: "$\\omega^3=1, \\; \\omega^2+\\omega+1=0$을 이용해 지수를 $3$으로 나눈 나머지로 붕괴시킵니다.",
+          s2: [
+            "$\\omega^{20} = (\\omega^3)^6\\cdot\\omega^2 = \\omega^2$",
+            "$\\omega^{10} = (\\omega^3)^3\\cdot\\omega = \\omega$",
+            "$\\omega^{20} + \\omega^{10} + 1 = \\omega^2 + \\omega + 1 = 0$",
+            "$\\therefore$ 나머지 $= 0$"
+          ],
+          s3: "나머지가 $0$이므로 $x^{20}+x^{10}+1$은 $x^2+x+1$로 나누어떨어집니다."
+        }
+      },
+      {
+        name: "패턴 2 · $x^2-x+1=0$ ($\\omega^3=-1$, 6주기)",
+        keys: [
+          "한 허근 $\\omega$에 대해 $\\omega^3 = -1$, $\\omega^6 = 1$, $\\omega^2 = \\omega - 1$이다.",
+          "지수를 $6$으로 나눈 나머지로 줄이고, $\\omega^3=-1$ 부호 반전을 정확히 적용한다."
+        ],
+        ex: {
+          q: "$x^{15}+x^7+1$을 $x^2-x+1$로 나눈 나머지를 구하시오.",
+          s1: "$\\omega^3=-1, \\; \\omega^6=1$을 적용해 차수를 1차 이하로 축약합니다.",
+          s2: [
+            "$\\omega^{15} = (\\omega^3)^5 = (-1)^5 = -1$",
+            "$\\omega^7 = \\omega^6\\cdot\\omega = \\omega$",
+            "$-1 + \\omega + 1 = \\omega$",
+            "$\\therefore$ 나머지 $= x$"
+          ],
+          s3: "$x^2+x+1$($\\omega^3=1$)과 $x^2-x+1$($\\omega^3=-1$)을 절대 혼동하지 마세요."
+        }
+      }
+    ],
+    lab: { type: "omega", title: "실시간 ω 차수 붕괴 시뮬레이터" },
+    qs: [
+      { id: "s7q1", tag: "킬러", q: "$x^{100}+x^{50}+1$을 $x^2+x+1$로 나눈 나머지는?",
+        c: ["$0$", "$1$", "$x+1$", "$-x$", "$2$"],
+        h1: "$100 = 3\\times 33+1, \\; 50 = 3\\times 16+2$입니다.", h2: "$\\omega^{100} + \\omega^{50} + 1 = \\omega + \\omega^2 + 1$",
+        s1: "$\\omega^3=1$을 이용해 지수를 $3$으로 나눈 나머지로 바꿉니다.",
+        s2: ["$\\omega^{100} = \\omega, \\; \\omega^{50} = \\omega^2$", "$\\omega + \\omega^2 + 1 = 0$", "$\\therefore$ 나머지 $= 0$"],
+        s3: "지수를 $3$으로 나눈 나머지가 $1, 2, 0$이면 합은 항상 $0$입니다." },
+      { id: "s7q2", tag: "킬러", q: "$(x+1)^{10}$을 $x^2+x+1$로 나눈 나머지는?",
+        c: ["$-x-1$", "$x+1$", "$x$", "$-x$", "$1$"],
+        h1: "$\\omega^2+\\omega+1=0$에서 $\\omega+1 = -\\omega^2$입니다.", h2: "$(\\omega+1)^{10} = (-\\omega^2)^{10} = \\omega^{20} = \\omega^2$",
+        s1: "$\\omega+1$을 단항식 $-\\omega^2$으로 바꾸면 거듭제곱이 즉시 정리됩니다.",
+        s2: ["$\\omega + 1 = -\\omega^2$", "$(\\omega+1)^{10} = (-\\omega^2)^{10} = \\omega^{20} = \\omega^2$", "$\\omega^2 = -\\omega - 1$", "$\\therefore$ 나머지 $= -x - 1$"],
+        s3: "마지막에 $\\omega^2$을 반드시 일차식 $-\\omega-1$로 낮춰야 일차 나머지가 됩니다." },
+      { id: "s7q3", tag: "킬러", q: "$x^{15}+x^7+1$을 $x^2-x+1$로 나눈 나머지는?",
+        c: ["$x$", "$x-1$", "$-x+1$", "$x+1$", "$0$"],
+        h1: "$x^2-x+1=0$의 근 $\\omega$는 $\\omega^3 = -1, \\; \\omega^6 = 1$을 만족합니다.", h2: "$\\omega^{15} = (-1)^5 = -1, \\; \\omega^7 = \\omega^6\\cdot\\omega = \\omega$",
+        s1: "$x^2-x+1$은 $\\omega^3=-1$임을 정확히 적용합니다.",
+        s2: ["$\\omega^3 = -1, \\; \\omega^6 = 1$", "$\\omega^{15} = -1, \\; \\omega^7 = \\omega$", "$-1 + \\omega + 1 = \\omega$", "$\\therefore$ 나머지 $= x$"],
+        s3: "주기 6과 부호 반전을 정확히 구분하세요." }
+    ]
+  },
+  {
+    t: "미분 없는 t-치환 고차·사차식 나눗셈", part: 2,
+    sub: "$(x-a)^3$의 $t=x-a$ 치환 절단 & $(x-1)^2(x+1)^2$ 사차식 분해",
+    patterns: [
+      {
+        name: "패턴 1 · $(x-a)^3$ 나눗셈의 $t$-치환 절단",
+        keys: [
+          "$x-a = t$ ($x = t+a$)로 치환하면 나누는 식이 단항식 $t^3$이 된다.",
+          "전개식에서 $t^3$ 이상의 모든 항을 절단(Truncation)하고 $t^2, t^1$, 상수항만 남긴다!"
+        ],
+        ex: {
+          q: "$x^{10}$을 $(x-1)^3$으로 나눈 나머지를 구하시오.",
+          s1: "$x=t+1$ 치환 후 $(1+t)^{10}$의 이항전개에서 $t^2$ 항까지만 남깁니다.",
+          s2: [
+            "$x = t + 1$ 치환: $(1+t)^{10}$",
+            "$= 1 + 10t + \\frac{10\\times 9}{2}t^2 + t^3Q(t)$",
+            "$= 45t^2 + 10t + 1 + t^3Q(t)$",
+            "$t = x-1$ 복원: $45(x-1)^2 + 10(x-1) + 1$",
+            "$\\therefore 45x^2 - 80x + 36$"
+          ],
+          s3: "검산: $x=1$ 대입 시 $45-80+36 = 1 = 1^{10}$ 일치!"
+        }
+      },
+      {
+        name: "패턴 2 · $(x-1)^2(x+1)^2$ 사차식 복이차 치환",
+        keys: [
+          "$(x-1)^2(x+1)^2 = (x^2-1)^2$이므로 짝수 차수만 있으면 $x^2 = u$로 치환한다.",
+          "$(u-1)^2$ 나눗셈으로 바뀐 뒤 $u = t+1$을 한 번 더 치환하면 3줄 만에 끝난다."
+        ],
+        ex: {
+          q: "$x^6$을 $(x-1)^2(x+1)^2$으로 나눈 나머지를 구하시오.",
+          s1: "$x^2=u$로 치환하여 $u^3 \\div (u-1)^2$으로 바꾼 뒤 $u=t+1$ 절단을 씁니다.",
+          s2: [
+            "$(x-1)^2(x+1)^2 = (x^2-1)^2$, $x^2=u$ 치환",
+            "$u^3 = (1+t)^3 \\equiv 1 + 3t = 3u - 2 \\pmod{t^2}$",
+            "$\\therefore u=x^2$ 복원 $\\Rightarrow 3x^2 - 2$"
+          ],
+          s3: "검산: $x=\\pm 1$ 대입 시 $3-2 = 1 = (\\pm 1)^6$ 일치!"
+        }
+      }
+    ],
+    lab: { type: "tsub", title: "t-치환 고차항 절단(Truncation) 인터랙티브 훈련기" },
+    qs: [
+      { id: "s8q1", tag: "킬러", q: "$x^6$을 $(x-1)^3$으로 나눈 나머지를 $R(x)$라 할 때, $R(2)$의 값은?",
+        c: ["$22$", "$20$", "$24$", "$16$", "$18$"],
+        h1: "$(1+t)^6 \\equiv 1 + 6t + 15t^2 \\pmod{t^3}$입니다.", h2: "$x=2$일 때 $t = 2-1 = 1$을 바로 대입하세요!",
+        s1: "$t=x-1$을 복원하지 말고 $x=2$에 대응하는 $t=1$을 바로 대입하면 빠릅니다.",
+        s2: ["$(1+t)^6 \\equiv 1 + 6t + 15t^2 \\pmod{t^3}$", "$x=2 \\Rightarrow t=1$ 대입", "$\\therefore 1 + 6(1) + 15(1)^2 = 22$"],
+        s3: "$t$ 상태로 함숫값을 바로 구하는 습관이 실전 시간을 절반으로 줄입니다." },
+      { id: "s8q2", tag: "킬러", q: "$x^5+2x$를 $(x-1)^2$으로 나눈 나머지는?",
+        c: ["$7x-4$", "$7x-5$", "$5x-2$", "$7x-2$", "$5x-4$"],
+        h1: "$x=t+1$ 치환 후 $t^1$ 항까지만 남기세요.", h2: "$(1+5t) + 2(1+t) = 7t + 3$",
+        s1: "$(x-1)^2$으로 나눈 나머지는 $t$-치환 후 일차항까지만 절단합니다.",
+        s2: ["$(1+t)^5 + 2(1+t) \\equiv (1+5t) + (2+2t) \\pmod{t^2}$", "$= 7t + 3 = 7(x-1) + 3$", "$\\therefore 7x - 4$"],
+        s3: "검산: $x=1$ 대입 시 원식 $3$, 나머지 $7-4=3$ 일치." },
+      { id: "s8q3", tag: "킬러", q: "$x^4$을 $(x-1)^2(x+1)^2$으로 나눈 나머지는?",
+        c: ["$2x^2-1$", "$2x^2+1$", "$x^2-1$", "$-2x^2+1$", "$x^2+1$"],
+        h1: "$(x-1)^2(x+1)^2 = (x^2-1)^2$입니다. $x^2=u$로 치환하세요!", h2: "$u^2 = (u-1)^2 + 2u - 1$",
+        s1: "짝수 차수만 있으므로 $x^2=u$ 치환으로 이차식 나눗셈으로 붕괴시킵니다.",
+        s2: ["$(x-1)^2(x+1)^2 = (x^2-1)^2$", "$x^2 = u$ 치환: $u^2 = (u-1)^2 + 2u - 1$", "$\\therefore u = x^2$ 복원 $\\Rightarrow 2x^2 - 1$"],
+        s3: "복이차식 구조에서는 $x^2=u$ 치환이 압도적으로 빠릅니다." }
+    ]
+  },
+  {
+    t: "30번 차수 결정 & 인수 분배 케이스 분기", part: 2,
+    sub: "항등식 최고차항 비교로 차수 확정 & $P(x)Q(x)$ 인수 분배 케이스 트리",
+    patterns: [
+      {
+        name: "패턴 1 · 다항식 항등식 차수 결정",
+        keys: [
+          "차수가 없으면 $P(x) = ax^n + \\dots$ ($a \\neq 0$)로 두고 양변 최고차항 차수와 계수를 비교한다.",
+          "$\\{P(x)\\}^2 - 4x^2P(x) + 3x^4 = 0$처럼 이항 후 인수분해하면 가능한 $P(x)$가 즉시 분리된다."
+        ],
+        ex: {
+          q: "최고차항 계수가 양수인 다항식 $P(x)$가 모든 실수 $x$에 대해 $\\{P(x)\\}^2 = 4x^2P(x) - 3x^4$을 만족할 때, 가능한 모든 $P(2)$의 합을 구하시오.",
+          s1: "우변을 좌변으로 이항해 인수분해하면 두 케이스가 즉시 드러납니다.",
+          s2: [
+            "$\\{P(x)\\}^2 - 4x^2P(x) + 3x^4 = 0$",
+            "$\\{P(x) - x^2\\}\\{P(x) - 3x^2\\} = 0$",
+            "$P(x) = x^2$ 또는 $P(x) = 3x^2$",
+            "$\\therefore P(2) = 4$ 또는 $12 \\Rightarrow$ 합 $= 16$"
+          ],
+          s3: "다항식 $A(x)B(x)=0$이 항등식이면 $A(x)=0$ 또는 $B(x)=0$이 항등적으로 성립합니다."
+        }
+      },
+      {
+        name: "패턴 2 · $P(x)Q(x)$ 인수 분배 케이스 소거",
+        keys: [
+          "$P(x)Q(x) = (x-1)(x-2)(x-3)(x-4)$ 꼴에서 $P(k) \\neq 0$ 조건은 $(x-k)$가 반드시 $Q(x)$의 인수임을 뜻한다.",
+          "차수 조건과 부호·함숫값 조건으로 모순 케이스를 체계적으로 소거한다."
+        ],
+        ex: {
+          q: "최고차항 계수가 $1$인 이차식 $P(x), Q(x)$가 $P(x)Q(x)=x(x-1)(x-2)(x-3)$이고 $P(1)\\neq 0, P(2)\\neq 0$일 때, $P(x)$를 구하시오.",
+          s1: "$(x-1)$과 $(x-2)$는 $P(x)$의 인수가 될 수 없으므로 모두 $Q(x)$에 배정됩니다.",
+          s2: [
+            "$Q(x) = (x-1)(x-2)$ 확정",
+            "$\\therefore P(x) = x(x-3) = x^2 - 3x$"
+          ],
+          s3: "'아닌 인수'를 반대쪽 다항식에 몰아주는 것이 케이스 분기의 핵심입니다."
+        }
+      }
+    ],
+    lab: {
+      type: "branch", title: "30번 인수 분배 케이스 분기 Decision Trainer",
+      items: [
+        { q: "$P(x)Q(x)=x(x-1)(x-2)(x-3)$, 최고차항 $1$ 이차식, $P(0)=0, P(1)\\neq 0, P(2)\\neq 0$", opts: ["$P(x)=x(x-3), \\; Q(x)=(x-1)(x-2)$", "$P(x)=x(x-1), \\; Q(x)=(x-2)(x-3)$", "조건 부족으로 결정 불가"], ok: 0, exp: "$x-1, x-2$는 $P(x)$의 인수가 아니므로 모두 $Q(x)$로 가야 합니다." },
+        { q: "$P(x+1)-P(x) = 2x$ (일차식) $\\Rightarrow$ $P(x)$의 차수는?", opts: ["$2$차", "$1$차", "$3$차"], ok: 0, exp: "$P(x)$가 $n$차식이면 $P(x+1)-P(x)$는 $(n-1)$차식이므로 $n=2$입니다." }
+      ]
+    },
+    qs: [
+      { id: "s9q1", tag: "킬러", q: "최고차항 계수가 양수인 다항식 $P(x)$가 $P(x^2) = \\{P(x)\\}^2 - 2x^2$을 만족할 때, $P(x)$의 차수는?",
+        c: ["$1$", "$2$", "$3$", "$4$", "$0$"],
+        h1: "$n=1$일 때 $P(x)=ax+b$ ($a>0$)를 대입해 보세요.", h2: "$ax^2+b = (a^2-2)x^2 + 2abx + b^2 \\Rightarrow b=0, \\; a=2$",
+        s1: "$n=1$을 대입하면 $P(x)=2x$가 성립하며, $n\\ge 2$에서는 계수 비교 모순이 발생합니다.",
+        s2: ["$n=1$: $P(x)=ax+b$ 대입", "$ax^2+b = (a^2-2)x^2 + 2abx + b^2$", "$2ab=0 \\Rightarrow b=0, \\; a^2-a-2=0 \\Rightarrow a=2$ ($P(x)=2x$ 성립!)", "$\\therefore$ 차수 $= 1$"],
+        s3: "검산: $P(x)=2x \\Rightarrow P(x^2)=2x^2, \\; (2x)^2-2x^2=2x^2$ 완벽 성립!" },
+      { id: "s9q2", tag: "킬러", q: "다항식 $P(x)$가 모든 실수 $x$에 대해 $P(x+1)-P(x) = 2x$이고 $P(0)=1$일 때, $P(3)$의 값은?",
+        c: ["$7$", "$6$", "$8$", "$9$", "$5$"],
+        h1: "$x=0, 1, 2$를 차례로 대입해 변변 더하세요(축차대입).", h2: "$P(3) - P(0) = 0 + 2 + 4 = 6$",
+        s1: "축차대입을 쓰면 $P(x)$를 구하지 않고도 $P(3)$이 즉시 나옵니다.",
+        s2: ["$P(1)-P(0) = 0$", "$P(2)-P(1) = 2$", "$P(3)-P(2) = 4$", "$\\therefore P(3) - P(0) = 6 \\Rightarrow P(3) = 7$"],
+        s3: "축차대입은 모의고사 다항식 추론에서 최강의 단축키입니다." },
+      { id: "s9q3", tag: "킬러", q: "최고차항 계수가 $1$인 이차식 $P(x), Q(x)$가 $P(x)Q(x) = x(x-1)(x-2)(x-3)$을 만족하고 $P(0)=0, P(1)\\neq 0, P(2)\\neq 0$일 때, $Q(4)$의 값은?",
+        c: ["$6$", "$4$", "$8$", "$12$", "$2$"],
+        h1: "$P(1)\\neq 0, P(2)\\neq 0$이므로 $(x-1), (x-2)$는 모두 $Q(x)$의 인수입니다.", h2: "$Q(x) = (x-1)(x-2)$",
+        s1: "조건을 만족하지 않는 인수를 반대쪽 다항식에 넘겨 $Q(x)$를 확정합니다.",
+        s2: ["$P(1)\\neq 0, P(2)\\neq 0 \\Rightarrow Q(x) = (x-1)(x-2)$", "$\\therefore Q(4) = 3 \\times 2 = 6$"],
+        s3: "인수 분배 문제는 '아닌 인수'를 반대편에 몰아주는 것이 핵심입니다." }
+    ]
+  },
+  {
+    t: "근과 계수 × 인수정리 융합 패턴", part: 2,
+    sub: "$f(\\alpha)=\\beta+\\gamma$, $f(\\alpha)=\\beta\\gamma$ 등 대칭 조건을 단일 변수 보조다항식으로 일괄 구성",
+    patterns: [
+      {
+        name: "패턴 1 · $P(\\alpha) = \\beta+\\gamma$ 합 치환형",
+        keys: [
+          "$x^3+px^2+qx+r=0$의 세 근 $\\alpha, \\beta, \\gamma$에서 $\\beta+\\gamma = -p - \\alpha$로 단일 변수화한다.",
+          "$P(x) + x + p = 0$의 세 근이 $\\alpha, \\beta, \\gamma$이므로 $P(x)+x+p = a(x^3+px^2+qx+r)$이다."
+        ],
+        ex: {
+          q: "$x^3-2x^2+3x-4=0$의 세 근 $\\alpha, \\beta, \\gamma$에 대해 최고차항 계수 $1$인 삼차식 $P(x)$가 $P(\\alpha)=\\beta+\\gamma, \\; P(\\beta)=\\gamma+\\alpha, \\; P(\\gamma)=\\alpha+\\beta$를 만족할 때, $P(1)$을 구하시오.",
+          s1: "$\\alpha+\\beta+\\gamma=2$를 이용해 $\\beta+\\gamma = 2-\\alpha$로 바꾸면 보조다항식 $P(x)+x-2$를 얻습니다.",
+          s2: [
+            "$\\alpha+\\beta+\\gamma = 2 \\Rightarrow \\beta+\\gamma = 2 - \\alpha$",
+            "$P(x) + x - 2 = x^3 - 2x^2 + 3x - 4$",
+            "$P(x) = x^3 - 2x^2 + 2x - 2$",
+            "$\\therefore P(1) = 1 - 2 + 2 - 2 = -1$"
+          ],
+          s3: "세 근이 $\\alpha, \\beta, \\gamma$이고 최고차항 계수가 $1$인 삼차식은 원래 방정식의 좌변 그 자체입니다!"
+        }
+      },
+      {
+        name: "패턴 2 · $P(\\alpha) = \\beta\\gamma$ 곱 치환형",
+        keys: [
+          "$\\alpha\\beta\\gamma = -r$을 이용해 $\\beta\\gamma = -\\frac{r}{\\alpha}$로 바꾸고 양변에 $\\alpha$를 곱한다.",
+          "$xP(x) + r = 0$의 세 근이 $\\alpha, \\beta, \\gamma$임을 이용해 식을 세운다."
+        ],
+        ex: {
+          q: "$x^3+3x-2=0$의 세 근 $\\alpha, \\beta, \\gamma$에 대해 $P(\\alpha)=\\beta\\gamma, P(\\beta)=\\gamma\\alpha, P(\\gamma)=\\alpha\\beta$를 만족하는 보조다항식 $H(x)$를 구하시오.",
+          s1: "$\\alpha\\beta\\gamma = 2$이므로 $\\beta\\gamma = \\frac{2}{\\alpha}$를 대입해 분모를 제거합니다.",
+          s2: [
+            "$P(\\alpha) = \\frac{2}{\\alpha} \\Rightarrow \\alpha P(\\alpha) - 2 = 0$",
+            "$\\therefore H(x) = xP(x) - 2$"
+          ],
+          s3: "분수 꼴이 나오면 항상 $x$를 곱해 다항식으로 만든 뒤 인수정리를 적용하세요."
+        }
+      }
+    ],
+    lab: {
+      type: "builder", title: "근과 계수 → 보조다항식 변환 빈칸(Cloze) 훈련기",
+      items: [
+        { q: "$x^3-5x^2+2x-1=0$의 세 근에 대해 $P(\\alpha)=\\beta+\\gamma \\Rightarrow H(x)$는?", opts: ["$P(x) + x - 5$", "$P(x) + x + 5$", "$P(x) - x + 5$"], ok: 0, exp: "$\\alpha+\\beta+\\gamma=5 \\Rightarrow \\beta+\\gamma=5-\\alpha \\Rightarrow P(\\alpha)+\\alpha-5=0$입니다." },
+        { q: "$x^3+3x-2=0$의 세 근에 대해 $P(\\alpha)=\\beta\\gamma \\Rightarrow H(x)$는?", opts: ["$xP(x) - 2$", "$xP(x) + 2$", "$P(x) - 2x$"], ok: 0, exp: "$\\alpha\\beta\\gamma=2 \\Rightarrow \\beta\\gamma=\\frac{2}{\\alpha} \\Rightarrow \\alpha P(\\alpha)-2=0$입니다." }
+      ]
+    },
+    qs: [
+      { id: "s10q1", tag: "킬러", q: "$x^2-3x+1=0$의 두 근 $\\alpha, \\beta$에 대하여 이차식 $P(x)$가 $P(\\alpha)=\\beta, \\; P(\\beta)=\\alpha, \\; P(0)=2$를 만족할 때, $P(1)$의 값은?",
+        c: ["$3$", "$1$", "$2$", "$0$", "$-1$"],
+        h1: "$\\alpha+\\beta = 3$이므로 $P(x) + x - 3 = a(x^2-3x+1)$입니다.", h2: "$P(0)=2$ 대입: $2-3 = a(1) \\Rightarrow a = -1$",
+        s1: "보조다항식 $P(x)+x-3$이 $x^2-3x+1$의 상수배임을 이용해 $a$를 구합니다.",
+        s2: ["$P(x) + x - 3 = a(x^2-3x+1)$", "$x=0$ 대입: $2 - 3 = a \\Rightarrow a = -1$", "$x=1$ 대입: $P(1) - 2 = -1(1-3+1) = 1$", "$\\therefore P(1) = 3$"],
+        s3: "$P(x) = -x^2+2x+2$이므로 $P(1) = 3$입니다." },
+      { id: "s10q2", tag: "킬러", q: "$x^3+2x-1=0$의 세 근 $\\alpha, \\beta, \\gamma$에 대해 최고차항 계수 $1$인 삼차식 $P(x)$가 $P(\\alpha)=\\beta+\\gamma, \\; P(\\beta)=\\gamma+\\alpha, \\; P(\\gamma)=\\alpha+\\beta$를 만족할 때, $P(2)$의 값은?",
+        c: ["$9$", "$11$", "$7$", "$13$", "$5$"],
+        h1: "이차항이 없으므로 $\\alpha+\\beta+\\gamma = 0$입니다.", h2: "$P(x) + x = x^3 + 2x - 1$",
+        s1: "$\\beta+\\gamma = -\\alpha$이므로 $P(x)+x$가 주어진 삼차식과 일치합니다.",
+        s2: ["$\\alpha+\\beta+\\gamma = 0 \\Rightarrow P(x) + x = x^3 + 2x - 1$", "$P(x) = x^3 + x - 1$", "$\\therefore P(2) = 8 + 2 - 1 = 9$"],
+        s3: "이차항 계수가 $0$일 때 세 근의 합이 $0$임을 놓치지 마세요." },
+      { id: "s10q3", tag: "킬러", q: "$x^2-2x+3=0$의 두 근 $\\alpha, \\beta$에 대해 이차식 $P(x)$가 $\\alpha P(\\alpha)=1, \\; \\beta P(\\beta)=1, \\; P(0)=1$을 만족할 때, $P(2)$의 값은?",
+        c: ["$\\frac{1}{3}$", "$1$", "$\\frac{2}{3}$", "$0$", "$-\\frac{1}{3}$"],
+        h1: "$xP(x)-1 = (x^2-2x+3)(ax+b)$로 두세요.", h2: "$x=0$ 대입: $b = -\\frac{1}{3}$, 일차항 계수 비교: $P(0) = 3a-2b = 1$",
+        s1: "상수항과 일차항 계수 비교 2단계로 $(a, b)$를 결정합니다.",
+        s2: ["$xP(x) - 1 = (x^2-2x+3)(ax+b)$", "$x=0$: $-1 = 3b \\Rightarrow b = -\\frac{1}{3}$", "일차항 계수: $1 = 3a - 2\\left(-\\frac{1}{3}\\right) \\Rightarrow a = \\frac{1}{9}$", "$x=2$: $2P(2)-1 = 3\\left(\\frac{2}{9} - \\frac{1}{3}\\right) = -\\frac{1}{3}$", "$\\therefore P(2) = \\frac{1}{3}$"],
+        s3: "좌변 $xP(x)-1$의 일차항 계수가 바로 $P(0)$임이 핵심 발상입니다." }
+    ]
+  },
+  {
+    t: "정수 계수 다항식 부정방정식 함정 판별", part: 2,
+    sub: "$P(a)-P(b)$는 $(a-b)$의 배수 성질 & 정수 조건 위배·가짜 해 적발",
+    patterns: [
+      {
+        name: "패턴 1 · $P(a)-P(b)$는 $(a-b)$의 배수",
+        keys: [
+          "정수 계수 다항식 $P(x)$에서 서로 다른 두 정수 $a, b$에 대해 $P(a)-P(b)$는 반드시 $(a-b)$의 배수이다.",
+          "이 조건을 위배하는 후보는 계산할 필요 없이 1초 만에 소거한다."
+        ],
+        ex: {
+          q: "정수 계수 다항식 $P(x)$가 $P(1)=3, \\; P(4)=10$을 만족할 수 있는지 판별하시오.",
+          s1: "정수 계수 다항식의 핵심 성질 '$P(b)-P(a)$는 $(b-a)$의 배수'를 적용합니다.",
+          s2: [
+            "$b - a = 4 - 1 = 3$",
+            "$P(4) - P(1) = 10 - 3 = 7$",
+            "$7$은 $3$의 배수가 아니므로 모순!",
+            "$\\therefore$ 만족하는 정수 계수 다항식은 존재하지 않는다."
+          ],
+          s3: "유리수 계수라면 가능하지만, '정수 계수' 조건 때문에 불가능합니다."
+        }
+      },
+      {
+        name: "패턴 2 · 가짜 해($x=-1$ 모순) & 정수근 약수 조건",
+        keys: [
+          "$(x+1)P(x)=x^3+ax^2+2x+b$에서 $x=-1$ 대입은 $P(-1)=0$이 아니라 우변이 $(x+1)$을 인수로 가짐을 뜻한다.",
+          "최고차항 계수가 $1$이고 상수항이 정수 $c$인 다항식의 정수근은 반드시 $c$의 양/음의 약수이다."
+        ],
+        ex: {
+          q: "정수 계수 다항식 $P(x)$가 $(x+1)P(x) = x^3+ax^2+2x+b$를 만족할 때, $a+b$의 값을 구하시오.",
+          s1: "양변에 $x=-1$을 대입해 좌변을 $0$으로 만듭니다.",
+          s2: [
+            "$x = -1$ 대입: $0 = -1 + a - 2 + b$",
+            "$\\therefore a + b = 3$"
+          ],
+          s3: "$x=-1$을 대입해도 $P(-1)$의 값은 $0$이 아닐 수 있습니다."
+        }
+      }
+    ],
+    lab: {
+      type: "branch", title: "정수 계수 다항식 함정 판별 실험실",
+      items: [
+        { q: "정수 계수 $P(x)$에서 $P(2)=5$일 때, $P(6)=14$가 가능한가?", opts: ["불가능 ($14-5=9$는 $4$의 배수가 아님)", "가능하다", "차수에 따라 다르다"], ok: 0, exp: "$P(6)-P(2)$는 $6-2=4$의 배수여야 하므로 $9$는 불가능합니다." },
+        { q: "$(x+1)P(x) = x^3+ax^2+2x+b$에서 $P(x)$가 다항식일 때 $x=-1$ 대입의 의미는?", opts: ["우변도 $(x+1)$을 인수로 가져야 함 ($a+b=3$)", "$P(-1)=0$이 된다", "항상 해가 없다"], ok: 0, exp: "$x=-1$은 좌변을 $0$으로 만들지만 $P(-1)=0$을 뜻하지 않고, 우변이 $0$이 되는 조건만 줍니다!" }
+      ]
+    },
+    qs: [
+      { id: "s11q1", tag: "킬러", q: "정수 계수 다항식 $P(x)$가 $P(2)=5$를 만족할 때, $P(6)$의 값으로 가능한 것은?",
+        c: ["$13$", "$12$", "$14$", "$15$", "$10$"],
+        h1: "$P(6) - P(2)$는 $6 - 2 = 4$의 배수여야 합니다.", h2: "$P(6) - 5$가 $4$의 배수인 보기를 찾으세요.",
+        s1: "$P(6) - 5$가 $4$의 배수인 수만 가능합니다.",
+        s2: ["$P(6) - 5 \\equiv 0 \\pmod{4}$", "$13 - 5 = 8$ ($4$의 배수 ✓)", "$\\therefore$ 가능한 값 $= 13$"],
+        s3: "정수 계수 다항식 문제에서 1초 판별기 역할을 합니다." },
+      { id: "s11q2", tag: "킬러", q: "최고차항 계수가 $1$인 정수 계수 이차식 $P(x)$가 $P(0)=2$이고 정수근을 가질 때, 가능한 모든 $P(1)$의 합은?",
+        c: ["$6$", "$4$", "$8$", "$2$", "$0$"],
+        h1: "$P(x) = (x-k)(x-m)$에서 $km = 2$인 정수 쌍을 찾으세요.", h2: "$(1, 2)$와 $(-1, -2)$ 두 가지입니다.",
+        s1: "곱이 $2$가 되는 정수근 쌍 $(1,2)$와 $(-1,-2)$를 모두 계산합니다.",
+        s2: ["① $P(x) = (x-1)(x-2) \\Rightarrow P(1) = 0$", "② $P(x) = (x+1)(x+2) \\Rightarrow P(1) = 6$", "$\\therefore$ 합 $= 0 + 6 = 6$"],
+        s3: "음의 약수 쌍 $(-1, -2)$를 빠뜨리지 않도록 주의하세요." },
+      { id: "s11q3", tag: "킬러", q: "정수 계수 다항식 $P(x)$가 $(x+1)P(x) = x^3+ax^2+2x+b$를 만족할 때, $a+b$의 값은?",
+        c: ["$3$", "$2$", "$4$", "$5$", "$1$"],
+        h1: "양변에 $x=-1$을 대입하세요.", h2: "$0 = -1 + a - 2 + b$",
+        s1: "$x=-1$ 대입 시 좌변이 $0$이 되어 $a+b$가 즉시 결정됩니다.",
+        s2: ["$x = -1$ 대입: $0 = -1 + a - 2 + b$", "$\\therefore a + b = 3$"],
+        s3: "$(x+1)$ 인수가 보이면 $x=-1$ 대입이 항상 1순위입니다." }
+    ]
+  }
+];
+
+/* ===== STEP 12: 실전 종합 12문항 (핵심 6 + 킬러 6, 총 45문항) ===== */
+var FINAL_QS = [
+  { id: "f01", tag: "핵심", q: "$P(x)$를 $4x-2$로 나눈 몫이 $Q(x)$, 나머지가 $5$일 때, $P(x)$를 $2x-1$로 나눈 몫과 나머지는?",
+    c: ["몫: $2Q(x)$, 나머지: $5$", "몫: $\\frac{1}{2}Q(x)$, 나머지: $5$", "몫: $2Q(x)$, 나머지: $\\frac{5}{2}$", "몫: $4Q(x)$, 나머지: $5$", "몫: $2Q(x)$, 나머지: $10$"],
+    h1: "$4x-2 = 2(2x-1)$입니다.", h2: "$P(x) = (2x-1)\\cdot 2Q(x) + 5$",
+    s1: "나누는 식이 $\\frac{1}{2}$배 되면 몫은 $2$배, 나머지는 그대로입니다.",
+    s2: ["$P(x) = 2(2x-1)Q(x) + 5$", "$\\therefore$ 몫: $2Q(x)$, 나머지: $5$"], s3: "상수 나머지는 변하지 않습니다." },
+  { id: "f02", tag: "핵심", q: "$P(x)$를 $x^2-1$로 나눈 나머지가 $2x+3$이고, $x-2$로 나눈 나머지가 $10$일 때, $P(x)$를 $(x^2-1)(x-2)$로 나눈 나머지는?",
+    c: ["$x^2+2x+2$", "$x^2+2x+3$", "$2x^2+2x+1$", "$x^2-2x+2$", "$2x^2+2x+2$"],
+    h1: "$R(x) = a(x^2-1) + 2x + 3$으로 두세요.", h2: "$R(2) = 3a + 7 = 10 \\Rightarrow a = 1$",
+    s1: "삼차식 나머지 압축 기법을 적용합니다.",
+    s2: ["$R(x) = a(x^2-1) + 2x + 3$", "$R(2) = 3a + 7 = 10 \\Rightarrow a = 1$", "$\\therefore R(x) = x^2 + 2x + 2$"], s3: "검산: $R(1)=5, R(-1)=1, R(2)=10$ 일치." },
+  { id: "f03", tag: "핵심", q: "$x^3+3x^2+3x+5 = a(x+1)^3+b(x+1)^2+c(x+1)+d$일 때, $d$의 값은?",
+    c: ["$4$", "$5$", "$3$", "$2$", "$1$"],
+    h1: "양변에 $x=-1$을 대입하면 $d$가 바로 나옵니다.", h2: "$(-1)^3 + 3(-1)^2 + 3(-1) + 5 = d$",
+    s1: "상수항 $d$는 $x=-1$을 대입한 값입니다.",
+    s2: ["$x = -1$ 대입: $-1 + 3 - 3 + 5 = 4$", "$\\therefore d = 4$"], s3: "실제로 $(x+1)^3 + 4$입니다." },
+  { id: "f04", tag: "핵심", q: "최고차항 계수가 $1$인 삼차식 $P(x)$가 $P(0)=0, \\; P(1)=1, \\; P(2)=2$를 만족할 때, $P(3)$의 값은?",
+    c: ["$9$", "$6$", "$3$", "$12$", "$8$"],
+    h1: "$P(x) - x = x(x-1)(x-2)$입니다.", h2: "$P(3) = 3\\cdot 2\\cdot 1 + 3$",
+    s1: "보조다항식 $H(x) = P(x) - x$를 세웁니다.",
+    s2: ["$P(x) = x(x-1)(x-2) + x$", "$\\therefore P(3) = 6 + 3 = 9$"], s3: "마지막에 $3$을 더하는 것을 잊지 마세요." },
+  { id: "f05", tag: "핵심", q: "$3^{20}$을 $8$로 나눈 나머지는?",
+    c: ["$1$", "$3$", "$5$", "$7$", "$2$"],
+    h1: "$3^2 = 9 = 8 + 1$을 이용하세요.", h2: "$3^{20} = 9^{10} = (8+1)^{10}$",
+    s1: "$9 = 8+1$로 치환합니다.",
+    s2: ["$3^{20} = (3^2)^{10} = 9^{10}$", "$(8+1)^{10} \\div 8 \\Rightarrow$ 나머지 $= 1$"], s3: "$8$과 $1$ 차이 나는 $3^2=9$가 핵심입니다." },
+  { id: "f06", tag: "핵심", q: "$x^n(x^2+ax+b)$를 $(x-4)^2$으로 나눈 나머지가 $4^n(x-4)$일 때, $b$의 값은?",
+    c: ["$12$", "$16$", "$8$", "$4$", "$20$"],
+    h1: "약분 후 $x=4$ 대입: $a+8 = 1 \\Rightarrow a = -7$", h2: "$x^2+ax+b = (x-4)(x-3)$",
+    s1: "완전제곱식 약분 킬러를 적용합니다.",
+    s2: ["$x^2+ax+b = (x-4)(x+a+4)$", "약분 후 $x=4$: $a+8 = 1 \\Rightarrow a = -7$", "$\\therefore b = -4(-7)-16 = 12$"], s3: "검산: $(x-4)(x-3) = x^2-7x+12$." },
+  { id: "f07", tag: "킬러", q: "$x^{12}+x^6+1$을 $x^2+x+1$로 나눈 나머지는?",
+    c: ["$3$", "$0$", "$1$", "$2$", "$x+2$"],
+    h1: "$\\omega^3 = 1$이므로 $\\omega^{12} = 1, \\; \\omega^6 = 1$입니다.", h2: "$1 + 1 + 1 = 3$",
+    s1: "지수가 모두 $3$의 배수이므로 $\\omega^3=1$에 의해 모두 $1$이 됩니다.",
+    s2: ["$\\omega^{12} = (\\omega^3)^4 = 1$", "$\\omega^6 = (\\omega^3)^2 = 1$", "$\\therefore$ 나머지 $= 1 + 1 + 1 = 3$"], s3: "지수가 $3$의 배수이면 $0$이 아니라 $3$이 됩니다!" },
+  { id: "f08", tag: "킬러", q: "$x^8$을 $(x-1)^3$으로 나눈 나머지를 $R(x)$라 할 때, $R(0)$의 값은?",
+    c: ["$21$", "$28$", "$15$", "$19$", "$25$"],
+    h1: "$(1+t)^8 \\equiv 1 + 8t + 28t^2 \\pmod{t^3}$", h2: "$x=0$일 때 $t = -1$을 대입하세요!",
+    s1: "$t$-치환 이항전개 후 $t=-1$을 대입해 $R(0)$을 구합니다.",
+    s2: ["$(1+t)^8 \\equiv 1 + 8t + 28t^2 \\pmod{t^3}$", "$x=0 \\Rightarrow t=-1$ 대입", "$\\therefore 1 - 8 + 28 = 21$"], s3: "$t^2$ 계수 $\\frac{8\\times 7}{2} = 28$ 계산에 주의하세요." },
+  { id: "f09", tag: "킬러", q: "다항식 $P(x)$가 $P(x+1)-P(x) = 3x^2+3x+1$이고 $P(0)=2$일 때, $P(3)$의 값은?",
+    c: ["$29$", "$27$", "$28$", "$30$", "$25$"],
+    h1: "$3x^2+3x+1 = (x+1)^3 - x^3$입니다!", h2: "$P(x) = x^3 + 2$",
+    s1: "우변이 $(x+1)^3 - x^3$임을 알아보면 $P(x)=x^3+2$로 즉시 풀립니다.",
+    s2: ["$P(x+1)-P(x) = (x+1)^3 - x^3$", "$P(x) = x^3 + C, \\; P(0)=2 \\Rightarrow C=2$", "$\\therefore P(3) = 27 + 2 = 29$"], s3: "축차대입($1+7+19+2=29$)으로도 동일합니다." },
+  { id: "f10", tag: "킬러", q: "$x^3-4x^2+x-2=0$의 세 근 $\\alpha, \\beta, \\gamma$에 대해 최고차항 계수 $1$인 삼차식 $P(x)$가 $P(\\alpha)=\\beta+\\gamma, \\; P(\\beta)=\\gamma+\\alpha, \\; P(\\gamma)=\\alpha+\\beta$를 만족할 때, $P(0)$의 값은?",
+    c: ["$2$", "$-2$", "$4$", "$-4$", "$0$"],
+    h1: "$\\alpha+\\beta+\\gamma = 4 \\Rightarrow \\beta+\\gamma = 4 - \\alpha$", h2: "$P(x) + x - 4 = x^3 - 4x^2 + x - 2$",
+    s1: "보조다항식 $P(x)+x-4$가 주어진 삼차식과 일치합니다.",
+    s2: ["$P(x) + x - 4 = x^3 - 4x^2 + x - 2$", "$x = 0$ 대입: $P(0) - 4 = -2$", "$\\therefore P(0) = 2$"], s3: "정리하지 않고 $x=0$을 바로 대입하면 빠릅니다." },
+  { id: "f11", tag: "킬러", q: "정수 계수 다항식 $P(x)$가 $P(1)=2, \\; P(3)=8$을 만족할 때, $P(5)$의 값으로 불가능한 것은?",
+    c: ["$15$", "$14$", "$18$", "$10$", "$22$"],
+    h1: "$P(5)-P(1)$은 $5-1 = 4$의 배수여야 합니다!", h2: "$P(5) - 2$가 $4$의 배수 $\\Rightarrow P(5)$는 짝수",
+    s1: "$P(5)-2$가 $4$의 배수여야 하므로 $P(5)$는 반드시 $4k+2$ 꼴(짝수)입니다.",
+    s2: ["$P(5) - 2 \\equiv 0 \\pmod{4}$", "$14, 18, 10, 22$는 모두 $4k+2$ 꼴", "$\\therefore 15$는 홀수이므로 불가능!"], s3: "더 강한 조건인 $(5-1)=4$의 배수 조건을 먼저 쓰세요." },
+  { id: "f12", tag: "킬러", q: "$x^{10}$을 $(x-1)^2(x+1)^2$으로 나눈 나머지는?",
+    c: ["$5x^2-4$", "$5x^2+4$", "$4x^2-3$", "$5x^2-5$", "$10x^2-9$"],
+    h1: "$x^2 = u$ 치환 $\\Rightarrow u^5 \\div (u-1)^2$ 나머지를 구하세요!", h2: "$u = t+1$: $(1+t)^5 \\equiv 1 + 5t = 5u - 4$",
+    s1: "$x^2=u$ 치환 후 $t$-치환을 연속 적용하면 3줄로 끝납니다.",
+    s2: ["$(x-1)^2(x+1)^2 = (x^2-1)^2$", "$x^2=u$ 치환: $u^5 \\div (u-1)^2$", "$(1+t)^5 \\equiv 1 + 5t = 5u - 4$", "$\\therefore u=x^2$ 복원 $\\Rightarrow 5x^2 - 4$"], s3: "검산: $x=\\pm 1$ 대입 시 $5-4 = 1 = (\\pm 1)^{10}$ 일치!" }
+];
+
+/* ===== 상태 관리 & 무결성 검증 ===== */
+var FS_LIST = [
+  { lbl: "가·소", px: "15px" },
+  { lbl: "가·중", px: "17px" },
+  { lbl: "가·대", px: "19.5px" }
+];
+var SUB_ORDER = ["concept", "lab", "q1", "q2", "q3"];
+var FILTERS = ["all", "핵심", "킬러", "오답"];
+var FILTER_LBL = { all: "전체▾", "핵심": "핵심▾", "킬러": "🔥킬러▾", "오답": "오답▾" };
+
+function defaultState() {
+  return { stage: 0, tab: "concept", fsIndex: 1, ans: {}, fidx: 0, fflt: "all", toc: false };
+}
+
+function loadState() {
+  var d = defaultState();
+  try {
+    var raw = safeStorage.get(STORE_KEY);
+    if (!raw) return d;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== "object") return d;
+    if (typeof o.stage === "number" && o.stage >= 0 && o.stage <= 11) d.stage = Math.floor(o.stage);
+    if (d.stage < 11) {
+      if (SUB_ORDER.indexOf(o.tab) >= 0) d.tab = o.tab;
+    } else {
+      d.tab = (o.tab === "report") ? "report" : "quiz";
+    }
+    if (typeof o.fsIndex === "number" && o.fsIndex >= 0 && o.fsIndex <= 2) d.fsIndex = Math.floor(o.fsIndex);
+    if (o.ans && typeof o.ans === "object" && !Array.isArray(o.ans)) d.ans = o.ans;
+    if (typeof o.fidx === "number" && o.fidx >= 0 && o.fidx < 12) d.fidx = Math.floor(o.fidx);
+    if (FILTERS.indexOf(o.fflt) >= 0) d.fflt = o.fflt;
+  } catch (e) {}
+  return d;
+}
+
+var S = loadState();
+function saveState() {
+  try {
+    safeStorage.set(STORE_KEY, JSON.stringify({
+      stage: S.stage, tab: S.tab, fsIndex: S.fsIndex,
+      ans: S.ans, fidx: S.fidx, fflt: S.fflt
+    }));
+  } catch (e) {}
+}
+
+/* Fisher-Yates 셔플 (문항별 캐시, 다시 풀기 시 재셔플) */
+var SHUF = {};
+function getShuf(id) {
+  if (!SHUF[id]) {
+    var a = [0, 1, 2, 3, 4];
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    SHUF[id] = a;
+  }
+  return SHUF[id];
+}
+
+var UI = { hint: {}, sol: {} };
+var LAB = {
+  bIdx: 0, bSel: -1,
+  s3c: [1, -2, 3, 1], s3p: 1,
+  s5a: 99, s5n: 9, s5b: 100,
+  s7tp: 1, s7n: 20,
+  s8n: 6, s8x: 2
+};
+
+function allQuestions() {
+  var list = [];
+  for (var i = 0; i < STAGES.length; i++) {
+    for (var j = 0; j < 3; j++) list.push(STAGES[i].qs[j]);
+  }
+  for (var k = 0; k < FINAL_QS.length; k++) list.push(FINAL_QS[k]);
+  return list;
+}
+
+function getFilteredFinal() {
+  var out = [];
+  for (var i = 0; i < FINAL_QS.length; i++) {
+    var q = FINAL_QS[i], rec = S.ans[q.id];
+    if (S.fflt === "all" || S.fflt === q.tag || (S.fflt === "오답" && rec && !rec.ok)) {
+      out.push(i);
+    }
+  }
+  return out;
+}
+
+/* ===== 뷰 컴포넌트 렌더러 ===== */
+function renderSol3(s1, s2Arr, s3) {
+  var lines = "";
+  for (var i = 0; i < s2Arr.length; i++) {
+    var isLast = (i === s2Arr.length - 1);
+    lines += '<div class="dline' + (isLast ? ' em' : '') + '">' + renderMath(s2Arr[i]) + '</div>';
+  }
+  return '<div class="sol3">'
+    + '<div class="sbox s1"><span class="stag">① 접근 전략 &amp; 핵심 발상</span><div>' + renderMath(s1) + '</div></div>'
+    + '<div class="sbox s2"><span class="stag">② 단계별 수직 수식 풀이</span><div class="deriv">' + lines + '</div></div>'
+    + '<div class="sbox s3"><span class="stag">③ 함정 포인트 &amp; 검산 / 서술형 체크</span><div>' + renderMath(s3) + '</div></div>'
+    + '</div>';
+}
+
+function renderLab(st) {
+  var lb = st.lab;
+  if (lb.type === "builder" || lb.type === "branch") {
+    var idx = LAB.bIdx % lb.items.length;
+    var it = lb.items[idx];
+    var h = '<div class="card"><h3>🧪 ' + esc(lb.title) + '</h3>'
+      + '<p class="sub">훈련 번호를 선택하고 알맞은 수식 또는 분기 판단을 탭하세요.</p>'
+      + '<div class="lab"><div class="lrow">';
+    for (var i = 0; i < lb.items.length; i++) {
+      h += '<button type="button" class="lbtn' + (idx === i ? ' on' : '') + '" data-act="lab-idx" data-val="' + i + '">훈련 ' + (i + 1) + '</button>';
+    }
+    h += '</div><div class="deriv"><div class="dline">' + renderMath(it.q) + '</div></div><div class="choices">';
+    for (var j = 0; j < it.opts.length; j++) {
+      var cls = "cbtn" + (LAB.bSel === j ? (j === it.ok ? " ok" : " bad") : "");
+      h += '<button type="button" class="' + cls + '" data-act="lab-sel" data-val="' + j + '"><span class="cnum">' + (j + 1) + '</span><span>' + renderMath(it.opts[j]) + '</span></button>';
+    }
+    h += '</div>';
+    if (LAB.bSel >= 0) {
+      h += '<div class="rban ' + (LAB.bSel === it.ok ? 'ok' : 'bad') + '">'
+        + (LAB.bSel === it.ok ? '✓ 정답! ' : '✕ 다시 확인! ') + renderMath(it.exp) + '</div>';
+    }
+    return h + '</div></div>';
+  }
+  if (lb.type === "synth") {
+    var c = LAB.s3c, p = LAB.s3p;
+    var q1 = [c[0], c[1] + c[0] * p, c[2] + (c[1] + c[0] * p) * p];
+    var d = c[3] + q1[2] * p;
+    var q2 = [q1[0], q1[1] + q1[0] * p];
+    var cc = q1[2] + q2[1] * p;
+    var b = q2[1] + q2[0] * p;
+    var a = q2[0];
+    var ps = p >= 0 ? "(x-" + p + ")" : "(x+" + (-p) + ")";
+    var lines = [
+      "1차 조립제법 ($p=" + p + "$) $\\Rightarrow$ 나머지 $d = " + d + "$",
+      "2차 조립제법 ($p=" + p + "$) $\\Rightarrow$ 나머지 $c = " + cc + "$",
+      "3차 조립제법 ($p=" + p + "$) $\\Rightarrow$ 나머지 $b = " + b + "$, 몫 $a = " + a + "$",
+      "$\\therefore " + a + ps + "^3 + (" + b + ")" + ps + "^2 + (" + cc + ")" + ps + " + (" + d + ")$"
+    ];
+    var dl = "";
+    for (var k = 0; k < lines.length; k++) dl += '<div class="dline' + (k === 3 ? ' em' : '') + '">' + renderMath(lines[k]) + '</div>';
+    return '<div class="card"><h3>🧪 ' + esc(lb.title) + '</h3>'
+      + '<p class="sub">계수와 기준값 $p$를 입력하면 연조립제법 결과가 실시간으로 계산됩니다.</p>'
+      + '<div class="lab"><div class="lrow">'
+      + '<div class="lf"><label>x³ 계수</label><input class="linp" type="number" data-lab="s3c0" value="' + c[0] + '"></div>'
+      + '<div class="lf"><label>x² 계수</label><input class="linp" type="number" data-lab="s3c1" value="' + c[1] + '"></div>'
+      + '<div class="lf"><label>x 계수</label><input class="linp" type="number" data-lab="s3c2" value="' + c[2] + '"></div>'
+      + '<div class="lf"><label>상수항</label><input class="linp" type="number" data-lab="s3c3" value="' + c[3] + '"></div>'
+      + '<div class="lf"><label>기준 p</label><input class="linp" type="number" data-lab="s3p" value="' + p + '"></div>'
+      + '</div><div class="deriv">' + dl + '</div></div></div>';
+  }
+  if (lb.type === "bignum") {
+    var a5 = LAB.s5a, n5 = Math.max(1, Math.min(30, LAB.s5n)), b5 = Math.max(2, LAB.s5b);
+    var diff = a5 % b5; if (diff > b5 / 2) diff -= b5; if (diff < -b5 / 2) diff += b5;
+    var raw = Math.pow(diff, n5);
+    var rem = isFinite(raw) ? (((raw % b5) + b5) % b5) : "계산 범위 초과";
+    var lines5 = [
+      "$" + a5 + " = " + b5 + " \\times \\text{몫} + (" + diff + ")$",
+      "다항식 나머지: $(" + diff + ")^{" + n5 + "} = " + (isFinite(raw) ? raw : "\\text{큰 수}") + "$",
+      "$\\therefore$ 자연수 나머지 보정 ($0 \\le r < " + b5 + "$): $" + rem + "$"
+    ];
+    var dl5 = "";
+    for (var k5 = 0; k5 < lines5.length; k5++) dl5 += '<div class="dline' + (k5 === 2 ? ' em' : '') + '">' + renderMath(lines5[k5]) + '</div>';
+    return '<div class="card"><h3>🧪 ' + esc(lb.title) + '</h3>'
+      + '<p class="sub">밑 $a$, 지수 $n$, 나누는 수 $b$를 입력해 음수 나머지 보정 과정을 확인하세요.</p>'
+      + '<div class="lab"><div class="lrow">'
+      + '<div class="lf"><label>밑 a</label><input class="linp" type="number" data-lab="s5a" value="' + a5 + '"></div>'
+      + '<div class="lf"><label>지수 n</label><input class="linp" type="number" data-lab="s5n" value="' + n5 + '"></div>'
+      + '<div class="lf"><label>나누는 수 b</label><input class="linp" type="number" data-lab="s5b" value="' + b5 + '"></div>'
+      + '</div><div class="deriv">' + dl5 + '</div></div></div>';
+  }
+  if (lb.type === "omega") {
+    var tp = LAB.s7tp, n7 = Math.max(0, LAB.s7n);
+    var res = "";
+    if (tp === 1) {
+      var r = n7 % 3;
+      res = r === 0 ? "$1$ (상수 나머지 $1$)" : (r === 1 ? "$\\omega$ (나머지 $x$)" : "$\\omega^2 = -\\omega - 1$ (나머지 $-x-1$)");
+    } else {
+      var tbl = ["$1$ (나머지 $1$)", "$\\omega$ (나머지 $x$)", "$\\omega-1$ (나머지 $x-1$)", "$-1$ (나머지 $-1$)", "$-\\omega$ (나머지 $-x$)", "$-\\omega+1$ (나머지 $-x+1$)"];
+      res = tbl[n7 % 6];
+    }
+    var lines7 = [
+      "나누는 식: " + (tp === 1 ? "$x^2+x+1$ ($\\omega^3=1$, 3주기)" : "$x^2-x+1$ ($\\omega^3=-1$, 6주기)"),
+      "지수 축약: $" + n7 + " \\equiv " + (tp === 1 ? n7 % 3 : n7 % 6) + " \\pmod{" + (tp === 1 ? 3 : 6) + "}$",
+      "$\\therefore \\omega^{" + n7 + "} = $ " + res
+    ];
+    var dl7 = "";
+    for (var k7 = 0; k7 < lines7.length; k7++) dl7 += '<div class="dline' + (k7 === 2 ? ' em' : '') + '">' + renderMath(lines7[k7]) + '</div>';
+    return '<div class="card"><h3>🔥 ' + esc(lb.title) + '</h3>'
+      + '<p class="sub">나누는 식과 지수 $n$을 바꾸며 주기 축소 결과를 실시간으로 확인하세요.</p>'
+      + '<div class="lab"><div class="lrow">'
+      + '<button type="button" class="lbtn' + (tp === 1 ? ' on' : '') + '" data-act="lab-tp" data-val="1">' + renderMath("$x^2+x+1$") + '</button>'
+      + '<button type="button" class="lbtn' + (tp === 2 ? ' on' : '') + '" data-act="lab-tp" data-val="2">' + renderMath("$x^2-x+1$") + '</button>'
+      + '<div class="lf"><label>지수 n</label><input class="linp" type="number" data-lab="s7n" value="' + n7 + '"></div>'
+      + '</div><div class="deriv">' + dl7 + '</div></div></div>';
+  }
+  var n8 = Math.max(3, Math.min(15, LAB.s8n)), x8 = LAB.s8x;
+  var c1 = n8, c2 = n8 * (n8 - 1) / 2, tv = x8 - 1, val = 1 + c1 * tv + c2 * tv * tv;
+  var lines8 = [
+    "$x = t + 1$ 치환: $(1+t)^{" + n8 + "}$",
+    "[유지] $1 + " + c1 + "t + " + c2 + "t^2$ / [절단] $t^3$ 이상 모든 항",
+    "$x = " + x8 + " \\Rightarrow t = " + tv + "$ 대입",
+    "$\\therefore R(" + x8 + ") = 1 + " + c1 + "(" + tv + ") + " + c2 + "(" + tv + ")^2 = " + val + "$"
+  ];
+  var dl8 = "";
+  for (var k8 = 0; k8 < lines8.length; k8++) dl8 += '<div class="dline' + (k8 === 3 ? ' em' : '') + '">' + renderMath(lines8[k8]) + '</div>';
+  return '<div class="card"><h3>🔥 ' + esc(lb.title) + '</h3>'
+    + '<p class="sub">' + renderMath("$x^n \\div (x-1)^3$에서 $t^3$ 이상을 절단하고 $R(x)$를 즉시 계산합니다.") + '</p>'
+    + '<div class="lab"><div class="lrow">'
+    + '<div class="lf"><label>지수 n (3~15)</label><input class="linp" type="number" data-lab="s8n" value="' + n8 + '"></div>'
+    + '<div class="lf"><label>대입할 x</label><input class="linp" type="number" data-lab="s8x" value="' + x8 + '"></div>'
+    + '</div><div class="deriv">' + dl8 + '</div></div></div>';
+}
+
+function renderQuestion(q, label) {
+  var sh = getShuf(q.id), rec = S.ans[q.id];
+  var hLvl = UI.hint[q.id] || 0, showSol = !!UI.sol[q.id];
+  var h = '<div class="card"><div class="qhd">'
+    + '<span class="qtag' + (q.tag === "킬러" ? ' killer' : '') + '">' + esc(label) + ' · ' + (q.tag === "킬러" ? '🔥 킬러' : '핵심') + '</span>'
+    + (rec ? '<span class="qtag ' + (rec.ok ? 'ok' : 'killer') + '">' + (rec.ok ? '정답 ✓' : '오답 ✕') + '</span>' : '')
+    + '</div><div class="qstem">' + renderMath(q.q) + '</div><div class="choices">';
+  for (var i = 0; i < 5; i++) {
+    var orig = sh[i], cls = "cbtn";
+    if (rec) {
+      if (orig === 0) cls += " ok";
+      else if (rec.pick === orig) cls += " bad";
+    }
+    h += '<button type="button" class="' + cls + '" data-act="pick" data-id="' + q.id + '" data-val="' + orig + '">'
+      + '<span class="cnum">' + (i + 1) + '</span><span>' + renderMath(q.c[orig]) + '</span></button>';
+  }
+  h += '</div><div class="qtools">'
+    + '<button type="button" class="tbtn' + (hLvl >= 1 ? ' on' : '') + '" data-act="hint" data-id="' + q.id + '">💡 힌트 ' + (hLvl === 0 ? '보기' : (hLvl === 1 ? '(2단계)' : '(닫기)')) + '</button>'
+    + '<button type="button" class="tbtn' + (showSol ? ' on' : '') + '" data-act="sol" data-id="' + q.id + '">📖 3단 풀이 ' + (showSol ? '접기' : '펼치기') + '</button>'
+    + (rec ? '<button type="button" class="tbtn" data-act="retry" data-id="' + q.id + '">↺ 다시 풀기</button>' : '')
+    + '</div>';
+  if (hLvl >= 1) {
+    h += '<div class="hbox"><strong>💡 힌트 1 (핵심 발상):</strong> ' + renderMath(q.h1)
+      + (hLvl >= 2 ? '<br><strong>🔑 힌트 2 (첫 식 세팅):</strong> ' + renderMath(q.h2) : '') + '</div>';
+  }
+  if (rec) {
+    h += '<div class="rban ' + (rec.ok ? 'ok' : 'bad') + '">'
+      + (rec.ok ? '정답입니다! 핵심 원리를 정확히 적용했습니다.' : '아쉽습니다. 초록색 보기가 정답입니다. 아래 3단 풀이로 점검하세요.')
+      + '</div>';
+  }
+  if (showSol) h += renderSol3(q.s1, q.s2, q.s3);
+  return h + '</div>';
+}
+
+function renderReport() {
+  var all = allQuestions(), tot = all.length, done = 0, ok = 0;
+  var cDone = 0, cOk = 0, kDone = 0, kOk = 0, wrongs = [];
+  for (var i = 0; i < tot; i++) {
+    var q = all[i], r = S.ans[q.id];
+    if (r) {
+      done++;
+      if (r.ok) ok++; else wrongs.push(q.id);
+      if (q.tag === "킬러") { kDone++; if (r.ok) kOk++; }
+      else { cDone++; if (r.ok) cOk++; }
+    }
+  }
+  var acc = done ? Math.round(ok * 100 / done) : 0;
+  var cAcc = cDone ? Math.round(cOk * 100 / cDone) : 0;
+  var kAcc = kDone ? Math.round(kOk * 100 / kDone) : 0;
+  var weakUnits = [];
+  var rows = "";
+  for (var s = 0; s < STAGES.length; s++) {
+    var st = STAGES[s], sDone = 0, sOk = 0;
+    for (var j = 0; j < 3; j++) {
+      var rr = S.ans[st.qs[j].id];
+      if (rr) { sDone++; if (rr.ok) sOk++; }
+    }
+    var sp = Math.round(sOk * 100 / 3);
+    if (sDone > 0 && sOk < 2) weakUnits.push("제 " + (s < 9 ? "0" : "") + (s + 1) + " 단원(" + st.t + ")");
+    var fCls = sp >= 67 ? "" : (sp >= 34 ? " warn" : " low");
+    rows += '<div class="rrow"><div class="rtop"><span>제 ' + (s < 9 ? '0' : '') + (s + 1) + ' 단원 · ' + esc(st.t) + '</span>'
+      + '<strong>' + sOk + ' / 3 (' + sp + '%)</strong></div>'
+      + '<div class="rbar"><div class="rfill' + fCls + '" style="width:' + sp + '%"></div></div></div>';
+  }
+  var fOk = 0;
+  for (var k = 0; k < 12; k++) { var rf = S.ans[FINAL_QS[k].id]; if (rf && rf.ok) fOk++; }
+  var fp = Math.round(fOk * 100 / 12);
+  rows += '<div class="rrow"><div class="rtop"><span>제 12 단원 · 실전 종합 평가</span><strong>' + fOk + ' / 12 (' + fp + '%)</strong></div>'
+    + '<div class="rbar"><div class="rfill" style="width:' + fp + '%"></div></div></div>';
+
+  var h = '<div class="card"><h2>📊 45문항 종합 성취도 리포트</h2>'
+    + '<div class="sgrid">'
+    + '<div class="scard"><div class="snum">' + done + ' / ' + tot + '</div><div class="slbl">풀이 완료</div></div>'
+    + '<div class="scard"><div class="snum" style="color:var(--ok);">' + ok + '</div><div class="slbl">정답 수</div></div>'
+    + '<div class="scard"><div class="snum">' + acc + '%</div><div class="slbl">전체 정답률</div></div>'
+    + '</div>'
+    + '<div class="sgrid2">'
+    + '<div class="scard"><div class="snum" style="color:var(--pri);">' + cAcc + '%</div><div class="slbl">핵심 문항 정답률 (' + cOk + '/' + cDone + ')</div></div>'
+    + '<div class="scard"><div class="snum" style="color:var(--rose);">' + kAcc + '%</div><div class="slbl">🔥 킬러 정답률 (' + kOk + '/' + kDone + ')</div></div>'
+    + '</div>'
+    + rows;
+
+  if (weakUnits.length) {
+    h += '<div class="hbox" style="margin-top:14px;"><strong>📌 취약 단원 진단:</strong> ' + esc(weakUnits.join(", ")) + '의 개념 및 대표 예제를 다시 복습하세요.</div>';
+  }
+  if (wrongs.length) {
+    h += '<div class="hbox" style="margin-top:10px;"><strong>🎯 오답 바로가기 (' + wrongs.length + '문항):</strong><div>';
+    for (var w = 0; w < wrongs.length; w++) {
+      h += '<button type="button" class="wchip" data-act="jump-q" data-id="' + wrongs[w] + '">' + wrongs[w].toUpperCase() + '</button>';
+    }
+    h += '</div></div>';
+  } else if (done === tot) {
+    h += '<div class="rban ok" style="margin-top:14px;">🏆 45문항 전 범위 완벽 마스터를 달성했습니다!</div>';
+  }
+  return h + '</div>';
+}
+
+/* ===== 단일 통합 render() 함수 (Null-Safe DOM 접근) ===== */
+function render() {
+  document.documentElement.style.setProperty("--base-fs", FS_LIST[S.fsIndex].px);
+
+  var all = allQuestions(), done = 0;
+  for (var i = 0; i < all.length; i++) if (S.ans[all[i].id]) done++;
+
+  var isFinal = (S.stage === 11);
+  var st = isFinal ? null : STAGES[S.stage];
+  var stepStr = (S.stage < 9 ? "0" : "") + (S.stage + 1);
+  var kindCls = isFinal ? " final" : (st.part === 2 ? " killer" : "");
+
+  var elUnit = byId("unit-badge");
+  if (elUnit) {
+    elUnit.className = "unit-badge" + kindCls;
+    elUnit.innerHTML = '<span class="u-long">제 ' + stepStr + ' 단원 / 12</span><span class="u-short">' + stepStr + '/12</span>';
+  }
+  var elTitle = byId("top-title");
+  if (elTitle) elTitle.textContent = isFinal ? "실전 종합 12문항 & 성취도 리포트" : st.t;
+
+  var elTrack = byId("track-badge");
+  if (elTrack) {
+    elTrack.className = "track-badge" + kindCls;
+    elTrack.textContent = isFinal ? "실전" : (st.part === 2 ? "🔥킬러" : "핵심");
+  }
+  var elStat = byId("stat-pill");
+  if (elStat) elStat.textContent = done + " / 45";
+
+  var elFs = byId("btn-fs-top");
+  if (elFs) elFs.textContent = FS_LIST[S.fsIndex].lbl;
+
+  var elFill = byId("top-pfill");
+  if (elFill) elFill.style.width = Math.round(done * 100 / 45) + "%";
+
+  var elPrev = byId("btn-prev-unit");
+  if (elPrev) elPrev.disabled = (S.stage === 0);
+  var elNext = byId("btn-next-unit");
+  if (elNext) elNext.disabled = (S.stage === 11);
+
+  /* 메인 콘텐츠 렌더링 */
+  var body = "";
+  if (!isFinal) {
+    if (S.tab === "concept") {
+      body += '<div class="card"><h2>' + esc(st.t) + '</h2><p class="sub">' + renderMath(st.sub) + '</p></div>';
+      for (var p = 0; p < st.patterns.length; p++) {
+        var pat = st.patterns[p];
+        body += '<div class="card">'
+          + '<span class="pat-tag' + (st.part === 2 ? ' killer' : '') + '">' + renderMath(pat.name) + '</span>'
+          + '<div class="kbox' + (st.part === 2 ? ' killer' : '') + '"><ul>';
+        for (var k = 0; k < pat.keys.length; k++) body += '<li>' + renderMath(pat.keys[k]) + '</li>';
+        body += '</ul></div>'
+          + '<h3 style="margin-top:14px;">📌 대표 예제</h3>'
+          + '<div class="qstem">' + renderMath(pat.ex.q) + '</div>'
+          + renderSol3(pat.ex.s1, pat.ex.s2, pat.ex.s3)
+          + '</div>';
+      }
+    } else if (S.tab === "lab") {
+      body += renderLab(st);
+    } else {
+      var qi = (S.tab === "q1") ? 0 : (S.tab === "q2" ? 1 : 2);
+      body += renderQuestion(st.qs[qi], "제 " + stepStr + " 단원 연습 " + (qi + 1));
+    }
+  } else {
+    if (S.tab === "report") {
+      body += renderReport();
+    } else {
+      var fl = getFilteredFinal();
+      if (!fl.length) {
+        body += '<div class="card"><h3>해당 필터에 문항이 없습니다</h3><p class="sub">하단 필터 버튼을 눌러 다른 분류를 선택하세요.</p></div>';
+      } else {
+        if (fl.indexOf(S.fidx) < 0) S.fidx = fl[0];
+        body += renderQuestion(FINAL_QS[S.fidx], "실전 " + (S.fidx + 1) + "번");
+      }
+    }
+  }
+  var elMain = byId("main");
+  if (elMain) elMain.innerHTML = '<div class="wrap">' + body + '</div>';
+
+  /* 하단 중앙 메뉴 (글자 크기 버튼 없음) */
+  var mid = '<button type="button" class="dbtn" data-act="open-toc">📋 목차</button>';
+  if (!isFinal) {
+    mid += '<button type="button" class="dbtn' + (S.tab === "concept" ? " on" : "") + '" data-act="set-tab" data-val="concept">개념</button>';
+    mid += '<button type="button" class="dbtn' + (S.tab === "lab" ? " on" : "") + '" data-act="set-tab" data-val="lab">훈련</button>';
+    for (var qn = 0; qn < 3; qn++) {
+      var qObj = st.qs[qn], rObj = S.ans[qObj.id], sk = "q" + (qn + 1);
+      var dot = rObj ? '<span class="dot ' + (rObj.ok ? 'ok' : 'bad') + '"></span>' : '';
+      mid += '<button type="button" class="dbtn' + (S.tab === sk ? " on" : "") + '" data-act="set-tab" data-val="' + sk + '">연' + (qn + 1) + dot + '</button>';
+    }
+  } else {
+    mid += '<button type="button" class="dbtn flt" data-act="cycle-filter">' + FILTER_LBL[S.fflt] + '</button>';
+    var fl2 = getFilteredFinal();
+    for (var fi = 0; fi < fl2.length; fi++) {
+      var idx = fl2[fi], fq = FINAL_QS[idx], fr = S.ans[fq.id];
+      var fDot = fr ? '<span class="dot ' + (fr.ok ? 'ok' : 'bad') + '"></span>' : '';
+      mid += '<button type="button" class="dbtn' + (S.tab !== "report" && S.fidx === idx ? " on" : "") + '" data-act="set-fidx" data-val="' + idx + '">' + (idx + 1) + fDot + '</button>';
+    }
+    mid += '<button type="button" class="dbtn' + (S.tab === "report" ? " on" : "") + '" data-act="set-tab" data-val="report">📊 리포트</button>';
+  }
+  var elMid = byId("dock-mid");
+  if (elMid) elMid.innerHTML = mid;
+
+  /* 목차 시트 */
+  var elToc = byId("toc-overlay");
+  if (elToc) elToc.className = S.toc ? "open" : "";
+  if (S.toc) {
+    var elTocStat = byId("toc-stat");
+    if (elTocStat) elTocStat.textContent = done + " / 45";
+    var tl = '<div class="tpart">PART 1 · 내신 1등급 핵심 (1~6단계)</div>';
+    for (var ti = 0; ti < 12; ti++) {
+      if (ti === 6) tl += '<div class="tpart">🔥 PART 2 · 모의고사 최상위 킬러 (7~11단계)</div>';
+      if (ti === 11) tl += '<div class="tpart">🏆 PART 3 · 실전 종합 평가 &amp; 리포트 (12단계)</div>';
+      var isF2 = (ti === 11), td = 0, tok = 0, tbad = 0, tt = isF2 ? 12 : 3;
+      if (isF2) {
+        for (var k2 = 0; k2 < 12; k2++) {
+          var r2 = S.ans[FINAL_QS[k2].id];
+          if (r2) { td++; if (r2.ok) tok++; else tbad++; }
+        }
+      } else {
+        for (var j2 = 0; j2 < 3; j2++) {
+          var r3 = S.ans[STAGES[ti].qs[j2].id];
+          if (r3) { td++; if (r3.ok) tok++; else tbad++; }
+        }
+      }
+      var titleTxt = isF2 ? "실전 종합 12문항 & 성취도 리포트" : STAGES[ti].t;
+      tl += '<button type="button" class="titem' + (S.stage === ti ? ' cur' : '') + '" data-act="jump-unit" data-val="' + ti + '">'
+        + '<div class="tl"><span class="tt">제 ' + (ti < 9 ? '0' : '') + (ti + 1) + ' 단원. ' + esc(titleTxt) + '</span>'
+        + '<span class="ts">풀이 ' + td + '/' + tt + ' · 정답 ' + tok + ' · 오답 ' + tbad + '</span></div>'
+        + '<span class="tr">' + td + '/' + tt + '</span></button>';
+    }
+    var elTocList = byId("toc-list");
+    if (elTocList) elTocList.innerHTML = tl;
+  }
+}
+
+/* ===== 스와이프 & 화살표 키: 내부 탭 순차 이동 ===== */
+function stepSequential(dir) {
+  if (S.stage < 11) {
+    var idx = SUB_ORDER.indexOf(S.tab);
+    if (idx < 0) idx = 0;
+    if (dir > 0) {
+      if (idx < SUB_ORDER.length - 1) {
+        S.tab = SUB_ORDER[idx + 1];
+      } else {
+        S.stage = 11;
+        S.tab = "quiz";
+        var fl = getFilteredFinal();
+        if (fl.length) S.fidx = fl[0];
+      }
+    } else {
+      if (idx > 0) {
+        S.tab = SUB_ORDER[idx - 1];
+      } else if (S.stage > 0) {
+        S.stage--;
+        S.tab = "q3";
+      } else {
+        return;
+      }
+    }
+  } else {
+    var fl2 = getFilteredFinal();
+    if (dir > 0) {
+      if (S.tab === "report") return;
+      var pos = fl2.indexOf(S.fidx);
+      if (pos >= 0 && pos < fl2.length - 1) {
+        S.fidx = fl2[pos + 1];
+      } else {
+        S.tab = "report";
+      }
+    } else {
+      if (S.tab === "report") {
+        S.tab = "quiz";
+        if (fl2.length) S.fidx = fl2[fl2.length - 1];
+      } else {
+        var pos2 = fl2.indexOf(S.fidx);
+        if (pos2 > 0) {
+          S.fidx = fl2[pos2 - 1];
+        } else {
+          S.stage = 10;
+          S.tab = "q3";
+        }
+      }
+    }
+  }
+  LAB.bIdx = 0; LAB.bSel = -1;
+  saveState();
+  render();
+  var m = byId("main");
+  if (m) m.scrollTop = 0;
+}
+
+/* ===== 단일 document 이벤트 위임 ===== */
+document.addEventListener("click", function(e) {
+  var el = e.target && e.target.closest ? e.target.closest("[data-act]") : null;
+  if (!el) return;
+  var act = el.getAttribute("data-act");
+  var val = el.getAttribute("data-val");
+  var id = el.getAttribute("data-id");
+
+  if (act === "cycle-fs") {
+    S.fsIndex = (S.fsIndex + 1) % FS_LIST.length;
+    saveState(); render(); return;
+  }
+  if (act === "prev-unit") {
+    if (S.stage > 0) {
+      S.stage--; S.tab = "concept"; LAB.bIdx = 0; LAB.bSel = -1;
+      saveState(); render();
+      var m1 = byId("main"); if (m1) m1.scrollTop = 0;
+    }
+    return;
+  }
+  if (act === "next-unit") {
+    if (S.stage < 11) {
+      S.stage++;
+      if (S.stage === 11) { S.tab = "quiz"; var fl = getFilteredFinal(); if (fl.length) S.fidx = fl[0]; }
+      else { S.tab = "concept"; }
+      LAB.bIdx = 0; LAB.bSel = -1;
+      saveState(); render();
+      var m2 = byId("main"); if (m2) m2.scrollTop = 0;
+    }
+    return;
+  }
+  if (act === "open-toc") { S.toc = true; render(); return; }
+  if (act === "close-toc") { S.toc = false; render(); return; }
+  if (act === "toc-backdrop") { if (e.target === el) { S.toc = false; render(); } return; }
+  if (act === "jump-unit") {
+    var tgt = parseInt(val, 10);
+    if (!isNaN(tgt) && tgt >= 0 && tgt <= 11) {
+      S.stage = tgt;
+      S.tab = (tgt === 11) ? "quiz" : "concept";
+      S.toc = false; LAB.bIdx = 0; LAB.bSel = -1;
+      saveState(); render();
+      var m3 = byId("main"); if (m3) m3.scrollTop = 0;
+    }
+    return;
+  }
+  if (act === "set-tab") {
+    S.tab = val; LAB.bIdx = 0; LAB.bSel = -1;
+    saveState(); render();
+    var m4 = byId("main"); if (m4) m4.scrollTop = 0;
+    return;
+  }
+  if (act === "set-fidx") {
+    S.fidx = parseInt(val, 10) || 0; S.tab = "quiz";
+    saveState(); render();
+    var m5 = byId("main"); if (m5) m5.scrollTop = 0;
+    return;
+  }
+  if (act === "cycle-filter") {
+    S.fflt = FILTERS[(FILTERS.indexOf(S.fflt) + 1) % FILTERS.length];
+    S.tab = "quiz";
+    saveState(); render(); return;
+  }
+  if (act === "pick" && id) {
+    var orig = parseInt(val, 10);
+    S.ans[id] = { pick: orig, ok: (orig === 0) };
+    saveState(); render(); return;
+  }
+  if (act === "hint" && id) {
+    UI.hint[id] = ((UI.hint[id] || 0) + 1) % 3;
+    render(); return;
+  }
+  if (act === "sol" && id) {
+    UI.sol[id] = !UI.sol[id];
+    render(); return;
+  }
+  if (act === "retry" && id) {
+    delete S.ans[id];
+    delete SHUF[id];
+    UI.hint[id] = 0;
+    UI.sol[id] = false;
+    saveState(); render(); return;
+  }
+  if (act === "lab-idx") { LAB.bIdx = parseInt(val, 10) || 0; LAB.bSel = -1; render(); return; }
+  if (act === "lab-sel") { LAB.bSel = parseInt(val, 10); render(); return; }
+  if (act === "lab-tp") { LAB.s7tp = parseInt(val, 10) || 1; render(); return; }
+  if (act === "jump-q" && id) {
+    if (id.charAt(0) === "f") {
+      S.stage = 11; S.tab = "quiz"; S.fflt = "all"; S.fidx = parseInt(id.slice(1), 10) - 1;
+    } else {
+      var parts = id.slice(1).split("q");
+      S.stage = parseInt(parts[0], 10) - 1;
+      S.tab = "q" + parts[1];
+    }
+    saveState(); render(); return;
+  }
+  if (act === "reset-all") {
+    safeStorage.del(STORE_KEY);
+    S = defaultState();
+    SHUF = {}; UI = { hint: {}, sol: {} };
+    render(); return;
+  }
+});
+
+/* 인터랙티브 시뮬레이터 숫자 입력 위임 */
+document.addEventListener("input", function(e) {
+  var k = e.target && e.target.getAttribute ? e.target.getAttribute("data-lab") : null;
+  if (!k) return;
+  var v = parseInt(e.target.value, 10);
+  if (isNaN(v)) return;
+  if (k === "s3c0") LAB.s3c[0] = v;
+  else if (k === "s3c1") LAB.s3c[1] = v;
+  else if (k === "s3c2") LAB.s3c[2] = v;
+  else if (k === "s3c3") LAB.s3c[3] = v;
+  else if (k === "s3p") LAB.s3p = v;
+  else if (k === "s5a") LAB.s5a = v;
+  else if (k === "s5n") LAB.s5n = v;
+  else if (k === "s5b") LAB.s5b = v;
+  else if (k === "s7n") LAB.s7n = v;
+  else if (k === "s8n") LAB.s8n = v;
+  else if (k === "s8x") LAB.s8x = v;
+  render();
+});
+
+/* 좌우 화살표 키: 내부 탭 순차 이동 */
+document.addEventListener("keydown", function(e) {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+  if (S.toc) {
+    if (e.key === "Escape") { S.toc = false; render(); }
+    return;
+  }
+  if (e.key === "ArrowRight") stepSequential(1);
+  else if (e.key === "ArrowLeft") stepSequential(-1);
+});
+
+/* 터치 가로 스와이프: 내부 탭 순차 이동 */
+var touchX = 0, touchY = 0, touchSkip = false;
+document.addEventListener("touchstart", function(e) {
+  if (!e.touches || e.touches.length !== 1) return;
+  var t = e.target;
+  touchSkip = !!(t && t.closest && t.closest("#bottom-dock,.dmid,#toc-overlay,input,button,.katex-display"));
+  touchX = e.touches[0].clientX;
+  touchY = e.touches[0].clientY;
+}, { passive: true });
+
+document.addEventListener("touchend", function(e) {
+  if (touchSkip || S.toc || !e.changedTouches || e.changedTouches.length !== 1) return;
+  var dx = e.changedTouches[0].clientX - touchX;
+  var dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    stepSequential(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+/* KaTeX 비동기 로드 완료 시 자동 재렌더링 훅 */
+window.__rerenderMath = function() {
+  try { render(); } catch (e) {}
+};
+
+render();
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" onload="if(window.__rerenderMath)window.__rerenderMath();"></script>
+</body>
+</html>
