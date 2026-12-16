@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>행렬 교환법칙(AB = BA) 8가지 핵심 정리 | 인터랙티브 북</title>
+  <style>
+    /* =========================================================
+       1. 디자인 토큰 & 기본 리셋 (모던 수학 교과서 테마)
+       ========================================================= */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-board: #0f172a;
+      --bg-board-card: #1e293b;
+      --header-bg: #0f172a;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #94a3b8;
+      --border: #e2e8f0;
+      --border-dark: #334155;
+
+      /* 수식 강조 컬러 */
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --indigo-glow: rgba(79, 70, 229, 0.25);
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --sky: #0284c7;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.14);
+
+      --header-h: 58px;
+      --dock-h: 64px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+      --font-math: "Georgia", "Times New Roman", "Cambria Math", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* =========================================================
+       2. 수학 타이포그래피 & 행렬 CSS 컴포넌트
+       ========================================================= */
+    .math {
+      font-family: var(--font-math);
+      font-size: 1.08em;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2px;
+      vertical-align: middle;
+    }
+
+    .math-lg {
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
+    .math-xl {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .var {
+      font-style: italic;
+      font-family: var(--font-math);
+    }
+
+    .op {
+      font-style: normal;
+      margin: 0 4px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+    }
+
+    sup, sub {
+      font-size: 0.68em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+      font-style: italic;
+    }
+    sup { top: -0.5em; }
+    sub { bottom: -0.25em; }
+
+    /* CSS 2x2 행렬 괄호 */
+    .matrix {
+      display: inline-grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 4px 12px;
+      padding: 4px 10px;
+      margin: 2px 4px;
+      position: relative;
+      vertical-align: middle;
+      text-align: center;
+      font-family: var(--font-math);
+      font-size: 0.95em;
+      line-height: 1.35;
+    }
+    .matrix::before,
+    .matrix::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 7px;
+      border: 1.8px solid currentColor;
+    }
+    .matrix::before {
+      left: 0;
+      border-right: none;
+      border-radius: 7px 0 0 7px;
+    }
+    .matrix::after {
+      right: 0;
+      border-left: none;
+      border-radius: 0 7px 7px 0;
+    }
+
+    /* 수식 하이라이트 배지 */
+    .hl-indigo {
+      color: #818cf8;
+      background: rgba(99, 102, 241, 0.18);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .hl-emerald {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.18);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .hl-amber {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.2);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .hl-rose {
+      color: #fb7185;
+      background: rgba(244, 63, 94, 0.2);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    /* 라이트 배경용 하이라이트 */
+    .light-surface .hl-indigo { color: var(--indigo); background: var(--indigo-soft); }
+    .light-surface .hl-emerald { color: var(--emerald); background: var(--emerald-soft); }
+    .light-surface .hl-amber { color: var(--amber); background: var(--amber-soft); }
+    .light-surface .hl-rose { color: var(--rose); background: var(--rose-soft); }
+
+    /* 소거 애니메이션 */
+    .cancel {
+      position: relative;
+      opacity: 0.45;
+      color: #94a3b8;
+      transition: all 0.35s ease;
+    }
+    .cancel::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      top: 50%;
+      height: 2px;
+      background: #f43f5e;
+      transform: rotate(-8deg);
+    }
+
+    /* 빈칸 학습 모드 토큰 */
+    .blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+    body.blank-mode .blank:not(.revealed) {
+      background: #e0e7ff;
+      border: 1.5px dashed var(--indigo);
+      color: transparent !important;
+      user-select: none;
+      cursor: pointer;
+      padding: 0 8px;
+      min-width: 38px;
+      position: relative;
+    }
+    body.blank-mode .blank:not(.revealed) * {
+      visibility: hidden;
+    }
+    body.blank-mode .blank:not(.revealed)::after {
+      content: "?";
+      position: absolute;
+      color: var(--indigo);
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 0.85rem;
+      visibility: visible;
+    }
+    body.blank-mode .blank.revealed {
+      background: #ecfdf5;
+      border: 1.5px solid var(--emerald);
+      padding: 0 5px;
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* =========================================================
+       3. 상단 헤더 & 진행률 바
+       ========================================================= */
+    .top-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      background: var(--header-bg);
+      color: #ffffff;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: var(--indigo);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-page-pill {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      transition: all 0.2s;
+    }
+    .btn-header:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-header.active {
+      background: var(--amber);
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    .progress-track {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #1e293b;
+      z-index: 99;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      width: 0%;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* =========================================================
+       4. 메인 컨테이너 & 하단 도크
+       ========================================================= */
+    .main-container {
+      padding-top: calc(var(--header-h) + 14px);
+      padding-bottom: calc(var(--dock-h) + 24px);
+      max-width: 1240px;
+      margin: 0 auto;
+      padding-left: 16px;
+      padding-right: 16px;
+      min-height: 100vh;
+    }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--dock-h);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 12px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .dock-inner {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-dock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      transition: all 0.18s;
+      min-height: 42px;
+    }
+    .btn-dock:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-dock:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-dock.primary {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .btn-dock.primary:hover:not(:disabled) { background: #4338ca; }
+
+    /* =========================================================
+       5. 목차 서랍 (TOC Drawer)
+       ========================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .toc-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(340px, 88vw);
+      background: #ffffff;
+      z-index: 210;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+    }
+    .toc-drawer.open { transform: translateX(0); }
+
+    .toc-header {
+      padding: 18px 20px;
+      background: var(--header-bg);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toc-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toc-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+    .toc-item:hover { background: var(--bg-subtle); }
+    .toc-item.active {
+      background: var(--indigo-soft);
+      border-color: #c7d2fe;
+      color: var(--indigo);
+    }
+    .toc-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--bg-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .toc-item.active .toc-num {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .toc-check {
+      margin-left: auto;
+      color: var(--emerald);
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    /* =========================================================
+       6. Page 0: 표지 & 한눈에 보기 그리드
+       ========================================================= */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 60%, #312e81 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.35);
+      border: 1px solid rgba(165, 180, 252, 0.4);
+      color: #e0e7ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      margin: 0 0 8px 0;
+      font-size: clamp(1.45rem, 3.5vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .hero-sub {
+      margin: 0 0 18px 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      max-width: 680px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-hero {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn-hero:active { transform: scale(0.97); }
+    .btn-hero.primary { background: #4f46e5; color: #fff; }
+    .btn-hero.primary:hover { background: #6366f1; }
+    .btn-hero.secondary { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); }
+    .btn-hero.secondary:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .overview-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: left;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .overview-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--indigo);
+      box-shadow: var(--shadow-md);
+    }
+    .card-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .card-formula {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      text-align: center;
+    }
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* =========================================================
+       7. 챕터 1~8: 반응형 2분할 레이아웃 (PC 좌우 / 모바일 상하 고정)
+       ========================================================= */
+    .chapter-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* 좌측(모바일 상단): 시각적 수식 보드 */
+    .visual-pane {
+      position: sticky;
+      top: calc(var(--header-h) + 14px);
+      background: var(--bg-board);
+      color: #f8fafc;
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .board-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-dark);
+      padding-bottom: 10px;
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+    .board-pill {
+      background: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .board-canvas {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 220px;
+      justify-content: center;
+    }
+
+    .board-step-line {
+      background: var(--bg-board-card);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: all 0.3s ease;
+      animation: slideFade 0.3s ease;
+    }
+    .board-step-line.current {
+      border-color: #6366f1;
+      background: rgba(79, 70, 229, 0.16);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+    }
+    .board-step-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+      background: #0f172a;
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .board-step-line.current .board-step-tag {
+      background: #4f46e5;
+      color: #fff;
+    }
+    .board-formula {
+      font-size: 1.12rem;
+      flex: 1;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 블록 다이어그램 (챕터 2, 7) */
+    .block-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 4px;
+    }
+    .m-block {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-math);
+      font-style: italic;
+      font-weight: 800;
+      font-size: 1.05rem;
+      transition: all 0.35s ease;
+    }
+    .m-block.a-blk { background: #4f46e5; color: #fff; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.45); }
+    .m-block.b-blk { background: #059669; color: #fff; box-shadow: 0 3px 10px rgba(5, 150, 105, 0.4); }
+    .m-block.a2-blk { background: #d97706; color: #fff; box-shadow: 0 3px 10px rgba(217, 119, 6, 0.4); }
+    .m-block.active-blk { transform: scale(1.15); outline: 2px solid #fbbf24; }
+    .block-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(148, 163, 184, 0.5);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    /* 우측(모바일 하단): 해설 & 증명 컨트롤 */
+    .detail-pane {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .theorem-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--indigo);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .theorem-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--indigo);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .theorem-formula {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 6px 0 10px 0;
+      color: var(--text-main);
+    }
+    .theorem-intuition {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    /* 탭 전환 (챕터 3, 8) */
+    .proof-tabs {
+      display: flex;
+      gap: 8px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .proof-tab-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .proof-tab-btn.active {
+      background: #ffffff;
+      color: var(--indigo);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 단계 컨트롤러 */
+    .step-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+    }
+    .step-btn-group {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-step {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+    .btn-step:hover:not(:disabled) { background: #e2e8f0; }
+    .btn-step:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-step.accent { background: var(--indigo); color: #fff; }
+    .btn-step.accent:hover:not(:disabled) { background: #4338ca; }
+
+    /* 단계별 증명 카드 목록 */
+    .proof-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .proof-step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+    .proof-step-card.active {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 2px var(--indigo-glow);
+    }
+    .proof-step-card.locked {
+      opacity: 0.42;
+      background: #f8fafc;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .step-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .proof-step-card.active .step-badge {
+      background: var(--indigo);
+      color: #fff;
+    }
+    .step-title {
+      font-weight: 700;
+      font-size: 0.93rem;
+    }
+    .step-body {
+      font-size: 0.92rem;
+      color: #334155;
+      line-height: 1.65;
+    }
+
+    /* 주의/반례/팁 박스 */
+    .callout-box {
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .callout-box.warn {
+      background: var(--rose-soft);
+      border: 1px solid #fecdd3;
+      color: #881337;
+    }
+    .callout-box.tip {
+      background: var(--emerald-soft);
+      border: 1px solid #a7f3d0;
+      color: #064e3b;
+    }
+    .callout-title {
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 모바일 세로 화면: 상단 시각적 수식 보드 고정(sticky) */
+    @media (max-width: 899px) {
+      .chapter-split {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      .visual-pane {
+        position: sticky;
+        top: calc(var(--header-h) + 3px);
+        z-index: 40;
+        border-radius: 12px;
+        padding: 12px 14px;
+        max-height: 36vh;
+        overflow-y: auto;
+        margin-left: -4px;
+        margin-right: -4px;
+      }
+      .board-canvas {
+        min-height: 110px;
+        gap: 7px;
+      }
+      .board-step-line {
+        padding: 8px 10px;
+      }
+      .board-formula {
+        font-size: 0.96rem;
+      }
+      .header-title {
+        font-size: 0.85rem;
+      }
+      .btn-header span.hide-sm {
+        display: none;
+      }
+    }
+
+    /* =========================================================
+       8. Page 9: 2x2 행렬 직접 검증 실험실
+       ========================================================= */
+    .lab-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .preset-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      background: var(--indigo);
+      color: #fff;
+      border-color: var(--indigo);
+    }
+
+    .matrix-inputs-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-bottom: 20px;
+    }
+    .mat-input-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+    }
+    .mat-grid-input {
+      display: grid;
+      grid-template-columns: repeat(2, 62px);
+      gap: 8px;
+      padding: 6px 10px;
+      border-left: 2.5px solid var(--text-main);
+      border-right: 2.5px solid var(--text-main);
+      border-radius: 10px;
+    }
+    .mat-grid-input input {
+      width: 100%;
+      height: 38px;
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: var(--font-math);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+      color: var(--text-main);
+    }
+    .mat-grid-input input:focus {
+      outline: 2px solid var(--indigo);
+      border-color: var(--indigo);
+    }
+
+    .lab-results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .lab-res-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .lab-res-title {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .lab-verdict {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .lab-verdict.ok {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1.5px solid #6ee7b7;
+    }
+    .lab-verdict.no {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1.5px solid #fda4af;
+    }
+
+    /* =========================================================
+       9. Page 10: 실전 O/X 퀴즈
+       ========================================================= */
+    .quiz-summary {
+      background: var(--header-bg);
+      color: #fff;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .quiz-q {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+    .quiz-ox-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-ox {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border: 2px solid var(--border);
+      background: var(--bg-subtle);
+      transition: all 0.18s;
+    }
+    .btn-ox:hover { border-color: var(--indigo); }
+    .btn-ox.selected-correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+    .btn-ox.selected-wrong {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose);
+    }
+    .quiz-explain {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      animation: slideFade 0.25s ease;
+    }
+    .btn-jump-ch {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더 -->
+  <header class="top-header">
+    <div class="header-left">
+      <span class="brand-badge">공통수학1</span>
+      <span class="header-title" id="headerTitle">행렬 교환법칙 8가지 핵심 정리</span>
+      <span class="header-page-pill" id="headerPagePill">0 / 10</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header" id="btnBlankToggle" title="빈칸 학습 모드 전환">
+        <span>🧩</span><span class="hide-sm">빈칸 모드</span>
+      </button>
+      <button class="btn-header" id="btnTocOpen" title="목차 열기">
+        <span>☰</span><span class="hide-sm">목차</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 상단 진행률 바 -->
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="main-container" id="appMain"></main>
+
+  <!-- 하단 고정 내비게이션 도크 -->
+  <nav class="bottom-dock" aria-label="페이지 내비게이션">
+    <div class="dock-inner">
+      <button class="btn-dock" id="btnPrevPage">◀ 이전</button>
+      <button class="btn-dock" id="btnDockToc">목차</button>
+      <button class="btn-dock" id="btnResetSteps" title="현재 챕터 단계 초기화">↺ 초기화</button>
+      <button class="btn-dock primary" id="btnNextPage">다음 ▶</button>
+    </div>
+  </nav>
+
+  <!-- 목차 서랍 -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="toc-drawer" id="tocDrawer" aria-label="목차 서랍">
+    <div class="toc-header">
+      <strong>📚 인터랙티브 북 목차</strong>
+      <button id="btnTocClose" style="color:#fff;font-size:1.2rem;padding:4px 8px;">✕</button>
+    </div>
+    <div class="toc-list" id="tocList"></div>
+  </aside>
+
+  <script>
+    /* =========================================================
+       수식 헬퍼 함수 (깔끔한 HTML 수학 타이포그래피 생성)
+       ========================================================= */
+    const M = (html) => `<span class="math">${html}</span>`;
+    const V = (txt) => `<span class="var">${txt}</span>`;
+    const OP = (txt) => `<span class="op">${txt}</span>`;
+    const MAT = (a, b, c, d) =>
+      `<span class="matrix"><span>${a}</span><span>${b}</span><span>${c}</span><span>${d}</span></span>`;
+    const BLK = (html) => `<span class="blank" onclick="revealBlank(this)">${html}</span>`;
+
+    /* =========================================================
+       8가지 핵심 챕터 데이터 (Pages 1 ~ 8)
+       ========================================================= */
+    const CHAPTERS = [
+      // 1번
+      {
+        id: 1,
+        shortTitle: "(1) 단위행렬과의 곱",
+        cardFormula: `${V('AE')} ${OP('=')} ${V('EA')} ${OP('=')} ${V('A')}`,
+        cardDesc: "단위행렬 E는 숫자 1과 같아서 어느 쪽에 곱해도 자기 자신이 됩니다.",
+        theoremFormula: `${V('AE')} ${OP('=')} ${V('EA')} ${OP('=')} ${V('A')} <span style="font-size:0.75em;color:#64748b;font-weight:500;">(단, ${V('E')}는 단위행렬)</span>`,
+        intuition: "단위행렬 E는 실수의 곱셈에서 '1'과 같은 항등원 역할을 하므로, 앞뒤 어디에 곱해도 원래 행렬 A가 그대로 나옵니다.",
+        tabs: [
+          {
+            label: "2×2 직접 전개 증명",
+            steps: [
+              {
+                title: "2×2 행렬 A와 단위행렬 E 설정",
+                desc: `임의의 2×2 행렬 ${M(`${V('A')} ${OP('=')} ${MAT(V('a'), V('b'), V('c'), V('d'))}`)} 와 단위행렬 ${M(`${V('E')} ${OP('=')} ${MAT('1', '0', '0', '1')}`)} 를 놓습니다.`,
+                board: `${V('A')} ${OP('=')} ${MAT(V('a'), V('b'), V('c'), V('d'))}, &nbsp; ${V('E')} ${OP('=')} <span class="hl-indigo">${MAT('1', '0', '0', '1')}</span>`
+              },
+              {
+                title: "AE 계산하기 (오른쪽에 E 곱셈)",
+                desc: `행과 열의 내적으로 ${M(V('AE'))} 를 직접 전개하면 각 성분이 ${BLK(M(`${V('a')}·1 + ${V('b')}·0 = ${V('a')}`))} 형태로 정리되어 ${BLK(M(V('A')))} 가 됩니다.`,
+                board: `${V('AE')} ${OP('=')} ${MAT(V('a')+'·1+'+V('b')+'·0', V('a')+'·0+'+V('b')+'·1', V('c')+'·1+'+V('d')+'·0', V('c')+'·0+'+V('d')+'·1')} ${OP('=')} <span class="hl-emerald">${MAT(V('a'), V('b'), V('c'), V('d'))}</span> ${OP('=')} <span class="hl-emerald">${V('A')}</span>`
+              },
+              {
+                title: "EA 계산하기 (왼쪽에 E 곱셈)",
+                desc: `마찬가지로 ${M(V('EA'))} 를 계산하면 1행은 ${M(V('A'))}의 1행을, 2행은 ${M(V('A'))}의 2행을 그대로 가져와 ${BLK(M(V('A')))} 가 됩니다.`,
+                board: `${V('EA')} ${OP('=')} ${MAT('1·'+V('a')+'+0·'+V('c'), '1·'+V('b')+'+0·'+V('d'), '0·'+V('a')+'+1·'+V('c'), '0·'+V('b')+'+1·'+V('d'))} ${OP('=')} <span class="hl-amber">${MAT(V('a'), V('b'), V('c'), V('d'))}</span> ${OP('=')} <span class="hl-amber">${V('A')}</span>`
+              },
+              {
+                title: "결론 도출 (① = ②)",
+                desc: `두 결과 모두 ${M(V('A'))} 로 같으므로 ${BLK(M(`${V('AE')} ${OP('=')} ${V('EA')} ${OP('=')} ${V('A')}`))} 가 항상 성립합니다.`,
+                board: `<span class="hl-emerald">${V('AE')}</span> ${OP('=')} <span class="hl-amber">${V('EA')}</span> ${OP('=')} <span class="hl-indigo">${V('A')}</span> &nbsp; (교환법칙 성립!)`
+              }
+            ]
+          }
+        ],
+        calloutType: "tip",
+        calloutTitle: "💡 실수배 단위행렬 kE로의 확장",
+        calloutHtml: `실수 ${M(V('k'))}에 대하여 ${M(`${V('A')}(${V('kE')}) ${OP('=')} ${V('k')}(${V('AE')}) ${OP('=')} ${V('kA')} ${OP('=')} (${V('kE')})${V('A')}`)} 이므로, <strong>단위행렬의 실수배 ${M(V('kE'))}</strong>와도 항상 교환법칙이 성립합니다.`
+      },
+
+      // 2번
+      {
+        id: 2,
+        shortTitle: "(2) 같은 행렬의 거듭제곱",
+        cardFormula: `${V('A')}<sup>m</sup>${V('A')}<sup>n</sup> ${OP('=')} ${V('A')}<sup>n</sup>${V('A')}<sup>m</sup>`,
+        cardDesc: "행렬 곱셈의 결합법칙 덕분에 같은 행렬끼리는 순서가 무의미합니다.",
+        theoremFormula: `${V('A')}<sup>m</sup>${V('A')}<sup>n</sup> ${OP('=')} ${V('A')}<sup>n</sup>${V('A')}<sup>m</sup> <span style="font-size:0.75em;color:#64748b;font-weight:500;">(단, ${V('m')}, ${V('n')}은 자연수)</span>`,
+        intuition: "결국 똑같은 행렬 A를 총 (m+n)번 이어서 곱하는 것이므로, 앞에서 m개 묶나 n개 묶나 결과는 완전히 같습니다.",
+        tabs: [
+          {
+            label: "결합법칙 블록 증명",
+            steps: [
+              {
+                title: "거듭제곱의 정의로 풀기",
+                desc: `${M(`${V('A')}<sup>m</sup>`)} 은 ${M(V('A'))} 를 ${M(V('m'))}개, ${M(`${V('A')}<sup>n</sup>`)} 은 ${M(V('A'))} 를 ${M(V('n'))}개 곱한 것입니다.`,
+                board: `
+                  <div style="text-align:center;">
+                    <div style="font-size:0.85rem;color:#94a3b8;margin-bottom:6px;">${V('A')}<sup>m</sup> · ${V('A')}<sup>n</sup> (예: m=3, n=2)</div>
+                    <div class="block-row">
+                      <div class="block-group"><span class="m-block a-blk">A</span><span class="m-block a-blk">A</span><span class="m-block a-blk">A</span></div>
+                      <span class="op">×</span>
+                      <div class="block-group"><span class="m-block a2-blk">A</span><span class="m-block a2-blk">A</span></div>
+                    </div>
+                  </div>`
+              },
+              {
+                title: "행렬 곱셈의 결합법칙 적용",
+                desc: `행렬의 곱셈은 ${BLK('결합법칙')}이 항상 성립하므로 괄호를 모두 풀고 총 ${BLK(M(`${V('m')}+${V('n')}`))}개의 ${M(V('A'))}로 합칠 수 있습니다.`,
+                board: `
+                  <div style="text-align:center;">
+                    <div style="font-size:0.85rem;color:#34d399;margin-bottom:6px;">결합법칙으로 하나로 통합 → ${V('A')}<sup>m+n</sup></div>
+                    <div class="block-row">
+                      <span class="m-block a-blk">A</span><span class="m-block a-blk">A</span><span class="m-block a-blk">A</span><span class="m-block a-blk">A</span><span class="m-block a-blk">A</span>
+                    </div>
+                  </div>`
+              },
+              {
+                title: "앞에서 n개, 뒤에서 m개로 다시 묶기",
+                desc: `총 ${M(`${V('m')}+${V('n')}`)}개의 ${M(V('A'))}를 다시 결합법칙으로 앞에서 ${BLK(M(V('n')))}개, 뒤에서 ${BLK(M(V('m')))}개로 묶습니다.`,
+                board: `
+                  <div style="text-align:center;">
+                    <div style="font-size:0.85rem;color:#fbbf24;margin-bottom:6px;">앞 n개, 뒤 m개로 재결합 → ${V('A')}<sup>n</sup> · ${V('A')}<sup>m</sup></div>
+                    <div class="block-row">
+                      <div class="block-group"><span class="m-block a2-blk">A</span><span class="m-block a2-blk">A</span></div>
+                      <span class="op">×</span>
+                      <div class="block-group"><span class="m-block a-blk">A</span><span class="m-block a-blk">A</span><span class="m-block a-blk">A</span></div>
+                    </div>
+                  </div>`
+              },
+              {
+                title: "결론 도출",
+                desc: `따라서 ${BLK(M(`${V('A')}<sup>m</sup>${V('A')}<sup>n</sup> ${OP('=')} ${V('A')}<sup>m+n</sup> ${OP('=')} ${V('A')}<sup>n</sup>${V('A')}<sup>m</sup>`))} 이 성립합니다.`,
+                board: `<span class="hl-indigo">${V('A')}<sup>m</sup>${V('A')}<sup>n</sup></span> ${OP('=')} <span class="hl-emerald">${V('A')}<sup>m+n</sup></span> ${OP('=')} <span class="hl-amber">${V('A')}<sup>n</sup>${V('A')}<sup>m</sup></span>`
+              }
+            ]
+          }
+        ],
+        calloutType: "warn",
+        calloutTitle: "⚠️ 주의: 서로 다른 행렬의 거듭제곱은 불가!",
+        calloutHtml: `${M(`(${V('AB')})<sup>2</sup> ${OP('=')} ${V('ABAB')}`)} 이며, 일반적으로 ${M(`${V('A')}<sup>2</sup>${V('B')}<sup>2</sup>`)} 와 <strong>다릅니다</strong>. (${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 일 때만 지수법칙 분배 가능!)`
+      },
+
+      // 3번
+      {
+        id: 3,
+        shortTitle: "(3) 곱셈공식이 성립할 때",
+        cardFormula: `(${V('A')}±${V('B')})<sup>2</sup>=${V('A')}<sup>2</sup>±2${V('AB')}+${V('B')}<sup>2</sup>`,
+        cardDesc: "다항식 곱셈공식이 그대로 성립하는 것과 AB = BA는 필요충분조건입니다.",
+        theoremFormula: `(${V('A')}±${V('B')})<sup>2</sup> ${OP('=')} ${V('A')}<sup>2</sup>±2${V('AB')}+${V('B')}<sup>2</sup> &nbsp;⇔&nbsp; ${V('AB')} ${OP('=')} ${V('BA')}`,
+        intuition: "행렬은 분배법칙으로 전개할 때 AB와 BA를 합칠 수 없습니다. 둘이 합쳐져 2AB가 되거나 서로 사라지려면 반드시 AB = BA여야 합니다.",
+        tabs: [
+          {
+            label: "완전제곱식 증명",
+            steps: [
+              {
+                title: "좌변을 분배법칙으로 전개",
+                desc: `임의의 행렬에서 ${M(`(${V('A')}+${V('B')})<sup>2</sup> ${OP('=')} (${V('A')}+${V('B')})(${V('A')}+${V('B')})`)} 를 분배법칙으로 전개하면 ${BLK(M(`${V('A')}<sup>2</sup> + ${V('AB')} + ${V('BA')} + ${V('B')}<sup>2</sup>`))} 입니다.`,
+                board: `(${V('A')}+${V('B')})<sup>2</sup> ${OP('=')} ${V('A')}<sup>2</sup> + <span class="hl-indigo">${V('AB')}</span> + <span class="hl-amber">${V('BA')}</span> + ${V('B')}<sup>2</sup>`
+              },
+              {
+                title: "가정된 공식과 등치",
+                desc: `문제의 가정 ${M(`(${V('A')}+${V('B')})<sup>2</sup> ${OP('=')} ${V('A')}<sup>2</sup> + 2${V('AB')} + ${V('B')}<sup>2</sup>`)} 과 같다고 놓습니다.`,
+                board: `${V('A')}<sup>2</sup> + ${V('AB')} + ${V('BA')} + ${V('B')}<sup>2</sup> ${OP('=')} ${V('A')}<sup>2</sup> + 2${V('AB')} + ${V('B')}<sup>2</sup>`
+              },
+              {
+                title: "양변에서 공통항 A², B² 소거",
+                desc: `양변에서 ${BLK(M(`${V('A')}<sup>2</sup>`))} 와 ${BLK(M(`${V('B')}<sup>2</sup>`))} 를 소거하면 ${M(`${V('AB')} + ${V('BA')} ${OP('=')} 2${V('AB')}`)} 가 남습니다.`,
+                board: `<span class="cancel">${V('A')}<sup>2</sup></span> + ${V('AB')} + ${V('BA')} + <span class="cancel">${V('B')}<sup>2</sup></span> ${OP('=')} <span class="cancel">${V('A')}<sup>2</sup></span> + 2${V('AB')} + <span class="cancel">${V('B')}<sup>2</sup></span>`
+              },
+              {
+                title: "양변에서 AB 소거 → 결론",
+                desc: `양변에서 ${M(V('AB'))} 를 한 번 더 빼면 ${BLK(M(`${V('BA')} ${OP('=')} ${V('AB')}`))} 가 도출됩니다. (마이너스 부호도 동일하며 역방향도 성립하는 <strong>필요충분조건 ⇔</strong>!)`,
+                board: `<span class="hl-amber">${V('BA')}</span> ${OP('=')} <span class="hl-indigo">${V('AB')}</span> &nbsp; (⇔ 필요충분조건)`
+              }
+            ]
+          },
+          {
+            label: "합차공식 증명",
+            steps: [
+              {
+                title: "좌변 (A+B)(A-B) 전개",
+                desc: `분배법칙으로 전개하면 ${BLK(M(`${V('A')}<sup>2</sup> - ${V('AB')} + ${V('BA')} - ${V('B')}<sup>2</sup>`))} 가 됩니다.`,
+                board: `(${V('A')}+${V('B')})(${V('A')}-${V('B')}) ${OP('=')} ${V('A')}<sup>2</sup> - <span class="hl-indigo">${V('AB')}</span> + <span class="hl-amber">${V('BA')}</span> - ${V('B')}<sup>2</sup>`
+              },
+              {
+                title: "가정 A² - B² 과 등치",
+                desc: `가정된 식 ${M(`${V('A')}<sup>2</sup> - ${V('B')}<sup>2</sup>`)} 과 같다고 놓습니다.`,
+                board: `${V('A')}<sup>2</sup> - ${V('AB')} + ${V('BA')} - ${V('B')}<sup>2</sup> ${OP('=')} ${V('A')}<sup>2</sup> - ${V('B')}<sup>2</sup>`
+              },
+              {
+                title: "양변 공통항 A², -B² 소거",
+                desc: `양변에서 ${M(`${V('A')}<sup>2</sup>`)} 과 ${M(`-${V('B')}<sup>2</sup>`)} 를 소거하면 ${BLK(M(`-${V('AB')} + ${V('BA')} ${OP('=')} ${V('O')}`))} 만 남습니다.`,
+                board: `<span class="cancel">${V('A')}<sup>2</sup></span> - ${V('AB')} + ${V('BA')} <span class="cancel">-${V('B')}<sup>2</sup></span> ${OP('=')} <span class="cancel">${V('A')}<sup>2</sup></span> <span class="cancel">-${V('B')}<sup>2</sup></span>`
+              },
+              {
+                title: "이항하여 결론 도출",
+                desc: `-${M(V('AB'))} 를 우변으로 이항하면 ${BLK(M(`${V('BA')} ${OP('=')} ${V('AB')}`))} 를 얻습니다.`,
+                board: `<span class="hl-amber">${V('BA')}</span> ${OP('=')} <span class="hl-indigo">${V('AB')}</span> &nbsp; (⇔ 필요충분조건)`
+              }
+            ]
+          }
+        ],
+        calloutType: "warn",
+        calloutTitle: "⚠️ 내신 최다 빈출 함정!",
+        calloutHtml: `만약 ${M(`(${V('A')}+${V('B')})<sup>2</sup> ${OP('=')} ${V('A')}<sup>2</sup> + ${V('B')}<sup>2</sup>`)} 이라면 어떻게 될까요? 전개 후 소거하면 ${M(`${V('AB')} + ${V('BA')} ${OP('=')} ${V('O')}`)} 즉, <strong>${M(`${V('BA')} ${OP('=')} -${V('AB')}`)}</strong> 일 뿐 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 가 <strong>아닙니다</strong>!`
+      },
+
+      // 4번
+      {
+        id: 4,
+        shortTitle: "(4) kA + B = lAⁿ 꼴",
+        cardFormula: `${V('kA')} + ${V('B')} ${OP('=')} ${V('lA')}<sup>n</sup>`,
+        cardDesc: "양변의 왼쪽과 오른쪽에 각각 A를 곱해 비교하는 '좌·우 곱셈법'을 사용합니다.",
+        theoremFormula: `${V('kA')} + ${V('B')} ${OP('=')} ${V('lA')}<sup>n</sup> &nbsp;⇒&nbsp; ${V('AB')} ${OP('=')} ${V('BA')}`,
+        intuition: "B를 넘겨 정리하면 B = lAⁿ - kA 로 오직 A만으로 이루어진 다항식이므로 A와 당연히 교환됩니다.",
+        tabs: [
+          {
+            label: "좌·우 곱셈법 증명",
+            steps: [
+              {
+                title: "주어진 관계식 확인",
+                desc: `실수 ${M(`${V('k')}, ${V('l')}`)} 와 자연수 ${M(V('n'))} 에 대해 ${M(`${V('kA')} + ${V('B')} ${OP('=')} ${V('lA')}<sup>n</sup>`)} 이 성립합니다.`,
+                board: `${V('kA')} + ${V('B')} ${OP('=')} ${V('lA')}<sup>n</sup>`
+              },
+              {
+                title: "양변의 왼쪽에 A 곱하기 (식 ①)",
+                desc: `주어진 식의 <strong>왼쪽</strong>에 ${M(V('A'))} 를 곱하면 ${BLK(M(`${V('kA')}<sup>2</sup> + ${V('AB')} ${OP('=')} ${V('lA')}<sup>n+1</sup>`))} (①)이 됩니다.`,
+                board: `<span class="hl-indigo">${V('A')}</span>(${V('kA')} + ${V('B')}) ${OP('=')} <span class="hl-indigo">${V('A')}</span>(${V('lA')}<sup>n</sup>) &nbsp;⇒&nbsp; ${V('kA')}<sup>2</sup> + <span class="hl-indigo">${V('AB')}</span> ${OP('=')} <span class="hl-emerald">${V('lA')}<sup>n+1</sup></span> &nbsp; … ①`
+              },
+              {
+                title: "양변의 오른쪽에 A 곱하기 (식 ②)",
+                desc: `이번에는 <strong>오른쪽</strong>에 ${M(V('A'))} 를 곱하면 ${BLK(M(`${V('kA')}<sup>2</sup> + ${V('BA')} ${OP('=')} ${V('lA')}<sup>n+1</sup>`))} (②)가 됩니다.`,
+                board: `(${V('kA')} + ${V('B')})<span class="hl-amber">${V('A')}</span> ${OP('=')} (${V('lA')}<sup>n</sup>)<span class="hl-amber">${V('A')}</span> &nbsp;⇒&nbsp; ${V('kA')}<sup>2</sup> + <span class="hl-amber">${V('BA')}</span> ${OP('=')} <span class="hl-emerald">${V('lA')}<sup>n+1</sup></span> &nbsp; … ②`
+              },
+              {
+                title: "① = ② 비교 및 kA² 소거",
+                desc: `①과 ②의 우변이 모두 ${M(`${V('lA')}<sup>n+1</sup>`)} 로 같으므로 좌변끼리 같습니다. 양변에서 ${BLK(M(`${V('kA')}<sup>2</sup>`))} 를 소거하면 ${BLK(M(`${V('AB')} ${OP('=')} ${V('BA')}`))} !`,
+                board: `<span class="cancel">${V('kA')}<sup>2</sup></span> + <span class="hl-indigo">${V('AB')}</span> ${OP('=')} <span class="cancel">${V('kA')}<sup>2</sup></span> + <span class="hl-amber">${V('BA')}</span> &nbsp;⇒&nbsp; <span class="hl-emerald">${V('AB')} ${OP('=')} ${V('BA')}</span>`
+              }
+            ]
+          }
+        ],
+        calloutType: "tip",
+        calloutTitle: "💡 별해 팁 (다항식 관점)",
+        calloutHtml: `식을 ${M(`${V('B')} ${OP('=')} ${V('lA')}<sup>n</sup> - ${V('kA')}`)} 로 정리하면 ${M(V('B'))} 가 오직 ${M(V('A'))} 의 거듭제곱 합으로만 표현됩니다. 성질 (2)에 의해 ${M(V('A'))} 의 다항식은 항상 ${M(V('A'))} 와 교환법칙이 성립합니다.`
+      },
+
+      // 5번
+      {
+        id: 5,
+        shortTitle: "(5) B = kA + lE 꼴",
+        cardFormula: `${V('B')} ${OP('=')} ${V('kA')} + ${V('lE')}`,
+        cardDesc: "B가 A와 단위행렬 E의 일차결합(또는 다항식)으로 표현되면 AB = BA입니다.",
+        theoremFormula: `${V('B')} ${OP('=')} ${V('kA')} + ${V('lE')} &nbsp;⇒&nbsp; ${V('AB')} ${OP('=')} ${V('BA')}`,
+        intuition: "A는 자기 자신(A)과도, 단위행렬(E)과도 교환되므로 그 둘을 섞어 만든 B와도 당연히 교환됩니다.",
+        tabs: [
+          {
+            label: "좌·우 곱셈 비교 증명",
+            steps: [
+              {
+                title: "주어진 식 확인",
+                desc: `실수 ${M(`${V('k')}, ${V('l')}`)} 와 단위행렬 ${M(V('E'))} 에 대해 ${M(`${V('B')} ${OP('=')} ${V('kA')} + ${V('lE')}`)} 입니다.`,
+                board: `${V('B')} ${OP('=')} ${V('kA')} + ${V('lE')}`
+              },
+              {
+                title: "왼쪽에 A 곱하여 AB 계산 (①)",
+                desc: `양변 왼쪽에 ${M(V('A'))} 를 곱하고 ${M(`${V('AE')} ${OP('=')} ${V('A')}`)} 를 적용하면 ${BLK(M(`${V('AB')} ${OP('=')} ${V('kA')}<sup>2</sup> + ${V('lA')}`))} (①)을 얻습니다.`,
+                board: `<span class="hl-indigo">${V('A')}</span>${V('B')} ${OP('=')} <span class="hl-indigo">${V('A')}</span>(${V('kA')}+${V('lE')}) ${OP('=')} ${V('kA')}<sup>2</sup> + ${V('lAE')} ${OP('=')} <span class="hl-emerald">${V('kA')}<sup>2</sup> + ${V('lA')}</span> &nbsp; … ①`
+              },
+              {
+                title: "오른쪽에 A 곱하여 BA 계산 (②)",
+                desc: `양변 오른쪽에 ${M(V('A'))} 를 곱하고 ${M(`${V('EA')} ${OP('=')} ${V('A')}`)} 를 적용하면 ${BLK(M(`${V('BA')} ${OP('=')} ${V('kA')}<sup>2</sup> + ${V('lA')}`))} (②)를 얻습니다.`,
+                board: `${V('B')}<span class="hl-amber">${V('A')}</span> ${OP('=')} (${V('kA')}+${V('lE')})<span class="hl-amber">${V('A')}</span> ${OP('=')} ${V('kA')}<sup>2</sup> + ${V('lEA')} ${OP('=')} <span class="hl-emerald">${V('kA')}<sup>2</sup> + ${V('lA')}</span> &nbsp; … ②`
+              },
+              {
+                title: "① = ② 결론 도출",
+                desc: `①과 ②의 우변이 ${M(`${V('kA')}<sup>2</sup> + ${V('lA')}`)} 로 완전히 같으므로 ${BLK(M(`${V('AB')} ${OP('=')} ${V('BA')}`))} 입니다.`,
+                board: `<span class="hl-indigo">${V('AB')}</span> ${OP('=')} <span class="hl-amber">${V('BA')}</span> &nbsp; (① = ②)`
+              }
+            ]
+          }
+        ],
+        calloutType: "tip",
+        calloutTitle: "💡 확장 포인트: 임의의 다항식에서도 성립!",
+        calloutHtml: `예를 들어 ${M(`${V('B')} ${OP('=')} ${V('pA')}<sup>2</sup> + ${V('qA')} + ${V('rE')}`)} 처럼 <strong>${M(V('B'))} 가 ${M(V('A'))} 와 ${M(V('E'))} 의 임의의 다항식</strong>으로 표현될 때도 똑같이 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 가 성립합니다. (예: ${M(`${V('A')}+${V('B')} ${OP('=')} ${V('E')}`)} 도 ${M(`${V('B')} ${OP('=')} -${V('A')}+${V('E')}`)} 이므로 참!)`
+      },
+
+      // 6번
+      {
+        id: 6,
+        shortTitle: "(6) AB = kE (k ≠ 0)",
+        cardFormula: `${V('AB')} ${OP('=')} ${V('kE')} <span style="font-size:0.7em;">(k≠0)</span>`,
+        cardDesc: "곱해서 0이 아닌 단위행렬의 실수배가 나오면 순서를 바꿔 곱해도 같습니다.",
+        theoremFormula: `${V('AB')} ${OP('=')} ${V('kE')} <span style="font-size:0.75em;color:#e11d48;font-weight:700;">(단, ${V('k')} ≠ 0)</span> &nbsp;⇒&nbsp; ${V('AB')} ${OP('=')} ${V('BA')}`,
+        intuition: "k ≠ 0이면 B가 사실상 A의 역행렬의 실수배((1/k)B = A⁻¹) 역할을 하므로, 왼쪽에 곱하나 오른쪽에 곱하나 똑같이 kE가 됩니다.",
+        tabs: [
+          {
+            label: "보조행렬 X를 이용한 증명",
+            steps: [
+              {
+                title: "XA = kE 를 만족하는 행렬 X 존재",
+                desc: `정사각행렬에서 ${M(`${V('AB')} ${OP('=')} ${V('kE')}`)} 이고 ${BLK(M(`${V('k')} ≠ 0`))} 이므로, ${M(V('A'))} 의 역행렬이 존재하여 ${M(`${V('XA')} ${OP('=')} ${V('kE')}`)} 인 행렬 ${M(V('X'))} 가 존재합니다.`,
+                board: `∃ ${V('X')} &nbsp; s.t. &nbsp; <span class="hl-indigo">${V('XA')} ${OP('=')} ${V('kE')}</span> &nbsp; (${V('k')} ≠ 0)`
+              },
+              {
+                title: "XA = kE 의 오른쪽에 B 곱하기",
+                desc: `양변의 오른쪽에 ${M(V('B'))} 를 곱하면 ${BLK(M(`${V('XAB')} ${OP('=')} ${V('kB')}`))} 가 됩니다.`,
+                board: `${V('XA')}<span class="hl-amber">${V('B')}</span> ${OP('=')} ${V('kE')}<span class="hl-amber">${V('B')}</span> &nbsp;⇒&nbsp; ${V('X')}(${V('AB')}) ${OP('=')} ${V('kB')}`
+              },
+              {
+                title: "결합법칙 및 AB = kE 대입",
+                desc: `괄호 안의 ${M(V('AB'))} 자리에 가정 ${BLK(M(V('kE')))} 를 대입하면 ${M(`${V('X')}(${V('kE')}) ${OP('=')} ${V('kB')}`)}, 즉 ${M(`${V('kX')} ${OP('=')} ${V('kB')}`)} 입니다.`,
+                board: `${V('X')}(<span class="hl-emerald">${V('kE')}</span>) ${OP('=')} ${V('kB')} &nbsp;⇒&nbsp; ${V('kX')} ${OP('=')} ${V('kB')}`
+              },
+              {
+                title: "k ≠ 0 으로 양변 나누기",
+                desc: `${BLK(M(`${V('k')} ≠ 0`))} 이므로 양변을 ${M(V('k'))} 로 나누어 ${BLK(M(`${V('X')} ${OP('=')} ${V('B')}`))} 를 얻습니다.`,
+                board: `<span class="cancel">${V('k')}</span>${V('X')} ${OP('=')} <span class="cancel">${V('k')}</span>${V('B')} &nbsp;⇒&nbsp; <span class="hl-emerald">${V('X')} ${OP('=')} ${V('B')}</span>`
+              },
+              {
+                title: "XA = kE 에 X = B 대입 → 결론",
+                desc: `처음 식 ${M(`${V('XA')} ${OP('=')} ${V('kE')}`)} 에 ${M(`${V('X')} ${OP('=')} ${V('B')}`)} 를 대입하면 ${BLK(M(`${V('BA')} ${OP('=')} ${V('kE')}`))} 가 되어 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} !`,
+                board: `<span class="hl-amber">${V('BA')}</span> ${OP('=')} ${V('kE')} ${OP('=')} <span class="hl-indigo">${V('AB')}</span>`
+              }
+            ]
+          }
+        ],
+        calloutType: "warn",
+        calloutTitle: "🚨 필수 반례: k = 0 일 때는 거짓! (AB = O ≠ BA)",
+        calloutHtml: `${M(`${V('A')} ${OP('=')} ${MAT(1, 0, 0, 0)}`)} , ${M(`${V('B')} ${OP('=')} ${MAT(0, 0, 1, 0)}`)} 일 때,<br/>
+        • ${M(`${V('AB')} ${OP('=')} ${MAT(1, 0, 0, 0)}${MAT(0, 0, 1, 0)} ${OP('=')} ${MAT(0, 0, 0, 0)} ${OP('=')} ${V('O')}`)}<br/>
+        • ${M(`${V('BA')} ${OP('=')} ${MAT(0, 0, 1, 0)}${MAT(1, 0, 0, 0)} ${OP('=')} ${MAT(0, 0, 1, 0)} ≠ ${V('O')}`)}<br/>
+        따라서 <strong>k ≠ 0 조건이 빠지면 절대 성립하지 않습니다!</strong>`
+      },
+
+      // 7번
+      {
+        id: 7,
+        shortTitle: "(7) AB = E ⇒ ABⁿ = BⁿA",
+        cardFormula: `${V('AB')}=${V('E')} ⇒ ${V('AB')}<sup>n</sup>=${V('B')}<sup>n</sup>${V('A')}`,
+        cardDesc: "AB = BA이므로 A가 B들 사이를 한 칸씩 오른쪽 끝까지 통과할 수 있습니다.",
+        theoremFormula: `${V('AB')} ${OP('=')} ${V('E')} &nbsp;⇒&nbsp; ${V('AB')}<sup>n</sup> ${OP('=')} ${V('B')}<sup>n</sup>${V('A')} <span style="font-size:0.75em;color:#64748b;font-weight:500;">(${V('n')}은 자연수)</span>`,
+        intuition: "A와 B가 자리를 바꿀 수 있으므로, 맨 앞에 있던 A가 B들을 하나씩 뛰어넘어 맨 뒤로 이동할 수 있습니다.",
+        tabs: [
+          {
+            label: "A 통과 시각화 증명",
+            steps: [
+              {
+                title: "성질 (6)으로 AB = BA 확보",
+                desc: `${M(`${V('AB')} ${OP('=')} ${V('E')}`)} 는 성질 (6)에서 ${M(`${V('k')} ${OP('=')} 1 ≠ 0`)} 인 경우이므로, 먼저 ${BLK(M(`${V('AB')} ${OP('=')} ${V('BA')}`))} 가 성립합니다.`,
+                board: `
+                  <div style="text-align:center;">
+                    <div style="font-size:0.82rem;color:#94a3b8;margin-bottom:6px;">시작 상태: ${V('A')}${V('B')}<sup>3</sup> (n=3 예시)</div>
+                    <div class="block-row">
+                      <span class="m-block a-blk active-blk">A</span>
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block b-blk">B</span>
+                    </div>
+                  </div>`
+              },
+              {
+                title: "첫 번째 B와 자리 바꾸기",
+                desc: `${M(`${V('AB')}<sup>n</sup> ${OP('=')} (${V('AB')})${V('B')}<sup>n-1</sup>`)} 에서 ${M(V('AB'))} 를 ${BLK(M(V('BA')))} 로 바꾸면 ${M(V('A'))} 가 한 칸 오른쪽으로 이동합니다.`,
+                board: `
+                  <div style="text-align:center;">
+                    <div style="font-size:0.82rem;color:#fbbf24;margin-bottom:6px;">(${V('AB')}) → (${V('BA')}) : A가 1칸 이동</div>
+                    <div class="block-row">
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block a-blk active-blk">A</span>
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block b-blk">B</span>
+                    </div>
+                  </div>`
+              },
+              {
+                title: "연속으로 B들을 통과하기",
+                desc: `같은 원리로 ${M(`${V('B')}(${V('AB')})${V('B')}<sup>n-2</sup> ${OP('=')} ${V('B')}<sup>2</sup>${V('AB')}<sup>n-2</sup>`)} 처럼 ${M(V('A'))} 를 계속 오른쪽으로 보냅니다.`,
+                board: `
+                  <div style="text-align:center;">
+                    <div style="font-size:0.82rem;color:#fbbf24;margin-bottom:6px;">계속 자리 바꾸기 반복…</div>
+                    <div class="block-row">
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block a-blk active-blk">A</span>
+                      <span class="m-block b-blk">B</span>
+                    </div>
+                  </div>`
+              },
+              {
+                title: "오른쪽 끝 도착 → 결론",
+                desc: `총 ${M(V('n'))}번 자리를 바꾸면 ${M(V('A'))} 가 맨 끝에 도착하여 ${BLK(M(`${V('AB')}<sup>n</sup> ${OP('=')} ${V('B')}<sup>n</sup>${V('A')}`))} 가 성립합니다.`,
+                board: `
+                  <div style="text-align:center;">
+                    <div style="font-size:0.82rem;color:#34d399;margin-bottom:6px;">최종 도착: ${V('B')}<sup>n</sup>${V('A')}</div>
+                    <div class="block-row">
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block b-blk">B</span>
+                      <span class="m-block a-blk active-blk">A</span>
+                    </div>
+                  </div>`
+              }
+            ]
+          }
+        ],
+        calloutType: "tip",
+        calloutTitle: "⚡ 3초 컷 빠른 별해 직관!",
+        calloutHtml: `${M(`${V('AB')} ${OP('=')} ${V('BA')} ${OP('=')} ${V('E')}`)} 이므로:<br/>
+        • 좌변: ${M(`${V('AB')}<sup>n</sup> ${OP('=')} (${V('AB')})${V('B')}<sup>n-1</sup> ${OP('=')} ${V('EB')}<sup>n-1</sup> ${OP('=')} ${V('B')}<sup>n-1</sup>`)}<br/>
+        • 우변: ${M(`${V('B')}<sup>n</sup>${V('A')} ${OP('=')} ${V('B')}<sup>n-1</sup>(${V('BA')}) ${OP('=')} ${V('B')}<sup>n-1</sup>${V('E')} ${OP('=')} ${V('B')}<sup>n-1</sup>`)}<br/>
+        둘 다 똑같이 <strong>${M(`${V('B')}<sup>n-1</sup>`)}</strong> 이 되어 즉시 증명됩니다!`
+      },
+
+      // 8번
+      {
+        id: 8,
+        shortTitle: "(8) (aA+bE)(cB+dE) = E",
+        cardFormula: `(${V('aA')}+${V('bE')})(${V('cB')}+${V('dE')})=${V('E')}`,
+        cardDesc: "a ≠ 0 또는 c ≠ 0이면 성질 (6)과 전개·소거를 통해 AB = BA가 도출됩니다.",
+        theoremFormula: `(${V('aA')}+${V('bE')})(${V('cB')}+${V('dE')}) ${OP('=')} ${V('E')} &nbsp;⇒&nbsp; ${V('AB')} ${OP('=')} ${V('BA')}`,
+        intuition: "두 괄호의 곱이 E이므로 괄호끼리 자리를 바꿀 수 있습니다. 양변을 전개해 똑같은 항을 지우면 AB = BA만 깔끔하게 남습니다.",
+        tabs: [
+          {
+            label: "메인 증명 (a≠0, c≠0)",
+            steps: [
+              {
+                title: "성질 (6)으로 두 괄호의 순서 교환",
+                desc: `두 행렬의 곱이 ${M(V('E'))} 이므로 성질 (6)에 의해 두 괄호의 자리를 바꾼 식과 같습니다.`,
+                board: `<span class="hl-indigo">(${V('aA')}+${V('bE')})</span><span class="hl-amber">(${V('cB')}+${V('dE')})</span> ${OP('=')} <span class="hl-amber">(${V('cB')}+${V('dE')})</span><span class="hl-indigo">(${V('aA')}+${V('bE')})</span>`
+              },
+              {
+                title: "양변 분배법칙으로 전개",
+                desc: `양변을 전개하면 좌변은 ${BLK(M(`${V('acAB')} + ${V('adA')} + ${V('bcB')} + ${V('bdE')}`))}, 우변은 ${BLK(M(`${V('acBA')} + ${V('bcB')} + ${V('adA')} + ${V('bdE')}`))} 가 됩니다.`,
+                board: `${V('acAB')} + ${V('adA')} + ${V('bcB')} + ${V('bdE')} ${OP('=')} ${V('acBA')} + ${V('bcB')} + ${V('adA')} + ${V('bdE')}`
+              },
+              {
+                title: "양변의 공통항 일괄 소거",
+                desc: `양변에 똑같이 들어 있는 ${BLK(M(`${V('adA')} + ${V('bcB')} + ${V('bdE')}`))} 를 모두 소거합니다.`,
+                board: `<span class="hl-indigo">${V('acAB')}</span> + <span class="cancel">${V('adA')}+${V('bcB')}+${V('bdE')}</span> ${OP('=')} <span class="hl-amber">${V('acBA')}</span> + <span class="cancel">${V('bcB')}+${V('adA')}+${V('bdE')}</span>`
+              },
+              {
+                title: "ac ≠ 0 으로 나누어 결론 도출",
+                desc: `${M(`${V('a')} ≠ 0, ${V('c')} ≠ 0`)} 이므로 ${BLK(M(`${V('ac')} ≠ 0`))} 으로 양변을 나누면 ${BLK(M(`${V('AB')} ${OP('=')} ${V('BA')}`))} !`,
+                board: `<span class="cancel">${V('ac')}</span>${V('AB')} ${OP('=')} <span class="cancel">${V('ac')}</span>${V('BA')} &nbsp;⇒&nbsp; <span class="hl-emerald">${V('AB')} ${OP('=')} ${V('BA')}</span>`
+              }
+            ]
+          },
+          {
+            label: "보충 증명 (a=0 또는 c=0)",
+            steps: [
+              {
+                title: "경우 ①: a = 0 이고 c ≠ 0 일 때",
+                desc: `${M(`${V('a')} ${OP('=')} 0`)} 을 대입하면 ${M(`${V('bE')}(${V('cB')}+${V('dE')}) ${OP('=')} ${V('E')}`)} 가 됩니다. 만약 ${M(`${V('b')}=0`)} 이면 ${M(`${V('O')}=${V('E')}`)} 로 모순이므로 반드시 ${BLK(M(`${V('b')} ≠ 0`))} 입니다.`,
+                board: `${V('bE')}(${V('cB')}+${V('dE')}) ${OP('=')} ${V('E')} &nbsp;⇒&nbsp; ${V('bcB')} ${OP('=')} (1-${V('bd')})${V('E')}`
+              },
+              {
+                title: "B가 단위행렬의 실수배(mE) 꼴!",
+                desc: `${M(`${V('bc')} ≠ 0`)} 이므로 양변을 나누면 ${BLK(M(`${V('B')} ${OP('=')} ${V('mE')}`))} 꼴이 됩니다. 따라서 성질 (1)에 의해 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 성립!`,
+                board: `${V('B')} ${OP('=')} <span class="hl-emerald">${V('mE')}</span> &nbsp;⇒&nbsp; ${V('AB')} ${OP('=')} ${V('BA')} &nbsp; (성질 1)`
+              },
+              {
+                title: "경우 ②: c = 0 이고 a ≠ 0 일 때",
+                desc: `완전히 대칭적으로 ${BLK(M(`${V('A')} ${OP('=')} ${V('mE')}`))} 꼴이 도출되므로 역시 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 가 성립합니다.`,
+                board: `${V('A')} ${OP('=')} <span class="hl-emerald">${V('mE')}</span> &nbsp;⇒&nbsp; ${V('AB')} ${OP('=')} ${V('BA')} &nbsp; (성질 1)`
+              }
+            ]
+          }
+        ],
+        calloutType: "warn",
+        calloutTitle: "🚨 반례: a = 0 이고 c = 0 이면 거짓!",
+        calloutHtml: `${M(`${V('a')} ${OP('=')} 0, ${V('c')} ${OP('=')} 0`)} 이면 식이 ${M(`${V('bdE')} ${OP('=')} ${V('E')}`)} 만 남게 되어, 행렬 ${M(`${V('A')}, ${V('B')}`)} 에 아무런 조건도 걸리지 않습니다. 따라서 ${M(`${V('AB')} ≠ ${V('BA')}`)} 인 행렬이 얼마든지 존재합니다.`
+      }
+    ];
+
+    /* =========================================================
+       Page 9: 2×2 실험실 프리셋
+       ========================================================= */
+    const LAB_PRESETS = [
+      { name: "성질(5): B = 2A - E", a: [1, 2, 3, 4], b: [1, 4, 6, 7], note: "B가 A와 E의 일차결합이므로 AB = BA 성립!" },
+      { name: "성질(6): AB = 2E", a: [2, 0, 1, 1], b: [1, 0, -1, 2], note: "AB = 2E (k=2 ≠ 0)이므로 BA = 2E로 교환 성립!" },
+      { name: "반례: AB = O (k=0)", a: [1, 0, 0, 0], b: [0, 0, 1, 0], note: "AB = O이지만 BA ≠ O! (k=0일 때의 대표 반례)" },
+      { name: "성질(8): (A+E)(B-E)=E", a: [1, 1, 0, 0], b: [1.5, -0.5, 0, 2], note: "A+E=[[2,1],[0,1]], B-E=[[0.5,-0.5],[0,1]]의 곱이 E → AB = BA!" },
+      { name: "일반 비가환 행렬", a: [1, 2, 0, 1], b: [1, 0, 3, 1], note: "특별한 관계가 없는 일반적인 두 행렬은 AB ≠ BA 입니다." }
+    ];
+
+    /* =========================================================
+       Page 10: 실전 O/X 퀴즈 (8문항)
+       ========================================================= */
+    const QUIZ_DATA = [
+      {
+        id: 1,
+        q: `두 이차정사각행렬 ${M(`${V('A')}, ${V('B')}`)} 에 대하여 ${M(`${V('AB')} ${OP('=')} ${V('O')}`)} 이면 ${M(`${V('BA')} ${OP('=')} ${V('O')}`)} 이다.`,
+        ans: "X",
+        ch: 6,
+        explain: `<strong>거짓(X)!</strong> 성질 (6)에서 ${M(`${V('k')} ≠ 0`)} 조건이 필수입니다. 반례: ${M(`${V('A')}=${MAT(1,0,0,0)}, ${V('B')}=${MAT(0,0,1,0)}`)} 일 때 ${M(`${V('AB')}=${V('O')}`)} 이지만 ${M(`${V('BA')}≠${V('O')}`)} 입니다.`
+      },
+      {
+        id: 2,
+        q: `${M(`${V('A')} + ${V('B')} ${OP('=')} ${V('E')}`)} 이면 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 이다.`,
+        ans: "O",
+        ch: 5,
+        explain: `<strong>참(O)!</strong> ${M(`${V('B')} ${OP('=')} -${V('A')} + ${V('E')}`)} 꼴이므로 성질 (5)에 의해 항상 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 가 성립합니다.`
+      },
+      {
+        id: 3,
+        q: `${M(`(${V('A')} + ${V('B')})<sup>2</sup> ${OP('=')} ${V('A')}<sup>2</sup> + ${V('B')}<sup>2</sup>`)} 이면 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 이다.`,
+        ans: "X",
+        ch: 3,
+        explain: `<strong>거짓(X)!</strong> 전개 후 소거하면 ${M(`${V('AB')} + ${V('BA')} ${OP('=')} ${V('O')}`)}, 즉 ${M(`${V('BA')} ${OP('=')} -${V('AB')}`)} 일 뿐입니다. (${M(`${V('AB')}≠${V('O')}`)} 이면 교환 불성립)`
+      },
+      {
+        id: 4,
+        q: `${M(`${V('AB')} ${OP('=')} ${V('E')}`)} 이면 ${M(`${V('A')}<sup>3</sup>${V('B')} ${OP('=')} ${V('BA')}<sup>3</sup>`)} 이다.`,
+        ans: "O",
+        ch: 7,
+        explain: `<strong>참(O)!</strong> ${M(`${V('AB')} ${OP('=')} ${V('E')}`)} 이면 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 이므로 성질 (7)과 대칭적으로 ${M(`${V('A')}<sup>3</sup>${V('B')} ${OP('=')} ${V('A')}<sup>2</sup> ${OP('=')} ${V('BA')}<sup>3</sup>`)} 이 성립합니다.`
+      },
+      {
+        id: 5,
+        q: `${M(`(${V('A')} + ${V('E')})(${V('B')} - 2${V('E')}) ${OP('=')} ${V('E')}`)} 이면 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 이다.`,
+        ans: "O",
+        ch: 8,
+        explain: `<strong>참(O)!</strong> 성질 (8)에서 ${M(`${V('a')}=1 ≠ 0, ${V('c')}=1 ≠ 0`)} 인 경우이므로 전개·소거를 통해 반드시 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 가 성립합니다.`
+      },
+      {
+        id: 6,
+        q: `${M(`2${V('A')} + ${V('B')} ${OP('=')} 3${V('A')}<sup>2</sup>`)} 이면 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 이다.`,
+        ans: "O",
+        ch: 4,
+        explain: `<strong>참(O)!</strong> 성질 (4)의 ${M(`${V('kA')} + ${V('B')} ${OP('=')} ${V('lA')}<sup>n</sup>`)} 꼴(${M(`${V('B')} ${OP('=')} 3${V('A')}<sup>2</sup> - 2${V('A')}`)})이므로 좌·우 곱셈법에 의해 참입니다.`
+      },
+      {
+        id: 7,
+        q: `${M(`(${V('A')} + ${V('B')})(${V('A')} - ${V('B')}) ${OP('=')} ${V('A')}<sup>2</sup> - ${V('B')}<sup>2</sup>`)} 이면 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 이다.`,
+        ans: "O",
+        ch: 3,
+        explain: `<strong>참(O)!</strong> 합차공식이 성립하는 것과 ${M(`${V('AB')} ${OP('=')} ${V('BA')}`)} 는 필요충분조건(⇔)입니다.`
+      },
+      {
+        id: 8,
+        q: `${M(`${V('AB')} ${OP('=')} -3${V('E')}`)} 이면 ${M(`${V('BA')} ${OP('=')} -3${V('E')}`)} 이다.`,
+        ans: "O",
+        ch: 6,
+        explain: `<strong>참(O)!</strong> ${M(`${V('k')} ${OP('=')} -3 ≠ 0`)} 이므로 성질 (6)에 의해 ${M(`${V('AB')} ${OP('=')} ${V('BA')} ${OP('=')} -3${V('E')}`)} 가 성립합니다.`
+      }
+    ];
+
+    /* =========================================================
+       앱 상태 관리 & localStorage 연동
+       ========================================================= */
+    const STORAGE_KEY = "matrix_comm_book_v1";
+    const TOTAL_PAGES = 11; // 0 ~ 10
+
+    let state = {
+      page: 0,
+      blankMode: false,
+      stepMap: {}, // key: "chId-tabIdx" -> current step index
+      tabMap: {},  // key: chId -> tabIdx
+      visited: [0],
+      quizAnswers: {}, // key: qId -> "O" | "X"
+      labA: [1, 2, 3, 4],
+      labB: [1, 4, 6, 7],
+      labNote: LAB_PRESETS[0].note
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        // localStorage 접근 불가 환경에서도 안전하게 동작
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getTabIdx(chId) {
+      return state.tabMap[chId] || 0;
+    }
+
+    function getStepIdx(chId, tabIdx) {
+      const key = `${chId}-${tabIdx}`;
+      return typeof state.stepMap[key] === "number" ? state.stepMap[key] : 0;
+    }
+
+    function setStepIdx(chId, tabIdx, val) {
+      state.stepMap[`${chId}-${tabIdx}`] = val;
+      saveState();
+      render();
+    }
+
+    window.revealBlank = function (el) {
+      if (document.body.classList.contains("blank-mode")) {
+        el.classList.toggle("revealed");
+      }
+    };
+
+    /* =========================================================
+       페이지 이동 & 목차 서랍
+       ========================================================= */
+    function goToPage(p) {
+      if (p < 0 || p >= TOTAL_PAGES) return;
+      state.page = p;
+      if (!state.visited.includes(p)) state.visited.push(p);
+      saveState();
+      closeToc();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openToc() {
+      document.getElementById("drawerBackdrop").classList.add("open");
+      document.getElementById("tocDrawer").classList.add("open");
+    }
+    function closeToc() {
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      document.getElementById("tocDrawer").classList.remove("open");
+    }
+
+    function getPageTitle(p) {
+      if (p === 0) return "표지 & 한눈에 보기";
+      if (p >= 1 && p <= 8) return CHAPTERS[p - 1].shortTitle;
+      if (p === 9) return "2×2 행렬 직접 검증 실험실";
+      return "실전 O/X 진위 판별 퀴즈";
+    }
+
+    /* =========================================================
+       렌더링 메인 함수
+       ========================================================= */
+    function render() {
+      // 빈칸 모드 클래스 동기화
+      document.body.classList.toggle("blank-mode", state.blankMode);
+      const btnBlank = document.getElementById("btnBlankToggle");
+      btnBlank.classList.toggle("active", state.blankMode);
+
+      // 헤더 & 진행률 바 업데이트
+      document.getElementById("headerTitle").textContent = getPageTitle(state.page);
+      document.getElementById("headerPagePill").textContent = `${state.page} / ${TOTAL_PAGES - 1}`;
+      document.getElementById("progressFill").style.width = `${(state.page / (TOTAL_PAGES - 1)) * 100}%`;
+
+      // 하단 도크 버튼 상태
+      document.getElementById("btnPrevPage").disabled = state.page === 0;
+      document.getElementById("btnNextPage").disabled = state.page === TOTAL_PAGES - 1;
+      document.getElementById("btnResetSteps").style.visibility =
+        state.page >= 1 && state.page <= 8 ? "visible" : "hidden";
+
+      // 목차 렌더링
+      renderToc();
+
+      // 메인 콘텐츠 렌더링
+      const main = document.getElementById("appMain");
+      if (state.page === 0) {
+        main.innerHTML = renderCoverPage();
+      } else if (state.page >= 1 && state.page <= 8) {
+        main.innerHTML = renderChapterPage(CHAPTERS[state.page - 1]);
+      } else if (state.page === 9) {
+        main.innerHTML = renderLabPage();
+        attachLabEvents();
+      } else {
+        main.innerHTML = renderQuizPage();
+      }
+    }
+
+    function renderToc() {
+      const tocList = document.getElementById("tocList");
+      let html = "";
+      for (let i = 0; i < TOTAL_PAGES; i++) {
+        const isVisited = state.visited.includes(i);
+        const isActive = state.page === i;
+        const numLabel = i === 0 ? "★" : i <= 8 ? i : i === 9 ? "🧪" : "📝";
+        html += `
+          <button class="toc-item ${isActive ? "active" : ""}" onclick="goToPage(${i})">
+            <span class="toc-num">${numLabel}</span>
+            <span>${getPageTitle(i)}</span>
+            ${isVisited ? '<span class="toc-check">✓</span>' : ""}
+          </button>`;
+      }
+      tocList.innerHTML = html;
+    }
+
+    /* =========================================================
+       Page 0: 표지 & 한눈에 보기
+       ========================================================= */
+    function renderCoverPage() {
+      const cardsHtml = CHAPTERS.map((ch) => `
+        <button class="overview-card" onclick="goToPage(${ch.id})">
+          <div class="card-num-row">
+            <span class="card-badge">성질 ${ch.id}</span>
+            <span style="font-size:0.78rem;color:#64748b;">증명 보기 →</span>
+          </div>
+          <div class="card-formula">${M(ch.cardFormula)}</div>
+          <p class="card-desc">${ch.cardDesc}</p>
+        </button>
+      `).join("");
+
+      return `
+        <section class="hero-banner">
+          <span class="hero-tag">공통수학1 핵심 개념 인터랙티브 북</span>
+          <h1 class="hero-title">행렬에서 교환법칙(${V('AB')} = ${V('BA')})이 성립하는 8가지 핵심 정리</h1>
+          <p class="hero-sub">
+            행렬의 곱셈은 원칙적으로 교환법칙이 성립하지 않습니다. 하지만 내신과 수능에 반복 출제되는
+            <strong>8가지 핵심 패턴</strong>과 그 <strong>단계별 증명·반례</strong>를 완벽히 이해하면 진위 판별 문제를 100% 정복할 수 있습니다.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-hero primary" onclick="goToPage(1)">1번 증명부터 시작하기 ▶</button>
+            <button class="btn-hero secondary" onclick="goToPage(9)">🧪 2×2 행렬 실험실</button>
+            <button class="btn-hero secondary" onclick="goToPage(10)">📝 실전 O/X 퀴즈</button>
+          </div>
+        </section>
+
+        <h2 style="font-size:1.05rem;margin:0 0 12px 4px;color:#334155;">📌 8가지 핵심 정리 한눈에 보기 (카드를 클릭해 바로 이동)</h2>
+        <div class="overview-grid">${cardsHtml}</div>
+      `;
+    }
+
+    /* =========================================================
+       Page 1~8: 챕터 2분할 인터랙티브 증명 페이지
+       ========================================================= */
+    function renderChapterPage(ch) {
+      const tabIdx = getTabIdx(ch.id);
+      const tab = ch.tabs[tabIdx];
+      const stepIdx = getStepIdx(ch.id, tabIdx);
+      const totalSteps = tab.steps.length;
+
+      // 좌측(모바일 상단) 시각적 수식 보드: 현재 단계까지의 변환 흐름 표시
+      let boardLinesHtml = "";
+      for (let i = 0; i <= stepIdx; i++) {
+        const s = tab.steps[i];
+        const isCurrent = i === stepIdx;
+        boardLinesHtml += `
+          <div class="board-step-line ${isCurrent ? "current" : ""}">
+            <span class="board-step-tag">S${i + 1}</span>
+            <div class="board-formula">${s.board}</div>
+          </div>`;
+      }
+
+      // 탭 버튼 (2개 이상일 때만)
+      let tabsHtml = "";
+      if (ch.tabs.length > 1) {
+        tabsHtml = `<div class="proof-tabs">` +
+          ch.tabs.map((t, idx) => `
+            <button class="proof-tab-btn ${idx === tabIdx ? "active" : ""}"
+              onclick="switchTab(${ch.id}, ${idx})">${t.label}</button>
+          `).join("") + `</div>`;
+      }
+
+      // 우측(모바일 하단) 단계별 증명 해설 카드
+      const stepsListHtml = tab.steps.map((s, idx) => {
+        const isCurrent = idx === stepIdx;
+        const isLocked = idx > stepIdx;
+        return `
+          <div class="proof-step-card ${isCurrent ? "active" : ""} ${isLocked ? "locked" : ""}"
+               onclick="setStepIdx(${ch.id}, ${tabIdx}, ${idx})">
+            <div class="step-head">
+              <span class="step-badge">Step ${idx + 1}</span>
+              <span class="step-title">${s.title}</span>
+            </div>
+            <div class="step-body light-surface">${s.desc}</div>
+          </div>`;
+      }).join("");
+
+      return `
+        <div class="chapter-split">
+          <!-- 좌측 / 모바일 상단 고정 시각적 수식 보드 -->
+          <section class="visual-pane" aria-label="시각적 수식 보드">
+            <div class="board-top-bar">
+              <span>시각적 수식 보드</span>
+              <span class="board-pill">Step ${stepIdx + 1} / ${totalSteps}</span>
+            </div>
+            <div class="board-canvas">
+              ${boardLinesHtml}
+            </div>
+          </section>
+
+          <!-- 우측 / 모바일 하단 해설 영역 -->
+          <section class="detail-pane">
+            <div class="theorem-box">
+              <div class="theorem-label">핵심 정리 ${ch.id}</div>
+              <div class="theorem-formula">${M(ch.theoremFormula)}</div>
+              <p class="theorem-intuition">💡 ${ch.intuition}</p>
+            </div>
+
+            ${tabsHtml}
+
+            <div class="step-controls">
+              <span style="font-size:0.84rem;font-weight:700;color:#475569;">단계별 증명 탐색</span>
+              <div class="step-btn-group">
+                <button class="btn-step" ${stepIdx === 0 ? "disabled" : ""}
+                  onclick="setStepIdx(${ch.id}, ${tabIdx}, ${stepIdx - 1})">◀ 이전</button>
+                <button class="btn-step accent" ${stepIdx === totalSteps - 1 ? "disabled" : ""}
+                  onclick="setStepIdx(${ch.id}, ${tabIdx}, ${stepIdx + 1})">다음 ▶</button>
+                <button class="btn-step"
+                  onclick="setStepIdx(${ch.id}, ${tabIdx}, ${totalSteps - 1})">전체 보기</button>
+              </div>
+            </div>
+
+            <div class="proof-steps-list">
+              ${stepsListHtml}
+            </div>
+
+            <div class="callout-box ${ch.calloutType}">
+              <div class="callout-title">${ch.calloutTitle}</div>
+              <div>${ch.calloutHtml}</div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    window.switchTab = function (chId, idx) {
+      state.tabMap[chId] = idx;
+      saveState();
+      render();
+    };
+
+    /* =========================================================
+       Page 9: 2×2 행렬 직접 검증 실험실
+       ========================================================= */
+    function fmtNum(n) {
+      const r = Math.round(n * 100) / 100;
+      return Object.is(r, -0) ? "0" : String(r);
+    }
+
+    function renderLabPage() {
+      const [a11, a12, a21, a22] = state.labA;
+      const [b11, b12, b21, b22] = state.labB;
+
+      const ab = [
+        a11 * b11 + a12 * b21, a11 * b12 + a12 * b22,
+        a21 * b11 + a22 * b21, a21 * b12 + a22 * b22
+      ];
+      const ba = [
+        b11 * a11 + b12 * a21, b11 * a12 + b12 * a22,
+        b21 * a11 + b22 * a21, b21 * a12 + b22 * a22
+      ];
+
+      const isEqual = ab.every((val, i) => Math.abs(val - ba[i]) < 1e-9);
+
+      const presetsHtml = LAB_PRESETS.map((p, idx) => `
+        <button class="preset-btn" onclick="applyLabPreset(${idx})">${p.name}</button>
+      `).join("");
+
+      return `
+        <div class="lab-card">
+          <h2 style="margin:0 0 6px 0;font-size:1.25rem;">🧪 2×2 행렬 직접 검증 실험실</h2>
+          <p style="margin:0 0 14px 0;font-size:0.9rem;color:#475569;">
+            프리셋을 선택하거나 행렬 A, B의 8개 숫자를 직접 바꿔보며 ${M(`${V('AB')}`)} 와 ${M(`${V('BA')}`)} 가 같은지 실시간으로 확인하세요.
+          </p>
+          <div class="preset-row">${presetsHtml}</div>
+
+          <div class="matrix-inputs-wrap">
+            <div class="mat-input-group">
+              <strong class="math-lg">${V('A')} =</strong>
+              <div class="mat-grid-input">
+                <input type="number" step="0.5" data-mat="A" data-idx="0" value="${a11}" aria-label="A11" />
+                <input type="number" step="0.5" data-mat="A" data-idx="1" value="${a12}" aria-label="A12" />
+                <input type="number" step="0.5" data-mat="A" data-idx="2" value="${a21}" aria-label="A21" />
+                <input type="number" step="0.5" data-mat="A" data-idx="3" value="${a22}" aria-label="A22" />
+              </div>
+            </div>
+            <div class="mat-input-group">
+              <strong class="math-lg">${V('B')} =</strong>
+              <div class="mat-grid-input">
+                <input type="number" step="0.5" data-mat="B" data-idx="0" value="${b11}" aria-label="B11" />
+                <input type="number" step="0.5" data-mat="B" data-idx="1" value="${b12}" aria-label="B12" />
+                <input type="number" step="0.5" data-mat="B" data-idx="2" value="${b21}" aria-label="B21" />
+                <input type="number" step="0.5" data-mat="B" data-idx="3" value="${b22}" aria-label="B22" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-results-grid">
+            <div class="lab-res-box">
+              <div class="lab-res-title">계산 결과 ① : ${M(V('AB'))}</div>
+              <div style="font-size:0.85rem;color:#cbd5e1;margin-bottom:10px;overflow-x:auto;">
+                ${MAT(
+                  `${a11}·${b11}+${a12}·${b21}`, `${a11}·${b12}+${a12}·${b22}`,
+                  `${a21}·${b11}+${a22}·${b21}`, `${a21}·${b12}+${a22}·${b22}`
+                )}
+              </div>
+              <div style="font-size:1.3rem;text-align:center;">
+                ${V('AB')} = <span class="hl-indigo">${MAT(fmtNum(ab[0]), fmtNum(ab[1]), fmtNum(ab[2]), fmtNum(ab[3]))}</span>
+              </div>
+            </div>
+
+            <div class="lab-res-box">
+              <div class="lab-res-title">계산 결과 ② : ${M(V('BA'))}</div>
+              <div style="font-size:0.85rem;color:#cbd5e1;margin-bottom:10px;overflow-x:auto;">
+                ${MAT(
+                  `${b11}·${a11}+${b12}·${a21}`, `${b11}·${a12}+${b12}·${a22}`,
+                  `${b21}·${a11}+${b22}·${a21}`, `${b21}·${a12}+${b22}·${a22}`
+                )}
+              </div>
+              <div style="font-size:1.3rem;text-align:center;">
+                ${V('BA')} = <span class="hl-amber">${MAT(fmtNum(ba[0]), fmtNum(ba[1]), fmtNum(ba[2]), fmtNum(ba[3]))}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-verdict ${isEqual ? "ok" : "no"}">
+            ${isEqual
+              ? `✅ 교환법칙 성립! (${M(`${V('AB')} ${OP('=')} ${V('BA')}`)})`
+              : `❌ 교환법칙 불성립! (${M(`${V('AB')} ≠ ${V('BA')}`)})`}
+            ${state.labNote ? `<div style="font-size:0.85rem;font-weight:500;margin-top:4px;opacity:0.9;">${state.labNote}</div>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    function attachLabEvents() {
+      document.querySelectorAll(".mat-grid-input input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const mat = e.target.dataset.mat;
+          const idx = Number(e.target.dataset.idx);
+          const val = parseFloat(e.target.value);
+          if (mat === "A") state.labA[idx] = isNaN(val) ? 0 : val;
+          else state.labB[idx] = isNaN(val) ? 0 : val;
+          state.labNote = "사용자 직접 입력 행렬 계산 결과입니다.";
+          saveState();
+          // 결과 영역만 부드럽게 갱신하기 위해 재렌더링 후 포커스 유지
+          const activeData = { mat, idx };
+          render();
+          const nextInp = document.querySelector(`.mat-grid-input input[data-mat="${activeData.mat}"][data-idx="${activeData.idx}"]`);
+          if (nextInp) nextInp.focus();
+        });
+      });
+    }
+
+    window.applyLabPreset = function (idx) {
+      const p = LAB_PRESETS[idx];
+      state.labA = [...p.a];
+      state.labB = [...p.b];
+      state.labNote = p.note;
+      saveState();
+      render();
+    };
+
+    /* =========================================================
+       Page 10: 실전 O/X 퀴즈
+       ========================================================= */
+    function renderQuizPage() {
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      let correctCount = 0;
+      QUIZ_DATA.forEach((item) => {
+        if (state.quizAnswers[item.id] === item.ans) correctCount++;
+      });
+
+      const listHtml = QUIZ_DATA.map((item) => {
+        const userAns = state.quizAnswers[item.id];
+        const isAnswered = !!userAns;
+        const isCorrect = userAns === item.ans;
+
+        const oClass = userAns === "O" ? (isCorrect ? "selected-correct" : "selected-wrong") : "";
+        const xClass = userAns === "X" ? (isCorrect ? "selected-correct" : "selected-wrong") : "";
+
+        return `
+          <div class="quiz-card">
+            <div class="quiz-q"><span style="color:var(--indigo);margin-right:6px;">Q${item.id}.</span> ${item.q}</div>
+            <div class="quiz-ox-row">
+              <button class="btn-ox ${oClass}" onclick="answerQuiz(${item.id}, 'O')">O (참)</button>
+              <button class="btn-ox ${xClass}" onclick="answerQuiz(${item.id}, 'X')">X (거짓)</button>
+            </div>
+            ${isAnswered ? `
+              <div class="quiz-explain">
+                <div>${isCorrect ? "🎉 정답입니다!" : "💡 아쉽네요! 다시 확인해 보세요."} ${item.explain}</div>
+                <button class="btn-jump-ch" onclick="goToPage(${item.ch})">📖 관련 성질 (${item.ch}) 복습하기 →</button>
+              </div>
+            ` : ""}
+          </div>`;
+      }).join("");
+
+      return `
+        <div class="quiz-summary">
+          <div>
+            <strong style="font-size:1.1rem;">📝 실전 O/X 진위 판별 퀴즈</strong>
+            <div style="font-size:0.85rem;color:#cbd5e1;">내신·수능 빈출 함정 8문항을 모두 맞혀보세요!</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span style="font-size:1.05rem;font-weight:800;color:#34d399;">점수: ${correctCount} / ${QUIZ_DATA.length} (${answeredCount}문제 풀이)</span>
+            <button class="btn-header" onclick="resetQuiz()">↺ 다시 풀기</button>
+          </div>
+        </div>
+        <div class="quiz-list">${listHtml}</div>
+      `;
+    }
+
+    window.answerQuiz = function (id, choice) {
+      state.quizAnswers[id] = choice;
+      saveState();
+      render();
+    };
+
+    window.resetQuiz = function () {
+      state.quizAnswers = {};
+      saveState();
+      render();
+    };
+
+    /* =========================================================
+       이벤트 바인딩 & 초기화
+       ========================================================= */
+    document.getElementById("btnBlankToggle").addEventListener("click", () => {
+      state.blankMode = !state.blankMode;
+      saveState();
+      render();
+    });
+
+    document.getElementById("btnTocOpen").addEventListener("click", openToc);
+    document.getElementById("btnDockToc").addEventListener("click", openToc);
+    document.getElementById("btnTocClose").addEventListener("click", closeToc);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeToc);
+
+    document.getElementById("btnPrevPage").addEventListener("click", () => goToPage(state.page - 1));
+    document.getElementById("btnNextPage").addEventListener("click", () => goToPage(state.page + 1));
+
+    document.getElementById("btnResetSteps").addEventListener("click", () => {
+      if (state.page >= 1 && state.page <= 8) {
+        const chId = state.page;
+        const tabIdx = getTabIdx(chId);
+        setStepIdx(chId, tabIdx, 0);
+      }
+    });
+
+    // 키보드 좌/우 화살표 페이지 이동 (입력창 포커스 시 제외)
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowLeft") goToPage(state.page - 1);
+      if (e.key === "ArrowRight") goToPage(state.page + 1);
+      if (e.key === "Escape") closeToc();
+    });
+
+    // 최초 실행
+    loadState();
+    render();
+  </script>
+</body>
+</html>
