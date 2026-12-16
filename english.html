@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>고등영어 내신 인터랙티브북</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-sub: #475569;
+      --text-muted: #94A3B8;
+      --indigo: #4F46E5;
+      --indigo-dark: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --indigo-border: #C7D2FE;
+      --amber: #F59E0B;
+      --amber-soft: #FEF3C7;
+      --amber-text: #92400E;
+      --emerald: #10B981;
+      --emerald-soft: #ECFDF5;
+      --emerald-text: #065F46;
+      --rose: #EF4444;
+      --rose-soft: #FEF2F2;
+      --rose-text: #991B1B;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    button, select {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* ================= 1. 상단 고정 헤더 ================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--indigo);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-pill.on {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-border);
+      color: var(--indigo-dark);
+    }
+
+    .ctrl-pill.repeat-on {
+      background: var(--emerald-soft);
+      border-color: #A7F3D0;
+      color: var(--emerald-text);
+    }
+
+    .voice-select {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+    }
+
+    /* ================= 2. 탭 네비게이션 ================= */
+    .tab-bar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 12px 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface-soft);
+      transition: all 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    /* ================= 3. 메인 컨테이너 & 슬림 배너 ================= */
+    .main-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px 84px;
+    }
+
+    .unlock-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #4F46E5, #6366F1);
+      color: #FFFFFF;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .unlock-banner.hidden {
+      display: none;
+    }
+
+    .rec-banner {
+      display: none;
+      padding: 7px 12px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo-border);
+      font-size: 0.8rem;
+    }
+
+    .rec-banner.visible {
+      display: block;
+    }
+
+    .rec-banner.done {
+      background: var(--emerald-soft);
+      border-color: #A7F3D0;
+    }
+
+    .rec-banner.warn {
+      background: var(--amber-soft);
+      border-color: #FDE68A;
+    }
+
+    .rec-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      color: var(--indigo-dark);
+    }
+
+    .rec-banner.done .rec-top { color: var(--emerald-text); }
+    .rec-banner.warn .rec-top { color: var(--amber-text); }
+
+    .rec-btn {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .progress-track {
+      margin-top: 6px;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--indigo);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .rec-banner.done .progress-fill {
+      background: var(--emerald);
+    }
+
+    /* ================= 4. 탭 패널 & 공통 UI ================= */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .toggle-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .toggle-chip.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .sub-toolbar {
+      display: none;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-md);
+      background: var(--indigo-soft);
+      border: 1px solid var(--indigo-border);
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sub-toolbar.visible {
+      display: flex;
+    }
+
+    .sub-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--indigo-dark);
+    }
+
+    .sub-chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #FFFFFF;
+      border: 1px solid var(--indigo-border);
+      color: var(--text-sub);
+    }
+
+    .sub-chip.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-md);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .badge-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-indigo {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .badge-audio {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-audio.ai-ready {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+    }
+
+    .count-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .action-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .action-btn.primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    .action-btn.playing {
+      background: var(--emerald);
+      color: #FFFFFF;
+      border-color: var(--emerald);
+    }
+
+    /* ================= 5. 탭 1: 본문 & 빈칸 암기 ================= */
+    .eng-sentence {
+      font-size: 1.36rem;
+      font-weight: 700;
+      line-height: 1.72;
+      color: var(--text);
+      margin: 4px 0 16px;
+      letter-spacing: -0.01em;
+      word-break: keep-all;
+    }
+
+    .slash-mark {
+      color: var(--indigo);
+      font-weight: 900;
+      margin: 0 5px;
+    }
+
+    .vocab-word {
+      border-bottom: 2px dashed var(--indigo);
+      color: var(--indigo-dark);
+      cursor: pointer;
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+
+    .vocab-word:hover {
+      background: var(--indigo-soft);
+    }
+
+    .blank-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      vertical-align: baseline;
+      margin: 0 2px;
+    }
+
+    .blank-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-radius: 8px;
+      background: var(--indigo-soft);
+      border: 1.5px dashed var(--indigo);
+      color: var(--indigo-dark);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .blank-btn.revealed {
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald);
+      color: var(--emerald-text);
+    }
+
+    .mini-meaning {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--emerald-text);
+    }
+
+    .info-mini-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--indigo-dark);
+      font-size: 0.74rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grammar-mark {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      border-bottom: 2px solid var(--amber);
+    }
+
+    .grammar-box {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      font-size: 0.88rem;
+      color: var(--amber-text);
+    }
+
+    .kor-box {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .kor-box.hidden-kor {
+      background: #EEF2FF;
+      border: 1.5px dashed var(--indigo-border);
+      color: var(--indigo-dark);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* ================= 6. 탭 2: 구문 확장 훈련 (스와이프 전용) ================= */
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .step-dot.active {
+      background: var(--indigo);
+      transform: scale(1.2);
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      background: var(--indigo-soft);
+      padding: 7px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      transition: all 0.15s ease;
+    }
+
+    .swipe-hint.drag-add {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+    }
+
+    .swipe-hint.drag-sub {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+    }
+
+    .mod-new {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      padding: 2px 5px;
+      border-radius: 6px;
+      border-bottom: 2px solid var(--amber);
+    }
+
+    .mod-prev {
+      border-bottom: 2px solid var(--indigo-border);
+      color: var(--indigo-dark);
+    }
+
+    .step-note {
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--indigo-dark);
+      background: var(--indigo-soft);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    /* ================= 7. 탭 3: 어휘 암기장 (한 화면 최적화 + 큰 글씨) ================= */
+    .vocab-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vocab-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      flex-wrap: wrap;
+    }
+
+    .num-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    #panel-vocab .toggle-chip {
+      padding: 5px 12px;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+
+    #vocabProgressText {
+      font-size: 14px;
+      padding: 4px 11px;
+    }
+
+    .fc-scene {
+      perspective: 1000px;
+    }
+
+    .fc-card {
+      position: relative;
+      height: clamp(250px, 42vh, 330px);
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      cursor: pointer;
+    }
+
+    .fc-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .fc-back {
+      transform: rotateY(180deg);
+      justify-content: flex-start;
+      gap: 8px;
+    }
+
+    .fc-top-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fc-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+    }
+
+    .fc-badge.ai {
+      background: var(--surface-soft);
+      color: var(--text-sub);
+    }
+
+    .fc-badge.ai.ready {
+      background: var(--emerald-soft);
+      color: var(--emerald-text);
+    }
+
+    .fc-front-center {
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .fc-word {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--indigo-dark);
+      line-height: 1.15;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .fc-phonetic {
+      font-size: 18px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 10px;
+    }
+
+    .fc-listen-btn {
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      background: var(--indigo);
+      color: #FFFFFF;
+      border: 1px solid var(--indigo);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+
+    .fc-listen-btn.playing {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .fc-flip-hint {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .fc-back-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .fc-back-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--indigo-dark);
+    }
+
+    .fc-meaning {
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .fc-ex-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .fc-ex-en {
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: keep-all;
+    }
+
+    .fc-ex-en mark {
+      background: var(--amber-soft);
+      color: var(--amber-text);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 900;
+    }
+
+    .fc-ex-ko {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.42;
+      color: #334155;
+    }
+
+    .fc-syn-ant {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .fc-rel-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .fc-rel-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--indigo-dark);
+    }
+
+    .fc-rel-chip {
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--indigo-soft);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .fc-rel-chip.ant {
+      background: var(--rose-soft);
+      color: var(--rose-text);
+    }
+
+    .vocab-list-section {
+      margin-top: 2px;
+    }
+
+    .vocab-list-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    .vocab-word-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+
+    .vocab-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .vocab-chip.mastered {
+      background: var(--emerald-soft);
+      border-color: #6EE7B7;
+      color: var(--emerald-text);
+    }
+
+    .vocab-chip.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .ai-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #CBD5E1;
+      flex-shrink: 0;
+    }
+
+    .ai-dot.ready {
+      background: var(--emerald);
+    }
+
+    .vocab-chip.active .ai-dot.ready {
+      background: #6EE7B7;
+    }
+
+    /* ================= 8. 탭 4: 내신 실전 테스트 ================= */
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .quiz-option.correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-text);
+    }
+
+    .quiz-option.wrong {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose-text);
+    }
+
+    .chunk-area {
+      min-height: 60px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1.5px dashed var(--indigo-border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chunk-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chunk-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chunk-btn.selected {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo-dark);
+    }
+
+    /* ================= 9. 하단 고정 네비게이션 도크 ================= */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .dock-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-arrow {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dock-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .dock-center::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dock-num {
+      position: relative;
+      min-width: 42px;
+      height: 44px;
+      padding: 0 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dock-num.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .dock-num.correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-text);
+    }
+
+    .dock-num.wrong {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: var(--rose-text);
+    }
+
+    .dock-num.active.correct,
+    .dock-num.active.wrong {
+      box-shadow: 0 0 0 2.5px var(--indigo);
+    }
+
+    .dock-ai-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .dock-num.active .dock-ai-dot {
+      background: #6EE7B7;
+    }
+
+    .dock-count {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .dock-master-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .dock-master-btn.mastered {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: var(--emerald-text);
+    }
+
+    /* ================= 10. 어휘 상세 팝오버 모달 ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+    }
+
+    /* ================= 11. 반응형 ================= */
+    @media (max-width: 640px) {
+      .header-inner { padding: 8px 12px; }
+      .brand { font-size: 0.94rem; }
+      .tab-btn { font-size: 0.76rem; padding: 8px 4px; }
+      .eng-sentence { font-size: 1.15rem; }
+      .card { padding: 14px; }
+      .dock-arrow { padding: 0 10px; font-size: 0.8rem; }
+      .dock-num { min-width: 38px; height: 42px; font-size: 0.84rem; }
+      .vocab-word-list {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .vocab-chip { flex-shrink: 0; }
+      .fc-word { font-size: 36px; }
+      .fc-syn-ant { grid-template-columns: 1fr; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 단일 공용 오디오 엘리먼트 -->
+  <audio id="globalAudio" playsinline></audio>
+
+  <!-- 상단 고정 헤더 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">📘</span>
+        <span>고등영어 내신 인터랙티브북</span>
+      </div>
+      <div class="audio-controls">
+        <button id="btnAutoPlay" class="ctrl-pill on">🔊 자동발음 ON</button>
+        <button id="btnRepeat" class="ctrl-pill repeat-on">🔁 1초 반복 ON</button>
+        <button id="btnSpeed" class="ctrl-pill">1.0x</button>
+        <select id="voiceSelect" class="voice-select" aria-label="AI 성우 선택">
+          <option value="Kore">Kore</option>
+          <option value="Aoede">Aoede</option>
+          <option value="Puck">Puck</option>
+          <option value="Fenrir">Fenrir</option>
+        </select>
+      </div>
+    </div>
+
+    <nav class="tab-bar" role="tablist">
+      <button class="tab-btn active" data-tab="reading">📖 본문 & 빈칸</button>
+      <button class="tab-btn" data-tab="expand">🧩 구문 확장</button>
+      <button class="tab-btn" data-tab="vocab">🗂️ 어휘 암기장</button>
+      <button class="tab-btn" data-tab="quiz">✍️ 내신 테스트</button>
+    </nav>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 첫 터치 오디오 잠금 해제 배너 -->
+    <div id="unlockBanner" class="unlock-banner">
+      <span>▶ 터치하여 1초 반복 듣기 시작</span>
+      <span>🔊</span>
+    </div>
+
+    <!-- 실시간 백그라운드 AI 음성 녹음 상태 배너 -->
+    <section id="recBanner" class="rec-banner" role="status" aria-live="polite">
+      <div class="rec-top">
+        <span id="recTitle">🔴 AI 원어민 음성 녹음 준비 중...</span>
+        <div style="display:flex; gap:6px;">
+          <button id="btnRecPause" class="rec-btn" style="display:none;">⏸ 일시정지</button>
+          <button id="btnRecRetry" class="rec-btn" style="display:none;">🔄 다시 시도</button>
+          <button id="btnRecClose" class="rec-btn" style="display:none;">✕ 닫기</button>
+        </div>
+      </div>
+      <div id="recTrack" class="progress-track">
+        <div id="recFill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- 탭 1: 본문 & 빈칸 암기 -->
+    <section id="panel-reading" class="tab-panel active">
+      <div class="toolbar">
+        <button id="togSlash" class="toggle-chip">끊어읽기(/)</button>
+        <button id="togHideKor" class="toggle-chip">해석 숨기기</button>
+        <button id="togGrammar" class="toggle-chip active">어법 포인트</button>
+        <button id="togBlank" class="toggle-chip">🧩 어휘 빈칸 암기</button>
+      </div>
+
+      <div id="blankSubBar" class="sub-toolbar">
+        <span class="sub-label">범위</span>
+        <button class="sub-chip active" data-range="all">전체 어휘</button>
+        <button class="sub-chip" data-range="unmastered">미암기만</button>
+        <span class="sub-label" style="margin-left:6px;">힌트</span>
+        <button class="sub-chip active" data-hint="none">없음</button>
+        <button class="sub-chip" data-hint="first">첫 글자</button>
+        <button class="sub-chip" data-hint="kor">한글 뜻</button>
+        <div style="margin-left:auto; display:flex; gap:5px;">
+          <button id="btnHideAllBlanks" class="sub-chip">전체 가리기</button>
+          <button id="btnShowAllBlanks" class="sub-chip">전체 보기</button>
+        </div>
+      </div>
+
+      <div id="readingCard" class="card"></div>
+    </section>
+
+    <!-- 탭 2: 구문 확장 훈련 (스와이프 전용) -->
+    <section id="panel-expand" class="tab-panel">
+      <div id="expandCard" class="card"></div>
+    </section>
+
+    <!-- 탭 3: 어휘 암기장 (한 페이지 최적화 + 큰 글씨) -->
+    <section id="panel-vocab" class="tab-panel">
+      <div class="vocab-layout">
+        <div class="vocab-filter-bar">
+          <div class="num-group" id="vocabFilterBtns"></div>
+          <span class="count-badge" id="vocabProgressText">암기 0 / 12</span>
+        </div>
+
+        <div id="vocabStage"></div>
+
+        <div class="vocab-list-section">
+          <div class="vocab-list-label">📋 단어 목록 바로가기</div>
+          <div id="vocabWordList" class="vocab-word-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 4: 내신 실전 테스트 -->
+    <section id="panel-quiz" class="tab-panel">
+      <div class="toolbar" style="justify-content:space-between;">
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button id="btnModeMcq" class="toggle-chip active">모드 A: 문맥 어휘 빈칸 (6문항)</button>
+          <button id="btnModeOrder" class="toggle-chip">모드 B: 서술형 어순 배열 (6문항)</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="quizScoreBadge" class="count-badge">점수 0 / 6</span>
+          <button id="btnQuizResetAll" class="action-btn">🔄 초기화</button>
+        </div>
+      </div>
+      <div id="quizCard" class="card"></div>
+    </section>
+  </main>
+
+  <!-- 하단 고정 네비게이션 도크 -->
+  <nav id="bottomDock" class="bottom-dock" aria-label="하단 네비게이션"></nav>
+
+  <!-- 어휘 상세 팝오버 모달 -->
+  <div id="vocabModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" id="vocabModalBody"></div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 학습 콘텐츠 데이터 (공감과 뇌과학 지문: 6문장 + 12어휘 + 6어법 + 구문확장)
+       ========================================================================= */
+    const VOCAB_DATA = [
+      { id: "perceive", word: "perceive", phonetic: "/pərˈsiːv/", pos: "동사", meaning: "지각하다, 인식하다", syn: "recognize, discern", ant: "overlook, ignore", example: "Empathy allows us to perceive the emotions of others as if we were experiencing them ourselves.", exampleKo: "공감은 우리가 마치 타인의 감정을 스스로 경험하고 있는 것처럼 그것을 지각할 수 있게 해준다." },
+      { id: "neuroscientific", word: "neuroscientific", phonetic: "/ˌnjʊəroʊsaɪənˈtɪfɪk/", pos: "형용사", meaning: "신경과학의", syn: "neurological, brain-related", ant: "non-scientific", example: "Recent neuroscientific studies reveal that specialized brain cells play a crucial role.", exampleKo: "최근 신경과학 연구들은 특화된 뇌세포들이 결정적인 역할을 한다는 것을 밝혀낸다." },
+      { id: "reveal", word: "reveal", phonetic: "/rɪˈviːl/", pos: "동사", meaning: "밝히다, 드러내다", syn: "uncover, disclose", ant: "conceal, hide", example: "Recent neuroscientific studies reveal that specialized brain cells, known as mirror neurons, play a crucial role in this process.", exampleKo: "최근 신경과학 연구들은 거울 뉴런으로 알려진 특화된 뇌세포들이 이 과정에서 결정적인 역할을 한다는 것을 밝혀낸다." },
+      { id: "specialized", word: "specialized", phonetic: "/ˈspeʃəlaɪzd/", pos: "형용사", meaning: "특화된, 전문적인", syn: "dedicated, specific", ant: "general, ordinary", example: "Recent neuroscientific studies reveal that specialized brain cells, known as mirror neurons, play a crucial role.", exampleKo: "최근 신경과학 연구들은 거울 뉴런으로 알려진 특화된 뇌세포들이 결정적인 역할을 한다는 것을 밝혀낸다." },
+      { id: "crucial", word: "crucial", phonetic: "/ˈkruːʃəl/", pos: "형용사", meaning: "중대한, 결정적인", syn: "vital, essential", ant: "trivial, minor", example: "Specialized brain cells, known as mirror neurons, play a crucial role in this process.", exampleKo: "거울 뉴런으로 알려진 특화된 뇌세포들은 이 과정에서 결정적인 역할을 한다." },
+      { id: "observe", word: "observe", phonetic: "/əbˈzɜːrv/", pos: "동사", meaning: "관찰하다, 목격하다", syn: "watch, notice", ant: "neglect, miss", example: "When we observe someone smiling or suffering, these neurons fire automatically.", exampleKo: "우리가 누군가 미소 짓거나 고통받는 것을 관찰할 때, 이 뉴런들은 자동으로 활성화된다." },
+      { id: "trigger", word: "trigger", phonetic: "/ˈtrɪɡər/", pos: "동사", meaning: "촉발하다, 유발하다", syn: "spark, provoke", ant: "halt, suppress", example: "These neurons fire automatically, triggering a subtle internal simulation.", exampleKo: "이 뉴런들은 자동으로 활성화되어 미묘한 내적 시뮬레이션을 촉발한다." },
+      { id: "subtle", word: "subtle", phonetic: "/ˈsʌtl/", pos: "형용사", meaning: "미묘한, 섬세한", syn: "delicate, nuanced", ant: "obvious, blunt", example: "These neurons fire automatically, triggering a subtle internal simulation.", exampleKo: "이 뉴런들은 자동으로 활성화되어 미묘한 내적 시뮬레이션을 촉발한다." },
+      { id: "instinctive", word: "instinctive", phonetic: "/ɪnˈstɪŋktɪv/", pos: "형용사", meaning: "본능적인, 직관적인", syn: "innate, automatic", ant: "learned, deliberate", example: "However, empathy is not merely an instinctive reflex; it can be deliberately cultivated.", exampleKo: "하지만 공감은 단순히 본능적인 반사 작용이 아니다; 그것은 의도적으로 길러질 수 있다." },
+      { id: "deliberately", word: "deliberately", phonetic: "/dɪˈlɪbərətli/", pos: "부사", meaning: "의도적으로, 신중하게", syn: "intentionally, purposefully", ant: "accidentally, randomly", example: "It can be deliberately cultivated through attentive listening and perspective-taking.", exampleKo: "그것은 주의 깊은 경청과 관점 수용을 통해 의도적으로 길러질 수 있다." },
+      { id: "cultivate", word: "cultivate", phonetic: "/ˈkʌltɪveɪt/", pos: "동사", meaning: "기르다, 함양하다", syn: "nurture, develop", ant: "neglect, ruin", example: "It can be deliberately cultivated through attentive listening and perspective-taking.", exampleKo: "그것은 주의 깊은 경청과 관점 수용을 통해 의도적으로 길러질 수 있다." },
+      { id: "constructively", word: "constructively", phonetic: "/kənˈstrʌktɪvli/", pos: "부사", meaning: "건설적으로, 발전적으로", syn: "productively, positively", ant: "destructively, negatively", example: "Individuals who practice empathetic communication tend to resolve conflicts more constructively.", exampleKo: "공감적 소통을 실천하는 사람들은 갈등을 더 건설적으로 해결하는 경향이 있다." }
+    ];
+
+    const PASSAGE_DATA = [
+      {
+        id: 1,
+        eng: "Empathy allows us to perceive the emotions of others as if we were experiencing them ourselves.",
+        slash: "Empathy allows us / to perceive the emotions of others / as if we were experiencing them ourselves.",
+        kor: "공감은 우리가 마치 타인의 감정을 스스로 경험하고 있는 것처럼 그것을 지각할 수 있게 해준다.",
+        grammar: {
+          target: "as if we were experiencing",
+          title: "as if + 가정법 과거 (be동사 were)",
+          desc: "‘마치 ~인 것처럼’이라는 뜻으로, 실제 사실과 다른 가정을 나타낼 때 as if 뒤에 과거시제(were)를 사용합니다."
+        },
+        steps: [
+          {
+            engParts: [{ t: "Empathy allows us to perceive emotions.", s: "base" }],
+            kor: "공감은 우리가 감정을 지각할 수 있게 해준다.",
+            note: "0단계 핵심 뼈대: allow + 목적어 + to부정사 (5형식)"
+          },
+          {
+            engParts: [
+              { t: "Empathy allows us to perceive the emotions ", s: "base" },
+              { t: "of others", s: "new" },
+              { t: ".", s: "base" }
+            ],
+            kor: "공감은 우리가 타인의 감정을 지각할 수 있게 해준다.",
+            note: "1단계 수식어 추가: 전치사구(of others)가 emotions 수식"
+          },
+          {
+            engParts: [
+              { t: "Empathy allows us to perceive the emotions ", s: "base" },
+              { t: "of others ", s: "prev" },
+              { t: "as if we were experiencing them ourselves", s: "new" },
+              { t: ".", s: "base" }
+            ],
+            kor: "공감은 우리가 마치 타인의 감정을 스스로 경험하고 있는 것처럼 그것을 지각할 수 있게 해준다.",
+            note: "최종 완성: as if 가정법 과거 부사절 추가"
+          }
+        ]
+      },
+      {
+        id: 2,
+        eng: "Recent neuroscientific studies reveal that specialized brain cells, known as mirror neurons, play a crucial role in this process.",
+        slash: "Recent neuroscientific studies reveal / that specialized brain cells, / known as mirror neurons, / play a crucial role / in this process.",
+        kor: "최근 신경과학 연구들은 거울 뉴런으로 알려진 특화된 뇌세포들이 이 과정에서 결정적인 역할을 한다는 것을 밝혀낸다.",
+        grammar: {
+          target: "known as mirror neurons",
+          title: "과거분사구 삽입 수식 (known as ~)",
+          desc: "선행사 specialized brain cells를 부연 설명하는 수동 분사구로, ‘~로 알려진’이라는 의미를 더합니다."
+        },
+        steps: [
+          {
+            engParts: [{ t: "Studies reveal that brain cells play a role.", s: "base" }],
+            kor: "연구들은 뇌세포들이 역할을 한다는 것을 밝혀낸다.",
+            note: "0단계 핵심 뼈대: 주어 + reveal + that절"
+          },
+          {
+            engParts: [
+              { t: "Recent neuroscientific ", s: "new" },
+              { t: "studies reveal that ", s: "base" },
+              { t: "specialized ", s: "new" },
+              { t: "brain cells play a ", s: "base" },
+              { t: "crucial ", s: "new" },
+              { t: "role.", s: "base" }
+            ],
+            kor: "최근 신경과학 연구들은 특화된 뇌세포들이 결정적인 역할을 한다는 것을 밝혀낸다.",
+            note: "1단계 수식어 추가: 핵심 형용사 수식어 결합"
+          },
+          {
+            engParts: [
+              { t: "Recent neuroscientific ", s: "prev" },
+              { t: "studies reveal that ", s: "base" },
+              { t: "specialized ", s: "prev" },
+              { t: "brain cells, ", s: "base" },
+              { t: "known as mirror neurons, ", s: "new" },
+              { t: "play a ", s: "base" },
+              { t: "crucial ", s: "prev" },
+              { t: "role ", s: "base" },
+              { t: "in this process", s: "new" },
+              { t: ".", s: "base" }
+            ],
+            kor: "최근 신경과학 연구들은 거울 뉴런으로 알려진 특화된 뇌세포들이 이 과정에서 결정적인 역할을 한다는 것을 밝혀낸다.",
+            note: "최종 완성: 과거분사구 삽입 및 전치사구(in this process) 추가"
+          }
+        ]
+      },
+      {
+        id: 3,
+        eng: "When we observe someone smiling or suffering, these neurons fire automatically, triggering a subtle internal simulation.",
+        slash: "When we observe someone smiling or suffering, / these neurons fire automatically, / triggering a subtle internal simulation.",
+        kor: "우리가 누군가 미소 짓거나 고통받는 것을 관찰할 때, 이 뉴런들은 자동으로 활성화되어 미묘한 내적 시뮬레이션을 촉발한다.",
+        grammar: {
+          target: "triggering a subtle internal simulation",
+          title: "연속 동작/결과의 분사구문 (comma + -ing)",
+          desc: "주절의 동작(fire automatically)에 이어지는 결과를 나타내는 능동 분사구문으로 ‘~을 촉발하면서’로 해석합니다."
+        },
+        steps: [
+          {
+            engParts: [{ t: "These neurons fire automatically.", s: "base" }],
+            kor: "이 뉴런들은 자동으로 활성화된다.",
+            note: "0단계 핵심 뼈대: 주절(S + V + 부사)"
+          },
+          {
+            engParts: [
+              { t: "When we observe someone smiling or suffering, ", s: "new" },
+              { t: "these neurons fire automatically.", s: "base" }
+            ],
+            kor: "우리가 누군가 미소 짓거나 고통받는 것을 관찰할 때, 이 뉴런들은 자동으로 활성화된다.",
+            note: "1단계 수식어 추가: 시간 부사절 + 지각동사(observe + O + -ing)"
+          },
+          {
+            engParts: [
+              { t: "When we observe someone smiling or suffering, ", s: "prev" },
+              { t: "these neurons fire automatically, ", s: "base" },
+              { t: "triggering a subtle internal simulation", s: "new" },
+              { t: ".", s: "base" }
+            ],
+            kor: "우리가 누군가 미소 짓거나 고통받는 것을 관찰할 때, 이 뉴런들은 자동으로 활성화되어 미묘한 내적 시뮬레이션을 촉발한다.",
+            note: "최종 완성: 결과의 분사구문(triggering ~) 추가"
+          }
+        ]
+      },
+      {
+        id: 4,
+        eng: "However, empathy is not merely an instinctive reflex; it can be deliberately cultivated through attentive listening and perspective-taking.",
+        slash: "However, empathy is not merely an instinctive reflex; / it can be deliberately cultivated / through attentive listening and perspective-taking.",
+        kor: "하지만 공감은 단순히 본능적인 반사 작용이 아니다; 그것은 주의 깊은 경청과 관점 수용을 통해 의도적으로 길러질 수 있다.",
+        grammar: {
+          target: "can be deliberately cultivated",
+          title: "조동사 수동태 (can be + p.p.)",
+          desc: "주어 it(empathy)이 ‘길러지는’ 대상이므로 조동사 can 뒤에 be + 과거분사(cultivated)를 사용했습니다."
+        },
+        steps: [
+          {
+            engParts: [{ t: "Empathy is not a reflex; it can be cultivated.", s: "base" }],
+            kor: "공감은 반사 작용이 아니다; 그것은 길러질 수 있다.",
+            note: "0단계 핵심 뼈대: 세미콜론으로 연결된 대조 구문"
+          },
+          {
+            engParts: [
+              { t: "However, ", s: "new" },
+              { t: "empathy is not ", s: "base" },
+              { t: "merely an instinctive ", s: "new" },
+              { t: "reflex; it can be ", s: "base" },
+              { t: "deliberately ", s: "new" },
+              { t: "cultivated.", s: "base" }
+            ],
+            kor: "하지만 공감은 단순히 본능적인 반사 작용이 아니다; 그것은 의도적으로 길러질 수 있다.",
+            note: "1단계 수식어 추가: 역접 부사 및 정도/방식 수식어 추가"
+          },
+          {
+            engParts: [
+              { t: "However, ", s: "prev" },
+              { t: "empathy is not ", s: "base" },
+              { t: "merely an instinctive ", s: "prev" },
+              { t: "reflex; it can be ", s: "base" },
+              { t: "deliberately ", s: "prev" },
+              { t: "cultivated ", s: "base" },
+              { t: "through attentive listening and perspective-taking", s: "new" },
+              { t: ".", s: "base" }
+            ],
+            kor: "하지만 공감은 단순히 본능적인 반사 작용이 아니다; 그것은 주의 깊은 경청과 관점 수용을 통해 의도적으로 길러질 수 있다.",
+            note: "최종 완성: 수단의 전치사구(through ~) 추가"
+          }
+        ]
+      },
+      {
+        id: 5,
+        eng: "Individuals who practice empathetic communication tend to foster deeper trust and resolve conflicts more constructively.",
+        slash: "Individuals / who practice empathetic communication / tend to foster deeper trust / and resolve conflicts more constructively.",
+        kor: "공감적 소통을 실천하는 사람들은 더 깊은 신뢰를 형성하고 갈등을 더 건설적으로 해결하는 경향이 있다.",
+        grammar: {
+          target: "who practice empathetic communication",
+          title: "주격 관계대명사절 (who + 동사)",
+          desc: "선행사 Individuals(복수)를 수식하는 주격 관계대명사절로, 동사 practice가 복수형으로 수일치되었습니다."
+        },
+        steps: [
+          {
+            engParts: [{ t: "Individuals tend to foster trust.", s: "base" }],
+            kor: "사람들은 신뢰를 형성하는 경향이 있다.",
+            note: "0단계 핵심 뼈대: tend to + 동사원형"
+          },
+          {
+            engParts: [
+              { t: "Individuals ", s: "base" },
+              { t: "who practice empathetic communication ", s: "new" },
+              { t: "tend to foster ", s: "base" },
+              { t: "deeper ", s: "new" },
+              { t: "trust.", s: "base" }
+            ],
+            kor: "공감적 소통을 실천하는 사람들은 더 깊은 신뢰를 형성하는 경향이 있다.",
+            note: "1단계 수식어 추가: 주격 관계대명사절(who ~)로 주어 수식"
+          },
+          {
+            engParts: [
+              { t: "Individuals ", s: "base" },
+              { t: "who practice empathetic communication ", s: "prev" },
+              { t: "tend to foster ", s: "base" },
+              { t: "deeper ", s: "prev" },
+              { t: "trust ", s: "base" },
+              { t: "and resolve conflicts more constructively", s: "new" },
+              { t: ".", s: "base" }
+            ],
+            kor: "공감적 소통을 실천하는 사람들은 더 깊은 신뢰를 형성하고 갈등을 더 건설적으로 해결하는 경향이 있다.",
+            note: "최종 완성: 등위접속사 and로 동사원형(foster ~ and resolve ~) 병렬 연결"
+          }
+        ]
+      },
+      {
+        id: 6,
+        eng: "Ultimately, strengthening our capacity for empathy bridges social divides and enriches both personal and collective well-being.",
+        slash: "Ultimately, / strengthening our capacity for empathy / bridges social divides / and enriches both personal and collective well-being.",
+        kor: "궁극적으로, 우리의 공감 능력을 강화하는 것은 사회적 분열을 메우고 개인적·집단적 안녕을 모두 풍요롭게 한다.",
+        grammar: {
+          target: "strengthening our capacity for empathy bridges",
+          title: "동명사 주어의 단수 취급 (bridges / enriches)",
+          desc: "동명사구 strengthening ~ empathy가 주어이므로 단수 취급하여 동사 bridges와 enriches에 -s/-es를 붙입니다."
+        },
+        steps: [
+          {
+            engParts: [{ t: "Strengthening our capacity bridges divides.", s: "base" }],
+            kor: "우리의 능력을 강화하는 것은 분열을 메운다.",
+            note: "0단계 핵심 뼈대: 동명사 주어 + 단수 동사(bridges)"
+          },
+          {
+            engParts: [
+              { t: "Ultimately, ", s: "new" },
+              { t: "strengthening our capacity ", s: "base" },
+              { t: "for empathy ", s: "new" },
+              { t: "bridges ", s: "base" },
+              { t: "social ", s: "new" },
+              { t: "divides.", s: "base" }
+            ],
+            kor: "궁극적으로, 우리의 공감 능력을 강화하는 것은 사회적 분열을 메운다.",
+            note: "1단계 수식어 추가: 문장 부사 및 전치사구(for empathy) 추가"
+          },
+          {
+            engParts: [
+              { t: "Ultimately, ", s: "prev" },
+              { t: "strengthening our capacity ", s: "base" },
+              { t: "for empathy ", s: "prev" },
+              { t: "bridges ", s: "base" },
+              { t: "social ", s: "prev" },
+              { t: "divides ", s: "base" },
+              { t: "and enriches both personal and collective well-being", s: "new" },
+              { t: ".", s: "base" }
+            ],
+            kor: "궁극적으로, 우리의 공감 능력을 강화하는 것은 사회적 분열을 메우고 개인적·집단적 안녕을 모두 풍요롭게 한다.",
+            note: "최종 완성: 단수 동사 병렬(and enriches) + both A and B 상관접속사"
+          }
+        ]
+      }
+    ];
+
+    const ORDER_QUESTIONS = [
+      {
+        kor: "공감은 우리가 마치 타인의 감정을 스스로 경험하고 있는 것처럼 그것을 지각할 수 있게 해준다.",
+        chunks: ["Empathy allows us", "to perceive the emotions of others", "as if we were experiencing", "them ourselves."]
+      },
+      {
+        kor: "최근 신경과학 연구들은 거울 뉴런으로 알려진 특화된 뇌세포들이 이 과정에서 결정적인 역할을 한다는 것을 밝혀낸다.",
+        chunks: ["Recent neuroscientific studies reveal", "that specialized brain cells,", "known as mirror neurons,", "play a crucial role in this process."]
+      },
+      {
+        kor: "우리가 누군가 미소 짓거나 고통받는 것을 관찰할 때, 이 뉴런들은 자동으로 활성화되어 미묘한 내적 시뮬레이션을 촉발한다.",
+        chunks: ["When we observe someone smiling or suffering,", "these neurons fire automatically,", "triggering a subtle", "internal simulation."]
+      },
+      {
+        kor: "하지만 공감은 단순히 본능적인 반사 작용이 아니다; 그것은 주의 깊은 경청과 관점 수용을 통해 의도적으로 길러질 수 있다.",
+        chunks: ["However, empathy is not merely an instinctive reflex;", "it can be deliberately cultivated", "through attentive listening", "and perspective-taking."]
+      },
+      {
+        kor: "공감적 소통을 실천하는 사람들은 더 깊은 신뢰를 형성하고 갈등을 더 건설적으로 해결하는 경향이 있다.",
+        chunks: ["Individuals who practice", "empathetic communication", "tend to foster deeper trust", "and resolve conflicts more constructively."]
+      },
+      {
+        kor: "궁극적으로, 우리의 공감 능력을 강화하는 것은 사회적 분열을 메우고 개인적·집단적 안녕을 모두 풍요롭게 한다.",
+        chunks: ["Ultimately,", "strengthening our capacity for empathy", "bridges social divides", "and enriches both personal and collective well-being."]
+      }
+    ];
+
+    /* =========================================================================
+       2. 전역 상태 관리
+       ========================================================================= */
+    const STORAGE_KEY = "hs_eng_mastered_v2";
+
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? new Set(parsed) : new Set();
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveMastered() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(state.mastered)));
+      } catch (e) {}
+    }
+
+    const state = {
+      activeTab: "reading",
+      autoPlay: true,
+      repeatMode: true,
+      speed: 1.0,
+      voice: "Kore",
+      audioUnlocked: false,
+
+      // 탭 1
+      readingIdx: 0,
+      showSlash: false,
+      hideKor: false,
+      korRevealed: false,
+      showGrammar: true,
+      grammarOpen: false,
+      blankMode: false,
+      blankRange: "all",
+      blankHint: "none",
+      revealedBlanks: new Set(),
+
+      // 탭 2
+      expandSentIdx: 0,
+      expandStepIdx: 0,
+      expandBlind: false,
+      expandKorRevealed: false,
+
+      // 탭 3
+      vocabFilter: "all",
+      vocabIdx: 0,
+      vocabFlipped: false,
+      mastered: loadMastered(),
+
+      // 탭 4
+      quizMode: "mcq",
+      mcqIdx: 0,
+      mcqList: [],
+      mcqAnswers: [],
+      orderIdx: 0,
+      orderStates: [],
+
+      // 오디오 재생 상태
+      playSessionId: 0,
+      repeatTimer: null,
+      watchdogTimer: null,
+      isPlaying: false,
+      currentPlayText: "",
+
+      // AI 백그라운드 녹음 상태
+      recStatus: "idle",
+      recJobId: 0,
+      recPaused: false,
+      recClosed: false,
+      recMaster: [],
+      recQueue: [],
+      recDone: 0,
+      recTotal: 0
+    };
+
+    const audioCache = new Map();
+    let globalAudio = null;
+
+    function escapeRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function cacheKey(text, voice) {
+      return (voice || state.voice) + "::" + text.trim();
+    }
+
+    function isAiReady(text) {
+      return audioCache.has(cacheKey(text));
+    }
+
+    /* =========================================================================
+       3. 오디오 & 1초 간격 자동 반복 재생 엔진
+       ========================================================================= */
+    function unlockAudioEngine() {
+      if (state.audioUnlocked) return;
+      state.audioUnlocked = true;
+      const banner = document.getElementById("unlockBanner");
+      if (banner) banner.classList.add("hidden");
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        }
+        if (globalAudio) {
+          globalAudio.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+          globalAudio.play().then(() => globalAudio.pause()).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function stopPlayback() {
+      state.playSessionId++;
+      if (state.repeatTimer) { clearTimeout(state.repeatTimer); state.repeatTimer = null; }
+      if (state.watchdogTimer) { clearTimeout(state.watchdogTimer); state.watchdogTimer = null; }
+      try {
+        if (globalAudio) {
+          globalAudio.onended = null;
+          globalAudio.onerror = null;
+          globalAudio.pause();
+        }
+      } catch (e) {}
+      try {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      } catch (e) {}
+      state.isPlaying = false;
+      updatePlayButtonsUI();
+    }
+
+    function scheduleNextRepeat(sessionId, text) {
+      if (sessionId !== state.playSessionId) return;
+      if (!state.repeatMode) {
+        state.isPlaying = false;
+        updatePlayButtonsUI();
+        return;
+      }
+      state.repeatTimer = setTimeout(() => {
+        if (sessionId !== state.playSessionId || !state.repeatMode) return;
+        runSinglePlay(sessionId, text);
+      }, 1000);
+    }
+
+    function playWithBrowserTTS(sessionId, text) {
+      if (sessionId !== state.playSessionId) return;
+      try {
+        if (!("speechSynthesis" in window)) {
+          state.isPlaying = false;
+          updatePlayButtonsUI();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        setTimeout(() => {
+          if (sessionId !== state.playSessionId) return;
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = state.speed;
+          window.__activeUtterance = utter;
+
+          let finished = false;
+          const finish = () => {
+            if (finished || sessionId !== state.playSessionId) return;
+            finished = true;
+            if (state.watchdogTimer) { clearTimeout(state.watchdogTimer); state.watchdogTimer = null; }
+            scheduleNextRepeat(sessionId, text);
+          };
+
+          utter.onend = finish;
+          utter.onerror = finish;
+          const estMs = Math.max(2200, Math.min(18000, (text.length * 90) / state.speed));
+          state.watchdogTimer = setTimeout(finish, estMs + 2500);
+          window.speechSynthesis.speak(utter);
+        }, 60);
+      } catch (e) {
+        state.isPlaying = false;
+        updatePlayButtonsUI();
+      }
+    }
+
+    function runSinglePlay(sessionId, text) {
+      if (sessionId !== state.playSessionId) return;
+      state.isPlaying = true;
+      state.currentPlayText = text;
+      updatePlayButtonsUI();
+
+      const key = cacheKey(text);
+      if (globalAudio && audioCache.has(key)) {
+        try {
+          globalAudio.src = audioCache.get(key);
+          globalAudio.playbackRate = state.speed;
+          globalAudio.onended = () => scheduleNextRepeat(sessionId, text);
+          globalAudio.onerror = () => playWithBrowserTTS(sessionId, text);
+          const p = globalAudio.play();
+          if (p && p.catch) p.catch(() => playWithBrowserTTS(sessionId, text));
+          return;
+        } catch (e) {}
+      }
+
+      boostRecordingPriority(text);
+      playWithBrowserTTS(sessionId, text);
+    }
+
+    function startPlayback(text, toggleSame) {
+      if (!text) return;
+      unlockAudioEngine();
+      if (toggleSame && state.isPlaying && state.currentPlayText === text) {
+        stopPlayback();
+        return;
+      }
+      stopPlayback();
+      const sid = ++state.playSessionId;
+      runSinglePlay(sid, text);
+    }
+
+    function getCurrentScreenText() {
+      if (state.activeTab === "reading") return PASSAGE_DATA[state.readingIdx].eng;
+      if (state.activeTab === "expand") {
+        return PASSAGE_DATA[state.expandSentIdx].steps[state.expandStepIdx].engParts.map(p => p.t).join("");
+      }
+      if (state.activeTab === "vocab") {
+        const list = getFilteredVocab();
+        return list[state.vocabIdx] ? list[state.vocabIdx].word : "";
+      }
+      return "";
+    }
+
+    function triggerAutoPlayIfOn() {
+      if (!state.autoPlay || !state.audioUnlocked) return;
+      const txt = getCurrentScreenText();
+      if (txt) startPlayback(txt, false);
+    }
+
+    function updatePlayButtonsUI() {
+      const label = state.isPlaying ? (state.repeatMode ? "🔁 반복 중" : "🔊 재생 중") : "🔊 듣기";
+      ["btnReadListen", "btnExpandListen", "btnVocabListen"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = id === "btnVocabListen" && !state.isPlaying ? "🔊 발음 듣기" : label;
+          el.classList.toggle("playing", state.isPlaying);
+        }
+      });
+    }
+
+    /* =========================================================================
+       4. 백그라운드 Gemini AI TTS 녹음 엔진 (2개 병렬 워커 + 안전 폴백)
+       ========================================================================= */
+    function pcmBase64ToWavUrl(base64, sampleRate) {
+      const bin = atob(base64);
+      const pcmLen = bin.length;
+      const buf = new ArrayBuffer(44 + pcmLen);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcmLen, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcmLen, true);
+      const out = new Uint8Array(buf, 44);
+      for (let i = 0; i < pcmLen; i++) out[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    }
+
+    async function fetchGeminiTTS(text, voice) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: `Read clearly in natural American English: ${text}` }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+        }
+      };
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const json = await res.json();
+      const part = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0];
+      const b64 = part && part.inlineData && part.inlineData.data;
+      const mime = (part && part.inlineData && part.inlineData.mimeType) || "audio/L16;rate=24000";
+      if (!b64) throw new Error("No audio data");
+      const m = mime.match(/rate=(\d+)/);
+      const rate = m ? parseInt(m[1], 10) : 24000;
+      const wavUrl = pcmBase64ToWavUrl(b64, rate);
+      audioCache.set(cacheKey(text, voice), wavUrl);
+      return wavUrl;
+    }
+
+    function buildMasterRecList() {
+      const seen = new Set();
+      const list = [];
+      const add = (text) => {
+        const clean = text.trim();
+        if (!clean || seen.has(clean)) return;
+        seen.add(clean);
+        list.push(clean);
+      };
+      PASSAGE_DATA.forEach(s => add(s.eng));
+      VOCAB_DATA.forEach(v => add(v.word));
+      PASSAGE_DATA.forEach(s => s.steps.forEach(st => add(st.engParts.map(p => p.t).join(""))));
+      return list;
+    }
+
+    function boostRecordingPriority(text) {
+      const clean = text.trim();
+      if (!clean || isAiReady(clean)) return;
+      const idx = state.recQueue.indexOf(clean);
+      if (idx > 0) {
+        state.recQueue.splice(idx, 1);
+        state.recQueue.unshift(clean);
+      }
+    }
+
+    function updateRecBannerUI() {
+      const banner = document.getElementById("recBanner");
+      const title = document.getElementById("recTitle");
+      const fill = document.getElementById("recFill");
+      const btnPause = document.getElementById("btnRecPause");
+      const btnRetry = document.getElementById("btnRecRetry");
+      const btnClose = document.getElementById("btnRecClose");
+      if (!banner) return;
+
+      if (state.recClosed && state.recStatus === "done") {
+        banner.className = "rec-banner";
+        return;
+      }
+
+      const pct = state.recTotal ? Math.round((state.recDone / state.recTotal) * 100) : 0;
+      banner.className = "rec-banner visible";
+      btnPause.style.display = "none";
+      btnRetry.style.display = "none";
+      btnClose.style.display = "none";
+      fill.style.width = pct + "%";
+
+      if (state.recStatus === "recording") {
+        title.textContent = `🔴 AI 원어민 음성 녹음 중... (${state.recDone} / ${state.recTotal})`;
+        btnPause.style.display = "inline-block";
+        btnPause.textContent = "⏸ 일시정지";
+      } else if (state.recStatus === "paused") {
+        title.textContent = `⏸ AI 녹음 일시정지 (${state.recDone} / ${state.recTotal})`;
+        btnPause.style.display = "inline-block";
+        btnPause.textContent = "▶ 재개";
+      } else if (state.recStatus === "done") {
+        banner.classList.add("done");
+        title.textContent = `✅ 모든 AI 음성 녹음 완료 (${state.recTotal}/${state.recTotal} · 0초 즉시 재생)`;
+        btnClose.style.display = "inline-block";
+        fill.style.width = "100%";
+      } else if (state.recStatus === "warn") {
+        banner.classList.add("warn");
+        title.textContent = `🔊 기본 영어 음성 모드 (${state.recDone}/${state.recTotal} AI 녹음됨)`;
+        btnRetry.style.display = "inline-block";
+      } else {
+        banner.className = "rec-banner";
+      }
+    }
+
+    function refreshAudioBadges() {
+      try {
+        const rb = document.getElementById("readingAudioBadge");
+        if (rb) {
+          const ok = isAiReady(PASSAGE_DATA[state.readingIdx].eng);
+          rb.className = "badge-audio" + (ok ? " ai-ready" : "");
+          rb.textContent = ok ? "⚡ AI 녹음됨" : "🔊 기본 음성";
+        }
+        const eb = document.getElementById("expandAudioBadge");
+        if (eb) {
+          const txt = PASSAGE_DATA[state.expandSentIdx].steps[state.expandStepIdx].engParts.map(p => p.t).join("");
+          const ok = isAiReady(txt);
+          eb.className = "badge-audio" + (ok ? " ai-ready" : "");
+          eb.textContent = ok ? "⚡ AI 녹음됨" : "🔊 기본 음성";
+        }
+        document.querySelectorAll("#vocabWordList .vocab-chip").forEach(chip => {
+          const dot = chip.querySelector(".ai-dot");
+          if (dot && chip.dataset.word) dot.classList.toggle("ready", isAiReady(chip.dataset.word));
+        });
+        renderBottomDock();
+      } catch (e) {}
+    }
+
+    async function startFullBackgroundRecording() {
+      const jobId = ++state.recJobId;
+      const voice = state.voice;
+      state.recMaster = buildMasterRecList();
+      state.recTotal = state.recMaster.length;
+      state.recDone = state.recMaster.filter(t => audioCache.has(cacheKey(t, voice))).length;
+      state.recQueue = state.recMaster.filter(t => !audioCache.has(cacheKey(t, voice)));
+      state.recPaused = false;
+      state.recClosed = false;
+
+      if (state.recQueue.length === 0) {
+        state.recStatus = "done";
+        updateRecBannerUI();
+        refreshAudioBadges();
+        return;
+      }
+
+      state.recStatus = "recording";
+      updateRecBannerUI();
+
+      let failStreak = 0;
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+      const worker = async () => {
+        while (state.recQueue.length > 0) {
+          if (jobId !== state.recJobId || state.voice !== voice) return;
+          while (state.recPaused) {
+            if (jobId !== state.recJobId || state.voice !== voice) return;
+            await sleep(250);
+          }
+          const text = state.recQueue.shift();
+          if (!text || audioCache.has(cacheKey(text, voice))) continue;
+          try {
+            await fetchGeminiTTS(text, voice);
+            if (jobId !== state.recJobId || state.voice !== voice) return;
+            failStreak = 0;
+            state.recDone = state.recMaster.filter(t => audioCache.has(cacheKey(t, voice))).length;
+            updateRecBannerUI();
+            refreshAudioBadges();
+          } catch (e) {
+            failStreak++;
+            if (failStreak >= 4) {
+              state.recQueue = [];
+              break;
+            }
+          }
+          await sleep(140);
+        }
+      };
+
+      await Promise.all([worker(), worker()]);
+      if (jobId !== state.recJobId || state.voice !== voice) return;
+
+      state.recDone = state.recMaster.filter(t => audioCache.has(cacheKey(t, voice))).length;
+      state.recStatus = state.recDone >= state.recTotal ? "done" : "warn";
+      updateRecBannerUI();
+      refreshAudioBadges();
+    }
+
+    /* =========================================================================
+       5. 탭 1: 📖 본문 & 빈칸 암기 렌더링
+       ========================================================================= */
+    function renderReadingText(sent) {
+      let html = state.showSlash ? sent.slash : sent.eng;
+
+      const gTarget = sent.grammar.target;
+      if (state.showGrammar && !state.showSlash && html.includes(gTarget)) {
+        html = html.replace(gTarget, `[[G_START]]${gTarget}[[G_END]]`);
+      }
+
+      VOCAB_DATA.forEach(v => {
+        const re = new RegExp(`\\b(${escapeRegex(v.word)})\\b`, "gi");
+        html = html.replace(re, match => {
+          const shouldBlank = state.blankMode && (state.blankRange === "all" || !state.mastered.has(v.id));
+          if (!shouldBlank) {
+            return `<span class="vocab-word" data-vid="${v.id}">${match}</span>`;
+          }
+          const revealed = state.revealedBlanks.has(v.id);
+          if (revealed) {
+            return `<span class="blank-wrap"><button class="blank-btn revealed" data-blank="${v.id}">${match} <span class="mini-meaning">(${v.meaning.split(",")[0]})</span></button><button class="info-mini-btn" data-vid="${v.id}" title="상세 보기">i</button></span>`;
+          }
+          let hintText = "______";
+          if (state.blankHint === "first") hintText = match[0] + "_____";
+          else if (state.blankHint === "kor") hintText = `[${v.meaning.split(",")[0]}]`;
+          return `<span class="blank-wrap"><button class="blank-btn" data-blank="${v.id}">${hintText}</button></span>`;
+        });
+      });
+
+      html = html.replace(/\s\/\s/g, ` <span class="slash-mark">/</span> `);
+      html = html.replace("[[G_START]]", `<span class="grammar-mark" id="grammarTrigger">`);
+      html = html.replace("[[G_END]]", `</span>`);
+      return html;
+    }
+
+    function renderReading() {
+      const sent = PASSAGE_DATA[state.readingIdx];
+      document.getElementById("togSlash").classList.toggle("active", state.showSlash);
+      document.getElementById("togHideKor").classList.toggle("active", state.hideKor);
+      document.getElementById("togGrammar").classList.toggle("active", state.showGrammar);
+      document.getElementById("togBlank").classList.toggle("active", state.blankMode);
+      document.getElementById("blankSubBar").classList.toggle("visible", state.blankMode);
+
+      const aiOk = isAiReady(sent.eng);
+      const korHidden = state.hideKor && !state.korRevealed;
+
+      document.getElementById("readingCard").innerHTML = `
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="badge-indigo">Sentence 0${sent.id}</span>
+            <span id="readingAudioBadge" class="badge-audio ${aiOk ? "ai-ready" : ""}">${aiOk ? "⚡ AI 녹음됨" : "🔊 기본 음성"}</span>
+          </div>
+          <div class="badge-group">
+            <button id="btnReadListen" class="action-btn primary">🔊 듣기</button>
+            <button id="btnGoExpand" class="action-btn">🧩 구문 확장</button>
+          </div>
+        </div>
+
+        <div class="eng-sentence">${renderReadingText(sent)}</div>
+
+        ${state.showGrammar && state.grammarOpen ? `
+          <div class="grammar-box">
+            <strong>📌 핵심 어법: ${sent.grammar.title}</strong><br/>
+            ${sent.grammar.desc}
+          </div>
+        ` : ""}
+
+        <div id="readingKorBox" class="kor-box ${korHidden ? "hidden-kor" : ""}">
+          ${korHidden ? "👀 터치하여 한글 해석 확인하기" : sent.kor}
+        </div>
+      `;
+
+      updatePlayButtonsUI();
+      if (state.activeTab === "reading") renderBottomDock();
+    }
+
+    function goReading(idx) {
+      if (idx < 0 || idx >= PASSAGE_DATA.length) return;
+      state.readingIdx = idx;
+      state.korRevealed = false;
+      state.grammarOpen = false;
+      renderReading();
+      triggerAutoPlayIfOn();
+    }
+
+    /* =========================================================================
+       6. 탭 2: 🧩 구문 확장 훈련 (스와이프 전용)
+       ========================================================================= */
+    function renderExpand() {
+      const sent = PASSAGE_DATA[state.expandSentIdx];
+      const maxStep = sent.steps.length - 1;
+      if (state.expandStepIdx > maxStep) state.expandStepIdx = maxStep;
+      const step = sent.steps[state.expandStepIdx];
+      const plainEng = step.engParts.map(p => p.t).join("");
+      const aiOk = isAiReady(plainEng);
+
+      const engHtml = step.engParts.map(p => {
+        if (p.s === "new") return `<span class="mod-new">${p.t}</span>`;
+        if (p.s === "prev") return `<span class="mod-prev">${p.t}</span>`;
+        return p.t;
+      }).join("");
+
+      const korHidden = state.expandBlind && !state.expandKorRevealed;
+
+      document.getElementById("expandCard").innerHTML = `
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="badge-indigo">Sentence 0${sent.id}</span>
+            <div class="step-dots">
+              ${sent.steps.map((_, i) => `<button class="step-dot ${i === state.expandStepIdx ? "active" : ""}" data-estep="${i}" aria-label="${i}단계"></button>`).join("")}
+            </div>
+            <span class="count-badge" style="padding:3px 9px; font-size:0.75rem;">${state.expandStepIdx} / ${maxStep} 단계</span>
+            <span id="expandAudioBadge" class="badge-audio ${aiOk ? "ai-ready" : ""}">${aiOk ? "⚡ AI 녹음됨" : "🔊 기본 음성"}</span>
+          </div>
+          <div class="badge-group">
+            <button id="btnExpandBlind" class="action-btn ${state.expandBlind ? "primary" : ""}">해석 블라인드</button>
+            <button id="btnExpandListen" class="action-btn primary">🔊 이 단계 듣기</button>
+          </div>
+        </div>
+
+        <div id="expandSwipeHint" class="swipe-hint">← 왼쪽 스와이프: + 수식어 추가 &nbsp;|&nbsp; 오른쪽 스와이프: − 수식어 빼기 →</div>
+
+        <div class="eng-sentence">${engHtml}</div>
+
+        <div class="step-note">${step.note}</div>
+
+        <div id="expandKorBox" class="kor-box ${korHidden ? "hidden-kor" : ""}">
+          ${korHidden ? "👀 해석을 떠올린 뒤 터치하여 확인하세요" : step.kor}
+        </div>
+      `;
+
+      updatePlayButtonsUI();
+      if (state.activeTab === "expand") renderBottomDock();
+    }
+
+    function changeExpandStep(delta) {
+      const maxStep = PASSAGE_DATA[state.expandSentIdx].steps.length - 1;
+      const next = state.expandStepIdx + delta;
+      if (next < 0 || next > maxStep) return;
+      state.expandStepIdx = next;
+      state.expandKorRevealed = false;
+      renderExpand();
+      triggerAutoPlayIfOn();
+    }
+
+    /* =========================================================================
+       7. 탭 3: 🗂️ 어휘 암기장 (한 페이지 맞춤 + 큰 글씨)
+       ========================================================================= */
+    function getFilteredVocab() {
+      if (state.vocabFilter === "unmastered") return VOCAB_DATA.filter(v => !state.mastered.has(v.id));
+      if (state.vocabFilter === "mastered") return VOCAB_DATA.filter(v => state.mastered.has(v.id));
+      return VOCAB_DATA;
+    }
+
+    function renderVocab() {
+      const total = VOCAB_DATA.length;
+      const doneCount = state.mastered.size;
+      const unCount = total - doneCount;
+
+      document.getElementById("vocabFilterBtns").innerHTML = `
+        <button class="toggle-chip ${state.vocabFilter === "all" ? "active" : ""}" data-vfilter="all">전체 (${total})</button>
+        <button class="toggle-chip ${state.vocabFilter === "unmastered" ? "active" : ""}" data-vfilter="unmastered">미암기 (${unCount})</button>
+        <button class="toggle-chip ${state.vocabFilter === "mastered" ? "active" : ""}" data-vfilter="mastered">암기완료 (${doneCount})</button>
+      `;
+
+      document.getElementById("vocabProgressText").textContent = `암기 ${doneCount} / ${total}`;
+
+      const list = getFilteredVocab();
+      const wordListEl = document.getElementById("vocabWordList");
+      const stageEl = document.getElementById("vocabStage");
+
+      if (list.length === 0) {
+        wordListEl.innerHTML = `<span style="font-size:14px; color:var(--text-muted); padding:4px;">해당 필터에 단어가 없습니다.</span>`;
+        stageEl.innerHTML = `<div class="card" style="text-align:center; padding:40px 20px; color:var(--text-sub); font-weight:700;">모든 단어를 학습했습니다! 다른 필터를 선택해 보세요.</div>`;
+        if (state.activeTab === "vocab") renderBottomDock();
+        return;
+      }
+
+      if (state.vocabIdx >= list.length) state.vocabIdx = list.length - 1;
+      if (state.vocabIdx < 0) state.vocabIdx = 0;
+
+      wordListEl.innerHTML = list.map((v, idx) => {
+        const isM = state.mastered.has(v.id);
+        const isA = idx === state.vocabIdx;
+        const aiOk = isAiReady(v.word);
+        return `
+          <button class="vocab-chip ${isM ? "mastered" : ""} ${isA ? "active" : ""}" data-vidx="${idx}" data-word="${v.word}">
+            <span class="ai-dot ${aiOk ? "ready" : ""}"></span>
+            ${isM ? "<span>✓</span>" : ""}
+            <span>${v.word}</span>
+          </button>
+        `;
+      }).join("");
+
+      const activeChip = wordListEl.querySelector(".vocab-chip.active");
+      if (activeChip && activeChip.scrollIntoView) {
+        activeChip.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+      }
+
+      const v = list[state.vocabIdx];
+      const isM = state.mastered.has(v.id);
+      const aiOk = isAiReady(v.word);
+      const exHtml = v.example.replace(new RegExp(`\\b(${escapeRegex(v.word)})\\b`, "gi"), "<mark>$1</mark>");
+      const synChips = v.syn.split(",").map(s => `<span class="fc-rel-chip">${s.trim()}</span>`).join("");
+      const antChips = v.ant.split(",").map(s => `<span class="fc-rel-chip ant">${s.trim()}</span>`).join("");
+
+      stageEl.innerHTML = `
+        <div class="fc-scene">
+          <div id="fcCard" class="fc-card ${state.vocabFlipped ? "flipped" : ""}">
+            <div class="fc-face fc-front">
+              <div class="fc-top-badges">
+                <div class="badge-group">
+                  <span class="fc-badge">${v.pos}</span>
+                  <span class="fc-badge ai ${aiOk ? "ready" : ""}">${aiOk ? "⚡ AI 녹음됨" : "🔊 기본 음성"}</span>
+                </div>
+                <button id="btnToggleMaster" class="action-btn ${isM ? "playing" : ""}" style="font-size:14px; padding:5px 12px;">${isM ? "✅ 암기 완료" : "⬜ 암기 체크"}</button>
+              </div>
+              <div class="fc-front-center">
+                <div class="fc-word">${v.word}</div>
+                <div class="fc-phonetic">${v.phonetic}</div>
+                <button id="btnVocabListen" class="fc-listen-btn">🔊 발음 듣기</button>
+              </div>
+              <div class="fc-flip-hint">카드를 터치하면 뜻과 예문을 확인할 수 있습니다 ↻</div>
+            </div>
+
+            <div class="fc-face fc-back">
+              <div class="fc-back-header">
+                <span class="fc-back-title">${v.word} <span style="font-weight:600; color:var(--text-sub);">(${v.pos})</span></span>
+                <span style="font-size:14px; color:var(--text-muted); font-weight:700;">다시 터치해 앞면 ↻</span>
+              </div>
+              <div class="fc-meaning">${v.meaning}</div>
+              <div class="fc-ex-box">
+                <div class="fc-ex-en">${exHtml}</div>
+                <div class="fc-ex-ko">${v.exampleKo}</div>
+              </div>
+              <div class="fc-syn-ant">
+                <div class="fc-rel-row">
+                  <span class="fc-rel-label">동의어</span>
+                  ${synChips}
+                </div>
+                <div class="fc-rel-row">
+                  <span class="fc-rel-label">반의어</span>
+                  ${antChips}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      updatePlayButtonsUI();
+      if (state.activeTab === "vocab") renderBottomDock();
+    }
+
+    function selectVocab(idx) {
+      const list = getFilteredVocab();
+      if (idx < 0 || idx >= list.length) return;
+      state.vocabIdx = idx;
+      state.vocabFlipped = false;
+      renderVocab();
+      triggerAutoPlayIfOn();
+    }
+
+    /* =========================================================================
+       8. 탭 4: ✍️ 내신 실전 테스트 (모드 A/B 각 6문항)
+       ========================================================================= */
+    function initMcq() {
+      state.mcqIdx = 0;
+      state.mcqList = VOCAB_DATA.slice(0, 6).map(v => {
+        const others = VOCAB_DATA.filter(x => x.id !== v.id).sort(() => Math.random() - 0.5).slice(0, 3);
+        const options = [v, ...others].sort(() => Math.random() - 0.5);
+        const blanked = v.example.replace(new RegExp(`\\b${escapeRegex(v.word)}\\b`, "gi"), "________");
+        return { target: v, blanked, options };
+      });
+      state.mcqAnswers = state.mcqList.map(() => ({ choice: null, status: null }));
+    }
+
+    function initOrderAll() {
+      state.orderIdx = 0;
+      state.orderStates = ORDER_QUESTIONS.map(q => ({
+        pool: q.chunks.map((text, i) => ({ id: i, text })).sort(() => Math.random() - 0.5),
+        picked: [],
+        status: null
+      }));
+    }
+
+    function resetCurrentOrder(idx) {
+      const q = ORDER_QUESTIONS[idx];
+      state.orderStates[idx] = {
+        pool: q.chunks.map((text, i) => ({ id: i, text })).sort(() => Math.random() - 0.5),
+        picked: [],
+        status: null
+      };
+    }
+
+    function renderQuiz() {
+      document.getElementById("btnModeMcq").classList.toggle("active", state.quizMode === "mcq");
+      document.getElementById("btnModeOrder").classList.toggle("active", state.quizMode === "order");
+      const card = document.getElementById("quizCard");
+      const scoreBadge = document.getElementById("quizScoreBadge");
+
+      if (state.quizMode === "mcq") {
+        const score = state.mcqAnswers.filter(a => a.status === "correct").length;
+        scoreBadge.textContent = `점수 ${score} / ${state.mcqList.length}`;
+        const q = state.mcqList[state.mcqIdx];
+        const ans = state.mcqAnswers[state.mcqIdx];
+        const answered = ans.status !== null;
+
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="badge-indigo">문맥 어휘 ${state.mcqIdx + 1} / ${state.mcqList.length}</span>
+            <span class="count-badge">힌트: ${q.target.meaning}</span>
+          </div>
+          <div class="eng-sentence" style="font-size:1.18rem;">${q.blanked}</div>
+          <div>
+            ${q.options.map(opt => {
+              let cls = "quiz-option";
+              if (answered) {
+                if (opt.id === q.target.id) cls += " correct";
+                else if (opt.id === ans.choice) cls += " wrong";
+              }
+              return `<button class="${cls}" data-mcq="${opt.id}" ${answered ? "disabled" : ""}>${opt.word}</button>`;
+            }).join("")}
+          </div>
+          ${answered ? `
+            <div style="margin-top:12px; padding:12px; border-radius:10px; background:${ans.status === "correct" ? "var(--emerald-soft)" : "var(--rose-soft)"}; color:${ans.status === "correct" ? "var(--emerald-text)" : "var(--rose-text)"}; font-weight:700;">
+              ${ans.status === "correct" ? `✅ 정답입니다! (${q.target.word}: ${q.target.meaning})` : `❌ 오답! 정답은 '${q.target.word}' (${q.target.meaning}) 입니다.`}
+            </div>
+          ` : ""}
+        `;
+      } else {
+        const score = state.orderStates.filter(s => s.status === "correct").length;
+        scoreBadge.textContent = `점수 ${score} / ${ORDER_QUESTIONS.length}`;
+        const q = ORDER_QUESTIONS[state.orderIdx];
+        const st = state.orderStates[state.orderIdx];
+
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="badge-indigo">서술형 어순 배열 ${state.orderIdx + 1} / ${ORDER_QUESTIONS.length}</span>
+            <span class="count-badge">어구 조각을 순서대로 터치하세요</span>
+          </div>
+          <div class="kor-box" style="margin-bottom:12px; cursor:default;">${q.kor}</div>
+          <div class="chunk-area">
+            ${st.picked.length === 0 ? `<span style="color:var(--text-muted); font-size:0.86rem;">아래 어구 조각을 순서대로 눌러 문장을 완성하세요.</span>` :
+              st.picked.map((c, i) => `<button class="chunk-btn selected" data-unpick="${i}">${c.text}</button>`).join("")}
+          </div>
+          <div class="chunk-pool">
+            ${st.pool.map(c => `<button class="chunk-btn" data-pick="${c.id}">${c.text}</button>`).join("")}
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="btnCheckOrder" class="action-btn primary" ${st.pool.length > 0 ? "disabled" : ""}>정답 확인</button>
+            <button id="btnResetOrder" class="action-btn">다시 배열</button>
+          </div>
+          ${st.status ? `
+            <div style="margin-top:12px; padding:12px; border-radius:10px; font-weight:700; background:${st.status === "correct" ? "var(--emerald-soft)" : "var(--rose-soft)"}; color:${st.status === "correct" ? "var(--emerald-text)" : "var(--rose-text)"};">
+              ${st.status === "correct" ? "✅ 완벽하게 배열했습니다!" : `❌ 어순이 조금 다릅니다. 정답: ${q.chunks.join(" ")}`}
+            </div>
+          ` : ""}
+        `;
+      }
+      if (state.activeTab === "quiz") renderBottomDock();
+    }
+
+    /* =========================================================================
+       9. 하단 고정 네비게이션 도크 & 어휘 상세 모달
+       ========================================================================= */
+    function renderBottomDock() {
+      const dock = document.getElementById("bottomDock");
+      if (!dock) return;
+
+      if (state.activeTab === "reading") {
+        const nums = PASSAGE_DATA.map((s, i) => `
+          <button class="dock-num ${i === state.readingIdx ? "active" : ""}" data-dock-r="${i}">
+            ${s.id}
+            ${isAiReady(s.eng) ? `<span class="dock-ai-dot" title="AI 녹음 완료"></span>` : ""}
+          </button>
+        `).join("");
+        dock.innerHTML = `
+          <div class="dock-inner">
+            <button class="dock-arrow" data-dock-rprev ${state.readingIdx === 0 ? "disabled" : ""}>◀ 이전</button>
+            <div class="dock-center">${nums}<span class="dock-count">${state.readingIdx + 1}/${PASSAGE_DATA.length}</span></div>
+            <button class="dock-arrow" data-dock-rnext ${state.readingIdx === PASSAGE_DATA.length - 1 ? "disabled" : ""}>다음 ▶</button>
+          </div>
+        `;
+      } else if (state.activeTab === "expand") {
+        const nums = PASSAGE_DATA.map((s, i) => `
+          <button class="dock-num ${i === state.expandSentIdx ? "active" : ""}" data-dock-e="${i}">${s.id}</button>
+        `).join("");
+        dock.innerHTML = `
+          <div class="dock-inner">
+            <button class="dock-arrow" data-dock-eprev ${state.expandSentIdx === 0 ? "disabled" : ""}>◀ 이전 문장</button>
+            <div class="dock-center">${nums}</div>
+            <button class="dock-arrow" data-dock-enext ${state.expandSentIdx === PASSAGE_DATA.length - 1 ? "disabled" : ""}>다음 문장 ▶</button>
+          </div>
+        `;
+      } else if (state.activeTab === "vocab") {
+        const list = getFilteredVocab();
+        const v = list[state.vocabIdx];
+        const isM = v ? state.mastered.has(v.id) : false;
+        dock.innerHTML = `
+          <div class="dock-inner">
+            <button class="dock-arrow" data-dock-vprev ${!v || state.vocabIdx === 0 ? "disabled" : ""}>◀ 이전</button>
+            <div class="dock-center">
+              ${v ? `<button class="dock-master-btn ${isM ? "mastered" : ""}" data-dock-vmaster>${isM ? "✓ 암기 완료" : "⬜ 미암기"}</button>` : ""}
+              <span class="dock-count">${list.length ? `${state.vocabIdx + 1} / ${list.length}` : "0 / 0"}</span>
+            </div>
+            <button class="dock-arrow" data-dock-vnext ${!v || state.vocabIdx === list.length - 1 ? "disabled" : ""}>다음 ▶</button>
+          </div>
+        `;
+      } else if (state.activeTab === "quiz") {
+        const isMcq = state.quizMode === "mcq";
+        const total = isMcq ? state.mcqList.length : ORDER_QUESTIONS.length;
+        const cur = isMcq ? state.mcqIdx : state.orderIdx;
+        const nums = Array.from({ length: total }, (_, i) => {
+          const st = isMcq ? (state.mcqAnswers[i] && state.mcqAnswers[i].status) : (state.orderStates[i] && state.orderStates[i].status);
+          const cls = ["dock-num", i === cur ? "active" : "", st === "correct" ? "correct" : "", st === "wrong" ? "wrong" : ""].filter(Boolean).join(" ");
+          return `<button class="${cls}" data-dock-q="${i}">${i + 1}</button>`;
+        }).join("");
+        dock.innerHTML = `
+          <div class="dock-inner">
+            <button class="dock-arrow" data-dock-qprev ${cur === 0 ? "disabled" : ""}>◀ 이전</button>
+            <div class="dock-center">${nums}</div>
+            <button class="dock-arrow" data-dock-qnext ${cur === total - 1 ? "disabled" : ""}>다음 ▶</button>
+          </div>
+        `;
+      }
+    }
+
+    function openVocabModal(vid) {
+      const v = VOCAB_DATA.find(x => x.id === vid);
+      if (!v) return;
+      const isM = state.mastered.has(v.id);
+      const modal = document.getElementById("vocabModal");
+      const body = document.getElementById("vocabModalBody");
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="badge-indigo">${v.pos}</span>
+          <button id="btnCloseModal" class="action-btn">✕ 닫기</button>
+        </div>
+        <div style="font-size:1.75rem; font-weight:900; color:var(--indigo-dark); line-height:1.2;">${v.word}</div>
+        <div style="font-size:0.95rem; color:var(--text-sub); margin-bottom:10px;">${v.phonetic}</div>
+        <div style="font-size:1.25rem; font-weight:800; color:var(--text); margin-bottom:12px;">${v.meaning}</div>
+        <div style="font-size:0.9rem; color:var(--text-sub); margin-bottom:6px;"><strong>동의어:</strong> ${v.syn}</div>
+        <div style="font-size:0.9rem; color:var(--text-sub); margin-bottom:14px;"><strong>반의어:</strong> ${v.ant}</div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnModalListen" class="action-btn primary" style="flex:1;">🔊 발음 듣기</button>
+          <button id="btnModalMaster" class="action-btn ${isM ? "playing" : ""}" style="flex:1;">${isM ? "✅ 암기 완료" : "⬜ 암기 체크"}</button>
+        </div>
+      `;
+      modal.classList.add("open");
+      if (state.autoPlay && state.audioUnlocked) startPlayback(v.word, false);
+
+      document.getElementById("btnCloseModal").onclick = () => modal.classList.remove("open");
+      document.getElementById("btnModalListen").onclick = () => startPlayback(v.word, false);
+      document.getElementById("btnModalMaster").onclick = () => {
+        if (state.mastered.has(v.id)) state.mastered.delete(v.id);
+        else state.mastered.add(v.id);
+        saveMastered();
+        renderReading();
+        renderVocab();
+        openVocabModal(v.id);
+      };
+    }
+
+    /* =========================================================================
+       10. 스와이프 유틸리티 (터치 + PC 마우스 드래그 + 방향 피드백)
+       ========================================================================= */
+    function attachSwipe(el, onLeft, onRight, onDragMove) {
+      if (!el) return;
+      let startX = 0, startY = 0, dragging = false;
+      const start = (x, y) => { startX = x; startY = y; dragging = true; };
+      const move = (x, y) => {
+        if (!dragging || !onDragMove) return;
+        const dx = x - startX;
+        const dy = y - startY;
+        if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.2) onDragMove(dx);
+      };
+      const end = (x, y) => {
+        if (!dragging) return;
+        dragging = false;
+        if (onDragMove) onDragMove(0);
+        const dx = x - startX;
+        const dy = y - startY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0) onLeft();
+          else onRight();
+        }
+      };
+      el.addEventListener("touchstart", e => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      el.addEventListener("touchmove", e => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      el.addEventListener("touchend", e => end(e.changedTouches[0].clientX, e.changedTouches[0].clientY), { passive: true });
+      el.addEventListener("mousedown", e => start(e.clientX, e.clientY));
+      el.addEventListener("mousemove", e => move(e.clientX, e.clientY));
+      el.addEventListener("mouseup", e => end(e.clientX, e.clientY));
+      el.addEventListener("mouseleave", () => { if (dragging) { dragging = false; if (onDragMove) onDragMove(0); } });
+    }
+
+    /* =========================================================================
+       11. 전체 렌더링 및 이벤트 바인딩
+       ========================================================================= */
+    function renderAll() {
+      renderReading();
+      renderExpand();
+      renderVocab();
+      renderQuiz();
+      renderBottomDock();
+    }
+
+    function bindEvents() {
+      document.getElementById("unlockBanner").onclick = () => {
+        unlockAudioEngine();
+        const txt = getCurrentScreenText();
+        if (txt) startPlayback(txt, false);
+      };
+
+      document.getElementById("btnAutoPlay").onclick = function () {
+        unlockAudioEngine();
+        state.autoPlay = !state.autoPlay;
+        this.classList.toggle("on", state.autoPlay);
+        this.textContent = state.autoPlay ? "🔊 자동발음 ON" : "🔇 자동발음 OFF";
+        if (!state.autoPlay) stopPlayback();
+      };
+
+      document.getElementById("btnRepeat").onclick = function () {
+        unlockAudioEngine();
+        state.repeatMode = !state.repeatMode;
+        this.classList.toggle("repeat-on", state.repeatMode);
+        this.textContent = state.repeatMode ? "🔁 1초 반복 ON" : "⏹️ 반복 OFF";
+        if (!state.repeatMode) {
+          stopPlayback();
+        } else {
+          const txt = getCurrentScreenText();
+          if (txt) startPlayback(txt, false);
+        }
+      };
+
+      document.getElementById("btnSpeed").onclick = function () {
+        state.speed = state.speed === 1.0 ? 0.8 : 1.0;
+        this.textContent = state.speed.toFixed(1) + "x";
+        if (globalAudio) globalAudio.playbackRate = state.speed;
+      };
+
+      document.getElementById("voiceSelect").onchange = function () {
+        state.voice = this.value;
+        startFullBackgroundRecording();
+      };
+
+      document.getElementById("btnRecPause").onclick = () => {
+        if (state.recStatus === "recording") { state.recPaused = true; state.recStatus = "paused"; }
+        else if (state.recStatus === "paused") { state.recPaused = false; state.recStatus = "recording"; }
+        updateRecBannerUI();
+      };
+      document.getElementById("btnRecRetry").onclick = () => startFullBackgroundRecording();
+      document.getElementById("btnRecClose").onclick = () => { state.recClosed = true; updateRecBannerUI(); };
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + state.activeTab));
+          renderBottomDock();
+          stopPlayback();
+          triggerAutoPlayIfOn();
+        };
+      });
+
+      document.getElementById("bottomDock").onclick = e => {
+        const b = e.target.closest("button");
+        if (!b || b.disabled) return;
+        if (b.hasAttribute("data-dock-rprev")) goReading(state.readingIdx - 1);
+        else if (b.hasAttribute("data-dock-rnext")) goReading(state.readingIdx + 1);
+        else if (b.dataset.dockR !== undefined) goReading(Number(b.dataset.dockR));
+        else if (b.hasAttribute("data-dock-eprev") || b.hasAttribute("data-dock-enext") || b.dataset.dockE !== undefined) {
+          let next = state.expandSentIdx;
+          if (b.hasAttribute("data-dock-eprev")) next--;
+          else if (b.hasAttribute("data-dock-enext")) next++;
+          else next = Number(b.dataset.dockE);
+          if (next >= 0 && next < PASSAGE_DATA.length) {
+            state.expandSentIdx = next;
+            state.expandStepIdx = 0;
+            state.expandKorRevealed = false;
+            renderExpand();
+            triggerAutoPlayIfOn();
+          }
+        } else if (b.hasAttribute("data-dock-vprev")) selectVocab(state.vocabIdx - 1);
+        else if (b.hasAttribute("data-dock-vnext")) selectVocab(state.vocabIdx + 1);
+        else if (b.hasAttribute("data-dock-vmaster")) {
+          const list = getFilteredVocab();
+          const v = list[state.vocabIdx];
+          if (!v) return;
+          if (state.mastered.has(v.id)) state.mastered.delete(v.id);
+          else state.mastered.add(v.id);
+          saveMastered();
+          renderVocab();
+          renderReading();
+        } else if (b.hasAttribute("data-dock-qprev") || b.hasAttribute("data-dock-qnext") || b.dataset.dockQ !== undefined) {
+          const isMcq = state.quizMode === "mcq";
+          const total = isMcq ? state.mcqList.length : ORDER_QUESTIONS.length;
+          let next = isMcq ? state.mcqIdx : state.orderIdx;
+          if (b.hasAttribute("data-dock-qprev")) next--;
+          else if (b.hasAttribute("data-dock-qnext")) next++;
+          else next = Number(b.dataset.dockQ);
+          if (next >= 0 && next < total) {
+            if (isMcq) state.mcqIdx = next;
+            else state.orderIdx = next;
+            renderQuiz();
+          }
+        }
+      };
+
+      document.getElementById("togSlash").onclick = () => { state.showSlash = !state.showSlash; renderReading(); };
+      document.getElementById("togHideKor").onclick = () => { state.hideKor = !state.hideKor; state.korRevealed = false; renderReading(); };
+      document.getElementById("togGrammar").onclick = () => { state.showGrammar = !state.showGrammar; renderReading(); };
+      document.getElementById("togBlank").onclick = () => { state.blankMode = !state.blankMode; renderReading(); };
+
+      document.getElementById("blankSubBar").onclick = e => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.range) {
+          state.blankRange = b.dataset.range;
+          document.querySelectorAll("#blankSubBar [data-range]").forEach(x => x.classList.toggle("active", x === b));
+          renderReading();
+        } else if (b.dataset.hint) {
+          state.blankHint = b.dataset.hint;
+          document.querySelectorAll("#blankSubBar [data-hint]").forEach(x => x.classList.toggle("active", x === b));
+          renderReading();
+        } else if (b.id === "btnHideAllBlanks") {
+          state.revealedBlanks.clear();
+          renderReading();
+        } else if (b.id === "btnShowAllBlanks") {
+          VOCAB_DATA.forEach(v => state.revealedBlanks.add(v.id));
+          renderReading();
+        }
+      };
+
+      document.getElementById("readingCard").onclick = e => {
+        const t = e.target;
+        if (t.closest("#btnReadListen")) {
+          startPlayback(PASSAGE_DATA[state.readingIdx].eng, true);
+        } else if (t.closest("#btnGoExpand")) {
+          state.expandSentIdx = state.readingIdx;
+          state.expandStepIdx = 0;
+          state.expandKorRevealed = false;
+          document.querySelector('.tab-btn[data-tab="expand"]').click();
+          renderExpand();
+        } else if (t.closest("[data-blank]")) {
+          const vid = t.closest("[data-blank]").dataset.blank;
+          if (state.revealedBlanks.has(vid)) state.revealedBlanks.delete(vid);
+          else {
+            state.revealedBlanks.add(vid);
+            const v = VOCAB_DATA.find(x => x.id === vid);
+            if (v && state.autoPlay) startPlayback(v.word, false);
+          }
+          renderReading();
+        } else if (t.closest("[data-vid]")) {
+          openVocabModal(t.closest("[data-vid]").dataset.vid);
+        } else if (t.closest("#grammarTrigger")) {
+          state.grammarOpen = !state.grammarOpen;
+          renderReading();
+        } else if (t.closest("#readingKorBox") && state.hideKor) {
+          state.korRevealed = !state.korRevealed;
+          renderReading();
+        }
+      };
+
+      document.getElementById("expandCard").onclick = e => {
+        const t = e.target;
+        if (t.closest("[data-estep]")) {
+          state.expandStepIdx = Number(t.closest("[data-estep]").dataset.estep);
+          state.expandKorRevealed = false;
+          renderExpand();
+          triggerAutoPlayIfOn();
+        } else if (t.closest("#btnExpandBlind")) {
+          state.expandBlind = !state.expandBlind;
+          state.expandKorRevealed = false;
+          renderExpand();
+        } else if (t.closest("#btnExpandListen")) {
+          const txt = PASSAGE_DATA[state.expandSentIdx].steps[state.expandStepIdx].engParts.map(p => p.t).join("");
+          startPlayback(txt, true);
+        } else if (t.closest("#expandKorBox") && state.expandBlind) {
+          state.expandKorRevealed = !state.expandKorRevealed;
+          renderExpand();
+        }
+      };
+
+      document.getElementById("vocabFilterBtns").onclick = e => {
+        const b = e.target.closest("[data-vfilter]");
+        if (!b) return;
+        state.vocabFilter = b.dataset.vfilter;
+        state.vocabIdx = 0;
+        state.vocabFlipped = false;
+        renderVocab();
+      };
+
+      document.getElementById("vocabWordList").onclick = e => {
+        const b = e.target.closest("[data-vidx]");
+        if (!b) return;
+        selectVocab(Number(b.dataset.vidx));
+      };
+
+      document.getElementById("vocabStage").onclick = e => {
+        const t = e.target;
+        const list = getFilteredVocab();
+        const v = list[state.vocabIdx];
+        if (!v) return;
+        if (t.closest("#btnVocabListen")) {
+          e.stopPropagation();
+          startPlayback(v.word, true);
+        } else if (t.closest("#btnToggleMaster")) {
+          e.stopPropagation();
+          if (state.mastered.has(v.id)) state.mastered.delete(v.id);
+          else state.mastered.add(v.id);
+          saveMastered();
+          renderVocab();
+          renderReading();
+        } else if (t.closest("#fcCard")) {
+          state.vocabFlipped = !state.vocabFlipped;
+          document.getElementById("fcCard").classList.toggle("flipped", state.vocabFlipped);
+        }
+      };
+
+      document.getElementById("btnModeMcq").onclick = () => { state.quizMode = "mcq"; renderQuiz(); };
+      document.getElementById("btnModeOrder").onclick = () => { state.quizMode = "order"; renderQuiz(); };
+      document.getElementById("btnQuizResetAll").onclick = () => {
+        if (state.quizMode === "mcq") initMcq();
+        else initOrderAll();
+        renderQuiz();
+      };
+
+      document.getElementById("quizCard").onclick = e => {
+        const t = e.target;
+        if (t.closest("[data-mcq]")) {
+          const ans = state.mcqAnswers[state.mcqIdx];
+          if (ans.status !== null) return;
+          const choice = t.closest("[data-mcq]").dataset.mcq;
+          const q = state.mcqList[state.mcqIdx];
+          ans.choice = choice;
+          ans.status = choice === q.target.id ? "correct" : "wrong";
+          renderQuiz();
+          if (state.autoPlay) startPlayback(q.target.word, false);
+        } else if (t.closest("[data-pick]")) {
+          const st = state.orderStates[state.orderIdx];
+          const id = Number(t.closest("[data-pick]").dataset.pick);
+          const idx = st.pool.findIndex(x => x.id === id);
+          if (idx > -1) {
+            st.picked.push(st.pool.splice(idx, 1)[0]);
+            st.status = null;
+            renderQuiz();
+          }
+        } else if (t.closest("[data-unpick]")) {
+          const st = state.orderStates[state.orderIdx];
+          const idx = Number(t.closest("[data-unpick]").dataset.unpick);
+          st.pool.push(st.picked.splice(idx, 1)[0]);
+          st.status = null;
+          renderQuiz();
+        } else if (t.closest("#btnCheckOrder")) {
+          const st = state.orderStates[state.orderIdx];
+          const q = ORDER_QUESTIONS[state.orderIdx];
+          const userStr = st.picked.map(x => x.text).join(" ");
+          const ansStr = q.chunks.join(" ");
+          st.status = userStr === ansStr ? "correct" : "wrong";
+          renderQuiz();
+          if (state.autoPlay) startPlayback(ansStr, false);
+        } else if (t.closest("#btnResetOrder")) {
+          resetCurrentOrder(state.orderIdx);
+          renderQuiz();
+        }
+      };
+
+      document.getElementById("vocabModal").onclick = e => {
+        if (e.target.id === "vocabModal") e.target.classList.remove("open");
+      };
+
+      attachSwipe(document.getElementById("readingCard"), () => goReading(state.readingIdx + 1), () => goReading(state.readingIdx - 1));
+      attachSwipe(
+        document.getElementById("expandCard"),
+        () => changeExpandStep(1),
+        () => changeExpandStep(-1),
+        dx => {
+          const hint = document.getElementById("expandSwipeHint");
+          if (!hint) return;
+          if (dx < -20) {
+            hint.className = "swipe-hint drag-add";
+            hint.textContent = "← 놓으면 + 수식어 추가";
+          } else if (dx > 20) {
+            hint.className = "swipe-hint drag-sub";
+            hint.textContent = "놓으면 − 수식어 빼기 →";
+          } else {
+            hint.className = "swipe-hint";
+            hint.innerHTML = "← 왼쪽 스와이프: + 수식어 추가 &nbsp;|&nbsp; 오른쪽 스와이프: − 수식어 빼기 →";
+          }
+        }
+      );
+      attachSwipe(document.getElementById("vocabStage"), () => selectVocab(state.vocabIdx + 1), () => selectVocab(state.vocabIdx - 1));
+
+      document.addEventListener("keydown", e => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        const delta = e.key === "ArrowRight" ? 1 : -1;
+        if (state.activeTab === "reading") goReading(state.readingIdx + delta);
+        else if (state.activeTab === "expand") changeExpandStep(delta);
+        else if (state.activeTab === "vocab") selectVocab(state.vocabIdx + delta);
+      });
+    }
+
+    /* =========================================================================
+       12. 안전한 즉시 초기화 (UI 최우선 동기 렌더링 → 400ms 후 백그라운드 AI 녹음)
+       ========================================================================= */
+    function initApp() {
+      try {
+        globalAudio = document.getElementById("globalAudio");
+        initMcq();
+        initOrderAll();
+        bindEvents();
+        renderAll();
+      } catch (err) {
+        console.error("Init error:", err);
+      }
+
+      setTimeout(() => {
+        try {
+          startFullBackgroundRecording();
+        } catch (e) {}
+      }, 400);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
