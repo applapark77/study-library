@@ -837,9 +837,10 @@
   'use strict';
 
   /* =========================================================
-     1. 구글 시트 연동 설정 & 내장 기본 폴백 목록
+     1. 구글 시트 & GitHub 저장소 자동 연동 설정 & 내장 기본 폴백 목록
      ========================================================= */
   var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRI6IcSrRvttV9ZC17i4dHQeAzR4l_-zOTQyggXRXHn2Lc0Ec-gyjLTINqAjhO5OTqTNsH0fiNK2jfC/pub?gid=0&single=true&output=csv';
+  var GITHUB_CONTENTS_API = 'https://api.github.com/repos/applapark77/study-library/contents/?ref=main';
   var CACHE_KEY = 'study_library_sheet_cache_v1';
 
   var DEFAULT_BOOKS = [
@@ -934,8 +935,8 @@
     return true;
   }
 
-  function rowsToBooks(rows){
-    if (!Array.isArray(rows) || rows.length < 2) return [];
+  function parseSheetRows(rows){
+    if (!Array.isArray(rows) || rows.length < 2) return { books: [], hiddenFiles: {} };
     var header = rows[0].map(function(h){ return String(h || '').trim(); });
 
     function findCol(names, fallbackIdx){
@@ -955,6 +956,7 @@
     var idxPub = findCol(['공개', 'visible', '노출'], 6);
 
     var books = [];
+    var hiddenFiles = {};
     for (var r = 1; r < rows.length; r++) {
       var cols = rows[r];
       if (!cols || cols.length === 0) continue;
@@ -963,7 +965,10 @@
       if (!title && !file) continue;
 
       var visible = isRowVisible(cols[idxPub]);
-      if (!visible) continue;
+      if (!visible) {
+        if (file) hiddenFiles[normalizeFileKey(file)] = true;
+        continue;
+      }
 
       var totalNum = parseInt(String(cols[idxTotal] || '').replace(/[^0-9]/g, ''), 10);
       books.push({
@@ -976,7 +981,139 @@
         visible: true
       });
     }
-    return books;
+    return { books: books, hiddenFiles: hiddenFiles };
+  }
+
+  function normalizeFileKey(filePath){
+    return String(filePath || '')
+      .split('?')[0]
+      .split('#')[0]
+      .replace(/^\.\//, '')
+      .split('/')
+      .pop()
+      .trim()
+      .toLowerCase();
+  }
+
+  function decodeHtmlEntities(str){
+    return String(str || '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, ' ');
+  }
+
+  function inferSubjectFromText(title, fileName){
+    var hay = (String(title || '') + ' ' + String(fileName || '')).toLowerCase();
+    var mathKeywords = [
+      '수학', '미적', '적분', '미분', '복소수', '행렬', '조합', '순열', '확률', '통계',
+      '기하', '도형', '삼수선', '나머지', '방정식', '부등식', '함수', '수열', '집합',
+      '명제', '벡터', '다항식', '인수분해', 'math', 'calculus', 'geometry', 'matrix',
+      'comb', 'complex', 'np3', 'nc3', 'ab_ba'
+    ];
+    for (var i = 0; i < mathKeywords.length; i++) {
+      if (hay.indexOf(mathKeywords[i]) !== -1) return '수학';
+    }
+    return '기타';
+  }
+
+  function extractBookMetaFromHtml(htmlText, fileName){
+    var text = String(htmlText || '');
+    var title = '';
+
+    var titleMatch = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (titleMatch && titleMatch[1]) {
+      title = decodeHtmlEntities(titleMatch[1]).replace(/\s+/g, ' ').trim();
+    }
+
+    if (!title) {
+      var h1Match = text.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+      if (h1Match && h1Match[1]) {
+        var h1Clean = decodeHtmlEntities(h1Match[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+        if (h1Clean && h1Clean.indexOf('${') === -1) {
+          title = h1Clean;
+        }
+      }
+    }
+
+    if (!title) {
+      title = fileName.replace(/\.html$/i, '');
+    }
+
+    var desc = '';
+    var descMatch = text.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
+    if (descMatch && descMatch[1]) {
+      desc = decodeHtmlEntities(descMatch[1]).replace(/\s+/g, ' ').trim();
+    }
+
+    var storageKey = '';
+    var constKeyMatch = text.match(/(?:STORAGE_KEY|LS_KEY|STATE_KEY|SAVE_KEY|BOOK_KEY|PROGRESS_KEY)\s*=\s*(['"])([^'"]+)\1/);
+    if (constKeyMatch && constKeyMatch[2]) {
+      storageKey = constKeyMatch[2].trim();
+    } else {
+      var lsMatch = text.match(/localStorage\.(?:getItem|setItem)\(\s*(['"])([^'"]+)\1/);
+      if (lsMatch && lsMatch[2]) {
+        storageKey = lsMatch[2].trim();
+      }
+    }
+    if (!storageKey) {
+      storageKey = fileName + '_state';
+    }
+
+    var total = 0;
+    var countMatch = title.match(/(\d+)\s*문항/);
+    if (countMatch && countMatch[1]) {
+      total = parseInt(countMatch[1], 10) || 0;
+    }
+
+    return {
+      subject: inferSubjectFromText(title, fileName),
+      title: title,
+      desc: desc,
+      file: fileName,
+      storageKey: storageKey,
+      total: total,
+      visible: true
+    };
+  }
+
+  function fetchHtmlWithFallback(fileName, downloadUrl){
+    var localUrl = './' + encodeURIComponent(fileName) + '?_t=' + Date.now();
+    return fetch(localUrl, { cache: 'no-store' })
+      .then(function(res){
+        if (!res.ok) throw new Error('Local fetch failed: ' + res.status);
+        return res.text();
+      })
+      .catch(function(){
+        if (!downloadUrl) throw new Error('No download_url');
+        return fetch(downloadUrl, { cache: 'no-store' }).then(function(res2){
+          if (!res2.ok) throw new Error('Raw fetch failed: ' + res2.status);
+          return res2.text();
+        });
+      });
+  }
+
+  function fetchGitHubHtmlFiles(){
+    return fetch(GITHUB_CONTENTS_API, {
+      cache: 'no-store',
+      headers: { 'Accept': 'application/vnd.github+json' }
+    })
+      .then(function(res){
+        if (!res.ok) throw new Error('GitHub API HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(items){
+        if (!Array.isArray(items)) return [];
+        return items.filter(function(item){
+          return item &&
+            item.type === 'file' &&
+            typeof item.name === 'string' &&
+            /\.html$/i.test(item.name) &&
+            item.name.toLowerCase() !== 'index.html';
+        });
+      });
   }
 
   /* =========================================================
@@ -1064,13 +1201,13 @@
   }
 
   /* =========================================================
-     5. 상태 관리 및 캐시 로드
+     5. 상태 관리 및 캐시·자동 감지 동기화
      ========================================================= */
   var state = {
     books: [],
     filter: 'all',
     search: '',
-    syncMode: 'loading', // 'loading' | 'live' | 'cached'
+    syncMode: 'cached', // 'both' | 'github' | 'sheet' | 'cached'
     syncTime: ''
   };
 
@@ -1099,7 +1236,7 @@
     state.syncMode = 'cached';
   }
 
-  function fetchSheetBooks(){
+  function syncBooks(){
     var btn = document.getElementById('btn-refresh');
     if (btn) {
       btn.disabled = true;
@@ -1107,39 +1244,105 @@
     }
 
     var sep = SHEET_CSV_URL.indexOf('?') !== -1 ? '&' : '?';
-    var url = SHEET_CSV_URL + sep + '_t=' + Date.now();
+    var sheetUrl = SHEET_CSV_URL + sep + '_t=' + Date.now();
 
-    fetch(url, { cache: 'no-store' })
+    var sheetPromise = fetch(sheetUrl, { cache: 'no-store' })
       .then(function(res){
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.text();
       })
       .then(function(csvText){
-        var rows = parseCSV(csvText);
-        var books = rowsToBooks(rows);
-        if (books.length > 0) {
-          state.books = books;
-          state.syncMode = 'live';
-          state.syncTime = formatHHMM(new Date());
-          safeStorage.set(CACHE_KEY, JSON.stringify({
-            books: books,
-            time: state.syncTime
-          }));
+        var parsed = parseSheetRows(parseCSV(csvText));
+        return { ok: true, books: parsed.books, hiddenFiles: parsed.hiddenFiles };
+      })
+      .catch(function(){
+        return { ok: false, books: [], hiddenFiles: {} };
+      });
+
+    var githubPromise = fetchGitHubHtmlFiles()
+      .then(function(files){
+        return { ok: true, files: files };
+      })
+      .catch(function(){
+        return { ok: false, files: [] };
+      });
+
+    Promise.all([sheetPromise, githubPromise]).then(function(results){
+      var sheetRes = results[0];
+      var ghRes = results[1];
+
+      var baseBooks = (sheetRes.ok && sheetRes.books.length > 0)
+        ? sheetRes.books.slice()
+        : (state.books.length > 0 ? state.books.slice() : DEFAULT_BOOKS.slice());
+
+      var existingMap = {};
+      for (var i = 0; i < baseBooks.length; i++) {
+        var key = normalizeFileKey(baseBooks[i].file);
+        if (key) existingMap[key] = true;
+      }
+
+      var hiddenFiles = sheetRes.hiddenFiles || {};
+      var extraPromises = [];
+
+      if (ghRes.ok && Array.isArray(ghRes.files)) {
+        for (var j = 0; j < ghRes.files.length; j++) {
+          (function(item){
+            var fKey = normalizeFileKey(item.name);
+            if (!fKey || existingMap[fKey] || hiddenFiles[fKey]) return;
+            existingMap[fKey] = true;
+
+            extraPromises.push(
+              fetchHtmlWithFallback(item.name, item.download_url)
+                .then(function(htmlText){
+                  return extractBookMetaFromHtml(htmlText, item.name);
+                })
+                .catch(function(){
+                  return {
+                    subject: inferSubjectFromText('', item.name),
+                    title: item.name.replace(/\.html$/i, ''),
+                    desc: '',
+                    file: item.name,
+                    storageKey: item.name + '_state',
+                    total: 0,
+                    visible: true
+                  };
+                })
+            );
+          })(ghRes.files[j]);
+        }
+      }
+
+      return Promise.all(extraPromises).then(function(autoBooks){
+        var merged = baseBooks.concat(autoBooks);
+        var nowStr = formatHHMM(new Date());
+
+        if (sheetRes.ok && ghRes.ok) {
+          state.syncMode = 'both';
+        } else if (ghRes.ok) {
+          state.syncMode = 'github';
+        } else if (sheetRes.ok) {
+          state.syncMode = 'sheet';
         } else {
           state.syncMode = 'cached';
         }
-        renderAll();
-      })
-      .catch(function(){
-        state.syncMode = 'cached';
-        renderAll();
-      })
-      .finally(function(){
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = '🔄 목록 새로고침';
+
+        if (sheetRes.ok || ghRes.ok) {
+          state.books = merged;
+          state.syncTime = nowStr;
+          safeStorage.set(CACHE_KEY, JSON.stringify({
+            books: merged,
+            time: nowStr
+          }));
         }
+
+        renderAll();
       });
+    }).finally(function(){
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '🔄 목록 새로고침';
+      }
+    });
   }
 
   /* =========================================================
@@ -1173,7 +1376,13 @@
   function renderSyncBadge(){
     var el = document.getElementById('sync-badge');
     if (!el) return;
-    if (state.syncMode === 'live') {
+    if (state.syncMode === 'both') {
+      el.className = 'sync-badge live';
+      el.textContent = '🟢 구글 시트 · GitHub 자동 연동됨 · ' + state.syncTime;
+    } else if (state.syncMode === 'github') {
+      el.className = 'sync-badge live';
+      el.textContent = '🟢 GitHub 저장소 자동 연동됨 · ' + state.syncTime;
+    } else if (state.syncMode === 'sheet') {
       el.className = 'sync-badge live';
       el.textContent = '🟢 구글 시트 연동됨 · ' + state.syncTime;
     } else {
@@ -1337,7 +1546,7 @@
     var val = el.getAttribute('data-val') || '';
 
     if (act === 'refresh-sheet') {
-      fetchSheetBooks();
+      syncBooks();
       return;
     }
 
@@ -1410,10 +1619,10 @@
     }
   });
 
-  // 초기 실행: 캐시/기본 목록 즉시 표시 후 백그라운드 시트 동기화
+  // 초기 실행: 캐시/기본 목록 즉시 표시 후 백그라운드 시트 + GitHub 저장소 동기화
   loadInitialBooks();
   renderAll();
-  fetchSheetBooks();
+  syncBooks();
 })();
 </script>
 </body>
