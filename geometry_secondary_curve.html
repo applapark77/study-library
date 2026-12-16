@@ -1,0 +1,4103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>공간도형 · 평행과 수직·삼수선 단계별 증명 워크북</title>
+  <style>
+    /* ==========================================================================
+       1. 디자인 토큰 (밝은 슬레이트/아이보리 에듀테크 학습지 테마)
+       ========================================================================== */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+
+      --border-light: #E2E8F0;
+      --border-mid: #CBD5E1;
+
+      --text-main: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+
+      --indigo: #4F46E5;
+      --indigo-dark: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --indigo-border: #C7D2FE;
+
+      --blue: #2563EB;
+      --blue-soft: #EFF6FF;
+
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --rose-border: #FECDD3;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-dock: 0 -4px 20px rgba(15, 23, 42, 0.06);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      --font-math: "Georgia", "Times New Roman", "Cambria Math", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow: hidden;
+    }
+
+    /* 수학 기호 스타일 */
+    .math {
+      font-family: var(--font-math);
+      font-style: italic;
+      font-weight: 700;
+      padding: 0 1px;
+    }
+
+    /* 선분 윗줄 기호 (예: PO, OH, PH) */
+    .ov {
+      display: inline-block;
+      border-top: 1.5px solid currentColor;
+      line-height: 1.05;
+      padding-top: 1px;
+      margin: 0 1px;
+      font-family: var(--font-math);
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       2. 앱 셸, 상단 헤더 & 탑다운(드롭다운) 목차 메뉴
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .top-header {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .unit-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .toc-dropdown {
+      position: relative;
+    }
+
+    .toc-trigger {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--indigo-border);
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      max-width: 260px;
+    }
+
+    .toc-trigger:hover {
+      background: #E0E7FF;
+      border-color: var(--indigo);
+    }
+
+    .toc-trigger-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .toc-trigger-caret {
+      font-size: 0.68rem;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toc-dropdown.is-open .toc-trigger-caret {
+      transform: rotate(180deg);
+    }
+
+    .toc-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 340px;
+      max-height: 76vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
+      padding: 8px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transform-origin: top right;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+      z-index: 60;
+    }
+
+    .toc-dropdown.is-open .toc-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .toc-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.18);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.16s ease, visibility 0.16s ease;
+      z-index: 30;
+    }
+
+    .toc-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .toc-group + .toc-group {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .toc-group-title {
+      padding: 4px 10px 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .toc-item {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .toc-item:hover {
+      background: var(--bg-subtle);
+    }
+
+    .toc-item.active {
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+    }
+
+    .toc-item-code {
+      flex-shrink: 0;
+      min-width: 48px;
+      text-align: center;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .toc-item.active .toc-item-code {
+      background: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .toc-item-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .toc-item-name {
+      font-size: 0.83rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .toc-item-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-family: var(--font-math);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toc-item-check {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--indigo);
+      opacity: 0;
+    }
+
+    .toc-item.active .toc-item-check {
+      opacity: 1;
+    }
+
+    .fullscreen-btn {
+      appearance: none;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .fullscreen-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    /* ==========================================================================
+       3. 메인 분할 레이아웃 (좌 44% 고정 증명대상 + 3D 그림창 / 우 56% 증명 워크북)
+       ========================================================================== */
+    .main-grid {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: row;
+      overflow: hidden;
+    }
+
+    .visual-col {
+      flex: 0 0 44%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: radial-gradient(circle at 50% 55%, #FFFFFF 0%, #F1F5F9 100%);
+      border-right: 1px solid var(--border-light);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 그림창 상단에 고정되는 증명 대상 바 */
+    .pinned-target-bar {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 12;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1.5px solid var(--indigo-border);
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .ptb-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .ptb-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .ptb-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ptb-formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-math);
+      font-size: 1.24rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .pinned-target-bar .blank-chip {
+      font-size: 0.96em;
+      padding: 2px 10px;
+    }
+
+    .canvas-stage {
+      flex: 1 1 0;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #sceneCanvas:active {
+      cursor: grabbing;
+    }
+
+    .workbook-col {
+      flex: 1 1 56%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-page);
+      overflow: hidden;
+    }
+
+    .workbook-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ==========================================================================
+       4. 기호 범례, 명제 헤더, 누적 증명 카드, 빈칸 칩, 전략/꼬인위치 카드
+       ========================================================================== */
+    .symbol-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 8px;
+      padding: 9px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .legend-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .legend-item .sym {
+      font-family: var(--font-math);
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .theorem-header-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .theorem-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .theorem-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .blank-toggle-btn {
+      appearance: none;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .blank-toggle-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .blank-toggle-btn.is-active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .theorem-heading {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+    }
+
+    .theorem-symbol-box {
+      background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 100%);
+      border: 1.5px solid var(--indigo-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tsb-label {
+      font-size: 0.73rem;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .tsb-formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-math);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .tsb-arrow {
+      color: var(--indigo);
+      font-weight: 900;
+    }
+
+    .tsb-goal {
+      padding: 2px 9px;
+      border-radius: 8px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .tsb-goal.is-warn {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+
+    .prop-confirm-toggle,
+    .explain-toggle-btn {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-mid);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .prop-confirm-toggle:hover,
+    .explain-toggle-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .explain-toggle-btn.is-open {
+      border-style: solid;
+      border-color: var(--indigo-border);
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+    }
+
+    .prop-confirm-wrap.hidden,
+    .explain-confirm-panel.hidden {
+      display: none;
+    }
+
+    .proposition-text {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    /* 인터랙티브 빈칸 칩 */
+    .blank-chip {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      padding: 1px 8px;
+      margin: 0 2px;
+      border-radius: 7px;
+      border: 1.5px dashed var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-family: var(--font-sans);
+      font-size: 0.85em;
+      font-weight: 800;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition: all 0.16s ease;
+    }
+
+    .blank-chip.is-math-blank {
+      font-family: var(--font-math);
+      font-size: 0.94em;
+      padding: 1px 9px;
+    }
+
+    .blank-chip.is-compact {
+      min-width: 34px;
+      padding: 0 6px;
+      font-size: 0.86em;
+    }
+
+    .blank-chip:hover {
+      background: #E0E7FF;
+      transform: translateY(-1px);
+    }
+
+    .blank-chip.revealed {
+      border-style: solid;
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    /* 정리 (3) 귀류법 / 직접증명 스위치 바 */
+    .proof-mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mode-switch-btn {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-switch-btn:hover {
+      border-color: var(--indigo-border);
+      background: var(--indigo-soft);
+    }
+
+    .mode-switch-btn.active {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .mode-switch-btn.active.is-direct {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .mode-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    /* 체크리스트 & 귀류법 흐름 트래커 */
+    .tracker-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tracker-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .checklist-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .check-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .check-pill.done {
+      border-color: var(--emerald-border);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .check-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-mid);
+      background: var(--bg-surface);
+      font-size: 0.7rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .check-pill.done .check-icon {
+      border-color: var(--emerald);
+      background: var(--emerald);
+      color: #FFFFFF;
+    }
+
+    .reductio-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rf-node {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .rf-node.passed {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+    }
+
+    .rf-node.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .rf-node.active.is-danger {
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+
+    .rf-node.active.is-done {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .rf-arrow {
+      color: var(--border-mid);
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+
+    /* 누적형 증명 카드 체인 */
+    .proof-chain {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chain-arrow {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--indigo-border);
+      line-height: 1;
+    }
+
+    .step-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .step-card.is-past {
+      opacity: 0.86;
+    }
+
+    .step-card.is-current {
+      border-color: var(--indigo);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-card.is-current.tone-danger {
+      border-color: var(--rose);
+      background: #FFFDFD;
+    }
+
+    .step-card.is-current.tone-success {
+      border-color: var(--emerald);
+      background: #FAFFFD;
+    }
+
+    .step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--indigo);
+    }
+
+    .step-card.tone-danger .step-tag {
+      color: var(--rose);
+    }
+
+    .step-card.tone-success .step-tag {
+      color: var(--emerald);
+    }
+
+    .step-role-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .step-card.tone-danger .step-role-pill {
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .step-card.tone-success .step-role-pill {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .step-symbol-box {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: #F8FAFC;
+      border: 1px solid var(--border-light);
+      font-family: var(--font-math);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .sym-imp {
+      color: var(--indigo);
+      font-weight: 900;
+      margin: 0 4px;
+    }
+
+    .sym-highlight {
+      color: var(--indigo-dark);
+    }
+
+    .sym-reason {
+      display: inline-block;
+      padding: 1px 7px;
+      margin: 0 3px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 0.72rem;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+
+    .explain-confirm-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .step-statement {
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .why-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--blue-soft);
+      border-left: 3px solid var(--blue);
+      color: var(--text-body);
+      font-size: 0.84rem;
+      line-height: 1.6;
+    }
+
+    .why-title {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--blue);
+      margin-bottom: 3px;
+    }
+
+    /* 0번 챕터 전략 카드 & 비교 조작 */
+    .strategy-control-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .strategy-btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .compare-btn {
+      appearance: none;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-mid);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .compare-btn.skew.active {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      color: var(--rose);
+    }
+
+    .compare-btn.parallel.active {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .inline-angle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-body);
+    }
+
+    .inline-angle-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--indigo);
+    }
+
+    .strategy-mini-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .strategy-mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .strategy-mini-card h4 {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .strategy-symbol-line {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      font-family: var(--font-math);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .strategy-mini-card p {
+      font-size: 0.84rem;
+      color: var(--text-body);
+      line-height: 1.62;
+    }
+
+    /* 꼬인 위치 체험 카드 */
+    .skew-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .angle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .angle-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .range-slider {
+      width: 100%;
+      accent-color: var(--indigo);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .status-banner {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .status-banner.parallel {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .status-banner.skew {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1px solid var(--rose-border);
+    }
+
+    /* 하단 고정 네비게이션 도크 */
+    .workbook-dock {
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-light);
+      padding: 11px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-dock);
+      z-index: 15;
+    }
+
+    .dock-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .step-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--border-mid);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .step-dot.passed {
+      background: var(--indigo-border);
+    }
+
+    .step-dot.active {
+      width: 24px;
+      background: var(--indigo);
+    }
+
+    .dock-step-text {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .dock-btn {
+      appearance: none;
+      border: 1px solid var(--border-mid);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .dock-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      color: var(--indigo);
+      background: var(--indigo-soft);
+    }
+
+    .dock-btn.primary {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+    }
+
+    .dock-btn.primary:hover:not(:disabled) {
+      background: var(--indigo-dark);
+      border-color: var(--indigo-dark);
+      color: #FFFFFF;
+    }
+
+    .dock-btn.primary.is-complete-btn {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24);
+    }
+
+    .dock-btn.primary.is-complete-btn:hover:not(:disabled) {
+      background: #047857;
+      border-color: #047857;
+      color: #FFFFFF;
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* 모바일 세로 화면 전용: 그림창 / 설명창 분리 손잡이 (PC에서는 숨김) */
+    .mobile-resizer {
+      display: none;
+    }
+
+    /* ==========================================================================
+       5. 반응형 대응 (안드로이드 폰 등 899px 이하 세로 화면: 상단 고정 증명대상+그림창 / 하단 설명창 독립 스크롤)
+       ========================================================================== */
+    @media (max-width: 899px) {
+      html, body {
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+
+      .app-shell {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .top-header {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+
+      .brand {
+        gap: 6px;
+        flex: 0 1 auto;
+      }
+
+      .unit-tag {
+        display: none;
+      }
+
+      .brand-title {
+        font-size: 0.9rem;
+      }
+
+      .header-right {
+        flex: 1;
+        justify-content: flex-end;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .toc-dropdown {
+        position: static;
+        min-width: 0;
+        flex: 0 1 auto;
+      }
+
+      .toc-trigger {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        gap: 6px;
+        max-width: 195px;
+      }
+
+      .toc-menu {
+        top: calc(100% + 4px);
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+        max-height: 72dvh;
+        transform-origin: top center;
+      }
+
+      .fullscreen-btn {
+        padding: 6px 9px;
+        font-size: 0.73rem;
+        flex-shrink: 0;
+      }
+
+      .main-grid {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* 상단 고정 영역(증명 대상 바 + 3D 그림창) */
+      .visual-col {
+        flex: 0 0 auto;
+        height: 41dvh;
+        min-height: 220px;
+        max-height: 66dvh;
+        border-right: none;
+        border-bottom: none;
+        z-index: 10;
+      }
+
+      .pinned-target-bar {
+        padding: 10px 13px;
+        gap: 5px;
+      }
+
+      .ptb-badge {
+        font-size: 0.8rem;
+        padding: 3px 9px;
+      }
+
+      .ptb-title {
+        font-size: 0.96rem;
+      }
+
+      .ptb-formula {
+        font-size: 1.15rem;
+        gap: 6px;
+      }
+
+      .compare-btn {
+        font-size: 0.74rem;
+        padding: 6px 10px;
+      }
+
+      .mini-btn {
+        font-size: 0.69rem;
+        padding: 4px 7px;
+      }
+
+      /* 그림창과 증명설명창 사이의 분리 바 */
+      .mobile-resizer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        height: 22px;
+        background: var(--bg-surface);
+        border-top: 1px solid var(--border-light);
+        border-bottom: 1px solid var(--border-light);
+        cursor: ns-resize;
+        touch-action: none;
+        user-select: none;
+        z-index: 12;
+      }
+
+      .mobile-resizer.is-dragging {
+        background: var(--indigo-soft);
+      }
+
+      .mobile-resizer-bar {
+        width: 44px;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--border-mid);
+        transition: background 0.15s ease, width 0.15s ease;
+      }
+
+      .mobile-resizer.is-dragging .mobile-resizer-bar {
+        background: var(--indigo);
+        width: 64px;
+      }
+
+      /* 하단 증명설명창 독립 스크롤 영역 */
+      .workbook-col {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .workbook-scroll {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: contain;
+        padding: 14px 14px 20px;
+      }
+
+      .workbook-dock {
+        padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+      }
+
+      .dock-btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+
+      .theorem-header-card {
+        padding: 14px 14px;
+      }
+
+      .theorem-heading {
+        font-size: 1.03rem;
+      }
+
+      .tsb-formula,
+      .step-symbol-box {
+        font-size: 1rem;
+      }
+
+      .checklist-grid,
+      .checklist-grid.cols-3,
+      .proof-mode-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 전체화면 API 제한 환경용 집중(확대) 모드 */
+    body.pseudo-fullscreen .app-shell {
+      max-width: none;
+    }
+
+    body.pseudo-fullscreen .top-header {
+      padding: 6px 12px;
+    }
+
+    body.pseudo-fullscreen .brand {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 헤더 & 탑다운(드롭다운) 목차 메뉴 -->
+    <header class="top-header">
+      <div class="brand">
+        <span class="unit-tag">1. 공간도형</span>
+        <h1 class="brand-title">평행 · 수직 · 삼수선 정리</h1>
+      </div>
+
+      <div class="header-right">
+        <div class="toc-dropdown" id="tocDropdown">
+          <button
+            type="button"
+            class="toc-trigger"
+            id="tocTrigger"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="tocMenu"
+          >
+            <span class="toc-trigger-icon" aria-hidden="true">☰</span>
+            <span class="toc-trigger-label" id="tocCurrentLabel">0. 증명 전략</span>
+            <span class="toc-trigger-caret" aria-hidden="true">▼</span>
+          </button>
+
+          <nav class="toc-menu" id="tocMenu" aria-label="단원 목차 메뉴">
+            <div class="toc-group">
+              <div class="toc-group-title">핵심 원리</div>
+              <button type="button" class="toc-item active" data-ch="0" data-short="0. 증명 전략">
+                <span class="toc-item-code">전략</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">전체 증명 전략 (핵심 원리)</span>
+                  <span class="toc-item-sub">만나지 않음 + 한 평면 위</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+
+            <div class="toc-group">
+              <div class="toc-group-title">1. 직선과 직선의 평행</div>
+              <button type="button" class="toc-item" data-ch="1" data-short="1-(1) 직선∥평면→교선">
+                <span class="toc-item-code">1-(1)</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">직선∥평면일 때 교선과의 평행</span>
+                  <span class="toc-item-sub">l ∥ α, α ∩ β = m ⇒ l ∥ m</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="toc-item" data-ch="2" data-short="1-(2) 평행두평면">
+                <span class="toc-item-code">1-(2)</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">평행한 두 평면과 제3의 평면</span>
+                  <span class="toc-item-sub">α ∥ β, 교선 l, m ⇒ l ∥ m</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="toc-item" data-ch="3" data-short="1-(3) 교선∥평면">
+                <span class="toc-item-code">1-(3)</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">교선에 평행한 평면 (귀류·직접)</span>
+                  <span class="toc-item-sub">l ∥ γ, 교선 m, n ⇒ m ∥ n</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="toc-item" data-ch="4" data-short="1-참고 꼬인위치">
+                <span class="toc-item-code">참고</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">꼬인 위치 체험 (반례)</span>
+                  <span class="toc-item-sub">l ∥ α, n ⊂ α ⇏ l ∥ n</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+
+            <div class="toc-group">
+              <div class="toc-group-title">2. 직선과 평면의 평행</div>
+              <button type="button" class="toc-item" data-ch="5" data-short="2-(1) 평면위직선∥평면">
+                <span class="toc-item-code">2-(1)</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">평행한 평면 위의 직선</span>
+                  <span class="toc-item-sub">α ∥ β, l ⊂ α ⇒ l ∥ β</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="toc-item" data-ch="6" data-short="2-(2) 평행직선∥평면">
+                <span class="toc-item-code">2-(2)</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">평행한 두 직선과 평면 (귀류법)</span>
+                  <span class="toc-item-sub">l ∥ m, l ⊂ α, m ⊄ α ⇒ m ∥ α</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+
+            <div class="toc-group">
+              <div class="toc-group-title">3. 평면과 평면의 평행</div>
+              <button type="button" class="toc-item" data-ch="7" data-short="3-(1) 두직선→평면∥평면">
+                <span class="toc-item-code">3-(1)</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">교차 두 직선으로 결정된 평면 (귀류법)</span>
+                  <span class="toc-item-sub">l ∩ m = {P}, l,m ∥ α ⇒ α ∥ β</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="toc-item" data-ch="8" data-short="3-(2) 세평면의 평행">
+                <span class="toc-item-code">3-(2)</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">세 평면의 평행 (추이성)</span>
+                  <span class="toc-item-sub">α ∥ β, β ∥ γ ⇒ α ∥ γ</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+
+            <div class="toc-group">
+              <div class="toc-group-title">4. 직선과 평면의 수직</div>
+              <button type="button" class="toc-item" data-ch="9" data-short="4. 직선⊥평면 판정">
+                <span class="toc-item-code">수직</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">직선과 평면의 수직 판정 조건</span>
+                  <span class="toc-item-sub">l ⊥ m, l ⊥ n ⇒ l ⊥ α</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+
+            <div class="toc-group">
+              <div class="toc-group-title">5. 삼수선 정리</div>
+              <button type="button" class="toc-item" data-ch="10" data-short="5-(1) 삼수선 정리 (1)">
+                <span class="toc-item-code">삼수선1</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">삼수선 정리 (1)</span>
+                  <span class="toc-item-sub">PO ⊥ α, OH ⊥ l ⇒ PH ⊥ l</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="toc-item" data-ch="11" data-short="5-(2) 삼수선 정리 (2)">
+                <span class="toc-item-code">삼수선2</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">삼수선 정리 (2)</span>
+                  <span class="toc-item-sub">PO ⊥ α, PH ⊥ l ⇒ OH ⊥ l</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+              <button type="button" class="toc-item" data-ch="12" data-short="5-(3) 삼수선 정리 (3)">
+                <span class="toc-item-code">삼수선3</span>
+                <span class="toc-item-info">
+                  <span class="toc-item-name">삼수선 정리 (3)</span>
+                  <span class="toc-item-sub">PH ⊥ l, OH ⊥ l, PO ⊥ OH ⇒ PO ⊥ α</span>
+                </span>
+                <span class="toc-item-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+        <button type="button" class="fullscreen-btn" id="btnFullscreen" title="전체화면 전환">⛶ 전체화면</button>
+      </div>
+    </header>
+
+    <div class="toc-backdrop" id="tocBackdrop"></div>
+
+    <!-- 메인 영역: 좌측 고정 증명대상 + 3D 그림창 / 우측 단계별 증명 워크북 -->
+    <main class="main-grid">
+      <section class="visual-col" id="visualCol" aria-label="고정 증명 대상 및 3D 도형 시각화">
+        <div class="pinned-target-bar" id="pinnedTargetBar" aria-label="현재 증명 대상"></div>
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="sceneCanvas"></canvas>
+        </div>
+      </section>
+
+      <div class="mobile-resizer" id="mobileResizer" title="위아래로 드래그해 그림창 높이 조절">
+        <div class="mobile-resizer-bar"></div>
+      </div>
+
+      <section class="workbook-col" aria-label="단계별 증명 워크북">
+        <div class="workbook-scroll" id="workbookScroll"></div>
+        <footer class="workbook-dock" id="workbookDock">
+          <button type="button" class="dock-btn" id="btnPrev">← 이전 단계</button>
+          <div class="dock-center">
+            <div class="step-dots" id="stepDots"></div>
+            <div class="dock-step-text" id="dockStepText">1 / 4</div>
+          </div>
+          <button type="button" class="dock-btn primary" id="btnNext">다음 단계 →</button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 전체 단원 및 단계별 증명 데이터 (0 ~ 12)
+          - 각 증명 단계의 근거/전제는 빈칸([[id::정답]])으로 점검하고,
+            각 단계의 결론은 빈칸 없이 명확하게 제시합니다.
+       ========================================================================== */
+    const CHAPTERS = [
+      {
+        id: 0,
+        type: "strategy",
+        chip: "CHAPTER 0 · 전체 증명 전략",
+        title: "공간도형 증명의 큰 지도 (평행 · 수직 · 삼수선)",
+        symbolGiven: `([[c0_g1::<i>l</i> ∩ <i>m</i> = ∅]]) ∧ ([[c0_g2::<i>l</i>, <i>m</i> ⊂ <i>β</i>]])`,
+        symbolGoal: `<i>l</i> ∥ <i>m</i>`,
+        symbolArrow: "⇔",
+        proposition: `공간에서 두 직선의 평행은 <strong>① 만나지 않음 + ② 한 평면 위</strong>로 증명하고, 직선과 평면·평면과 평면의 평행은 <strong>교점 없음(∅)</strong> 또는 <strong>귀류법</strong>을 활용합니다. 또한 수직·삼수선은 <strong>만나는 두 직선과 수직이면 평면과 수직</strong>이라는 핵심 다리로 연결됩니다.`,
+        defaultCam: { yaw: -0.56, pitch: 0.36 },
+        strategyCards: [
+          {
+            targetCh: 1,
+            title: "1. 직선과 직선의 평행 (1-(1), 1-(2), 1-(3))",
+            symbol: `1-(1): <i>l</i> ∥ <i>α</i>, <i>α</i> ∩ <i>β</i> = <i>m</i> ⇒ [[c0_s1a::<i>l</i> ∥ <i>m</i>]] &nbsp;|&nbsp; 1-(2): <i>α</i> ∥ <i>β</i>, 교선 <i>l</i>,<i>m</i> ⇒ [[c0_s1b::<i>l</i> ∥ <i>m</i>]]`,
+            text: `1-(1)과 1-(2)는 평행 조건에서 비접촉(①)을 얻고, 교선을 품는 공통 평면(②)을 확인해 바로 평행을 증명합니다. 1-(3)은 귀류법 또는 교집합 성질을 이용한 직접증명으로 평행의 정의를 바로 보입니다.`
+          },
+          {
+            targetCh: 5,
+            title: "2. 직선과 평면의 평행 (2-(1), 2-(2))",
+            symbol: `2-(1): <i>α</i> ∥ <i>β</i>, <i>l</i> ⊂ <i>α</i> ⇒ [[c0_s2a::<i>l</i> ∥ <i>β</i>]] &nbsp;|&nbsp; 2-(2): <i>l</i> ∥ <i>m</i>, <i>l</i> ⊂ <i>α</i>, <i>m</i> ⊄ <i>α</i> ⇒ [[c0_s2b::<i>m</i> ∥ <i>α</i>]]`,
+            text: `직선과 평면의 평행은 만나지 않음(교점 ∅)만 보이면 됩니다. 2-(2)는 점 P에서 만난다고 가정해 l ∩ m = {P} 모순을 이끌어냅니다.`
+          },
+          {
+            targetCh: 7,
+            title: "3. 평면과 평면의 평행 (3-(1), 3-(2))",
+            symbol: `3-(1): <i>l</i> ∩ <i>m</i> = {<i>P</i>}, <i>l</i>,<i>m</i> ∥ <i>α</i> ⇒ [[c0_s4a::<i>α</i> ∥ <i>β</i>]] &nbsp;|&nbsp; 3-(2): <i>α</i> ∥ <i>β</i>, <i>β</i> ∥ <i>γ</i> ⇒ [[c0_s4b::<i>α</i> ∥ <i>γ</i>]]`,
+            text: `3-(1)은 두 평면이 교선 n을 갖는다고 가정하면 l ∥ n, m ∥ n ⇒ l ∥ m이 되어 모순임을 보이고, 3-(2)는 2-(1)과 3-(1)을 연결해 증명합니다.`,
+            accent: "danger"
+          },
+          {
+            targetCh: 9,
+            title: "4·5. 직선과 평면의 수직 & 삼수선 정리",
+            symbol: `수직판정: <i>l</i> ⊥ <i>m</i>, <i>l</i> ⊥ <i>n</i> ⇒ [[c0_s5a::<i>l</i> ⊥ <i>α</i>]] &nbsp;|&nbsp; 삼수선 핵심: [[c0_s5b::<i>l</i> ⊥ (평면 <i>PHO</i>)]]`,
+            text: `직선이 평면 위의 평행하지 않은 두 직선과 수직이면 평면 전체와 수직입니다. 삼수선 정리 (1)·(2)·(3) 모두 이 성질로 l ⊥ (평면 PHO)를 보이는 것이 핵심 다리입니다.`
+          }
+        ]
+      },
+      {
+        id: 1,
+        type: "proof",
+        chip: "1-(1) · 직선과 직선의 평행",
+        title: "직선 l // 평면 α일 때, 평면 β와의 교선 m",
+        symbolGiven: `<i>l</i> ∥ <i>α</i>, &nbsp;<i>l</i> ⊂ <i>β</i>, &nbsp;<i>α</i> ∩ <i>β</i> = <i>m</i>`,
+        symbolGoal: `<i>l</i> ∥ <i>m</i>`,
+        symbolArrow: "⇒",
+        proposition: `직선 <span class="math">l</span>과 평면 <span class="math">α</span>가 평행할 때, 직선 <span class="math">l</span>을 포함하는 평면 <span class="math">β</span>와 평면 <span class="math">α</span>의 교선 <span class="math">m</span>은 직선 <span class="math">l</span>과 평행하다.`,
+        checklist: [
+          `① <i>l</i> ∩ <i>m</i> = ∅ (만나지 않음)`,
+          `② <i>l</i>, <i>m</i> ⊂ <i>β</i> (한 평면 위)`
+        ],
+        defaultCam: { yaw: -0.58, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `<i>l</i> ∥ <i>α</i>, &nbsp;<i>l</i> ⊂ <i>β</i>, &nbsp;<i>α</i> ∩ <i>β</i> = <i>m</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>l</i> ∥ <i>m</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> 직선 <span class="math">l</span>이 평면 <span class="math">α</span>와 평행하고(<span class="math">l</span> ∥ <span class="math">α</span>), <span class="math">l</span>을 품은 평면 <span class="math">β</span>가 <span class="math">α</span>와 만나는 교선이 <span class="math">m</span>일 때, 그림처럼 <span class="math">l</span> ∥ <span class="math">m</span>임을 증명합니다.`,
+            why: `공간에서 직선 <span class="math">l</span>이 평면 <span class="math">α</span>와 평행하더라도 평면 <span class="math">α</span> 위의 아무 직선이나 모두 <span class="math">l</span>과 평행한 것은 아닙니다(꼬인 위치가 생길 수 있음). 그럼에도 평면 <span class="math">β</span>로 잘라 만든 교선 <span class="math">m</span>과는 반드시 평행함을 증명해 두어야 공간에서 평행선을 정확히 찾아내고 뒤의 평면 평행 증명에도 안전하게 쓸 수 있습니다.`,
+            checks: [false, false]
+          },
+          {
+            tag: "STEP 1 · 비접촉 확인",
+            role: "정의 적용",
+            symbol: `<i>l</i> ∥ <i>α</i> <span class="sym-imp">⇒</span> <i>l</i> ∩ <i>α</i> = ∅`,
+            statement: `<span class="math">l</span> ∥ <span class="math">α</span>이므로 직선 <span class="math">l</span>과 평면 <span class="math">α</span>는 만나지 않는다.`,
+            why: `직선과 평면이 평행하다는 정의 자체가 '공유하는 점이 하나도 없다'는 뜻입니다. 이 사실이 다음 단계에서 두 직선 <span class="math">l</span>, <span class="math">m</span>이 만나지 않는다는 근거가 됩니다.`,
+            checks: [false, false]
+          },
+          {
+            tag: "STEP 2 · 조건 ① 확보",
+            role: "조건 ① 완성",
+            symbol: `(<i>l</i> ∩ <i>α</i> = ∅) ∧ ([[c1_sym2a::<i>m</i> ⊂ <i>α</i>]]) <span class="sym-imp">⇒</span> <i>l</i> ∩ <i>m</i> = ∅`,
+            statement: `이때 직선 <span class="math">m</span>은 [[c1_s2::평면 α]] 위에 있으므로 두 직선 <span class="math">l</span>, <span class="math">m</span>도 만나지 않는다.`,
+            why: `직선 <span class="math">l</span>이 평면 <span class="math">α</span> 전체와 만나지 않으므로, 평면 <span class="math">α</span> 안에 들어 있는 교선 <span class="math">m</span>과도 만날 수 없습니다. 이로써 평행의 첫 번째 조건(① 만나지 않음)을 확보했습니다.`,
+            checks: [true, false]
+          },
+          {
+            tag: "STEP 3 · 조건 ② 확보 & 증명 끝",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `(<i>l</i> ∩ <i>m</i> = ∅) ∧ ([[c1_sym3a::<i>l</i>, <i>m</i> ⊂ <i>β</i>]]) <span class="sym-imp">⇒</span> <i>l</i> ∥ <i>m</i>`,
+            statement: `그런데 두 직선 <span class="math">l</span>, <span class="math">m</span>은 모두 [[c1_s3::평면 β]] 위에 있으므로 <span class="math">l</span> ∥ <span class="math">m</span>이다.`,
+            why: `만나지 않는다고 끝내면 '꼬인 위치'일 가능성이 남습니다. 두 직선 <span class="math">l</span>, <span class="math">m</span>이 모두 한 평면 <span class="math">β</span> 위에 있음을 확인하여 꼬인 위치를 배제하고 증명을 완성합니다.`,
+            checks: [true, true]
+          }
+        ]
+      },
+      {
+        id: 2,
+        type: "proof",
+        chip: "1-(2) · 직선과 직선의 평행",
+        title: "평행한 두 평면을 제3의 평면이 자를 때",
+        symbolGiven: `<i>α</i> ∥ <i>β</i>, &nbsp;<i>α</i> ∩ <i>γ</i> = <i>l</i>, &nbsp;<i>β</i> ∩ <i>γ</i> = <i>m</i>`,
+        symbolGoal: `<i>l</i> ∥ <i>m</i>`,
+        symbolArrow: "⇒",
+        proposition: `평행한 두 평면 <span class="math">α</span>, <span class="math">β</span>가 평면 <span class="math">γ</span>와 만날 때 생기는 두 교선을 각각 <span class="math">l</span>, <span class="math">m</span>이라 할 때, 두 직선 <span class="math">l</span>, <span class="math">m</span>은 평행하다.`,
+        checklist: [
+          `① <i>l</i> ∩ <i>m</i> = ∅ (만나지 않음)`,
+          `② <i>l</i>, <i>m</i> ⊂ <i>γ</i> (한 평면 위)`
+        ],
+        defaultCam: { yaw: -0.62, pitch: 0.30 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `<i>α</i> ∥ <i>β</i>, &nbsp;<i>α</i> ∩ <i>γ</i> = <i>l</i>, &nbsp;<i>β</i> ∩ <i>γ</i> = <i>m</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>l</i> ∥ <i>m</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> 평행한 두 평면 <span class="math">α</span>, <span class="math">β</span>를 제3의 평면 <span class="math">γ</span>가 잘라 생기는 두 교선 <span class="math">l</span>, <span class="math">m</span>이 그림처럼 서로 평행(<span class="math">l</span> ∥ <span class="math">m</span>)함을 증명합니다.`,
+            why: `평행한 두 평면 위에 각각 놓인 두 직선이라도 공간에서는 방향이 어긋나 꼬인 위치에 놓일 수 있습니다. 하지만 제3의 평면 <span class="math">γ</span>로 동시에 잘랐을 때 생기는 두 교선 <span class="math">l</span>, <span class="math">m</span>은 결코 꼬이지 않고 항상 평행함을 증명해야, 입체도형을 평면으로 자른 단면에서 마주 보는 변들이 평행하다는 성질을 정당하게 사용할 수 있습니다.`,
+            checks: [false, false]
+          },
+          {
+            tag: "STEP 1 · 비접촉 확인",
+            role: "정의 적용",
+            symbol: `<i>α</i> ∥ <i>β</i> <span class="sym-imp">⇒</span> <i>α</i> ∩ <i>β</i> = ∅`,
+            statement: `<span class="math">α</span> ∥ <span class="math">β</span>이므로 두 평면 <span class="math">α</span>, <span class="math">β</span>는 만나지 않는다.`,
+            why: `평행한 두 평면은 공간에서 서로 공유하는 점이 없습니다. 이제 평면 <span class="math">γ</span>가 두 평면을 가로질러 교선 <span class="math">l</span>, <span class="math">m</span>을 만드는 모습을 확인해 봅시다.`,
+            checks: [false, false]
+          },
+          {
+            tag: "STEP 2 · 조건 ① 확보",
+            role: "조건 ① 완성",
+            symbol: `([[c2_sym2a::<i>l</i> ⊂ <i>α</i>]]) ∧ ([[c2_sym2b::<i>m</i> ⊂ <i>β</i>]]) ∧ (<i>α</i> ∩ <i>β</i> = ∅) <span class="sym-imp">⇒</span> <i>l</i> ∩ <i>m</i> = ∅`,
+            statement: `이때 직선 <span class="math">l</span>은 [[c2_s2a::평면 α]] 위에 있고 직선 <span class="math">m</span>은 [[c2_s2b::평면 β]] 위에 있으므로 두 직선 <span class="math">l</span>, <span class="math">m</span>도 만나지 않는다.`,
+            why: `서로 만나지 않는 두 평면 위에 각각 놓인 직선들은 절대 교점을 가질 수 없습니다. 이로써 첫 번째 조건(① 만나지 않음)이 완성됩니다.`,
+            checks: [true, false]
+          },
+          {
+            tag: "STEP 3 · 조건 ② 확보 & 증명 끝",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `(<i>l</i> ∩ <i>m</i> = ∅) ∧ ([[c2_sym3a::<i>l</i>, <i>m</i> ⊂ <i>γ</i>]]) <span class="sym-imp">⇒</span> <i>l</i> ∥ <i>m</i>`,
+            statement: `그런데 두 직선 <span class="math">l</span>, <span class="math">m</span>은 모두 [[c2_s3::평면 γ]] 위에 있으므로 <span class="math">l</span> ∥ <span class="math">m</span>이다.`,
+            why: `두 교선 <span class="math">l</span>, <span class="math">m</span>은 모두 제3의 평면 <span class="math">γ</span>에 포함되어 있으므로 꼬인 위치가 될 수 없습니다. 두 조건을 모두 만족하므로 <span class="math">l</span> ∥ <span class="math">m</span>입니다.`,
+            checks: [true, true]
+          }
+        ]
+      },
+      {
+        id: 3,
+        type: "dual",
+        chip: "1-(3) · 직선과 직선의 평행",
+        title: "교선 l에 평행한 평면 γ가 만드는 두 교선",
+        symbolGiven: `<i>α</i> ∩ <i>β</i> = <i>l</i>, &nbsp;<i>l</i> ∥ <i>γ</i>, &nbsp;<i>α</i> ∩ <i>γ</i> = <i>m</i>, &nbsp;<i>β</i> ∩ <i>γ</i> = <i>n</i>`,
+        symbolGoal: `<i>m</i> ∥ <i>n</i>`,
+        symbolArrow: "⇒",
+        proposition: `서로 다른 두 평면 <span class="math">α</span>, <span class="math">β</span>의 교선 <span class="math">l</span>에 평행한 평면 <span class="math">γ</span>와 두 평면 <span class="math">α</span>, <span class="math">β</span>의 교선을 각각 <span class="math">m</span>, <span class="math">n</span>이라 할 때, 두 직선 <span class="math">m</span>, <span class="math">n</span>은 평행하다.`,
+        defaultCam: { yaw: -0.68, pitch: 0.34 },
+        modes: {
+          reductio: {
+            kind: "reductio",
+            trackerTitle: "귀류법 4단계 논리 흐름 트래커",
+            flowNodes: ["① 결론 부정", "② 논리 전개", "③ 모순 발견", "④ 결론 확정"],
+            steps: [
+              {
+                tag: "명제 확인 · 증명할 내용",
+                role: "증명 목표",
+                flowIdx: -1,
+                symbol: `<i>α</i> ∩ <i>β</i> = <i>l</i>, &nbsp;<i>l</i> ∥ <i>γ</i>, &nbsp;<i>α</i> ∩ <i>γ</i> = <i>m</i>, &nbsp;<i>β</i> ∩ <i>γ</i> = <i>n</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>m</i> ∥ <i>n</i></span>`,
+                statement: `<strong>[증명할 내용]</strong> 두 평면 <span class="math">α</span>, <span class="math">β</span>의 교선 <span class="math">l</span>에 평행한 평면 <span class="math">γ</span>가 만드는 두 교선 <span class="math">m</span>, <span class="math">n</span>이 그림처럼 서로 평행(<span class="math">m</span> ∥ <span class="math">n</span>)함을 증명합니다.`,
+                why: `서로 기울어져 만나는 두 평면 <span class="math">α</span>, <span class="math">β</span>를 제3의 평면 <span class="math">γ</span>로 자르면 보통은 두 교선 <span class="math">m</span>, <span class="math">n</span>도 한 점에서 만나기 쉽습니다. 교선 <span class="math">l</span>과 평면 <span class="math">γ</span>가 평행하다는 조건이 있을 때만 두 교선 <span class="math">m</span>, <span class="math">n</span>이 절대 만나지 않고 평행함을 증명해 두어야, 세 평면이 만드는 교선들의 위치 관계를 직관에만 의존하지 않고 확실히 판별할 수 있습니다.`
+              },
+              {
+                tag: "STEP 1 · 결론 부정 (귀류법 가정)",
+                role: "귀류법 가정",
+                flowIdx: 0,
+                tone: "danger",
+                symbol: `[가정] &nbsp;<i>m</i> ∦ <i>n</i>, &nbsp;(<i>m</i>, <i>n</i> ⊂ <i>γ</i>) <span class="sym-imp">⇒</span> <i>m</i> ∩ <i>n</i> = {<i>P</i>}`,
+                statement: `두 직선 <span class="math">m</span>, <span class="math">n</span>이 평행하지 않고 점 <span class="math">P</span>에서 만난다고 가정하자.`,
+                why: `<span class="math">m</span>, <span class="math">n</span>은 이미 한 평면 <span class="math">γ</span> 위에 있으므로 평행하지 않다면 반드시 한 점에서 만납니다. 이를 가정했을 때 어떤 모순이 생기는지 추적해 봅니다.`
+              },
+              {
+                tag: "STEP 2 · 논리 전개 (평면 소속)",
+                role: "소속 추적 ①",
+                flowIdx: 1,
+                symbol: `(<i>P</i> ∈ <i>m</i> ⊂ <i>α</i>) ∧ (<i>P</i> ∈ <i>n</i> ⊂ <i>β</i>) <span class="sym-imp">⇒</span> <i>P</i> ∈ <i>α</i> ∩ <i>β</i>`,
+                statement: `점 <span class="math">P</span>는 두 직선 <span class="math">m</span>, <span class="math">n</span> 위에 있으므로 두 평면 <span class="math">α</span>, <span class="math">β</span> 위에 있다.`,
+                why: `직선 <span class="math">m</span>은 평면 <span class="math">α</span>에, 직선 <span class="math">n</span>은 평면 <span class="math">β</span>에 포함되므로 두 직선의 교점 <span class="math">P</span>는 두 평면 모두에 속하게 됩니다.`
+              },
+              {
+                tag: "STEP 3 · 논리 전개 (교선 소속)",
+                role: "소속 추적 ②",
+                flowIdx: 1,
+                symbol: `(<i>P</i> ∈ <i>α</i> ∩ <i>β</i>) ∧ (<i>α</i> ∩ <i>β</i> = <i>l</i>) <span class="sym-imp">⇒</span> <i>P</i> ∈ <i>l</i>`,
+                statement: `따라서 점 <span class="math">P</span>는 두 평면 <span class="math">α</span>, <span class="math">β</span>의 교선 <span class="math">l</span> 위에 있다.`,
+                why: `서로 다른 두 평면 <span class="math">α</span>, <span class="math">β</span>가 동시에 공유하는 모든 점은 반드시 두 평면의 교선 <span class="math">l</span> 위에 놓이기 때문입니다.`
+              },
+              {
+                tag: "STEP 4 · 모순 발견!",
+                role: "모순 ⚡",
+                flowIdx: 2,
+                tone: "danger",
+                symbol: `(<i>P</i> ∈ <i>l</i>) ∧ (<i>P</i> ∈ <i>γ</i>) <span class="sym-imp">⇒</span> <i>l</i> ∩ <i>γ</i> = {<i>P</i>} ≠ ∅ &nbsp;⚡`,
+                statement: `이때 점 <span class="math">P</span>는 평면 <span class="math">γ</span> 위에 있으므로 직선 <span class="math">l</span>과 평면 <span class="math">γ</span>는 점 <span class="math">P</span>에서 만난다.`,
+                why: `점 <span class="math">P</span>는 교선 <span class="math">l</span> 위에도 있고 평면 <span class="math">γ</span> 위에도 있으므로, 결국 직선 <span class="math">l</span>과 평면 <span class="math">γ</span>가 점 <span class="math">P</span>에서 만난다는 결론에 도달합니다.`
+              },
+              {
+                tag: "STEP 5 · 결론 확정",
+                role: "증명 완성 ✓",
+                flowIdx: 3,
+                tone: "success",
+                symbol: `(<i>l</i> ∩ <i>γ</i> ≠ ∅) &nbsp;⚡&nbsp; ([[c3_sym5a::<i>l</i> ∥ <i>γ</i>]]) <span class="sym-imp">⇒</span> <i>m</i> ∥ <i>n</i>`,
+                statement: `그런데 이것은 직선 <span class="math">l</span>과 평면 <span class="math">γ</span>가 평행하다는 조건에 [[c3_s5::모순]]이므로 <span class="math">m</span> ∥ <span class="math">n</span>이다.`,
+                why: `처음 조건(<span class="math">l</span> ∥ <span class="math">γ</span>)에 모순이 발생했으므로 가정이 거짓입니다. 따라서 <span class="math">m</span>, <span class="math">n</span>은 만나지 않으며 한 평면 <span class="math">γ</span> 위에 있으므로 <span class="math">m</span> ∥ <span class="math">n</span>입니다.`
+              }
+            ]
+          },
+          direct: {
+            kind: "proof",
+            trackerTitle: "직접증명 핵심 체크리스트 (교집합 성질 + 평행의 정의)",
+            checklist: [
+              `① <i>m</i> ∩ <i>n</i> = ∅ (만나지 않음)`,
+              `② <i>m</i>, <i>n</i> ⊂ <i>γ</i> (한 평면 위)`
+            ],
+            steps: [
+              {
+                tag: "명제 확인 · 증명할 내용",
+                role: "증명 목표",
+                symbol: `<i>α</i> ∩ <i>β</i> = <i>l</i>, &nbsp;<i>l</i> ∥ <i>γ</i>, &nbsp;<i>α</i> ∩ <i>γ</i> = <i>m</i>, &nbsp;<i>β</i> ∩ <i>γ</i> = <i>n</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>m</i> ∥ <i>n</i></span>`,
+                statement: `<strong>[증명할 내용]</strong> 교선 <span class="math">l</span>에 평행한 평면 <span class="math">γ</span>가 만드는 두 교선 <span class="math">m</span>, <span class="math">n</span>이 그림처럼 평행(<span class="math">m</span> ∥ <span class="math">n</span>)함을 평행의 추이성 없이 <strong>교집합의 성질과 평행의 정의</strong>만으로 직접 증명합니다.`,
+                why: `서로 기울어져 만나는 두 평면 <span class="math">α</span>, <span class="math">β</span>를 제3의 평면 <span class="math">γ</span>로 자르면 보통은 두 교선 <span class="math">m</span>, <span class="math">n</span>도 한 점에서 만나기 쉽습니다. 교선 <span class="math">l</span>과 평면 <span class="math">γ</span>가 평행하다는 조건이 있을 때만 두 교선 <span class="math">m</span>, <span class="math">n</span>이 절대 만나지 않고 평행함을 증명해 두어야, 세 평면이 만드는 교선들의 위치 관계를 직관에만 의존하지 않고 확실히 판별할 수 있습니다.`,
+                checks: [false, false]
+              },
+              {
+                tag: "STEP 1 · 교집합 성질로 교점 식 변형",
+                role: "교집합 변형",
+                symbol: `([[c3d_sym1a::<i>m</i> = <i>α</i> ∩ <i>γ</i>, <i>n</i> = <i>β</i> ∩ <i>γ</i>]]) ∧ ([[c3d_sym1b::<i>α</i> ∩ <i>β</i> = <i>l</i>]]) <span class="sym-imp">⇒</span> <i>m</i> ∩ <i>n</i> = (<i>α</i> ∩ <i>β</i>) ∩ <i>γ</i> = <i>l</i> ∩ <i>γ</i>`,
+                statement: `두 교선은 [[c3d_s1::<i>m</i> = <i>α</i> ∩ <i>γ</i>, <i>n</i> = <i>β</i> ∩ <i>γ</i>]]이고 <span class="math">α</span> ∩ <span class="math">β</span> = <span class="math">l</span>이므로, 교집합의 교환·결합법칙에 의해 <span class="math">m</span> ∩ <span class="math">n</span> = (<span class="math">α</span> ∩ <span class="math">γ</span>) ∩ (<span class="math">β</span> ∩ <span class="math">γ</span>) = (<span class="math">α</span> ∩ <span class="math">β</span>) ∩ <span class="math">γ</span> = <span class="math">l</span> ∩ <span class="math">γ</span>이다.`,
+                why: `두 직선 <span class="math">m</span>, <span class="math">n</span>의 공통점은 세 평면 <span class="math">α</span>, <span class="math">β</span>, <span class="math">γ</span>의 공통점과 같고, 이는 곧 교선 <span class="math">l</span>과 평면 <span class="math">γ</span>의 공통점(<span class="math">l</span> ∩ <span class="math">γ</span>)과 완전히 일치합니다.`,
+                checks: [false, false]
+              },
+              {
+                tag: "STEP 2 · 조건 ① 확보 (만나지 않음)",
+                role: "① 비접촉 완성",
+                symbol: `(<i>m</i> ∩ <i>n</i> = <i>l</i> ∩ <i>γ</i>) ∧ ([[c3d_sym2a::<i>l</i> ∥ <i>γ</i>]]) <span class="sym-imp">⇒</span> <i>m</i> ∩ <i>n</i> = ∅`,
+                statement: `조건에서 [[c3d_s2::<i>l</i> ∥ <i>γ</i>]]이므로 <span class="math">l</span> ∩ <span class="math">γ</span> = ∅이다. 따라서 <span class="math">m</span> ∩ <span class="math">n</span> = ∅(두 직선 <span class="math">m</span>, <span class="math">n</span>은 만나지 않음)이다.`,
+                why: `직선 <span class="math">l</span>과 평면 <span class="math">γ</span>가 평행해 공유하는 점이 없으므로, 이와 똑같은 집합인 <span class="math">m</span> ∩ <span class="math">n</span>도 공집합이 됩니다. 이로써 평행의 첫 번째 조건(① 만나지 않음)을 얻었습니다.`,
+                checks: [true, false]
+              },
+              {
+                tag: "STEP 3 · 조건 ② 확보 & 증명 끝",
+                role: "증명 완성 ✓",
+                tone: "success",
+                symbol: `(<i>m</i> ∩ <i>n</i> = ∅) ∧ ([[c3d_sym3a::<i>m</i>, <i>n</i> ⊂ <i>γ</i>]]) <span class="sym-reason">평행의 정의</span> <span class="sym-imp">⇒</span> <i>m</i> ∥ <i>n</i>`,
+                statement: `또한 두 직선 <span class="math">m</span>, <span class="math">n</span>은 모두 [[c3d_s3::평면 γ]] 위에 있으므로, 평행의 정의에 의해 <span class="math">m</span> ∥ <span class="math">n</span>이다.`,
+                why: `두 직선 <span class="math">m</span>, <span class="math">n</span>이 ① 만나지 않고 ② 한 평면 <span class="math">γ</span> 위에 놓여 있으므로, 평행의 추이성이나 귀류법 없이 평행의 정의만으로 <span class="math">m</span> ∥ <span class="math">n</span>이 깔끔하게 증명됩니다.`,
+                checks: [true, true]
+              }
+            ]
+          }
+        }
+      },
+      {
+        id: 4,
+        type: "skew",
+        chip: "1-참고 (1) · 꼬인 위치 체험",
+        title: "직선 l // 평면 α여도 평면 위 모든 직선과 평행하지는 않다",
+        symbolGiven: `<i>l</i> ∥ <i>α</i>, &nbsp;<i>n</i> ⊂ <i>α</i>`,
+        symbolGoal: `<i>l</i> ∥ <i>n</i> &nbsp;(항상 참은 아님!)`,
+        symbolArrow: "⇏",
+        symbolWarn: true,
+        proposition: `직선 <span class="math">l</span>과 평면 <span class="math">α</span>가 평행하다고 해서 직선 <span class="math">l</span>이 평면 <span class="math">α</span> 위의 모든 직선과 평행한 것은 아니다. 두 직선 <span class="math">l</span>, <span class="math">n</span>과 같이 꼬인 위치에 있을 수도 있다.`,
+        defaultCam: { yaw: -0.55, pitch: 0.38 }
+      },
+      {
+        id: 5,
+        type: "proof",
+        chip: "2-(1) · 직선과 평면의 평행",
+        title: "평행한 두 평면 중 한 평면 위의 직선과 다른 평면",
+        symbolGiven: `<i>α</i> ∥ <i>β</i>, &nbsp;<i>l</i> ⊂ <i>α</i>`,
+        symbolGoal: `<i>l</i> ∥ <i>β</i>`,
+        symbolArrow: "⇒",
+        proposition: `평행한 두 평면 <span class="math">α</span>, <span class="math">β</span>에 대하여 직선 <span class="math">l</span>이 평면 <span class="math">α</span>에 포함되면 직선 <span class="math">l</span>과 평면 <span class="math">β</span>는 평행하다.`,
+        checklist: [
+          `① <i>α</i> ∩ <i>β</i> = ∅ (두 평면 비접촉)`,
+          `② <i>l</i> ∩ <i>β</i> = ∅ (직선·평면 비접촉)`
+        ],
+        defaultCam: { yaw: -0.58, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `<i>α</i> ∥ <i>β</i>, &nbsp;<i>l</i> ⊂ <i>α</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>l</i> ∥ <i>β</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> 평행한 두 평면 <span class="math">α</span>, <span class="math">β</span> 중 평면 <span class="math">α</span>에 포함된 직선 <span class="math">l</span>이 그림처럼 다른 평면 <span class="math">β</span>와 평행(<span class="math">l</span> ∥ <span class="math">β</span>)함을 증명합니다.`,
+            why: `평면과 평면의 평행(<span class="math">α</span> ∥ <span class="math">β</span>)이라는 조건을 직선과 평면의 평행(<span class="math">l</span> ∥ <span class="math">β</span>)으로 바꾸어 쓸 수 있어야 복잡한 공간도형을 직선 단위로 다룰 수 있습니다. 당연해 보이는 사실도 포함 관계로 엄밀히 확인해 두어야 뒤의 <strong>3-(2) 세 평면의 평행</strong> 증명의 토대로 쓸 수 있습니다.`,
+            checks: [false, false]
+          },
+          {
+            tag: "STEP 1 · 두 평면 비접촉",
+            role: "정의 적용",
+            symbol: `<i>α</i> ∥ <i>β</i> <span class="sym-imp">⇒</span> <i>α</i> ∩ <i>β</i> = ∅`,
+            statement: `<span class="math">α</span> ∥ <span class="math">β</span>이므로 두 평면 <span class="math">α</span>, <span class="math">β</span>는 만나지 않는다.`,
+            why: `평행한 두 평면은 공간에서 서로 공유하는 점이 단 하나도 없습니다. 이것이 <span class="math">α</span> 안의 모든 도형이 <span class="math">β</span>와 만나지 못하게 막아주는 근거가 됩니다.`,
+            checks: [true, false]
+          },
+          {
+            tag: "STEP 2 · 직선과 평면 비접촉",
+            role: "포함 관계",
+            symbol: `([[c5_sym2a::<i>l</i> ⊂ <i>α</i>]]) ∧ (<i>α</i> ∩ <i>β</i> = ∅) <span class="sym-imp">⇒</span> <i>l</i> ∩ <i>β</i> = ∅`,
+            statement: `이때 직선 <span class="math">l</span>은 [[c5_s2::평면 α]] 위에 있으므로 직선 <span class="math">l</span>과 평면 <span class="math">β</span>도 만나지 않는다.`,
+            why: `직선 <span class="math">l</span>의 모든 점이 평면 <span class="math">α</span> 안에 들어 있고, 평면 <span class="math">α</span>가 평면 <span class="math">β</span>와 만나지 않으므로 직선 <span class="math">l</span>도 평면 <span class="math">β</span>와 만날 수 없습니다.`,
+            checks: [true, true]
+          },
+          {
+            tag: "STEP 3 · 결론 확정",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `<i>l</i> ∩ <i>β</i> = ∅ <span class="sym-imp">⇒</span> <i>l</i> ∥ <i>β</i>`,
+            statement: `따라서 <span class="math">l</span> ∥ <span class="math">β</span>이다.`,
+            why: `직선과 평면이 만나지 않으면 정의에 의해 곧바로 평행입니다. 이 성질은 뒤의 <strong>3-(2) 세 평면의 평행</strong> 증명에서 핵심 도구로 쓰입니다.`,
+            checks: [true, true]
+          }
+        ]
+      },
+      {
+        id: 6,
+        type: "reductio",
+        chip: "2-(2) · 직선과 평면의 평행 (귀류법)",
+        title: "평행한 두 직선 중 하나만 포함하는 평면과 다른 직선",
+        symbolGiven: `<i>l</i> ∥ <i>m</i>, &nbsp;<i>l</i> ⊂ <i>α</i>, &nbsp;<i>m</i> ⊄ <i>α</i>`,
+        symbolGoal: `<i>m</i> ∥ <i>α</i>`,
+        symbolArrow: "⇒",
+        proposition: `평행한 두 직선 <span class="math">l</span>, <span class="math">m</span>에 대하여 직선 <span class="math">l</span>을 포함하고 직선 <span class="math">m</span>을 포함하지 않는 평면 <span class="math">α</span>는 직선 <span class="math">m</span>과 평행하다.`,
+        trackerTitle: "귀류법 4단계 논리 흐름 트래커",
+        flowNodes: ["① 결론 부정", "② 평면 β 설정", "③ 모순 발견", "④ 결론 확정"],
+        defaultCam: { yaw: -0.58, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            flowIdx: -1,
+            symbol: `<i>l</i> ∥ <i>m</i>, &nbsp;<i>l</i> ⊂ <i>α</i>, &nbsp;<i>m</i> ⊄ <i>α</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>m</i> ∥ <i>α</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> 평행한 두 직선 <span class="math">l</span>, <span class="math">m</span>에 대하여 직선 <span class="math">l</span>을 품고 <span class="math">m</span>을 품지 않는 평면 <span class="math">α</span>가 그림처럼 직선 <span class="math">m</span>과 평행(<span class="math">m</span> ∥ <span class="math">α</span>)함을 증명합니다.`,
+            why: `직선 <span class="math">m</span>이 평면 <span class="math">α</span>와 평행함을 정의대로 보이려면 <span class="math">m</span>이 <span class="math">α</span> 위의 무수히 많은 모든 점과 만나지 않음을 확인해야 해 매우 막막합니다. 이 정리를 증명해 두면 평면 <span class="math">α</span> 위에 <span class="math">m</span>과 평행한 직선 <span class="math">l</span> <strong>단 하나</strong>만 찾아도 <span class="math">m</span> ∥ <span class="math">α</span>를 보장하는 강력한 판정 도구를 얻게 됩니다.`
+          },
+          {
+            tag: "STEP 1 · 결론 부정 (귀류법 가정)",
+            role: "귀류법 가정",
+            flowIdx: 0,
+            tone: "danger",
+            symbol: `[가정] &nbsp;<i>m</i> ∦ <i>α</i>, &nbsp;(<i>m</i> ⊄ <i>α</i>) <span class="sym-imp">⇒</span> <i>m</i> ∩ <i>α</i> = {<i>P</i>}`,
+            statement: `평면 <span class="math">α</span>와 직선 <span class="math">m</span>이 평행하지 않고 점 <span class="math">P</span>에서 만난다고 가정하자.`,
+            why: `직선 <span class="math">m</span>은 평면 <span class="math">α</span>에 포함되지 않으므로, 평행하지 않다면 반드시 한 점 <span class="math">P</span>에서 만납니다. 이 가정에서 모순을 이끌어냅니다.`
+          },
+          {
+            tag: "STEP 2 · 두 직선을 담는 평면 β 설정",
+            role: "평면 결정 조건",
+            flowIdx: 1,
+            symbol: `(<i>l</i> ∥ <i>m</i> ⇒ ∃! <i>β</i> : <i>l</i>, <i>m</i> ⊂ <i>β</i>) ∧ (<i>P</i> ∈ <i>m</i>) <span class="sym-imp">⇒</span> <i>P</i> ∈ <i>β</i>`,
+            statement: `이때 <span class="math">l</span> ∥ <span class="math">m</span>이므로 두 직선 <span class="math">l</span>, <span class="math">m</span>을 모두 포함하는 [[c6_s2a::평면 β]]는 오직 하나 존재한다. 점 <span class="math">P</span>는 직선 <span class="math">m</span> 위에 있으므로 평면 <span class="math">β</span> 위에 있다.`,
+            why: `평행한 두 직선은 항상 유일한 한 평면 <span class="math">β</span>를 결정합니다. 점 <span class="math">P</span>가 직선 <span class="math">m</span> 위의 점이므로 자연스럽게 평면 <span class="math">β</span>에도 속하게 됩니다.`
+          },
+          {
+            tag: "STEP 3 · 두 평면의 교선 l 위로 추적",
+            role: "교선 소속",
+            flowIdx: 1,
+            symbol: `(<i>P</i> ∈ <i>α</i> ∩ <i>β</i>) ∧ (<i>α</i> ∩ <i>β</i> = [[c6_sym3a::<i>l</i>]]) <span class="sym-imp">⇒</span> <i>P</i> ∈ <i>l</i>`,
+            statement: `따라서 점 <span class="math">P</span>는 두 평면 <span class="math">α</span>, <span class="math">β</span> 위에 있으므로 두 평면의 교선 <span class="math">l</span> 위에 있다.`,
+            why: `서로 다른 두 평면 <span class="math">α</span>, <span class="math">β</span>가 직선 <span class="math">l</span>을 공유하므로 교선은 <span class="math">l</span>입니다. 두 평면에 동시에 속한 점 <span class="math">P</span>는 반드시 교선 <span class="math">l</span> 위에 있어야 합니다.`
+          },
+          {
+            tag: "STEP 4 · 모순 발견!",
+            role: "모순 ⚡",
+            flowIdx: 2,
+            tone: "danger",
+            symbol: `(<i>P</i> ∈ <i>l</i>) ∧ (<i>P</i> ∈ <i>m</i>) <span class="sym-imp">⇒</span> <i>l</i> ∩ <i>m</i> = {<i>P</i>} &nbsp;⚡`,
+            statement: `즉 두 직선 <span class="math">l</span>, <span class="math">m</span>은 점 <span class="math">P</span>에서 만난다.`,
+            why: `점 <span class="math">P</span>가 교선 <span class="math">l</span> 위에도 있고 직선 <span class="math">m</span> 위에도 있으므로, 결국 두 직선 <span class="math">l</span>, <span class="math">m</span>이 점 <span class="math">P</span>에서 만난다는 결과가 나옵니다.`
+          },
+          {
+            tag: "STEP 5 · 결론 확정",
+            role: "증명 완성 ✓",
+            flowIdx: 3,
+            tone: "success",
+            symbol: `(<i>l</i> ∩ <i>m</i> ≠ ∅) &nbsp;⚡&nbsp; ([[c6_sym5a::<i>l</i> ∥ <i>m</i>]]) <span class="sym-imp">⇒</span> <i>m</i> ∥ <i>α</i>`,
+            statement: `그런데 이것은 두 직선 <span class="math">l</span>, <span class="math">m</span>이 평행하다는 조건에 [[c6_s5::모순]]이므로 <span class="math">m</span> ∥ <span class="math">α</span>이다.`,
+            why: `처음에 주어진 <span class="math">l</span> ∥ <span class="math">m</span> 조건과 충돌하므로 가정이 거짓입니다. 따라서 직선 <span class="math">m</span>은 평면 <span class="math">α</span>와 만나지 않고 평행(<span class="math">m</span> ∥ <span class="math">α</span>)합니다.`
+          }
+        ]
+      },
+      {
+        id: 7,
+        type: "reductio",
+        chip: "3-(1) · 평면과 평면의 평행 (귀류법)",
+        title: "평면에 평행한 교차하는 두 직선으로 결정되는 평면",
+        symbolGiven: `<i>l</i> ∩ <i>m</i> = {<i>P</i>}, &nbsp;<i>l</i> ∥ <i>α</i>, &nbsp;<i>m</i> ∥ <i>α</i>, &nbsp;<i>l</i>, <i>m</i> ⊂ <i>β</i>`,
+        symbolGoal: `<i>α</i> ∥ <i>β</i>`,
+        symbolArrow: "⇒",
+        proposition: `평면 <span class="math">α</span> 위에 있지 않은 한 점 <span class="math">P</span>를 지나고 평면 <span class="math">α</span>에 평행한 서로 다른 두 직선 <span class="math">l</span>, <span class="math">m</span>에 의하여 결정되는 평면을 <span class="math">β</span>라 할 때, 두 평면 <span class="math">α</span>, <span class="math">β</span>는 평행하다.`,
+        trackerTitle: "귀류법 4단계 논리 흐름 트래커",
+        flowNodes: ["① 교선 n 가정", "② l,m과 n 평행", "③ 모순 발견", "④ 결론 확정"],
+        defaultCam: { yaw: -0.58, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            flowIdx: -1,
+            symbol: `<i>l</i> ∩ <i>m</i> = {<i>P</i>}, &nbsp;<i>l</i> ∥ <i>α</i>, &nbsp;<i>m</i> ∥ <i>α</i>, &nbsp;<i>l</i>, <i>m</i> ⊂ <i>β</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>α</i> ∥ <i>β</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> 한 점 <span class="math">P</span>에서 만나고 각각 평면 <span class="math">α</span>에 평행한 두 직선 <span class="math">l</span>, <span class="math">m</span>으로 결정된 평면 <span class="math">β</span>가 그림처럼 평면 <span class="math">α</span>와 평행(<span class="math">α</span> ∥ <span class="math">β</span>)함을 증명합니다.`,
+            why: `무한히 뻗어 나가는 두 평면 <span class="math">α</span>, <span class="math">β</span>가 끝내 만나지 않음을 직접 확인하기는 어렵고, 직선 <strong>하나</strong>만 평행해서는 평면이 기울어져 만날 수도 있습니다. 만나는 <strong>두 직선</strong>이 평행할 때 비로소 두 평면의 평행이 확정됨을 증명해야, 공간에서 두 평면의 평행을 판별하는 핵심 기준을 확보할 수 있습니다.`
+          },
+          {
+            tag: "STEP 1 · 결론 부정 (교선 n 가정)",
+            role: "귀류법 가정",
+            flowIdx: 0,
+            tone: "danger",
+            symbol: `[가정] &nbsp;<i>α</i> ∦ <i>β</i> <span class="sym-imp">⇒</span> <i>α</i> ∩ <i>β</i> = <i>n</i>`,
+            statement: `두 평면 <span class="math">α</span>, <span class="math">β</span>가 평행하지 않고 교선 <span class="math">n</span>을 공유한다고 가정하자.`,
+            why: `서로 다른 두 평면이 평행하지 않으면 반드시 한 직선(교선 <span class="math">n</span>)을 공유합니다. 그림처럼 평면 <span class="math">β</span>가 내려와 <span class="math">α</span>와 교선 <span class="math">n</span>을 만든다고 가정해 봅시다.`
+          },
+          {
+            tag: "STEP 2 · 직선 l, m과 교선 n 비접촉",
+            role: "조건 ① 확보",
+            flowIdx: 1,
+            symbol: `([[c7_sym2a::<i>n</i> ⊂ <i>α</i>]]) ∧ (<i>l</i> ∥ <i>α</i>, <i>m</i> ∥ <i>α</i>) <span class="sym-imp">⇒</span> <i>l</i> ∩ <i>n</i> = ∅, <i>m</i> ∩ <i>n</i> = ∅`,
+            statement: `이때 직선 <span class="math">n</span>은 [[c7_s2::평면 α]] 위에 있고 <span class="math">l</span> ∥ <span class="math">α</span>, <span class="math">m</span> ∥ <span class="math">α</span>이므로 직선 <span class="math">n</span>은 두 직선 <span class="math">l</span>, <span class="math">m</span>과 만나지 않는다.`,
+            why: `직선 <span class="math">l</span>, <span class="math">m</span>은 평면 <span class="math">α</span> 전체와 만나지 않으므로, 평면 <span class="math">α</span> 안에 포함된 교선 <span class="math">n</span>과도 만날 수 없습니다.`
+          },
+          {
+            tag: "STEP 3 · 한 평면 β 위 ⇒ l ∥ n, m ∥ n",
+            role: "조건 ② & 평행",
+            flowIdx: 1,
+            symbol: `([[c7_sym3a::<i>l</i>, <i>m</i>, <i>n</i> ⊂ <i>β</i>]]) ∧ (<i>l</i> ∩ <i>n</i> = ∅, <i>m</i> ∩ <i>n</i> = ∅) <span class="sym-imp">⇒</span> <i>l</i> ∥ <i>n</i>, <i>m</i> ∥ <i>n</i>`,
+            statement: `그런데 세 직선 <span class="math">l</span>, <span class="math">m</span>, <span class="math">n</span>은 모두 [[c7_s3::평면 β]] 위에 있으므로 <span class="math">l</span> ∥ <span class="math">n</span>, <span class="math">m</span> ∥ <span class="math">n</span>이다.`,
+            why: `교선 <span class="math">n</span>은 평면 <span class="math">β</span> 위에도 있으므로 세 직선 <span class="math">l</span>, <span class="math">m</span>, <span class="math">n</span>이 모두 한 평면 <span class="math">β</span> 위에 있습니다. 만나지 않고 한 평면 위에 있으므로 각각 <span class="math">n</span>과 평행합니다. (정리 1-(1)을 <span class="math">l</span>, <span class="math">m</span>에 각각 적용한 것과 같습니다.)`
+          },
+          {
+            tag: "STEP 4 · 모순 발견!",
+            role: "모순 ⚡",
+            flowIdx: 2,
+            tone: "danger",
+            symbol: `(<i>l</i> ∥ <i>n</i>) ∧ (<i>m</i> ∥ <i>n</i>) <span class="sym-imp">⇒</span> <i>l</i> ∥ <i>m</i> &nbsp;⚡&nbsp; (<i>l</i> ∩ <i>m</i> = {<i>P</i>})`,
+            statement: `즉 <span class="math">l</span> ∥ <span class="math">m</span>이고 이것은 두 직선 <span class="math">l</span>, <span class="math">m</span>이 [[c7_s4b::한 점 P]]에서 만난다는 조건에 모순이다.`,
+            why: `한 직선 <span class="math">n</span>에 각각 평행한 두 직선 <span class="math">l</span>, <span class="math">m</span>은 서로 평행해야 합니다. 그런데 <span class="math">l</span>과 <span class="math">m</span>은 처음부터 점 <span class="math">P</span>에서 만나는 서로 다른 두 직선이었으므로 모순입니다!`
+          },
+          {
+            tag: "STEP 5 · 결론 확정",
+            role: "증명 완성 ✓",
+            flowIdx: 3,
+            tone: "success",
+            symbol: `교선 <i>n</i> 존재 불가 <span class="sym-imp">⇒</span> <i>α</i> ∥ <i>β</i>`,
+            statement: `따라서 두 평면 <span class="math">α</span>, <span class="math">β</span>는 만나지 않으므로 <span class="math">α</span> ∥ <span class="math">β</span>이다.`,
+            why: `교선이 존재할 수 없으므로 두 평면은 평행합니다. 이 정리는 <strong>'한 평면 위에서 만나는 두 직선이 다른 평면과 평행하면 두 평면도 평행하다'</strong>는 아주 강력한 판정법입니다.`
+          }
+        ]
+      },
+      {
+        id: 8,
+        type: "proof",
+        chip: "3-(2) · 평면과 평면의 평행",
+        title: "세 평면의 평행의 추이성 (α // β, β // γ ⇒ α // γ)",
+        symbolGiven: `<i>α</i> ∥ <i>β</i>, &nbsp;<i>β</i> ∥ <i>γ</i>`,
+        symbolGoal: `<i>α</i> ∥ <i>γ</i>`,
+        symbolArrow: "⇒",
+        proposition: `서로 다른 세 평면 <span class="math">α</span>, <span class="math">β</span>, <span class="math">γ</span>에 대하여 두 평면 <span class="math">α</span>, <span class="math">β</span>가 평행하고 두 평면 <span class="math">β</span>, <span class="math">γ</span>가 평행하면 두 평면 <span class="math">α</span>, <span class="math">γ</span>는 평행하다.`,
+        checklist: [
+          `① <i>l</i> ∥ <i>β</i>, <i>m</i> ∥ <i>β</i> (2-(1) 활용)`,
+          `② <i>l</i> ∥ <i>γ</i>, <i>m</i> ∥ <i>γ</i> (귀류 확인)`
+        ],
+        defaultCam: { yaw: -0.60, pitch: 0.30 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `(<i>α</i> ∥ <i>β</i>) ∧ (<i>β</i> ∥ <i>γ</i>) <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>α</i> ∥ <i>γ</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> 두 평면 <span class="math">α</span>, <span class="math">β</span>가 평행하고 <span class="math">β</span>, <span class="math">γ</span>가 평행할 때, 그림처럼 양 끝의 두 평면 <span class="math">α</span>, <span class="math">γ</span>도 서로 평행(<span class="math">α</span> ∥ <span class="math">γ</span>)함을 증명합니다.`,
+            why: `공간에서는 "만나지 않는다"는 성질이 항상 연쇄적으로 이어지지 않습니다(예: 두 직선이 제3의 직선과 각각 꼬인 위치여도 서로 만날 수 있음). 따라서 평면들의 평행 관계에서는 추이성(<span class="math">α</span> ∥ <span class="math">β</span>, <span class="math">β</span> ∥ <span class="math">γ</span> ⇒ <span class="math">α</span> ∥ <span class="math">γ</span>)이 예외 없이 성립함을 논리적으로 검증해 두어야 여러 평행 평면을 연쇄적으로 다룰 수 있습니다.`,
+            checks: [false, false]
+          },
+          {
+            tag: "STEP 1 · 보조 직선 설정 및 평면 β와의 평행",
+            role: "2-(1) 활용",
+            symbol: `(<i>l</i>, <i>m</i> ⊂ <i>α</i>, <i>l</i> ∩ <i>m</i> = {<i>P</i>}) ∧ (<i>α</i> ∥ <i>β</i>) <span class="sym-reason">2-(1)</span> <span class="sym-imp">⇒</span> <i>l</i> ∥ <i>β</i>, <i>m</i> ∥ <i>β</i>`,
+            statement: `평면 <span class="math">α</span> 위에 있고 한 점에서 만나는 두 직선을 <span class="math">l</span>, <span class="math">m</span>이라 하면 <span class="math">α</span> ∥ <span class="math">β</span>이므로 <span class="math">l</span> ∥ <span class="math">β</span>, <span class="math">m</span> ∥ <span class="math">β</span>이다.`,
+            why: `<strong>2-(1)</strong>에 의하여 평행한 두 평면 <span class="math">α</span>, <span class="math">β</span> 중 평면 <span class="math">α</span>에 포함된 두 직선 <span class="math">l</span>, <span class="math">m</span>은 모두 평면 <span class="math">β</span>와 평행합니다.`,
+            checks: [true, false]
+          },
+          {
+            tag: "STEP 2 · 귀류 가정 (γ와 만난다면?)",
+            role: "모순 유도 ⚡",
+            tone: "danger",
+            symbol: `[가정] (<i>l</i>, <i>m</i>이 <i>γ</i>와 만남) ∧ ([[c8_sym2a::<i>β</i> ∥ <i>γ</i>]]) <span class="sym-imp">⇒</span> <i>l</i>, <i>m</i>이 <i>β</i>와도 만남 &nbsp;⚡`,
+            statement: `이때 두 직선 <span class="math">l</span>, <span class="math">m</span>이 평면 <span class="math">γ</span>와 만난다고 가정하면 [[c8_s2a::β ∥ γ]]이므로 두 직선 <span class="math">l</span>, <span class="math">m</span>은 평면 <span class="math">β</span>와도 만난다.`,
+            why: `서로 평행한 두 평면 <span class="math">β</span>, <span class="math">γ</span> 중 한 평면 <span class="math">γ</span>를 뚫고 지나가는 직선은 평행한 다른 평면 <span class="math">β</span>와도 반드시 만나게 됩니다. 그림의 붉은 가상선처럼 <span class="math">γ</span>에 닿으려면 <span class="math">β</span>와도 만나야 합니다!`,
+            checks: [true, false]
+          },
+          {
+            tag: "STEP 3 · 모순 ⇒ l ∥ γ, m ∥ γ",
+            role: "② l,m ∥ γ 확보",
+            symbol: `(<i>l</i>, <i>m</i>이 <i>β</i>와 만남) &nbsp;⚡&nbsp; (<i>l</i> ∥ <i>β</i>, <i>m</i> ∥ <i>β</i>) <span class="sym-imp">⇒</span> <i>l</i> ∥ <i>γ</i>, <i>m</i> ∥ <i>γ</i>`,
+            statement: `그런데 이것은 <span class="math">l</span> ∥ <span class="math">β</span>, <span class="math">m</span> ∥ <span class="math">β</span>에 [[c8_s3a::모순]]이므로 <span class="math">l</span> ∥ <span class="math">γ</span>, <span class="math">m</span> ∥ <span class="math">γ</span>이다.`,
+            why: `STEP 1에서 이미 <span class="math">l</span> ∥ <span class="math">β</span>, <span class="math">m</span> ∥ <span class="math">β</span>임을 확인했으므로 <span class="math">β</span>와 만난다는 결과는 모순입니다. 따라서 두 직선 <span class="math">l</span>, <span class="math">m</span>은 평면 <span class="math">γ</span>와 평행합니다.`,
+            checks: [true, true]
+          },
+          {
+            tag: "STEP 4 · 3-(1) 적용 & 증명 끝",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `(<i>l</i>, <i>m</i> ⊂ <i>α</i>, <i>l</i> ∩ <i>m</i> = {<i>P</i>}) ∧ (<i>l</i> ∥ <i>γ</i>, <i>m</i> ∥ <i>γ</i>) <span class="sym-reason">3-(1)</span> <span class="sym-imp">⇒</span> <i>α</i> ∥ <i>γ</i>`,
+            statement: `이때 두 직선 <span class="math">l</span>, <span class="math">m</span>은 모두 [[c8_s4a::평면 α]] 위에 있고 한 점에서 만나므로 <span class="math">α</span> ∥ <span class="math">γ</span>이다.`,
+            why: `평면 <span class="math">α</span> 위에서 한 점에서 만나는 두 직선 <span class="math">l</span>, <span class="math">m</span>이 모두 평면 <span class="math">γ</span>와 평행하므로, 앞서 증명한 <strong>3-(1)</strong>에 의해 두 평면 <span class="math">α</span>, <span class="math">γ</span>는 평행합니다.`,
+            checks: [true, true]
+          }
+        ]
+      },
+      {
+        id: 9,
+        type: "proof",
+        chip: "4 · 직선과 평면의 수직 판정",
+        title: "평면 위의 만나는 두 직선과 각각 수직이면 평면과 수직이다",
+        symbolGiven: `<i>m</i>, <i>n</i> ⊂ <i>α</i>, &nbsp;<i>m</i> ∩ <i>n</i> = {<i>O</i>}, &nbsp;<i>l</i> ⊥ <i>m</i>, &nbsp;<i>l</i> ⊥ <i>n</i>`,
+        symbolGoal: `<i>l</i> ⊥ <i>α</i>`,
+        symbolArrow: "⇒",
+        proposition: `직선 <span class="math">l</span>이 평면 <span class="math">α</span> 위의 한 점 <span class="math">O</span>를 지나는 서로 다른 두 직선 <span class="math">m</span>, <span class="math">n</span>과 각각 수직이면, 직선 <span class="math">l</span>은 평면 <span class="math">α</span> 위의 임의의 직선 <span class="math">g</span>와 수직이므로 <span class="math">l</span> ⊥ <span class="math">α</span>이다.`,
+        checklist: [
+          `① △PAB ≡ △P'AB (SSS)`,
+          `② △PAC ≡ △P'AC (SAS)`,
+          `③ l ⊥ g' ⇒ l ⊥ g ⇒ l ⊥ α`
+        ],
+        note: {
+          title: "📌 참고 · 직선과 평면의 수직 판정법",
+          text: `직선 <span class="math">l</span>과 평면 <span class="math">α</span>에 대하여 <span class="math">l</span> ⊥ <span class="math">α</span>임을 보이려면 평면 <span class="math">α</span> 위의 모든 직선을 확인할 필요 없이, <strong>평면 <span class="math">α</span> 위에 있고 평행하지 않은 서로 다른 두 직선 <span class="math">m</span>, <span class="math">n</span></strong>에 대하여 <span class="math">l</span> ⊥ <span class="math">m</span>, <span class="math">l</span> ⊥ <span class="math">n</span>임을 보이면 충분합니다.`
+        },
+        defaultCam: { yaw: -0.62, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `(<i>m</i>, <i>n</i> ⊂ <i>α</i>, <i>m</i> ∩ <i>n</i> = {<i>O</i>}) ∧ (<i>l</i> ⊥ <i>m</i>, <i>l</i> ⊥ <i>n</i>) <span class="sym-imp">⇒</span> ∀<i>g</i> ⊂ <i>α</i>, <i>l</i> ⊥ <i>g</i> <span class="sym-imp">⇒</span> <span class="sym-highlight"><i>l</i> ⊥ <i>α</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> 직선 <span class="math">l</span>이 평면 <span class="math">α</span> 위의 만나는 두 직선 <span class="math">m</span>, <span class="math">n</span>과 각각 수직이면, 그림처럼 평면 <span class="math">α</span> 위의 임의의 직선 <span class="math">g</span>와도 수직이므로 <span class="math">l</span> ⊥ <span class="math">α</span>임을 증명합니다.`,
+            why: `직선과 평면의 수직(<span class="math">l</span> ⊥ <span class="math">α</span>)은 평면 위의 <strong>무수히 많은 모든 직선</strong>과 수직이라는 뜻이므로 정의대로는 일일이 확인할 수 없습니다. 평면 위의 만나는 <strong>단 두 직선</strong>과만 수직이어도 평면 전체와 수직이 됨을 증명해 두어야, 공간에서 수직을 판정하고 <strong>삼수선 정리</strong>를 이끌어내는 결정적인 도구를 갖게 됩니다.`,
+            checks: [false, false, false]
+          },
+          {
+            tag: "STEP 1 · 보조선 및 수직이등분선 성질",
+            role: "보조선 · P, P'",
+            symbol: `<i>O</i> ∈ <i>g'</i> ∥ <i>g</i>, &nbsp;<span class="ov">OP</span> = <span class="ov">OP'</span>, &nbsp;<i>m</i>, <i>n</i> ⊥ <span class="ov">PP'</span> <span class="sym-imp">⇒</span> <span class="ov">AP</span> = <span class="ov">AP'</span>, &nbsp;<span class="ov">BP</span> = <span class="ov">BP'</span>`,
+            statement: `점 <span class="math">O</span>를 지나고 <span class="math">g</span>와 평행한 직선 <span class="math">g'</span> 및 세 직선 <span class="math">m</span>, <span class="math">g'</span>, <span class="math">n</span>과의 교점 <span class="math">A</span>, <span class="math">C</span>, <span class="math">B</span>를 잡는다. 직선 <span class="math">l</span> 위에 <span class="ov">OP</span> = <span class="ov">OP'</span>인 두 점 <span class="math">P</span>, <span class="math">P'</span>을 잡으면 <span class="math">m</span>, <span class="math">n</span>은 <span class="ov">PP'</span>의 [[c9_s1::수직이등분선]]이므로 <span class="ov">AP</span> = <span class="ov">AP'</span>, <span class="ov">BP</span> = <span class="ov">BP'</span>이다.`,
+            why: `선분의 수직이등분선 위의 임의의 점은 양 끝점까지 거리가 같습니다. <span class="math">A</span> ∈ <span class="math">m</span>, <span class="math">B</span> ∈ <span class="math">n</span>이므로 바로 <span class="ov">AP</span> = <span class="ov">AP'</span>과 <span class="ov">BP</span> = <span class="ov">BP'</span>을 얻습니다.`,
+            checks: [false, false, false]
+          },
+          {
+            tag: "STEP 2 · SSS 합동으로 각 옮기기",
+            role: "① SSS 합동",
+            symbol: `<span class="ov">AP</span> = <span class="ov">AP'</span>, &nbsp;<span class="ov">BP</span> = <span class="ov">BP'</span>, &nbsp;[[c9_sym2a::<span class="ov">AB</span> 공통]] <span class="sym-imp">⇒</span> △<i>PAB</i> ≡ △<i>P'AB</i> <span class="sym-reason">SSS</span> <span class="sym-imp">⇒</span> ∠<i>PAC</i> = ∠<i>P'AC</i>`,
+            statement: `이때 <span class="ov">AB</span>는 공통이므로 △<span class="math">PAB</span> ≡ △<span class="math">P'AB</span> ([[c9_s2a::SSS 합동]]) ∴ ∠<span class="math">PAC</span> = ∠<span class="math">P'AC</span>이다.`,
+            why: `세 변의 길이가 각각 같아 두 큰 삼각형이 합동이 됩니다. 여기서 얻은 끼인각 <span class="math">∠PAC = ∠P'AC</span>가 다음 단계에서 점 <span class="math">C</span>까지 거리가 같음을 보이는 열쇠가 됩니다.`,
+            checks: [true, false, false]
+          },
+          {
+            tag: "STEP 3 · SAS 합동으로 PC = P'C 도출",
+            role: "② SAS 합동",
+            symbol: `<span class="ov">AP</span> = <span class="ov">AP'</span>, &nbsp;∠<i>PAC</i> = ∠<i>P'AC</i>, &nbsp;[[c9_sym3a::<span class="ov">AC</span> 공통]] <span class="sym-imp">⇒</span> △<i>PAC</i> ≡ △<i>P'AC</i> <span class="sym-reason">SAS</span> <span class="sym-imp">⇒</span> <span class="ov">PC</span> = <span class="ov">P'C</span>`,
+            statement: `또 <span class="ov">AP</span> = <span class="ov">AP'</span>, <span class="ov">AC</span>는 공통이고 ∠<span class="math">PAC</span> = ∠<span class="math">P'AC</span>이므로 △<span class="math">PAC</span> ≡ △<span class="math">P'AC</span> ([[c9_s3a::SAS 합동]]) ∴ <span class="ov">PC</span> = <span class="ov">P'C</span>이다.`,
+            why: `두 변과 그 끼인각이 같으므로 작은 두 삼각형도 합동입니다. 이로써 임의의 직선 <span class="math">g'</span> 위의 점 <span class="math">C</span> 역시 <span class="math">P</span>와 <span class="math">P'</span>에서 같은 거리에 있음을 증명했습니다.`,
+            checks: [true, true, false]
+          },
+          {
+            tag: "STEP 4 · 이등변삼각형 성질 ⇒ l ⊥ g'",
+            role: "직각 도출",
+            symbol: `△<i>PCP'</i> 이등변 (<span class="ov">PC</span> = <span class="ov">P'C</span>), &nbsp;<i>O</i>는 <span class="ov">PP'</span> 중점 <span class="sym-imp">⇒</span> <span class="ov">PP'</span> ⊥ <span class="ov">OC</span> <span class="sym-imp">⇒</span> <i>l</i> ⊥ <i>g'</i>`,
+            statement: `즉 △<span class="math">PCP'</span>은 [[c9_s4a::이등변삼각형]]이고 점 <span class="math">O</span>는 <span class="ov">PP'</span>의 중점이므로 <span class="ov">PP'</span> ⊥ <span class="ov">OC</span> ∴ <span class="math">l</span> ⊥ <span class="math">g'</span>이다.`,
+            why: `이등변삼각형의 꼭짓점 <span class="math">C</span>에서 밑변 <span class="ov">PP'</span>의 중점 <span class="math">O</span>를 이은 선분은 밑변과 수직입니다. 따라서 직선 <span class="math">l</span>은 직선 <span class="math">g'</span>과 수직입니다.`,
+            checks: [true, true, false]
+          },
+          {
+            tag: "STEP 5 · 평행이동 복원 & 증명 끝",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `(<i>l</i> ⊥ <i>g'</i>) ∧ ([[c9_sym5a::<i>g'</i> ∥ <i>g</i>]]) <span class="sym-imp">⇒</span> <i>l</i> ⊥ <i>g</i> (∀<i>g</i> ⊂ <i>α</i>) <span class="sym-imp">⇒</span> <i>l</i> ⊥ <i>α</i>`,
+            statement: `그런데 <span class="math">g'</span> ∥ <span class="math">g</span>이므로 <span class="math">l</span> ⊥ <span class="math">g</span>이다. 따라서 직선 <span class="math">l</span>은 평면 <span class="math">α</span> 위의 모든 직선과 수직이므로 <span class="math">l</span> ⊥ <span class="math">α</span>이다.`,
+            why: `꼬인 위치에 있는 두 직선 <span class="math">l</span>, <span class="math">g</span>가 이루는 각은 평행이동한 <span class="math">l</span>, <span class="math">g'</span>이 이루는 각과 같습니다. <span class="math">g</span>는 평면 <span class="math">α</span> 위의 임의의 직선이었으므로 <span class="math">l</span> ⊥ <span class="math">α</span>가 완벽히 증명됩니다!`,
+            checks: [true, true, true]
+          }
+        ]
+      },
+      {
+        id: 10,
+        type: "proof",
+        chip: "5-(1) · 삼수선 정리 (1)",
+        title: "PO ⊥ α, OH ⊥ l 이면 PH ⊥ l 이다",
+        symbolGiven: `<span class="ov">PO</span> ⊥ <i>α</i>, &nbsp;<span class="ov">OH</span> ⊥ <i>l</i>`,
+        symbolGoal: `<span class="ov">PH</span> ⊥ <i>l</i>`,
+        symbolArrow: "⇒",
+        proposition: `평면 <span class="math">α</span> 위에 있지 않은 점 <span class="math">P</span>, 평면 <span class="math">α</span> 위의 점 <span class="math">O</span>, 점 <span class="math">O</span>를 지나지 않는 평면 <span class="math">α</span> 위의 직선 <span class="math">l</span>, 직선 <span class="math">l</span> 위의 점 <span class="math">H</span>에 대하여 <span class="ov">PO</span> ⊥ <span class="math">α</span>, <span class="ov">OH</span> ⊥ <span class="math">l</span>이면 <span class="ov">PH</span> ⊥ <span class="math">l</span>이다.`,
+        checklist: [
+          `① PO ⊥ l (직선⊥평면 정의)`,
+          `② l ⊥ 평면 PHO (수직 판정)`,
+          `③ PH ⊥ l (평면 위 직선)`
+        ],
+        note: {
+          title: "💡 삼수선 정리 한눈에 기억하기",
+          text: `세 수직 관계 <strong><span class="ov">PO</span> ⊥ <span class="math">α</span>, &nbsp;<span class="ov">OH</span> ⊥ <span class="math">l</span>, &nbsp;<span class="ov">PH</span> ⊥ <span class="math">l</span></strong> 중에서 어느 <strong>두 개</strong>가 성립하면 나머지 하나도 자동으로 성립합니다. 모든 증명의 중심 다리는 <strong><span class="math">l</span> ⊥ (평면 <span class="math">PHO</span>)</strong>입니다.`
+        },
+        defaultCam: { yaw: -0.58, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `<span class="ov">PO</span> ⊥ <i>α</i>, &nbsp;<span class="ov">OH</span> ⊥ <i>l</i> &nbsp;(<i>l</i> ⊂ <i>α</i>) <span class="sym-imp">⇒</span> <span class="sym-highlight"><span class="ov">PH</span> ⊥ <i>l</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> <span class="ov">PO</span> ⊥ <span class="math">α</span>, <span class="ov">OH</span> ⊥ <span class="math">l</span>(파란 직각)이 주어졌을 때, 그림의 초록 직각처럼 빗변 <span class="ov">PH</span>도 직선 <span class="math">l</span>과 수직(<span class="ov">PH</span> ⊥ <span class="math">l</span>)임을 증명합니다.`,
+            why: `공간 위의 점 <span class="math">P</span>에서 바닥 평면의 직선 <span class="math">l</span>까지의 최단거리(수선의 발 <span class="math">H</span>)를 3차원 공간에서 직접 찾기는 어렵습니다. 이 정리를 증명해 두면 바닥 평면에 수선의 발 <span class="math">O</span>를 내리고 바닥에서 <span class="math">l</span>에 수선 <span class="ov">OH</span>만 그어도 <span class="ov">PH</span> ⊥ <span class="math">l</span>이 보장되어, 공간 거리·각도 문제를 평면 문제로 바꿔 풀 수 있습니다.`,
+            checks: [false, false, false]
+          },
+          {
+            tag: "STEP 1 · PO ⊥ α ⇒ PO ⊥ l",
+            role: "① PO ⊥ l 확보",
+            symbol: `(<span class="ov">PO</span> ⊥ <i>α</i>) ∧ ([[c10_sym1a::<i>l</i> ⊂ <i>α</i>]]) <span class="sym-imp">⇒</span> <span class="ov">PO</span> ⊥ <i>l</i>`,
+            statement: `<span class="ov">PO</span> ⊥ <span class="math">α</span>이고 직선 <span class="math">l</span>은 [[c10_s1a::평면 α]] 위에 있으므로 <span class="ov">PO</span> ⊥ <span class="math">l</span>이다.`,
+            why: `직선이 평면과 수직이면 그 평면 위의 <strong>모든 직선</strong>과 수직입니다. 따라서 직선 <span class="math">l</span>은 평면 <span class="math">PHO</span> 위의 첫 번째 선분 <span class="ov">PO</span>와 수직입니다.`,
+            checks: [true, false, false]
+          },
+          {
+            tag: "STEP 2 · 직선 l ⊥ (평면 PHO)",
+            role: "② 수직 판정 적용",
+            symbol: `(<span class="ov">PO</span> ⊥ <i>l</i>) ∧ ([[c10_sym2a::<span class="ov">OH</span> ⊥ <i>l</i>]]) <span class="sym-reason">수직판정</span> <span class="sym-imp">⇒</span> <i>l</i> ⊥ (평면 <i>PHO</i>)`,
+            statement: `또 <span class="ov">OH</span> ⊥ <span class="math">l</span>이므로 직선 <span class="math">l</span>은 평면 <span class="math">PHO</span> 위의 만나는 두 직선 <span class="ov">PO</span>, <span class="ov">OH</span>와 모두 수직이다. 따라서 <span class="math">l</span> ⊥ (평면 <span class="math">PHO</span>)이다.`,
+            why: `바로 앞 단원에서 증명한 <strong>직선과 평면의 수직 판정 조건</strong>을 평면 <span class="math">PHO</span>에 적용합니다! 직선 <span class="math">l</span>이 초록색 평면 <span class="math">PHO</span> 자체와 수직이 됩니다.`,
+            checks: [true, true, false]
+          },
+          {
+            tag: "STEP 3 · PH ⊂ 평면 PHO ⇒ PH ⊥ l",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `(<i>l</i> ⊥ 평면 <i>PHO</i>) ∧ ([[c10_sym3a::<span class="ov">PH</span> ⊂ 평면 <i>PHO</i>]]) <span class="sym-imp">⇒</span> <span class="ov">PH</span> ⊥ <i>l</i>`,
+            statement: `이때 <span class="ov">PH</span>는 [[c10_s3a::평면 PHO]] 위에 있으므로 <span class="ov">PH</span> ⊥ <span class="math">l</span>이다.`,
+            why: `직선 <span class="math">l</span>이 평면 <span class="math">PHO</span> 전체와 수직이므로, 그 평면 안에 포함된 선분 <span class="ov">PH</span>와도 반드시 수직입니다. 이로써 삼수선 정리 (1)이 완성됩니다!`,
+            checks: [true, true, true]
+          }
+        ]
+      },
+      {
+        id: 11,
+        type: "proof",
+        chip: "5-(2) · 삼수선 정리 (2)",
+        title: "PO ⊥ α, PH ⊥ l 이면 OH ⊥ l 이다",
+        symbolGiven: `<span class="ov">PO</span> ⊥ <i>α</i>, &nbsp;<span class="ov">PH</span> ⊥ <i>l</i>`,
+        symbolGoal: `<span class="ov">OH</span> ⊥ <i>l</i>`,
+        symbolArrow: "⇒",
+        proposition: `평면 <span class="math">α</span> 위에 있지 않은 점 <span class="math">P</span>, 평면 <span class="math">α</span> 위의 점 <span class="math">O</span>, 점 <span class="math">O</span>를 지나지 않는 평면 <span class="math">α</span> 위의 직선 <span class="math">l</span>, 직선 <span class="math">l</span> 위의 점 <span class="math">H</span>에 대하여 <span class="ov">PO</span> ⊥ <span class="math">α</span>, <span class="ov">PH</span> ⊥ <span class="math">l</span>이면 <span class="ov">OH</span> ⊥ <span class="math">l</span>이다.`,
+        checklist: [
+          `① PO ⊥ l (직선⊥평면 정의)`,
+          `② l ⊥ 평면 PHO (수직 판정)`,
+          `③ OH ⊥ l (평면 위 직선)`
+        ],
+        note: {
+          title: "💡 삼수선 (1)과 (2)의 대칭 구조",
+          text: `(1)에서는 <span class="ov">PO</span>, <span class="ov">OH</span>로 <span class="math">l</span> ⊥ (평면 <span class="math">PHO</span>)를 얻어 <span class="ov">PH</span> ⊥ <span class="math">l</span>을 이끌었고, (2)에서는 <span class="ov">PO</span>, <span class="ov">PH</span>로 <span class="math">l</span> ⊥ (평면 <span class="math">PHO</span>)를 얻어 <span class="ov">OH</span> ⊥ <span class="math">l</span>을 이끕니다. 완전히 같은 논리 구조입니다!`
+        },
+        defaultCam: { yaw: -0.58, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `<span class="ov">PO</span> ⊥ <i>α</i>, &nbsp;<span class="ov">PH</span> ⊥ <i>l</i> &nbsp;(<i>l</i> ⊂ <i>α</i>) <span class="sym-imp">⇒</span> <span class="sym-highlight"><span class="ov">OH</span> ⊥ <i>l</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> <span class="ov">PO</span> ⊥ <span class="math">α</span>, <span class="ov">PH</span> ⊥ <span class="math">l</span>(파란 직각)이 주어졌을 때, 그림의 초록 직각처럼 바닥 선분 <span class="ov">OH</span>도 직선 <span class="math">l</span>과 수직(<span class="ov">OH</span> ⊥ <span class="math">l</span>)임을 증명합니다.`,
+            why: `공간에서 비스듬한 빗변 <span class="ov">PH</span>가 직선 <span class="math">l</span>과 수직이라는 사실만 알 때, 이를 바닥 평면 <span class="math">α</span> 위로 수직으로 내려 만든 선분 <span class="ov">OH</span>도 직선 <span class="math">l</span>과 수직인지는 직관만으로 장담할 수 없습니다. 이를 증명해 두어야 3차원 직각 조건을 바닥 평면의 직각 조건(<span class="ov">OH</span> ⊥ <span class="math">l</span>)으로 내려와 피타고라스 정리 등을 안전하게 적용할 수 있습니다.`,
+            checks: [false, false, false]
+          },
+          {
+            tag: "STEP 1 · PO ⊥ α ⇒ PO ⊥ l",
+            role: "① PO ⊥ l 확보",
+            symbol: `(<span class="ov">PO</span> ⊥ <i>α</i>) ∧ ([[c11_sym1a::<i>l</i> ⊂ <i>α</i>]]) <span class="sym-imp">⇒</span> <span class="ov">PO</span> ⊥ <i>l</i>`,
+            statement: `<span class="ov">PO</span> ⊥ <span class="math">α</span>이고 직선 <span class="math">l</span>은 [[c11_s1a::평면 α]] 위에 있으므로 <span class="ov">PO</span> ⊥ <span class="math">l</span>이다.`,
+            why: `직선 <span class="ov">PO</span>가 평면 <span class="math">α</span>와 수직이므로 평면 <span class="math">α</span> 위의 직선 <span class="math">l</span>과도 수직입니다.`,
+            checks: [true, false, false]
+          },
+          {
+            tag: "STEP 2 · 직선 l ⊥ (평면 PHO)",
+            role: "② 수직 판정 적용",
+            symbol: `(<span class="ov">PO</span> ⊥ <i>l</i>) ∧ ([[c11_sym2a::<span class="ov">PH</span> ⊥ <i>l</i>]]) <span class="sym-reason">수직판정</span> <span class="sym-imp">⇒</span> <i>l</i> ⊥ (평면 <i>PHO</i>)`,
+            statement: `또 <span class="ov">PH</span> ⊥ <span class="math">l</span>이므로 직선 <span class="math">l</span>은 평면 <span class="math">PHO</span> 위의 만나는 두 직선 <span class="ov">PO</span>, <span class="ov">PH</span>와 모두 수직이다. 따라서 <span class="math">l</span> ⊥ (평면 <span class="math">PHO</span>)이다.`,
+            why: `직선 <span class="math">l</span>이 점 <span class="math">P</span>에서 만나는 두 직선 <span class="ov">PO</span>, <span class="ov">PH</span>와 각각 수직이므로 수직 판정 조건에 의해 초록색 평면 <span class="math">PHO</span> 전체와 수직입니다.`,
+            checks: [true, true, false]
+          },
+          {
+            tag: "STEP 3 · OH ⊂ 평면 PHO ⇒ OH ⊥ l",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `(<i>l</i> ⊥ 평면 <i>PHO</i>) ∧ ([[c11_sym3a::<span class="ov">OH</span> ⊂ 평면 <i>PHO</i>]]) <span class="sym-imp">⇒</span> <span class="ov">OH</span> ⊥ <i>l</i>`,
+            statement: `이때 <span class="ov">OH</span>는 [[c11_s3a::평면 PHO]] 위에 있으므로 <span class="ov">OH</span> ⊥ <span class="math">l</span>이다.`,
+            why: `선분 <span class="ov">OH</span> 역시 평면 <span class="math">PHO</span>에 포함되어 있으므로 직선 <span class="math">l</span>과 수직입니다. 이로써 삼수선 정리 (2)가 완성됩니다!`,
+            checks: [true, true, true]
+          }
+        ]
+      },
+      {
+        id: 12,
+        type: "proof",
+        chip: "5-(3) · 삼수선 정리 (3)",
+        title: "PH ⊥ l, OH ⊥ l, PO ⊥ OH 이면 PO ⊥ α 이다",
+        symbolGiven: `<span class="ov">PH</span> ⊥ <i>l</i>, &nbsp;<span class="ov">OH</span> ⊥ <i>l</i>, &nbsp;<span class="ov">PO</span> ⊥ <span class="ov">OH</span>`,
+        symbolGoal: `<span class="ov">PO</span> ⊥ <i>α</i>`,
+        symbolArrow: "⇒",
+        proposition: `평면 <span class="math">α</span> 위에 있지 않은 점 <span class="math">P</span>, 평면 <span class="math">α</span> 위의 점 <span class="math">O</span>, 점 <span class="math">O</span>를 지나지 않는 평면 <span class="math">α</span> 위의 직선 <span class="math">l</span>, 직선 <span class="math">l</span> 위의 점 <span class="math">H</span>에 대하여 <span class="ov">PH</span> ⊥ <span class="math">l</span>, <span class="ov">OH</span> ⊥ <span class="math">l</span>, <span class="ov">PO</span> ⊥ <span class="ov">OH</span>이면 <span class="ov">PO</span> ⊥ <span class="math">α</span>이다.`,
+        checklist: [
+          `① l ⊥ 평면 PHO`,
+          `② PO ⊥ l 확보`,
+          `③ PO ⊥ l, OH ⇒ PO ⊥ α`
+        ],
+        note: {
+          title: "⚠️ 왜 (3)에서는 PO ⊥ OH 조건이 하나 더 필요할까?",
+          text: `<span class="ov">PH</span> ⊥ <span class="math">l</span>과 <span class="ov">OH</span> ⊥ <span class="math">l</span>만으로는 점 <span class="math">P</span>가 평면 <span class="math">PHO</span> 안에서 앞뒤로 기울어져 있어도 성립합니다. <strong><span class="ov">PO</span> ⊥ <span class="ov">OH</span></strong> 조건이 더해져야 평면 <span class="math">α</span> 위의 평행하지 않은 두 직선 <span class="math">l</span>, <span class="ov">OH</span>에 모두 수직이 되어 <span class="ov">PO</span> ⊥ <span class="math">α</span>가 확정됩니다!`
+        },
+        defaultCam: { yaw: -0.58, pitch: 0.34 },
+        steps: [
+          {
+            tag: "명제 확인 · 증명할 내용",
+            role: "증명 목표",
+            symbol: `<span class="ov">PH</span> ⊥ <i>l</i>, &nbsp;<span class="ov">OH</span> ⊥ <i>l</i>, &nbsp;<span class="ov">PO</span> ⊥ <span class="ov">OH</span> <span class="sym-imp">⇒</span> <span class="sym-highlight"><span class="ov">PO</span> ⊥ <i>α</i></span>`,
+            statement: `<strong>[증명할 내용]</strong> <span class="ov">PH</span> ⊥ <span class="math">l</span>, <span class="ov">OH</span> ⊥ <span class="math">l</span>, <span class="ov">PO</span> ⊥ <span class="ov">OH</span>일 때, 그림처럼 선분 <span class="ov">PO</span>가 평면 <span class="math">α</span> 전체에 수직(<span class="ov">PO</span> ⊥ <span class="math">α</span>)임을 증명합니다.`,
+            why: `입체도형에서 어떤 선분 <span class="ov">PO</span>가 바닥 평면 <span class="math">α</span>에 정확히 수직으로 서 있는지(즉, 입체도형의 높이인지) 판별해야 할 때가 많습니다. <span class="ov">PH</span> ⊥ <span class="math">l</span>과 <span class="ov">OH</span> ⊥ <span class="math">l</span>만으로는 <span class="ov">PO</span>가 기울어져 있을 수 있으므로, <span class="ov">PO</span> ⊥ <span class="ov">OH</span>가 더해졌을 때 비로소 <span class="ov">PO</span> ⊥ <span class="math">α</span>가 확정됨을 증명해 두어야 높이와 부피를 정확히 구할 수 있습니다.`,
+            checks: [false, false, false]
+          },
+          {
+            tag: "STEP 1 · 직선 l ⊥ (평면 PHO)",
+            role: "① 수직 판정 적용",
+            symbol: `([[c12_sym1a::<span class="ov">PH</span> ⊥ <i>l</i>]]) ∧ ([[c12_sym1b::<span class="ov">OH</span> ⊥ <i>l</i>]]) <span class="sym-reason">수직판정</span> <span class="sym-imp">⇒</span> <i>l</i> ⊥ (평면 <i>PHO</i>)`,
+            statement: `<span class="ov">PH</span> ⊥ <span class="math">l</span>, <span class="ov">OH</span> ⊥ <span class="math">l</span>이므로 직선 <span class="math">l</span>은 평면 <span class="math">PHO</span> 위의 만나는 두 직선과 수직이다. 따라서 <span class="math">l</span> ⊥ (평면 <span class="math">PHO</span>)이다.`,
+            why: `점 <span class="math">H</span>에서 만나는 두 선분 <span class="ov">PH</span>, <span class="ov">OH</span>가 모두 직선 <span class="math">l</span>과 수직이므로, 수직 판정 조건에 의해 직선 <span class="math">l</span>은 초록색 평면 <span class="math">PHO</span>와 수직입니다.`,
+            checks: [true, false, false]
+          },
+          {
+            tag: "STEP 2 · PO ⊂ 평면 PHO ⇒ PO ⊥ l",
+            role: "② PO ⊥ l 확보",
+            symbol: `(<i>l</i> ⊥ 평면 <i>PHO</i>) ∧ ([[c12_sym2a::<span class="ov">PO</span> ⊂ 평면 <i>PHO</i>]]) <span class="sym-imp">⇒</span> <span class="ov">PO</span> ⊥ <i>l</i>`,
+            statement: `이때 <span class="ov">PO</span>는 [[c12_s2a::평면 PHO]] 위에 있으므로 <span class="ov">PO</span> ⊥ <span class="math">l</span>이다.`,
+            why: `직선 <span class="math">l</span>이 평면 <span class="math">PHO</span>와 수직이므로 그 평면 위의 선분 <span class="ov">PO</span>와도 수직입니다. 드디어 찾던 두 번째 수직 조건 <span class="ov">PO</span> ⊥ <span class="math">l</span>을 얻었습니다!`,
+            checks: [true, true, false]
+          },
+          {
+            tag: "STEP 3 · 수직 판정 재적용 & 증명 끝",
+            role: "증명 완성 ✓",
+            tone: "success",
+            symbol: `(<span class="ov">PO</span> ⊥ <i>l</i>) ∧ ([[c12_sym3a::<span class="ov">PO</span> ⊥ <span class="ov">OH</span>]]) &nbsp;(<i>l</i> ∦ <span class="ov">OH</span> ⊂ <i>α</i>) <span class="sym-reason">수직판정</span> <span class="sym-imp">⇒</span> <span class="ov">PO</span> ⊥ <i>α</i>`,
+            statement: `또 <span class="ov">PO</span> ⊥ <span class="ov">OH</span>이고 두 직선 <span class="math">l</span>, <span class="ov">OH</span>는 평면 <span class="math">α</span> 위에 있으며 평행하지 않으므로 <span class="ov">PO</span> ⊥ <span class="math">α</span>이다.`,
+            why: `선분 <span class="ov">PO</span>가 평면 <span class="math">α</span> 위의 평행하지 않은 서로 다른 두 직선 <span class="math">l</span>과 <span class="ov">OH</span>에 모두 수직이므로, <strong>직선과 평면의 수직 판정 조건(참고)</strong>에 의해 <span class="ov">PO</span> ⊥ <span class="math">α</span>가 확정됩니다!`,
+            checks: [true, true, true]
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       2. 전역 상태
+       ========================================================================== */
+    const state = {
+      chapterIdx: 0,
+      stepIdx: 0,
+      isProofCompleted: false,
+      ch3Mode: "reductio", // "reductio" | "direct"
+      revealedBlanks: new Set(),
+      expandedExplainSteps: new Set(),
+      expandedStrategyCards: new Set(),
+      showTheoremVerbal: false,
+      autoExpandExplain: false,
+      strategyPreview: "parallel", // "parallel" | "perp" | "three"
+      strategyAngle: 35,
+      skewAngle: 35,
+      cam: { yaw: -0.56, pitch: 0.36 },
+      targetCam: { yaw: -0.56, pitch: 0.36 },
+      planeAlpha: 0.38,
+      reductioTilt: 0,
+      targetTilt: 0,
+      isDragging: false,
+      lastPointer: { x: 0, y: 0 },
+      animTime: 0
+    };
+
+    /* ==========================================================================
+       3. DOM 참조
+       ========================================================================== */
+    const canvas = document.getElementById("sceneCanvas");
+    const ctx = canvas.getContext("2d");
+    const visualCol = document.getElementById("visualCol");
+    const pinnedTargetBar = document.getElementById("pinnedTargetBar");
+    const canvasStage = document.getElementById("canvasStage");
+    const mobileResizer = document.getElementById("mobileResizer");
+    const workbookScroll = document.getElementById("workbookScroll");
+    const workbookDock = document.getElementById("workbookDock");
+    const stepDots = document.getElementById("stepDots");
+    const dockStepText = document.getElementById("dockStepText");
+    const btnPrev = document.getElementById("btnPrev");
+    const btnNext = document.getElementById("btnNext");
+    const btnFullscreen = document.getElementById("btnFullscreen");
+    const tocDropdown = document.getElementById("tocDropdown");
+    const tocTrigger = document.getElementById("tocTrigger");
+    const tocCurrentLabel = document.getElementById("tocCurrentLabel");
+    const tocBackdrop = document.getElementById("tocBackdrop");
+    const tocItems = document.querySelectorAll(".toc-item");
+
+    /* ==========================================================================
+       4. 탑다운(드롭다운) 목차 메뉴 제어
+       ========================================================================== */
+    function setTocOpen(open) {
+      tocDropdown.classList.toggle("is-open", open);
+      tocBackdrop.classList.toggle("is-open", open);
+      tocTrigger.setAttribute("aria-expanded", String(open));
+    }
+
+    tocTrigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setTocOpen(!tocDropdown.classList.contains("is-open"));
+    });
+
+    tocBackdrop.addEventListener("click", () => setTocOpen(false));
+
+    document.addEventListener("click", (e) => {
+      if (!tocDropdown.contains(e.target)) {
+        setTocOpen(false);
+      }
+    });
+
+    /* ==========================================================================
+       5. 유틸리티: 수식·문장 내 빈칸([[id::정답]]) 파싱 및 단계 헬퍼
+       ========================================================================== */
+    function extractBlankIds(text) {
+      if (!text) return [];
+      const ids = [];
+      const regex = /\[\[([a-zA-Z0-9_]+)::([\s\S]+?)\]\]/g;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        ids.push(match[1]);
+      }
+      return ids;
+    }
+
+    function revealCurrentStepBlanks() {
+      const ch = CHAPTERS[state.chapterIdx];
+      if (ch.type === "strategy") {
+        extractBlankIds(ch.symbolGiven).forEach((id) => state.revealedBlanks.add(id));
+        extractBlankIds(ch.symbolGoal).forEach((id) => state.revealedBlanks.add(id));
+        (ch.strategyCards || []).forEach((sc) => {
+          extractBlankIds(sc.symbol).forEach((id) => state.revealedBlanks.add(id));
+        });
+        return;
+      }
+      const steps = getActiveSteps(ch);
+      if (!steps || !steps[state.stepIdx]) return;
+      const curStep = steps[state.stepIdx];
+      extractBlankIds(curStep.symbol).forEach((id) => state.revealedBlanks.add(id));
+      extractBlankIds(curStep.statement).forEach((id) => state.revealedBlanks.add(id));
+      extractBlankIds(curStep.why).forEach((id) => state.revealedBlanks.add(id));
+    }
+
+    function parseBlanks(html, blankIdsOut, isMath = false, isCompact = false) {
+      return html.replace(/\[\[([a-zA-Z0-9_]+)::([\s\S]+?)\]\]/g, (_, id, answer) => {
+        if (blankIdsOut) blankIdsOut.push(id);
+        const isOpen = state.revealedBlanks.has(id);
+        const cls = [
+          "blank-chip",
+          isMath ? "is-math-blank" : "",
+          isCompact ? "is-compact" : "",
+          isOpen ? "revealed" : ""
+        ].filter(Boolean).join(" ");
+        return `<button type="button" class="${cls}" data-blank-id="${id}" title="클릭해서 정답 확인">${isOpen ? answer : "?"}</button>`;
+      });
+    }
+
+    function getActiveProofData(ch) {
+      if (ch.type === "dual") {
+        return ch.modes[state.ch3Mode];
+      }
+      return ch;
+    }
+
+    function getActiveSteps(ch) {
+      if (ch.type === "dual") {
+        return ch.modes[state.ch3Mode].steps;
+      }
+      if (ch.type === "proof" || ch.type === "reductio") {
+        return ch.steps;
+      }
+      return null;
+    }
+
+    function computeTargetTilt(ch, stepIdx) {
+      if (ch.id === 3 && state.ch3Mode === "reductio" && stepIdx >= 1 && stepIdx <= 4) {
+        return 1;
+      }
+      if (ch.id === 6 && stepIdx >= 1 && stepIdx <= 4) {
+        return 1;
+      }
+      if (ch.id === 7 && stepIdx >= 1 && stepIdx <= 4) {
+        return 1;
+      }
+      if (ch.id === 8 && stepIdx === 2) {
+        return 1;
+      }
+      return 0;
+    }
+
+    /* ==========================================================================
+       6. 상태 전환 (챕터 · 증명 모드 · 단계)
+       ========================================================================== */
+    function setChapter(idx, goToLastStep = false) {
+      state.chapterIdx = idx;
+      const ch = CHAPTERS[idx];
+      const steps = getActiveSteps(ch);
+      state.stepIdx = (goToLastStep && steps && steps.length > 0) ? steps.length - 1 : 0;
+      state.isProofCompleted = false;
+      state.expandedExplainSteps.clear();
+      state.expandedStrategyCards.clear();
+      state.showTheoremVerbal = state.autoExpandExplain;
+      state.targetCam = { ...ch.defaultCam };
+      state.targetTilt = computeTargetTilt(ch, state.stepIdx);
+
+      tocItems.forEach((item) => {
+        const isActive = parseInt(item.dataset.ch, 10) === idx;
+        item.classList.toggle("active", isActive);
+        if (isActive && tocCurrentLabel) {
+          tocCurrentLabel.textContent = item.dataset.short || item.textContent.trim();
+        }
+      });
+
+      setTocOpen(false);
+      renderWorkbook();
+      if (goToLastStep) {
+        requestAnimationFrame(() => {
+          const activeCard = workbookScroll.querySelector(".step-card.is-current");
+          if (activeCard) {
+            activeCard.scrollIntoView({ behavior: "auto", block: "nearest" });
+          } else {
+            workbookScroll.scrollTop = workbookScroll.scrollHeight;
+          }
+        });
+      } else {
+        workbookScroll.scrollTop = 0;
+      }
+    }
+
+    function setCh3Mode(mode) {
+      if (state.ch3Mode === mode) return;
+      state.ch3Mode = mode;
+      state.stepIdx = 0;
+      state.isProofCompleted = false;
+      state.expandedExplainSteps.clear();
+      state.targetTilt = computeTargetTilt(CHAPTERS[state.chapterIdx], 0);
+      renderWorkbook();
+      workbookScroll.scrollTop = 0;
+    }
+
+    function setStep(idx) {
+      const ch = CHAPTERS[state.chapterIdx];
+      const steps = getActiveSteps(ch);
+      if (!steps) return;
+      state.stepIdx = Math.max(0, Math.min(steps.length - 1, idx));
+      if (state.stepIdx < steps.length - 1) {
+        state.isProofCompleted = false;
+      }
+      state.targetTilt = computeTargetTilt(ch, state.stepIdx);
+
+      renderWorkbook();
+
+      requestAnimationFrame(() => {
+        const activeCard = workbookScroll.querySelector(".step-card.is-current");
+        if (activeCard) {
+          activeCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    }
+
+    function handlePrevAction() {
+      const ch = CHAPTERS[state.chapterIdx];
+      const steps = getActiveSteps(ch);
+      if (steps && state.stepIdx > 0) {
+        setStep(state.stepIdx - 1);
+        return;
+      }
+      const prevIdx = (state.chapterIdx - 1 + CHAPTERS.length) % CHAPTERS.length;
+      setChapter(prevIdx, true);
+    }
+
+    function handleNextAction() {
+      revealCurrentStepBlanks();
+      const ch = CHAPTERS[state.chapterIdx];
+      const steps = getActiveSteps(ch);
+      if (!steps) {
+        const nextIdx = (state.chapterIdx + 1) % CHAPTERS.length;
+        setChapter(nextIdx);
+        return;
+      }
+
+      if (state.stepIdx < steps.length - 1) {
+        setStep(state.stepIdx + 1);
+      } else if (!state.isProofCompleted) {
+        state.isProofCompleted = true;
+        renderWorkbook();
+      } else {
+        const nextIdx = (state.chapterIdx + 1) % CHAPTERS.length;
+        setChapter(nextIdx);
+      }
+    }
+
+    /* ==========================================================================
+       7. 고정 증명 대상 바 & 워크북 HTML 렌더링
+       ========================================================================== */
+    function renderLegendBar() {
+      return `
+        <div class="symbol-legend-bar" aria-label="수학 기호 안내">
+          <span class="legend-title">기호 읽기</span>
+          <span class="legend-item"><span class="sym">∥</span> 평행</span>
+          <span class="legend-item"><span class="sym">⊂</span> 포함</span>
+          <span class="legend-item"><span class="sym">∩</span> 교점·교선</span>
+          <span class="legend-item"><span class="sym">∅</span> 만나지 않음</span>
+          <span class="legend-item"><span class="sym">⊥</span> 수직</span>
+          <span class="legend-item"><span class="sym">≡</span> 합동</span>
+          <span class="legend-item"><span class="sym">⇒</span> 따라서</span>
+          <span class="legend-item"><span class="sym">⚡</span> 모순</span>
+        </div>
+      `;
+    }
+
+    function renderPinnedTarget(ch, blankIds) {
+      const givenHtml = parseBlanks(ch.symbolGiven, blankIds, true, true);
+      const goalHtml = parseBlanks(ch.symbolGoal, blankIds, true, true);
+      const goalCls = ch.symbolWarn ? "tsb-goal is-warn" : "tsb-goal";
+      const badgeShort = ch.chip.split("·")[0].trim();
+
+      pinnedTargetBar.innerHTML = `
+        <div class="ptb-top">
+          <span class="ptb-badge">${badgeShort}</span>
+          <span class="ptb-title">${ch.title}</span>
+        </div>
+        <div class="ptb-formula">
+          <span>${givenHtml}</span>
+          <span class="tsb-arrow">${ch.symbolArrow || "⇒"}</span>
+          <span class="${goalCls}">${goalHtml}</span>
+        </div>
+      `;
+    }
+
+    function renderWorkbook() {
+      const ch = CHAPTERS[state.chapterIdx];
+
+      if (ch.type === "strategy") {
+        workbookDock.style.display = "flex";
+        renderStrategyWorkbook(ch);
+        return;
+      }
+
+      if (ch.type === "skew") {
+        workbookDock.style.display = "flex";
+        renderSkewWorkbook(ch);
+        return;
+      }
+
+      workbookDock.style.display = "flex";
+      const blankIds = [];
+      const proofData = getActiveProofData(ch);
+      const steps = proofData.steps;
+      const curStep = steps[state.stepIdx];
+
+      renderPinnedTarget(ch, blankIds);
+
+      let html = renderLegendBar();
+
+      // 1. 명제 헤더 카드
+      const propGivenHtml = parseBlanks(ch.symbolGiven, blankIds, true);
+      const propGoalHtml = parseBlanks(ch.symbolGoal, blankIds, true);
+      const propVerbalHtml = parseBlanks(ch.proposition, blankIds, false);
+      const isPropVerbalOpen = state.autoExpandExplain || state.showTheoremVerbal;
+
+      html += `
+        <article class="theorem-header-card">
+          <div class="theorem-meta-row">
+            <span class="theorem-chip">${ch.chip}</span>
+            <div class="header-actions">
+              <button type="button" class="blank-toggle-btn ${state.autoExpandExplain ? "is-active" : ""}" id="btnToggleAllExplain">
+                ${state.autoExpandExplain ? "⚡ 기호만 먼저 보기" : "📖 설명 모두 펼치기"}
+              </button>
+              <button type="button" class="blank-toggle-btn" id="btnToggleAllBlanks">빈칸 모두 열기</button>
+            </div>
+          </div>
+          <h2 class="theorem-heading">${ch.title}</h2>
+          <div class="theorem-symbol-box">
+            <span class="tsb-label">기호로 요약한 명제 (가정 ${ch.symbolArrow || "⇒"} 결론)</span>
+            <div class="tsb-formula">
+              <span>${propGivenHtml}</span>
+              <span class="tsb-arrow">${ch.symbolArrow || "⇒"}</span>
+              <span class="tsb-goal">${propGoalHtml}</span>
+            </div>
+          </div>
+          <button type="button" class="prop-confirm-toggle" id="btnTogglePropVerbal">
+            ${isPropVerbalOpen ? "▲ 명제 문장 접기" : "▼ 명제를 말로 확인하기"}
+          </button>
+          <div class="prop-confirm-wrap ${isPropVerbalOpen ? "" : "hidden"}">
+            <p class="proposition-text">${propVerbalHtml}</p>
+          </div>
+        </article>
+      `;
+
+      // 참고 노트가 있는 경우 (4단원, 5단원)
+      if (ch.note) {
+        html += `
+          <div class="why-box" style="background: #FFFBEB; border-left-color: #D97706;">
+            <span class="why-title" style="color: #B45309;">${ch.note.title}</span>
+            ${ch.note.text}
+          </div>
+        `;
+      }
+
+      // 2. 듀얼 증명 전환 스위치 (정리 3)
+      if (ch.type === "dual") {
+        html += `
+          <div class="proof-mode-bar" role="tablist" aria-label="증명 방법 선택">
+            <button type="button" class="mode-switch-btn ${state.ch3Mode === "reductio" ? "active" : ""}" data-proof-mode="reductio">
+              <span class="mode-badge">방법 1</span> 귀류법 (교과서)
+            </button>
+            <button type="button" class="mode-switch-btn is-direct ${state.ch3Mode === "direct" ? "active" : ""}" data-proof-mode="direct">
+              <span class="mode-badge">방법 2</span> 직접증명 (교집합 활용)
+            </button>
+          </div>
+        `;
+      }
+
+      // 3. 핵심 조건 체크리스트 또는 귀류법 트래커
+      const trackerKind = proofData.kind || ch.type;
+      if (trackerKind === "proof" || trackerKind === "checklist3") {
+        const checks = curStep.checks || [];
+        const gridCls = proofData.checklist.length === 3 ? "checklist-grid cols-3" : "checklist-grid";
+        html += `
+          <div class="tracker-box">
+            <div class="tracker-title">${proofData.trackerTitle || "핵심 체크리스트"}</div>
+            <div class="${gridCls}">
+              ${proofData.checklist.map((label, i) => `
+                <div class="check-pill ${checks[i] ? "done" : ""}">
+                  <span class="check-icon">${checks[i] ? "✓" : (i + 1)}</span>
+                  <span>${label}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (trackerKind === "reductio") {
+        const fIdx = curStep.flowIdx;
+        html += `
+          <div class="tracker-box">
+            <div class="tracker-title">${proofData.trackerTitle}</div>
+            <div class="reductio-flow">
+              ${proofData.flowNodes.map((node, i) => {
+                let cls = "rf-node";
+                if (fIdx >= 0) {
+                  if (i < fIdx) cls += " passed";
+                  else if (i === fIdx) {
+                    cls += " active";
+                    if (i === 0 || i === 2) cls += " is-danger";
+                    if (i === 3) cls += " is-done";
+                  }
+                }
+                return `${i > 0 ? '<span class="rf-arrow">→</span>' : ""}<span class="${cls}">${node}</span>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      // 4. 누적형 증명 카드 체인 (step 0 ~ state.stepIdx)
+      html += `<div class="proof-chain">`;
+      for (let i = 0; i <= state.stepIdx; i++) {
+        const st = steps[i];
+        const isCurrent = i === state.stepIdx;
+        const toneCls = st.tone === "danger" ? "tone-danger" : (st.tone === "success" ? "tone-success" : "");
+        const cardCls = `step-card ${isCurrent ? "is-current" : "is-past"} ${toneCls}`;
+        const symbolHtml = parseBlanks(st.symbol, blankIds, true);
+        const stmtHtml = parseBlanks(st.statement, blankIds, false);
+        const isExplainOpen = state.autoExpandExplain || state.expandedExplainSteps.has(i);
+
+        if (i > 0) {
+          html += `<div class="chain-arrow" aria-hidden="true">↓</div>`;
+        }
+
+        html += `
+          <article class="${cardCls}">
+            <div class="step-top">
+              <span class="step-tag">${st.tag}</span>
+              <span class="step-role-pill">${st.role}</span>
+            </div>
+            <div class="step-symbol-box">${symbolHtml}</div>
+            <button type="button" class="explain-toggle-btn ${isExplainOpen ? "is-open" : ""}" data-explain-step="${i}">
+              ${isExplainOpen ? "▲ 말로 된 설명 접기" : "▼ 말로 설명 확인하기"}
+            </button>
+            <div class="explain-confirm-panel ${isExplainOpen ? "" : "hidden"}">
+              <p class="step-statement">${stmtHtml}</p>
+              <div class="why-box">
+                <span class="why-title">${i === 0 ? "💡 왜 이 증명이 필요한가요?" : "💡 왜 이 단계가 필요한가요?"}</span>
+                ${st.why}
+              </div>
+            </div>
+          </article>
+        `;
+      }
+      html += `</div>`;
+
+      workbookScroll.innerHTML = html;
+
+      // 상단 빈칸 일괄 토글 상태 동기화
+      const uniqueBlankIds = [...new Set(blankIds)];
+      const allRevealed = uniqueBlankIds.length > 0 && uniqueBlankIds.every((id) => state.revealedBlanks.has(id));
+      const revealedCount = uniqueBlankIds.filter((id) => state.revealedBlanks.has(id)).length;
+      const btnAllBlanks = document.getElementById("btnToggleAllBlanks");
+      if (btnAllBlanks) {
+        btnAllBlanks.textContent = allRevealed
+          ? `빈칸 닫기 (${revealedCount}/${uniqueBlankIds.length})`
+          : `빈칸 열기 (${revealedCount}/${uniqueBlankIds.length})`;
+        btnAllBlanks.classList.toggle("is-active", allRevealed);
+      }
+
+      // 하단 네비게이션 도크 업데이트
+      stepDots.innerHTML = steps.map((_, i) => {
+        const cls = i === state.stepIdx ? "active" : (i < state.stepIdx ? "passed" : "");
+        return `<button type="button" class="step-dot ${cls}" data-dot-idx="${i}" aria-label="${i + 1}단계로 이동"></button>`;
+      }).join("");
+
+      const isLastStep = state.stepIdx === steps.length - 1;
+      dockStepText.textContent = isLastStep && state.isProofCompleted
+        ? `${state.stepIdx + 1} / ${steps.length} 단계 · 완료 ✓`
+        : `${state.stepIdx + 1} / ${steps.length} 단계`;
+      btnPrev.disabled = false;
+      btnNext.disabled = false;
+
+      if (isLastStep && !state.isProofCompleted) {
+        btnNext.textContent = "증명 완료 ✓";
+        btnNext.classList.add("is-complete-btn");
+      } else {
+        btnNext.textContent = "다음 단계 →";
+        btnNext.classList.remove("is-complete-btn");
+      }
+
+      bindBlankChipEvents(uniqueBlankIds, allRevealed);
+
+      document.querySelectorAll(".mode-switch-btn").forEach((btn) => {
+        btn.addEventListener("click", () => setCh3Mode(btn.dataset.proofMode));
+      });
+
+      const btnPropVerbal = document.getElementById("btnTogglePropVerbal");
+      if (btnPropVerbal) {
+        btnPropVerbal.addEventListener("click", () => {
+          state.showTheoremVerbal = !state.showTheoremVerbal;
+          renderWorkbook();
+        });
+      }
+
+      const btnAllExplain = document.getElementById("btnToggleAllExplain");
+      if (btnAllExplain) {
+        btnAllExplain.addEventListener("click", () => {
+          state.autoExpandExplain = !state.autoExpandExplain;
+          if (!state.autoExpandExplain) {
+            state.expandedExplainSteps.clear();
+            state.showTheoremVerbal = false;
+          }
+          renderWorkbook();
+        });
+      }
+
+      document.querySelectorAll(".explain-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sIdx = parseInt(btn.dataset.explainStep, 10);
+          if (state.autoExpandExplain) {
+            state.autoExpandExplain = false;
+            for (let k = 0; k <= state.stepIdx; k++) {
+              if (k !== sIdx) state.expandedExplainSteps.add(k);
+            }
+          } else if (state.expandedExplainSteps.has(sIdx)) {
+            state.expandedExplainSteps.delete(sIdx);
+          } else {
+            state.expandedExplainSteps.add(sIdx);
+          }
+          renderWorkbook();
+        });
+      });
+
+      document.querySelectorAll(".step-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+          setStep(parseInt(dot.dataset.dotIdx, 10));
+        });
+      });
+    }
+
+    function renderStrategyWorkbook(ch) {
+      const blankIds = [];
+      renderPinnedTarget(ch, blankIds);
+
+      const propGivenHtml = parseBlanks(ch.symbolGiven, blankIds, true);
+      const propGoalHtml = parseBlanks(ch.symbolGoal, blankIds, true);
+      const propVerbalHtml = parseBlanks(ch.proposition, blankIds, false);
+      const isPropVerbalOpen = state.autoExpandExplain || state.showTheoremVerbal;
+
+      let html = renderLegendBar();
+
+      html += `
+        <article class="theorem-header-card">
+          <div class="theorem-meta-row">
+            <span class="theorem-chip">${ch.chip}</span>
+            <div class="header-actions">
+              <button type="button" class="blank-toggle-btn ${state.autoExpandExplain ? "is-active" : ""}" id="btnToggleAllExplain">
+                ${state.autoExpandExplain ? "⚡ 기호만 먼저 보기" : "📖 설명 모두 펼치기"}
+              </button>
+              <button type="button" class="blank-toggle-btn" id="btnToggleAllBlanks">빈칸 모두 열기</button>
+            </div>
+          </div>
+          <h2 class="theorem-heading">${ch.title}</h2>
+          <div class="theorem-symbol-box">
+            <span class="tsb-label">공간에서 두 직선이 평행할 필요충분조건</span>
+            <div class="tsb-formula">
+              <span>${propGivenHtml}</span>
+              <span class="tsb-arrow">${ch.symbolArrow}</span>
+              <span class="tsb-goal">${propGoalHtml}</span>
+            </div>
+          </div>
+          <button type="button" class="prop-confirm-toggle" id="btnTogglePropVerbal">
+            ${isPropVerbalOpen ? "▲ 전략 설명 접기" : "▼ 전체 전략을 말로 확인하기"}
+          </button>
+          <div class="prop-confirm-wrap ${isPropVerbalOpen ? "" : "hidden"}">
+            <p class="proposition-text">${propVerbalHtml}</p>
+          </div>
+        </article>
+      `;
+
+      // 3D 미리보기 전환 조작 카드
+      html += `
+        <div class="strategy-control-card">
+          <div class="tracker-title" style="margin-bottom:0;">핵심 도형 3D 미리보기 선택</div>
+          <div class="preset-row">
+            <button type="button" class="mini-btn" data-sp-mode="parallel" style="${state.strategyPreview === "parallel" ? "border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo);" : ""}">1~3단원 · 평행 원리</button>
+            <button type="button" class="mini-btn" data-sp-mode="perp" style="${state.strategyPreview === "perp" ? "border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo);" : ""}">4단원 · 직선⊥평면</button>
+            <button type="button" class="mini-btn" data-sp-mode="three" style="${state.strategyPreview === "three" ? "border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo);" : ""}">5단원 · 삼수선 핵심</button>
+          </div>
+          ${state.strategyPreview === "parallel" ? `
+            <div class="strategy-btn-group">
+              <button type="button" class="compare-btn skew ${state.strategyAngle !== 0 ? "active" : ""}" id="btnStrategySkew">꼬인 위치 (각도 ${state.strategyAngle}°)</button>
+              <button type="button" class="compare-btn parallel ${state.strategyAngle === 0 ? "active" : ""}" id="btnStrategyParallel">평행 (각도 0°)</button>
+            </div>
+            <div class="inline-angle-wrap">
+              <span>각도 조절</span>
+              <input type="range" id="strategyAngleSlider" min="0" max="90" value="${state.strategyAngle}" />
+              <span id="strategyAngleText">${state.strategyAngle}°</span>
+            </div>
+          ` : `
+            <p style="font-size:0.82rem;color:var(--text-body);">
+              ${state.strategyPreview === "perp"
+                ? "직선 <i>l</i>이 평면 <i>α</i> 위의 만나는 두 직선 <i>m, n</i>과 각각 수직이면 평면 <i>α</i> 전체와 수직(<i>l</i> ⊥ <i>α</i>)입니다."
+                : "직선 <i>l</i>이 만나는 두 선분 PO, OH와 수직이면 초록색 <strong>평면 PHO</strong>와 수직(<i>l</i> ⊥ 평면 PHO)이 됩니다."}
+            </p>
+          `}
+        </div>
+      `;
+
+      // 단원별 요약 카드
+      ch.strategyCards.forEach((sc, idx) => {
+        const symHtml = parseBlanks(sc.symbol, blankIds, true);
+        const isOpen = state.autoExpandExplain || state.expandedStrategyCards.has(idx);
+        const borderStyle = sc.accent === "danger" ? "border-color: var(--rose-border);" : "";
+        html += `
+          <div class="strategy-mini-card" style="${borderStyle}">
+            <div class="strategy-mini-top">
+              <h4>${sc.title}</h4>
+              <button type="button" class="mini-btn" data-go-ch="${sc.targetCh}">단원 이동 →</button>
+            </div>
+            <div class="strategy-symbol-line">${symHtml}</div>
+            <button type="button" class="explain-toggle-btn ${isOpen ? "is-open" : ""}" data-strat-idx="${idx}">
+              ${isOpen ? "▲ 말로 된 설명 접기" : "▼ 말로 설명 확인하기"}
+            </button>
+            <div class="explain-confirm-panel ${isOpen ? "" : "hidden"}">
+              <p>${sc.text}</p>
+            </div>
+          </div>
+        `;
+      });
+
+      workbookScroll.innerHTML = html;
+
+      const uniqueBlankIds = [...new Set(blankIds)];
+      const allRevealed = uniqueBlankIds.length > 0 && uniqueBlankIds.every((id) => state.revealedBlanks.has(id));
+      const revealedCount = uniqueBlankIds.filter((id) => state.revealedBlanks.has(id)).length;
+      const btnAllBlanks = document.getElementById("btnToggleAllBlanks");
+      if (btnAllBlanks) {
+        btnAllBlanks.textContent = allRevealed
+          ? `빈칸 닫기 (${revealedCount}/${uniqueBlankIds.length})`
+          : `빈칸 열기 (${revealedCount}/${uniqueBlankIds.length})`;
+        btnAllBlanks.classList.toggle("is-active", allRevealed);
+      }
+
+      // 도크 업데이트 (전략 -> 1-(1) 이동)
+      stepDots.innerHTML = `<button type="button" class="step-dot active" aria-label="전략 안내"></button>`;
+      dockStepText.textContent = "핵심 전략 안내";
+      btnPrev.disabled = false;
+      btnNext.disabled = false;
+      btnNext.textContent = "1-(1) 증명 시작 →";
+      btnNext.classList.remove("is-complete-btn");
+
+      bindBlankChipEvents(uniqueBlankIds, allRevealed);
+
+      const btnPropVerbal = document.getElementById("btnTogglePropVerbal");
+      if (btnPropVerbal) {
+        btnPropVerbal.addEventListener("click", () => {
+          state.showTheoremVerbal = !state.showTheoremVerbal;
+          renderWorkbook();
+        });
+      }
+
+      const btnAllExplain = document.getElementById("btnToggleAllExplain");
+      if (btnAllExplain) {
+        btnAllExplain.addEventListener("click", () => {
+          state.autoExpandExplain = !state.autoExpandExplain;
+          if (!state.autoExpandExplain) {
+            state.expandedStrategyCards.clear();
+            state.showTheoremVerbal = false;
+          }
+          renderWorkbook();
+        });
+      }
+
+      document.querySelectorAll("[data-sp-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.strategyPreview = btn.dataset.spMode;
+          renderWorkbook();
+        });
+      });
+
+      document.querySelectorAll("[data-go-ch]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setChapter(parseInt(btn.dataset.goCh, 10));
+        });
+      });
+
+      document.querySelectorAll("[data-strat-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sIdx = parseInt(btn.dataset.stratIdx, 10);
+          if (state.autoExpandExplain) {
+            state.autoExpandExplain = false;
+            ch.strategyCards.forEach((_, k) => {
+              if (k !== sIdx) state.expandedStrategyCards.add(k);
+            });
+          } else if (state.expandedStrategyCards.has(sIdx)) {
+            state.expandedStrategyCards.delete(sIdx);
+          } else {
+            state.expandedStrategyCards.add(sIdx);
+          }
+          renderWorkbook();
+        });
+      });
+
+      const btnSkew = document.getElementById("btnStrategySkew");
+      const btnPar = document.getElementById("btnStrategyParallel");
+      const slider = document.getElementById("strategyAngleSlider");
+      if (btnSkew) {
+        btnSkew.addEventListener("click", () => {
+          if (state.strategyAngle === 0) state.strategyAngle = 35;
+          renderWorkbook();
+        });
+      }
+      if (btnPar) {
+        btnPar.addEventListener("click", () => {
+          state.strategyAngle = 0;
+          renderWorkbook();
+        });
+      }
+      if (slider) {
+        slider.addEventListener("input", (e) => {
+          state.strategyAngle = parseInt(e.target.value, 10);
+          const txt = document.getElementById("strategyAngleText");
+          if (txt) txt.textContent = `${state.strategyAngle}°`;
+          if (btnSkew) {
+            btnSkew.classList.toggle("active", state.strategyAngle !== 0);
+            btnSkew.textContent = `꼬인 위치 (각도 ${state.strategyAngle}°)`;
+          }
+          if (btnPar) {
+            btnPar.classList.toggle("active", state.strategyAngle === 0);
+          }
+        });
+      }
+    }
+
+    function renderSkewWorkbook(ch) {
+      const blankIds = [];
+      renderPinnedTarget(ch, blankIds);
+
+      const propGivenHtml = parseBlanks(ch.symbolGiven, blankIds, true);
+      const propGoalHtml = parseBlanks(ch.symbolGoal, blankIds, true);
+      const isPropVerbalOpen = state.autoExpandExplain || state.showTheoremVerbal;
+
+      const isParallel = state.skewAngle === 0 || state.skewAngle === 180;
+      const statusHtml = isParallel
+        ? `<div class="status-banner parallel"><strong>✓ 평행 (<span class="math">l</span> ∥ <span class="math">n</span>)</strong><br/>각도가 <strong>${state.skewAngle}°</strong>일 때만 두 직선 <span class="math">l</span>, <span class="math">n</span>이 한 평면 위에 놓여 평행합니다.</div>`
+        : `<div class="status-banner skew"><strong>⚡ 꼬인 위치 (<span class="math">l</span> ∦ <span class="math">n</span>, 각도 ${state.skewAngle}°)</strong><br/>직선 <span class="math">l</span>과 평면 <span class="math">α</span>는 여전히 평행하지만, <span class="math">l</span>과 <span class="math">n</span>은 한 평면 위에 있지 않아 꼬인 위치입니다!</div>`;
+
+      let html = renderLegendBar();
+
+      html += `
+        <article class="theorem-header-card">
+          <div class="theorem-meta-row">
+            <span class="theorem-chip">${ch.chip}</span>
+          </div>
+          <h2 class="theorem-heading">${ch.title}</h2>
+          <div class="theorem-symbol-box">
+            <span class="tsb-label">주의할 거짓 명제 (반례 확인)</span>
+            <div class="tsb-formula">
+              <span>${propGivenHtml}</span>
+              <span class="tsb-arrow">${ch.symbolArrow}</span>
+              <span class="tsb-goal is-warn">${propGoalHtml}</span>
+            </div>
+          </div>
+          <button type="button" class="prop-confirm-toggle" id="btnTogglePropVerbal">
+            ${isPropVerbalOpen ? "▲ 설명 문장 접기" : "▼ 참고 설명을 말로 확인하기"}
+          </button>
+          <div class="prop-confirm-wrap ${isPropVerbalOpen ? "" : "hidden"}">
+            <p class="proposition-text">${ch.proposition}</p>
+          </div>
+        </article>
+
+        <div class="skew-card">
+          <div class="angle-row">
+            <span>평면 <span class="math">α</span> 위의 직선 <span class="math">n</span> 회전 각도</span>
+            <span class="angle-badge" id="skewAngleBadge">${state.skewAngle}°</span>
+          </div>
+          <input type="range" class="range-slider" id="skewSlider" min="0" max="180" value="${state.skewAngle}" />
+          <div class="preset-row">
+            <button type="button" class="mini-btn" data-preset-angle="0">0° (평행)</button>
+            <button type="button" class="mini-btn" data-preset-angle="35">35° (꼬인 위치)</button>
+            <button type="button" class="mini-btn" data-preset-angle="90">90° (수직·꼬임)</button>
+            <button type="button" class="mini-btn" data-preset-angle="180">180° (평행)</button>
+          </div>
+          <div id="skewStatusWrap">${statusHtml}</div>
+        </div>
+      `;
+
+      workbookScroll.innerHTML = html;
+
+      // 도크 업데이트 (2단원으로 계속 진행 가능)
+      stepDots.innerHTML = `<button type="button" class="step-dot active" aria-label="꼬인 위치 체험"></button>`;
+      dockStepText.textContent = "참고 체험 (회전 비교)";
+      btnPrev.disabled = false;
+      btnNext.disabled = false;
+      btnNext.textContent = "다음 단원 (2-(1)) →";
+      btnNext.classList.remove("is-complete-btn");
+
+      const btnPropVerbal = document.getElementById("btnTogglePropVerbal");
+      if (btnPropVerbal) {
+        btnPropVerbal.addEventListener("click", () => {
+          state.showTheoremVerbal = !state.showTheoremVerbal;
+          renderWorkbook();
+        });
+      }
+
+      const slider = document.getElementById("skewSlider");
+      const updateSkewUI = (val) => {
+        state.skewAngle = val;
+        const badge = document.getElementById("skewAngleBadge");
+        const wrap = document.getElementById("skewStatusWrap");
+        if (badge) badge.textContent = `${val}°`;
+        const par = val === 0 || val === 180;
+        if (wrap) {
+          wrap.innerHTML = par
+            ? `<div class="status-banner parallel"><strong>✓ 평행 (<span class="math">l</span> ∥ <span class="math">n</span>)</strong><br/>각도가 <strong>${val}°</strong>일 때만 두 직선 <span class="math">l</span>, <span class="math">n</span>이 한 평면 위에 놓여 평행합니다.</div>`
+            : `<div class="status-banner skew"><strong>⚡ 꼬인 위치 (<span class="math">l</span> ∦ <span class="math">n</span>, 각도 ${val}°)</strong><br/>직선 <span class="math">l</span>과 평면 <span class="math">α</span>는 여전히 평행하지만, <span class="math">l</span>과 <span class="math">n</span>은 한 평면 위에 있지 않아 꼬인 위치입니다!</div>`;
+        }
+      };
+
+      if (slider) {
+        slider.addEventListener("input", (e) => updateSkewUI(parseInt(e.target.value, 10)));
+      }
+
+      document.querySelectorAll("[data-preset-angle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = parseInt(btn.dataset.presetAngle, 10);
+          if (slider) slider.value = val;
+          updateSkewUI(val);
+        });
+      });
+    }
+
+    function bindBlankChipEvents(uniqueBlankIds, allRevealed) {
+      document.querySelectorAll(".blank-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const id = chip.dataset.blankId;
+          if (state.revealedBlanks.has(id)) {
+            state.revealedBlanks.delete(id);
+          } else {
+            state.revealedBlanks.add(id);
+          }
+          renderWorkbook();
+        });
+      });
+
+      const btnAllBlanks = document.getElementById("btnToggleAllBlanks");
+      if (btnAllBlanks) {
+        btnAllBlanks.addEventListener("click", () => {
+          if (allRevealed) {
+            uniqueBlankIds.forEach((id) => state.revealedBlanks.delete(id));
+          } else {
+            uniqueBlankIds.forEach((id) => state.revealedBlanks.add(id));
+          }
+          renderWorkbook();
+        });
+      }
+    }
+
+    /* ==========================================================================
+       8. 자체 3D 투영 및 장면 렌더링 엔진 (HTML5 Canvas 2D)
+       ========================================================================== */
+    function project3D(pt, w, h) {
+      const cy = Math.cos(state.cam.yaw);
+      const sy = Math.sin(state.cam.yaw);
+      const cp = Math.cos(state.cam.pitch);
+      const sp = Math.sin(state.cam.pitch);
+
+      // Y축 회전 (yaw)
+      const x1 = pt[0] * cy - pt[2] * sy;
+      const z1 = pt[0] * sy + pt[2] * cy;
+
+      // X축 회전 (pitch)
+      const y2 = pt[1] * cp - z1 * sp;
+      const z2 = pt[1] * sp + z1 * cp;
+
+      const scale = Math.min(w, h) * 0.255;
+      const fov = 7.5;
+      const factor = fov / (fov + z2);
+
+      return {
+        x: w * 0.5 + x1 * scale * factor,
+        y: h * 0.52 - y2 * scale * factor,
+        depth: z2
+      };
+    }
+
+    function createSceneQueue(w, h) {
+      const items = [];
+
+      function addPlane(pts, fill, stroke, label, labelPos, dashedEdges = []) {
+        const proj = pts.map((p) => project3D(p, w, h));
+        const avgDepth = proj.reduce((acc, p) => acc + p.depth, 0) / proj.length;
+        items.push({
+          depth: avgDepth,
+          draw() {
+            ctx.save();
+            ctx.beginPath();
+            proj.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+
+            // 테두리 그리기 (점선 모서리 지원)
+            for (let i = 0; i < proj.length; i++) {
+              const a = proj[i];
+              const b = proj[(i + 1) % proj.length];
+              ctx.beginPath();
+              ctx.setLineDash(dashedEdges.includes(i) ? [5, 5] : []);
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+            ctx.setLineDash([]);
+
+            if (label && labelPos) {
+              const lp = project3D(labelPos, w, h);
+              ctx.font = 'italic bold 16px Georgia, serif';
+              ctx.fillStyle = "#1E293B";
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(label, lp.x, lp.y);
+            }
+            ctx.restore();
+          }
+        });
+      }
+
+      function addLine(p1, p2, color, width = 3, dashed = false, label = "", labelOffset = [0, 0.16, 0], parallelMarks = 0) {
+        const a = project3D(p1, w, h);
+        const b = project3D(p2, w, h);
+        const avgDepth = (a.depth + b.depth) * 0.5 - 0.03;
+        items.push({
+          depth: avgDepth,
+          draw() {
+            ctx.save();
+            ctx.beginPath();
+            if (dashed) ctx.setLineDash([6, 5]);
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 평행 기호 화살촉 (>> 표시)
+            if (parallelMarks > 0) {
+              const mx = (a.x + b.x) * 0.5;
+              const my = (a.y + b.y) * 0.5;
+              const ang = Math.atan2(b.y - a.y, b.x - a.x);
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 2.2;
+              for (let k = 0; k < parallelMarks; k++) {
+                const off = (k - (parallelMarks - 1) * 0.5) * 6;
+                const cx = mx + Math.cos(ang) * off;
+                const cy = my + Math.sin(ang) * off;
+                ctx.beginPath();
+                ctx.moveTo(cx - Math.cos(ang - 0.55) * 7, cy - Math.sin(ang - 0.55) * 7);
+                ctx.lineTo(cx, cy);
+                ctx.lineTo(cx - Math.cos(ang + 0.55) * 7, cy - Math.sin(ang + 0.55) * 7);
+                ctx.stroke();
+              }
+            }
+
+            if (label) {
+              const mid3D = [
+                (p1[0] + p2[0]) * 0.5 + labelOffset[0],
+                (p1[1] + p2[1]) * 0.5 + labelOffset[1],
+                (p1[2] + p2[2]) * 0.5 + labelOffset[2]
+              ];
+              const lp = project3D(mid3D, w, h);
+              ctx.font = 'italic bold 16px Georgia, serif';
+              ctx.fillStyle = color;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(label, lp.x, lp.y);
+            }
+            ctx.restore();
+          }
+        });
+      }
+
+      function addPoint(pt, color, radius = 5, label = "", labelOffset = [0, 0.18, 0], pulse = false) {
+        const p = project3D(pt, w, h);
+        items.push({
+          depth: p.depth - 0.08,
+          draw() {
+            ctx.save();
+            if (pulse) {
+              const rPulse = radius + 5 + Math.sin(state.animTime * 5) * 4;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, rPulse, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(225, 29, 72, 0.22)";
+              ctx.fill();
+            }
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#FFFFFF";
+            ctx.stroke();
+
+            if (label) {
+              const lp = project3D([pt[0] + labelOffset[0], pt[1] + labelOffset[1], pt[2] + labelOffset[2]], w, h);
+              ctx.font = 'italic bold 15px Georgia, serif';
+              ctx.fillStyle = color;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(label, lp.x, lp.y);
+            }
+            ctx.restore();
+          }
+        });
+      }
+
+      function addRightAngle(vertex, dir1, dir2, color = "#2563EB", size = 0.22) {
+        const n1 = Math.hypot(dir1[0], dir1[1], dir1[2]) || 1;
+        const n2 = Math.hypot(dir2[0], dir2[1], dir2[2]) || 1;
+        const u1 = [dir1[0] / n1 * size, dir1[1] / n1 * size, dir1[2] / n1 * size];
+        const u2 = [dir2[0] / n2 * size, dir2[1] / n2 * size, dir2[2] / n2 * size];
+
+        const pA = [vertex[0] + u1[0], vertex[1] + u1[1], vertex[2] + u1[2]];
+        const pB = [vertex[0] + u1[0] + u2[0], vertex[1] + u1[1] + u2[1], vertex[2] + u1[2] + u2[2]];
+        const pC = [vertex[0] + u2[0], vertex[1] + u2[1], vertex[2] + u2[2]];
+
+        const a = project3D(pA, w, h);
+        const b = project3D(pB, w, h);
+        const c = project3D(pC, w, h);
+
+        items.push({
+          depth: (a.depth + b.depth + c.depth) / 3 - 0.06,
+          draw() {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.lineTo(c.x, c.y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.1;
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      function flush() {
+        items.sort((a, b) => b.depth - a.depth);
+        for (const item of items) item.draw();
+      }
+
+      return { addPlane, addLine, addPoint, addRightAngle, flush };
+    }
+
+    function renderScene() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+      if (w <= 0 || h <= 0) return;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      const q = createSceneQueue(w, h);
+      const ch = CHAPTERS[state.chapterIdx];
+      const s = state.stepIdx;
+      const tilt = state.reductioTilt;
+
+      const blueFill = "rgba(59, 130, 246, 0.22)";
+      const blueStroke = "#2563EB";
+      const amberFill = "rgba(245, 158, 11, 0.22)";
+      const amberStroke = "#D97706";
+      const greenFill = "rgba(16, 185, 129, 0.22)";
+      const greenStroke = "#059669";
+      const roseFill = "rgba(244, 63, 94, 0.20)";
+      const roseStroke = "#E11D48";
+      const slateFill = "rgba(148, 163, 184, 0.16)";
+      const slateStroke = "#94A3B8";
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 0: 전체 증명 전략 미리보기
+         ---------------------------------------------------------------------- */
+      if (ch.id === 0) {
+        if (state.strategyPreview === "parallel") {
+          const ang = (state.strategyAngle * Math.PI) / 180;
+          q.addPlane([[-1.7, -0.65, -1.3], [1.7, -0.65, -1.3], [1.7, -0.65, 1.3], [-1.7, -0.65, 1.3]], blueFill, blueStroke, "α", [1.35, -0.65, 1.0]);
+          q.addLine([-1.5, 0.75, 0], [1.5, 0.75, 0], "#2563EB", 3.5, false, "l", [0, 0.22, 0], state.strategyAngle === 0 ? 1 : 0);
+
+          const dx = Math.cos(ang) * 1.45;
+          const dz = Math.sin(ang) * 1.15;
+          const nColor = state.strategyAngle === 0 ? "#059669" : "#E11D48";
+          q.addLine([-dx, -0.65, -dz], [dx, -0.65, dz], nColor, 3.5, false, "m", [0.15, 0.2, 0.15], state.strategyAngle === 0 ? 1 : 0);
+
+          if (state.strategyAngle === 0) {
+            q.addPlane([[-1.5, 0.75, 0], [1.5, 0.75, 0], [1.5, -0.65, 0], [-1.5, -0.65, 0]], greenFill, greenStroke, "β", [1.2, 0.1, 0]);
+          } else {
+            q.addLine([0, 0.75, 0], [0, -0.65, 0], "#94A3B8", 1.8, true);
+          }
+        } else if (state.strategyPreview === "perp") {
+          q.addPlane([[-1.8, -0.5, -1.4], [1.8, -0.5, -1.4], [1.8, -0.5, 1.4], [-1.8, -0.5, 1.4]], amberFill, amberStroke, "α", [1.45, -0.5, 1.1]);
+          q.addLine([-1.3, -0.5, -0.45], [1.3, -0.5, 0.45], "#475569", 2.6, false, "m", [1.1, 0.14, 0.35]);
+          q.addLine([-0.55, -0.5, 1.1], [0.55, -0.5, -1.1], "#475569", 2.6, false, "n", [0.45, 0.14, -0.9]);
+          q.addLine([0, -1.2, 0], [0, 1.35, 0], "#2563EB", 3.6, false, "l", [0.18, 1.1, 0]);
+          q.addPoint([0, -0.5, 0], "#0F172A", 5, "O", [-0.2, 0.16, 0.15]);
+          q.addRightAngle([0, -0.5, 0], [0, 1, 0], [1, 0, 0.35], "#2563EB", 0.24);
+          q.addRightAngle([0, -0.5, 0], [0, 1, 0], [-0.5, 0, 1], "#2563EB", 0.24);
+        } else {
+          q.addPlane([[-1.8, -0.65, -1.4], [1.8, -0.65, -1.4], [1.8, -0.65, 1.4], [-1.8, -0.65, 1.4]], amberFill, amberStroke, "α", [1.45, -0.65, 1.1]);
+          const P = [0.55, 0.95, 0.25];
+          const O = [0.55, -0.65, 0.25];
+          const H = [-0.45, -0.65, 0.25];
+          q.addPlane([P, O, H], greenFill, greenStroke, "PHO", [0.22, 0.05, 0.25]);
+          q.addLine([-0.45, -0.65, -1.25], [-0.45, -0.65, 1.25], "#0F172A", 3.2, false, "l", [-0.22, 0.1, -1.0]);
+          q.addLine(P, O, "#2563EB", 3);
+          q.addLine(O, H, "#2563EB", 3);
+          q.addLine(P, H, "#059669", 3.2);
+          q.addPoint(P, "#2563EB", 5, "P", [0.16, 0.18, 0]);
+          q.addPoint(O, "#0F172A", 4.5, "O", [0.2, 0.12, 0.1]);
+          q.addPoint(H, "#059669", 5, "H", [-0.2, 0.14, -0.15]);
+          q.addRightAngle(O, [0, 1, 0], [-1, 0, 0], "#2563EB", 0.22);
+          q.addRightAngle(H, [1, 0, 0], [0, 0, -1], "#2563EB", 0.22);
+          q.addRightAngle(H, [1, 1.6, 0], [0, 0, -1], "#059669", 0.22);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 1: 1-(1) l ∥ α, l ⊂ β, α ∩ β = m ⇒ l ∥ m
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 1) {
+        const l1 = [-1.45, 0.85, 0], l2 = [1.45, 0.85, 0];
+        const m1 = [-1.45, -0.65, 0], m2 = [1.45, -0.65, 0];
+
+        // 평면 α (항상 표시)
+        q.addPlane([[-1.75, -0.65, -1.3], [1.75, -0.65, -1.3], [1.75, -0.65, 1.3], [-1.75, -0.65, 1.3]], amberFill, amberStroke, "α", [1.45, -0.65, 1.0]);
+
+        if (s === 0) {
+          // 명제 확인: 완성된 l ∥ m 목표 그림
+          q.addPlane([[-1.55, 1.15, 0], [1.55, 1.15, 0], [1.55, -0.65, 0], [-1.55, -0.65, 0]], blueFill, blueStroke, "β", [1.3, 0.9, 0]);
+          q.addLine(l1, l2, "#2563EB", 3.5, false, "l", [0, 0.2, 0], 1);
+          q.addLine(m1, m2, "#059669", 3.5, false, "m", [0, -0.22, 0], 1);
+        } else if (s === 1) {
+          // STEP 1: l ∥ α
+          q.addLine(l1, l2, "#2563EB", 3.5, false, "l", [0, 0.2, 0]);
+        } else if (s === 2) {
+          // STEP 2: m ⊂ α, l ∩ m = ∅
+          q.addPlane([[-1.55, 1.15, 0], [1.55, 1.15, 0], [1.55, -0.65, 0], [-1.55, -0.65, 0]], slateFill, slateStroke, "β", [1.3, 0.9, 0]);
+          q.addLine(l1, l2, "#2563EB", 3.5, false, "l", [0, 0.2, 0]);
+          q.addLine(m1, m2, "#D97706", 3.5, false, "m", [0, -0.22, 0]);
+        } else {
+          // STEP 3: l, m ⊂ β ⇒ l ∥ m
+          q.addPlane([[-1.55, 1.15, 0], [1.55, 1.15, 0], [1.55, -0.65, 0], [-1.55, -0.65, 0]], blueFill, blueStroke, "β", [1.3, 0.9, 0]);
+          q.addLine(l1, l2, "#2563EB", 3.5, false, "l", [0, 0.2, 0], 1);
+          q.addLine(m1, m2, "#059669", 3.5, false, "m", [0, -0.22, 0], 1);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 2: 1-(2) α ∥ β, α ∩ γ = l, β ∩ γ = m ⇒ l ∥ m
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 2) {
+        const yTop = 0.65, yBot = -0.65;
+        const shear = 0.35;
+
+        q.addPlane([[-1.7, yTop, -1.2], [1.7, yTop, -1.2], [1.7, yTop, 1.2], [-1.7, yTop, 1.2]], amberFill, amberStroke, "α", [1.45, yTop, 0.95]);
+        q.addPlane([[-1.7, yBot, -1.2], [1.7, yBot, -1.2], [1.7, yBot, 1.2], [-1.7, yBot, 1.2]], blueFill, blueStroke, "β", [1.45, yBot, 0.95]);
+
+        if (s === 0) {
+          q.addPlane([[-1.45, 1.15, shear * 1.15], [1.45, 1.15, shear * 1.15], [1.45, -1.15, -shear * 1.15], [-1.45, -1.15, -shear * 1.15]], greenFill, greenStroke, "γ", [1.25, 0.95, shear * 0.95]);
+          q.addLine([-1.45, yTop, shear * yTop], [1.45, yTop, shear * yTop], "#059669", 3.5, false, "l", [-1.2, 0.2, 0], 1);
+          q.addLine([-1.45, yBot, shear * yBot], [1.45, yBot, shear * yBot], "#059669", 3.5, false, "m", [-1.2, -0.22, 0], 1);
+        } else if (s === 1) {
+          // STEP 1: α ∥ β 비접촉
+          q.addLine([0, yTop, 0], [0, yBot, 0], "#94A3B8", 2, true);
+        } else if (s === 2) {
+          // STEP 2: γ 절단, l ⊂ α, m ⊂ β
+          q.addPlane([[-1.45, 1.15, shear * 1.15], [1.45, 1.15, shear * 1.15], [1.45, -1.15, -shear * 1.15], [-1.45, -1.15, -shear * 1.15]], slateFill, slateStroke, "γ", [1.25, 0.95, shear * 0.95]);
+          q.addLine([-1.45, yTop, shear * yTop], [1.45, yTop, shear * yTop], "#D97706", 3.5, false, "l", [-1.2, 0.2, 0]);
+          q.addLine([-1.45, yBot, shear * yBot], [1.45, yBot, shear * yBot], "#2563EB", 3.5, false, "m", [-1.2, -0.22, 0]);
+        } else {
+          // STEP 3: l, m ⊂ γ ⇒ l ∥ m
+          q.addPlane([[-1.45, 1.15, shear * 1.15], [1.45, 1.15, shear * 1.15], [1.45, -1.15, -shear * 1.15], [-1.45, -1.15, -shear * 1.15]], greenFill, greenStroke, "γ", [1.25, 0.95, shear * 0.95]);
+          q.addLine([-1.45, yTop, shear * yTop], [1.45, yTop, shear * yTop], "#059669", 3.5, false, "l", [-1.2, 0.2, 0], 1);
+          q.addLine([-1.45, yBot, shear * yBot], [1.45, yBot, shear * yBot], "#059669", 3.5, false, "m", [-1.2, -0.22, 0], 1);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 3: 1-(3) α ∩ β = l, l ∥ γ, α ∩ γ = m, β ∩ γ = n ⇒ m ∥ n (귀류/직접)
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 3) {
+        const l1 = [0, 0.95, -1.4], l2 = [0, 0.95, 1.4];
+        // 평면 α (왼쪽 경사)와 평면 β (오른쪽 경사)
+        q.addPlane([[0, 0.95, -1.4], [0, 0.95, 1.4], [-1.55, -0.85, 1.4], [-1.55, -0.85, -1.4]], amberFill, amberStroke, "α", [-1.25, -0.55, 1.15]);
+        q.addPlane([[0, 0.95, -1.4], [0, 0.95, 1.4], [1.55, -0.85, 1.4], [1.55, -0.85, -1.4]], blueFill, blueStroke, "β", [1.25, -0.55, 1.15]);
+
+        if (state.ch3Mode === "reductio") {
+          // 귀류법 시뮬레이션: tilt에 따라 평면 γ가 기울어져 교선 l 위의 P에서 만남
+          const yFront = -0.35 + tilt * 1.3; // tilt=1일 때 yFront = 0.95 (l과 만남)
+          const yBack = -0.35;
+          const xFront = 1.35 * (1 - tilt * 0.72);
+          const xBack = 1.35;
+
+          const gFL = [-xFront, yFront, 1.3], gFR = [xFront, yFront, 1.3];
+          const gBR = [xBack, yBack, -1.3], gBL = [-xBack, yBack, -1.3];
+
+          // α, β와 γ의 교선 m, n 계산
+          const mF = [-0.95 * (1 - tilt), yFront, 1.25];
+          const mB = [-0.95, yBack, -1.25];
+          const nF = [0.95 * (1 - tilt), yFront, 1.25];
+          const nB = [0.95, yBack, -1.25];
+
+          const gFill = tilt > 0.3 ? roseFill : greenFill;
+          const gStroke = tilt > 0.3 ? roseStroke : greenStroke;
+
+          q.addPlane([gFL, gFR, gBR, gBL], gFill, gStroke, "γ", [xBack * 0.82, yBack - 0.12, -1.05]);
+          q.addLine(l1, l2, "#0F172A", 3.4, false, "l", [0, 0.22, -1.1], s === 0 ? 1 : 0);
+          q.addLine(mF, mB, tilt > 0.3 ? "#E11D48" : "#059669", 3.3, false, "m", [-0.25, 0.18, 0], s === 0 ? 1 : 0);
+          q.addLine(nF, nB, tilt > 0.3 ? "#E11D48" : "#059669", 3.3, false, "n", [0.25, 0.18, 0], s === 0 ? 1 : 0);
+
+          if (tilt > 0.5) {
+            const P = [0, 0.95, 1.25];
+            q.addPoint(P, "#E11D48", 6, "P", [0, 0.25, 0], s === 4);
+          }
+        } else {
+          // 직접증명 모드 (교집합 성질 + 평행의 정의)
+          const gFL = [-1.35, -0.35, 1.3], gFR = [1.35, -0.35, 1.3];
+          const gBR = [1.35, -0.35, -1.3], gBL = [-1.35, -0.35, -1.3];
+          const m1 = [-0.95, -0.35, -1.25], m2 = [-0.95, -0.35, 1.25];
+          const n1 = [0.95, -0.35, -1.25], n2 = [0.95, -0.35, 1.25];
+
+          q.addPlane([gFL, gFR, gBR, gBL], s === 3 || s === 0 ? greenFill : slateFill, s === 3 || s === 0 ? greenStroke : slateStroke, "γ", [1.1, -0.35, -1.05]);
+          q.addLine(l1, l2, "#2563EB", 3.5, false, "l", [0, 0.22, -1.1], s === 0 ? 1 : 0);
+
+          if (s === 0 || s === 3) {
+            q.addLine(m1, m2, "#059669", 3.6, false, "m", [-0.25, 0.18, 0], 1);
+            q.addLine(n1, n2, "#059669", 3.6, false, "n", [0.25, 0.18, 0], 1);
+          } else if (s === 1) {
+            // STEP 1: m = α∩γ, n = β∩γ, l = α∩β 교선 구조 강조
+            q.addLine(m1, m2, "#D97706", 3.6, false, "m", [-0.25, 0.18, 0]);
+            q.addLine(n1, n2, "#2563EB", 3.6, false, "n", [0.25, 0.18, 0]);
+          } else if (s === 2) {
+            // STEP 2: l ∥ γ ⇒ l ∩ γ = ∅ ⇒ m ∩ n = ∅ 비접촉 강조
+            q.addLine([0, 0.95, 0], [0, -0.35, 0], "#94A3B8", 2, true);
+            q.addLine(m1, m2, "#059669", 3.5, false, "m", [-0.25, 0.18, 0]);
+            q.addLine(n1, n2, "#059669", 3.5, false, "n", [0.25, 0.18, 0]);
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 4: 1-참고 (1) 꼬인 위치 체험
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 4) {
+        const ang = (state.skewAngle * Math.PI) / 180;
+        const isPar = state.skewAngle === 0 || state.skewAngle === 180;
+
+        q.addPlane([[-1.75, -0.65, -1.3], [1.75, -0.65, -1.3], [1.75, -0.65, 1.3], [-1.75, -0.65, 1.3]], amberFill, amberStroke, "α", [1.45, -0.65, 1.0]);
+        q.addLine([-1.5, 0.75, 0], [1.5, 0.75, 0], "#2563EB", 3.5, false, "l", [0, 0.22, 0], isPar ? 1 : 0);
+
+        const dx = Math.cos(ang) * 1.45;
+        const dz = Math.sin(ang) * 1.15;
+        q.addLine([-dx, -0.65, -dz], [dx, -0.65, dz], isPar ? "#059669" : "#E11D48", 3.5, false, "n", [0.18, 0.2, 0.18], isPar ? 1 : 0);
+
+        if (isPar) {
+          q.addPlane([[-1.5, 0.75, 0], [1.5, 0.75, 0], [1.5, -0.65, 0], [-1.5, -0.65, 0]], greenFill, greenStroke, "β", [1.2, 0.1, 0]);
+        } else {
+          q.addLine([0, 0.75, 0], [0, -0.65, 0], "#94A3B8", 1.8, true);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 5: 2-(1) α ∥ β, l ⊂ α ⇒ l ∥ β
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 5) {
+        q.addPlane([[-1.75, 0.65, -1.25], [1.75, 0.65, -1.25], [1.75, 0.65, 1.25], [-1.75, 0.65, 1.25]], amberFill, amberStroke, "α", [1.45, 0.65, 0.98]);
+        q.addPlane([[-1.75, -0.65, -1.25], [1.75, -0.65, -1.25], [1.75, -0.65, 1.25], [-1.75, -0.65, 1.25]], blueFill, blueStroke, "β", [1.45, -0.65, 0.98]);
+
+        if (s === 1) {
+          q.addLine([0, 0.65, 0], [0, -0.65, 0], "#94A3B8", 2, true);
+        } else {
+          q.addLine([-1.35, 0.65, 0], [1.35, 0.65, 0], s === 3 || s === 0 ? "#059669" : "#D97706", 3.6, false, "l", [0, 0.22, 0], s === 3 || s === 0 ? 1 : 0);
+          if (s === 2 || s === 3) {
+            q.addLine([0, 0.65, 0], [0, -0.65, 0], "#94A3B8", 1.8, true);
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 6: 2-(2) l ∥ m, l ⊂ α, m ⊄ α ⇒ m ∥ α (귀류법)
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 6) {
+        q.addPlane([[-1.75, -0.65, -1.3], [1.75, -0.65, -1.3], [1.75, -0.65, 1.3], [-1.75, -0.65, 1.3]], amberFill, amberStroke, "α", [1.45, -0.65, 1.0]);
+        q.addLine([-1.45, -0.65, 0], [1.45, -0.65, 0], "#D97706", 3.5, false, "l", [-1.15, -0.22, 0], tilt < 0.3 ? 1 : 0);
+
+        const yLeft = 0.85;
+        const yRight = 0.85 - tilt * 1.5; // tilt=1일 때 yRight = -0.65 (P=[1.2, -0.65, 0]에서 교차)
+        const m1 = [-1.45, yLeft, 0];
+        const m2 = [1.45, yRight - tilt * 0.25, 0];
+
+        if (s >= 2 || s === 0) {
+          q.addPlane([[-1.5, 1.15, 0], [1.5, 1.15, 0], [1.5, -0.65, 0], [-1.5, -0.65, 0]], tilt > 0.3 ? roseFill : greenFill, tilt > 0.3 ? roseStroke : greenStroke, "β", [1.25, 0.9, 0]);
+        }
+
+        q.addLine(m1, m2, tilt > 0.3 ? "#E11D48" : "#059669", 3.5, false, "m", [-0.2, 0.22, 0], tilt < 0.3 ? 1 : 0);
+
+        if (tilt > 0.5) {
+          const P = [1.2, -0.65, 0];
+          q.addPoint(P, "#E11D48", 6, "P", [0.18, 0.22, 0], s === 4);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 7: 3-(1) l ∩ m = {P}, l, m ∥ α, l, m ⊂ β ⇒ α ∥ β (귀류법)
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 7) {
+        q.addPlane([[-1.8, -0.65, -1.35], [1.8, -0.65, -1.35], [1.8, -0.65, 1.35], [-1.8, -0.65, 1.35]], amberFill, amberStroke, "α", [1.5, -0.65, 1.05]);
+
+        const yFront = 0.75 - tilt * 1.4; // tilt=1일 때 yFront = -0.65 (α와 만나 교선 n 생성)
+        const yBack = 0.75;
+        const bFL = [-1.55, yFront, 1.15], bFR = [1.55, yFront, 1.15];
+        const bBR = [1.55, yBack, -1.15], bBL = [-1.55, yBack, -1.15];
+
+        q.addPlane([bFL, bFR, bBR, bBL], tilt > 0.3 ? roseFill : blueFill, tilt > 0.3 ? roseStroke : blueStroke, "β", [-1.3, yBack + 0.14, -0.9]);
+
+        const P = [0, yBack - 0.12, -0.45];
+        const lEnd = [-1.25, yFront + (yBack - yFront) * 0.25, 0.65];
+        const mEnd = [1.25, yFront + (yBack - yFront) * 0.25, 0.65];
+
+        q.addLine(P, lEnd, "#2563EB", 3.2, false, "l", [-0.25, 0.18, 0]);
+        q.addLine(P, mEnd, "#059669", 3.2, false, "m", [0.25, 0.18, 0]);
+        q.addPoint(P, "#0F172A", 5, "P", [0, 0.22, -0.1]);
+
+        if (tilt > 0.5) {
+          q.addLine([-1.55, -0.65, 1.15], [1.55, -0.65, 1.15], "#E11D48", 3.5, false, "n", [0, -0.22, 0.15]);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 8: 3-(2) α ∥ β, β ∥ γ ⇒ α ∥ γ
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 8) {
+        const yA = 0.9, yB = 0, yG = -0.9;
+        q.addPlane([[-1.7, yA, -1.2], [1.7, yA, -1.2], [1.7, yA, 1.2], [-1.7, yA, 1.2]], amberFill, amberStroke, "α", [1.45, yA, 0.95]);
+        q.addPlane([[-1.7, yB, -1.2], [1.7, yB, -1.2], [1.7, yB, 1.2], [-1.7, yB, 1.2]], greenFill, greenStroke, "β", [1.45, yB, 0.95]);
+        q.addPlane([[-1.7, yG, -1.2], [1.7, yG, -1.2], [1.7, yG, 1.2], [-1.7, yG, 1.2]], blueFill, blueStroke, "γ", [1.45, yG, 0.95]);
+
+        if (s >= 1) {
+          const P = [-0.2, yA, 0];
+          q.addLine([-1.25, yA, -0.55], [1.15, yA, 0.7], "#D97706", 3, false, "l", [-1.0, 0.18, -0.45]);
+          q.addLine([-1.15, yA, 0.7], [1.25, yA, -0.55], "#D97706", 3, false, "m", [1.0, 0.18, -0.45]);
+          q.addPoint(P, "#0F172A", 4.5, "P", [0, 0.2, 0]);
+        }
+
+        if (s === 2) {
+          // 귀류 가정: γ와 만난다고 가정할 때 β를 관통하는 모순 시각화
+          q.addLine([0.6, yA, 0.38], [0.95, yG, 0.58], "#E11D48", 3, true);
+          q.addPoint([0.78, yB, 0.48], "#E11D48", 6, "", [0, 0, 0], true);
+          q.addPoint([0.95, yG, 0.58], "#E11D48", 5);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 9: 4. 직선과 평면의 수직 판정 (l ⊥ m, l ⊥ n ⇒ l ⊥ α)
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 9) {
+        q.addPlane([[-1.9, -0.25, -1.5], [1.9, -0.25, -1.5], [1.9, -0.25, 1.5], [-1.9, -0.25, 1.5]], amberFill, amberStroke, "α", [1.55, -0.25, 1.2]);
+
+        const O = [0, -0.25, 0];
+        const A = [-1.0, -0.25, -0.55];
+        const B = [-0.55, -0.25, 0.9];
+        const C = [-0.78, -0.25, 0.18];
+        const P = [0, 1.05, 0];
+        const Pp = [0, -1.55, 0];
+
+        // m, n, l 기본
+        q.addLine([-1.45, -0.25, -0.8], [1.3, -0.25, 0.72], "#475569", 2.6, false, "m", [1.15, 0.14, 0.62]);
+        q.addLine([-0.8, -0.25, 1.3], [0.75, -0.25, -1.2], "#475569", 2.6, false, "n", [0.65, 0.14, -1.0]);
+        q.addLine([0, -1.75, 0], [0, 1.35, 0], "#2563EB", 3.4, false, "l", [0.18, 1.2, 0]);
+        q.addPoint(O, "#0F172A", 4.5, "O", [0.18, 0.14, 0.14]);
+
+        q.addRightAngle(O, [0, 1, 0], [-1, 0, -0.55], "#2563EB", 0.2);
+        q.addRightAngle(O, [0, 1, 0], [-0.55, 0, 0.9], "#2563EB", 0.2);
+
+        if (s === 0 || s === 5) {
+          // 임의의 직선 g
+          q.addLine([0.45, -0.25, -1.25], [1.15, -0.25, 1.2], "#059669", 3.2, false, "g", [0.95, 0.16, 0.85], s === 5 ? 1 : 0);
+        }
+
+        if (s >= 1) {
+          // 보조선 g', AB 및 P, P'
+          q.addLine([-1.15, -0.25, 0.26], [1.15, -0.25, -0.26], "#059669", 2.5, s < 4, "g'", [0.95, 0.16, -0.2], s === 5 ? 1 : 0);
+          q.addLine(A, B, "#64748B", 2.2);
+          q.addPoint(A, "#0F172A", 4, "A", [-0.18, 0.15, -0.1]);
+          q.addPoint(B, "#0F172A", 4, "B", [-0.16, 0.15, 0.15]);
+          q.addPoint(C, "#059669", 4, "C", [-0.18, 0.16, 0.05]);
+          q.addPoint(P, "#2563EB", 5, "P", [0.18, 0.12, 0]);
+          q.addPoint(Pp, "#2563EB", 5, "P'", [0.22, -0.1, 0]);
+
+          q.addLine(P, A, "#3B82F6", 2);
+          q.addLine(Pp, A, "#3B82F6", 2);
+          q.addLine(P, B, "#3B82F6", 2);
+          q.addLine(Pp, B, "#3B82F6", 2);
+        }
+
+        if (s === 2) {
+          // SSS 합동 삼각형 면 강조
+          q.addPlane([P, A, B], "rgba(59, 130, 246, 0.24)", "#2563EB");
+          q.addPlane([Pp, A, B], "rgba(59, 130, 246, 0.18)", "#2563EB");
+        }
+
+        if (s >= 3) {
+          q.addLine(P, C, "#059669", 2.4);
+          q.addLine(Pp, C, "#059669", 2.4);
+        }
+
+        if (s === 3) {
+          // SAS 합동 삼각형 면 강조
+          q.addPlane([P, A, C], "rgba(16, 185, 129, 0.28)", "#059669");
+          q.addPlane([Pp, A, C], "rgba(16, 185, 129, 0.22)", "#059669");
+        }
+
+        if (s === 4) {
+          // 이등변삼각형 PCP' 강조
+          q.addPlane([P, Pp, C], "rgba(16, 185, 129, 0.26)", "#059669");
+          q.addRightAngle(O, [0, 1, 0], C, "#059669", 0.22);
+        }
+
+        if (s === 5) {
+          q.addRightAngle(O, [0, 1, 0], C, "#059669", 0.22);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         CHAPTER 10, 11, 12: 5-(1), 5-(2), 5-(3) 삼수선 정리
+         ---------------------------------------------------------------------- */
+      else if (ch.id === 10 || ch.id === 11 || ch.id === 12) {
+        q.addPlane([[-1.85, -0.65, -1.4], [1.85, -0.65, -1.4], [1.85, -0.65, 1.4], [-1.85, -0.65, 1.4]], amberFill, amberStroke, "α", [1.5, -0.65, 1.1]);
+
+        const P = [0.6, 1.0, 0.25];
+        const O = [0.6, -0.65, 0.25];
+        const H = [-0.45, -0.65, 0.25];
+
+        // 평면 PHO 강조 (s === 0 또는 s >= 2, 또는 5-(3)의 s >= 1)
+        const showPHO = (s === 0) || (ch.id === 12 ? s >= 1 : s >= 2);
+        if (showPHO) {
+          q.addPlane([P, O, H], greenFill, greenStroke, "PHO", [0.25, 0.05, 0.25]);
+        }
+
+        // 직선 l 및 세 선분
+        q.addLine([-0.45, -0.65, -1.3], [-0.45, -0.65, 1.3], "#0F172A", 3.2, false, "l", [-0.22, 0.1, -1.05]);
+        q.addLine(P, O, "#2563EB", 3.1);
+        q.addLine(O, H, "#2563EB", 3.1);
+        q.addLine(P, H, "#2563EB", 3.1);
+
+        q.addPoint(P, "#2563EB", 5, "P", [0.16, 0.18, 0]);
+        q.addPoint(O, "#0F172A", 4.5, "O", [0.2, 0.12, 0.1]);
+        q.addPoint(H, "#0F172A", 5, "H", [-0.2, 0.14, -0.15]);
+
+        // 직각 기호 (조건: 파란색 / 결론: 초록색)
+        if (ch.id === 10) {
+          // 조건: PO ⊥ α, OH ⊥ l | 결론: PH ⊥ l
+          q.addRightAngle(O, [0, 1, 0], [-1, 0, 0], "#2563EB", 0.22);
+          q.addRightAngle(H, [1, 0, 0], [0, 0, -1], "#2563EB", 0.22);
+          if (s === 0 || s === 3) {
+            q.addRightAngle(H, [1.05, 1.65, 0], [0, 0, -1], "#059669", 0.24);
+          }
+        } else if (ch.id === 11) {
+          // 조건: PO ⊥ α, PH ⊥ l | 결론: OH ⊥ l
+          q.addRightAngle(O, [0, 1, 0], [-1, 0, 0], "#2563EB", 0.22);
+          q.addRightAngle(H, [1.05, 1.65, 0], [0, 0, -1], "#2563EB", 0.22);
+          if (s === 0 || s === 3) {
+            q.addRightAngle(H, [1, 0, 0], [0, 0, -1], "#059669", 0.24);
+          }
+        } else if (ch.id === 12) {
+          // 조건: PH ⊥ l, OH ⊥ l, PO ⊥ OH | 결론: PO ⊥ α (PO ⊥ l)
+          q.addRightAngle(H, [1.05, 1.65, 0], [0, 0, -1], "#2563EB", 0.22);
+          q.addRightAngle(H, [1, 0, 0], [0, 0, -1], "#2563EB", 0.22);
+          q.addRightAngle(O, [0, 1, 0], [-1, 0, 0], "#2563EB", 0.22);
+          if (s === 0 || s >= 2) {
+            q.addRightAngle(O, [0, 1, 0], [0, 0, -1], "#059669", 0.22);
+          }
+        }
+      }
+
+      q.flush();
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       9. 애니메이션 루프, 캔버스 리사이즈, 드래그·키보드·전체화면 이벤트
+       ========================================================================== */
+    function resizeCanvas() {
+      const rect = canvasStage.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      renderScene();
+    }
+
+    function animate() {
+      state.animTime += 0.03;
+
+      if (!state.isDragging) {
+        state.cam.yaw += (state.targetCam.yaw - state.cam.yaw) * 0.14;
+        state.cam.pitch += (state.targetCam.pitch - state.cam.pitch) * 0.14;
+      }
+
+      state.reductioTilt += (state.targetTilt - state.reductioTilt) * 0.12;
+
+      renderScene();
+      requestAnimationFrame(animate);
+    }
+
+    // 3D 캔버스 드래그 회전
+    canvas.addEventListener("pointerdown", (e) => {
+      state.isDragging = true;
+      state.lastPointer = { x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!state.isDragging) return;
+      const dx = e.clientX - state.lastPointer.x;
+      const dy = e.clientY - state.lastPointer.y;
+      state.lastPointer = { x: e.clientX, y: e.clientY };
+
+      state.cam.yaw += dx * 0.009;
+      state.cam.pitch = Math.max(-1.25, Math.min(1.25, state.cam.pitch + dy * 0.009));
+      state.targetCam = { ...state.cam };
+    });
+
+    const endCanvasDrag = () => {
+      state.isDragging = false;
+    };
+    canvas.addEventListener("pointerup", endCanvasDrag);
+    canvas.addEventListener("pointercancel", endCanvasDrag);
+
+    // 모바일 세로 화면 그림창/설명창 높이 조절 손잡이
+    let isResizingSplit = false;
+    mobileResizer.addEventListener("pointerdown", (e) => {
+      isResizingSplit = true;
+      mobileResizer.classList.add("is-dragging");
+      mobileResizer.setPointerCapture(e.pointerId);
+    });
+
+    mobileResizer.addEventListener("pointermove", (e) => {
+      if (!isResizingSplit) return;
+      const topOffset = visualCol.getBoundingClientRect().top;
+      const nextHeight = e.clientY - topOffset;
+      const minH = 210;
+      const maxH = window.innerHeight * 0.68;
+      const clamped = Math.max(minH, Math.min(maxH, nextHeight));
+      visualCol.style.height = `${clamped}px`;
+      resizeCanvas();
+    });
+
+    const endResizerDrag = () => {
+      if (!isResizingSplit) return;
+      isResizingSplit = false;
+      mobileResizer.classList.remove("is-dragging");
+    };
+    mobileResizer.addEventListener("pointerup", endResizerDrag);
+    mobileResizer.addEventListener("pointercancel", endResizerDrag);
+    mobileResizer.addEventListener("dblclick", () => {
+      visualCol.style.height = "";
+      resizeCanvas();
+    });
+
+    // 목차 항목 클릭
+    tocItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        setChapter(parseInt(item.dataset.ch, 10));
+      });
+    });
+
+    // 하단 도크 버튼
+    btnPrev.addEventListener("click", handlePrevAction);
+    btnNext.addEventListener("click", handleNextAction);
+
+    // 전체화면 전환 (iframe 권한 제한 시 집중 모드 폴백 지원)
+    btnFullscreen.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        } else {
+          document.body.classList.toggle("pseudo-fullscreen");
+          btnFullscreen.textContent = document.body.classList.contains("pseudo-fullscreen") ? "✕ 집중해제" : "⛶ 전체화면";
+          resizeCanvas();
+        }
+      } catch (err) {
+        document.body.classList.toggle("pseudo-fullscreen");
+        btnFullscreen.textContent = document.body.classList.contains("pseudo-fullscreen") ? "✕ 집중해제" : "⛶ 전체화면";
+        resizeCanvas();
+      }
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      btnFullscreen.textContent = document.fullscreenElement ? "✕ 전체해제" : "⛶ 전체화면";
+      resizeCanvas();
+    });
+
+    // 키보드 단축키
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        setTocOpen(false);
+        if (document.body.classList.contains("pseudo-fullscreen")) {
+          document.body.classList.remove("pseudo-fullscreen");
+          btnFullscreen.textContent = "⛶ 전체화면";
+          resizeCanvas();
+        }
+      } else if (e.key === "ArrowLeft") {
+        handlePrevAction();
+      } else if (e.key === "ArrowRight") {
+        handleNextAction();
+      }
+    });
+
+    // 리사이즈 감시 및 초기화
+    const resizeObserver = new ResizeObserver(() => resizeCanvas());
+    resizeObserver.observe(canvasStage);
+    window.addEventListener("resize", resizeCanvas);
+
+    window.addEventListener("load", () => {
+      setChapter(0);
+      resizeCanvas();
+      animate();
+    });
+
+    // 즉시 초기 실행 보장
+    setChapter(0);
+    resizeCanvas();
+    animate();
+  </script>
+</body>
+</html>
