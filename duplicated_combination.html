@@ -1,0 +1,2505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>중복조합 고난도 경우나누기 훈련 인터랙티브북</title>
+  <style>
+    /* =========================================================
+       1. 디자인 토큰 & 100dvh 단일 뷰포트 (전체 페이지 스크롤 금지)
+       ========================================================= */
+    :root {
+      --bg-page: #f4f6fa;
+      --bg-card: #ffffff;
+      --bg-viz: #fbfcfe;
+      --bg-subtle: #f1f5f9;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+
+      --indigo-600: #4f46e5;
+      --indigo-500: #6366f1;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+
+      --coral-600: #e11d48;
+      --coral-500: #f43f5e;
+      --coral-100: #ffe4e6;
+      --coral-50: #fff1f2;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+
+      /* 동적 조절 변수 (기본값: 문제창 최소 폰트 13.5px) */
+      --prob-height-pct: 46%;
+      --viz-h-portrait: 27dvh;
+      --prob-font-size: 13.5px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-page);
+      color: var(--navy-900);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      line-height: 1.52;
+      touch-action: manipulation;
+    }
+
+    button, select {
+      font-family: inherit;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* =========================================================
+       2. 앱 셸 & 콤팩트 상단 헤더 (44px)
+       ========================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #app-header {
+      flex: 0 0 44px;
+      height: 44px;
+      background: var(--navy-900);
+      color: #fff;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: var(--indigo-500);
+      color: #fff;
+      font-weight: 800;
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: none;
+    }
+
+    @media (min-width: 520px) {
+      .brand-title {
+        display: inline;
+      }
+    }
+
+    .stage-select-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 240px;
+    }
+
+    .stage-select {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.13);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .stage-select option {
+      background: var(--navy-900);
+      color: #fff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .swap-btn {
+      display: none;
+    }
+
+    .progress-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    .progress-pill strong {
+      color: #34d399;
+    }
+
+    /* =========================================================
+       3. 세로화면(Portrait, max-width: 859px) 레이아웃
+          #app-header (44px)
+            └─ #splitWorkspace
+                 ├─ #fixed-column
+                 │    ├─ #problem-pane (최상단 고정, max-height: 28dvh, 내부 스크롤)
+                 │    └─ #viz-pane (STEP 2부터 표시, 접기/펼치기 가능)
+                 └─ #train-pane (남은 전체 공간 독립 스크롤)
+       ========================================================= */
+    .split-workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    #fixed-column {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border-bottom: 1.5px solid var(--slate-200);
+      z-index: 15;
+    }
+
+    /* 문제창 (#problem-pane): 세로·가로 공통으로 항상 최상단 고정 */
+    #problem-pane {
+      flex: 0 0 auto;
+      max-height: 28dvh;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      background: #ffffff;
+      border-left: 4px solid var(--indigo-600);
+    }
+
+    .pp-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .pp-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 9px 12px 11px;
+    }
+
+    /* 가로화면 전용 세로 리사이저(#v-resizer)는 세로화면에서 숨김 */
+    #v-resizer {
+      display: none;
+    }
+
+    /* 시각화창 (#viz-pane) */
+    #viz-pane {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--bg-viz);
+      border-top: 1px solid var(--slate-200);
+    }
+
+    /* STEP 1(시각화 숨김) 상태일 때 시각화창 완전 숨김 */
+    .split-workspace.viz-hidden #viz-pane {
+      display: none;
+    }
+
+    .viz-header {
+      flex: 0 0 34px;
+      height: 34px;
+      padding: 0 12px;
+      background: #eef2f7;
+      border-bottom: 1px solid var(--slate-200);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--slate-700);
+    }
+
+    #viz-pane.collapsed .viz-header {
+      border-bottom: none;
+    }
+
+    .viz-header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viz-header-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .viz-body {
+      flex: 0 0 var(--viz-h-portrait);
+      height: var(--viz-h-portrait);
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 그림창 접힘 상태: 헤더(34px)만 남기고 본문 숨김 */
+    #viz-pane.collapsed .viz-body {
+      display: none;
+    }
+
+    .viz-svg-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px 10px;
+    }
+
+    .viz-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      max-width: 580px;
+      display: block;
+    }
+
+    .height-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    #viz-pane.collapsed .height-btn-group {
+      display: none;
+    }
+
+    .h-btn {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--slate-600);
+      background: #fff;
+      border: 1px solid var(--slate-300);
+    }
+
+    .h-btn.active {
+      background: var(--indigo-600);
+      border-color: var(--indigo-600);
+      color: #fff;
+    }
+
+    .viz-toggle-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--indigo-600);
+      background: #fff;
+      border: 1px solid var(--indigo-100);
+      white-space: nowrap;
+    }
+
+    .viz-toggle-btn:hover {
+      background: var(--indigo-50);
+    }
+
+    /* 독립 스크롤 훈련창 (#train-pane) */
+    #train-pane {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* =========================================================
+       4. 가로화면(Landscape, min-width: 860px) 레이아웃
+          좌측 고정 열 46% (#problem-pane + #v-resizer + #viz-pane)
+          우측 독립 스크롤 훈련창 54% (#train-pane)
+       ========================================================= */
+    @media (min-width: 860px) {
+      .swap-btn {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .split-workspace {
+        flex-direction: row;
+      }
+
+      .split-workspace.swapped {
+        flex-direction: row-reverse;
+      }
+
+      #fixed-column {
+        flex: 0 0 46%;
+        width: 46%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        border-bottom: none;
+        border-right: 1.5px solid var(--slate-200);
+      }
+
+      .split-workspace.swapped #fixed-column {
+        border-right: none;
+        border-left: 1.5px solid var(--slate-200);
+      }
+
+      /* 가로화면 상단 문제창 */
+      #problem-pane {
+        max-height: none;
+        flex: 0 0 var(--prob-height-pct);
+        height: var(--prob-height-pct);
+        min-height: 0;
+        overflow: hidden;
+      }
+
+      /* STEP 1 숨김 상태 또는 시각화창 접힘 상태: 문제창이 좌측 열 전체를 채움 */
+      .split-workspace.viz-hidden #problem-pane,
+      #fixed-column.viz-collapsed #problem-pane {
+        flex: 1 1 auto;
+        height: auto !important;
+      }
+
+      .pp-header {
+        padding: 8px 16px;
+      }
+
+      .pp-body {
+        padding: 14px 18px 18px;
+      }
+
+      /* 가로화면 세로 높이 조절 바 (#v-resizer) */
+      #v-resizer {
+        display: flex;
+        flex: 0 0 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        background: #eef2f7;
+        border-top: 1px solid var(--slate-200);
+        border-bottom: 1px solid var(--slate-200);
+        cursor: row-resize;
+        touch-action: none;
+        user-select: none;
+        z-index: 5;
+      }
+
+      #v-resizer:hover,
+      #v-resizer.dragging {
+        background: var(--indigo-100);
+      }
+
+      .split-workspace.viz-hidden #v-resizer,
+      #fixed-column.viz-collapsed #v-resizer {
+        display: none;
+      }
+
+      .resizer-handle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--slate-600);
+        pointer-events: none;
+      }
+
+      .preset-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .preset-btn {
+        padding: 2px 8px;
+        border-radius: 5px;
+        font-size: 10.5px;
+        font-weight: 800;
+        color: var(--slate-700);
+        background: #fff;
+        border: 1px solid var(--slate-300);
+      }
+
+      .preset-btn.active {
+        background: var(--indigo-600);
+        border-color: var(--indigo-600);
+        color: #fff;
+      }
+
+      /* 가로화면 하단 시각화창 */
+      #viz-pane {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+        border-top: none;
+      }
+
+      /* 가로화면에서 그림창 접힘 시 하단에 34px 헤더 바만 남음 */
+      #viz-pane.collapsed {
+        flex: 0 0 34px;
+        height: 34px;
+        border-top: 1px solid var(--slate-200);
+      }
+
+      .viz-body {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+      }
+
+      .height-btn-group {
+        display: none !important;
+      }
+
+      #train-pane {
+        flex: 0 0 54%;
+        width: 54%;
+        height: 100%;
+        padding: 18px 22px 36px;
+        gap: 14px;
+      }
+    }
+
+    /* =========================================================
+       5. 문제창 타이포그래피 & 수학 기호 스타일 (기본 13.5px 최소 설정)
+       ========================================================= */
+    .stage-chip {
+      display: inline-flex;
+      align-items: center;
+      background: var(--indigo-50);
+      color: var(--indigo-600);
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--indigo-100);
+      white-space: nowrap;
+    }
+
+    .status-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--slate-600);
+      white-space: nowrap;
+    }
+
+    .status-chip.done {
+      background: var(--emerald-100);
+      color: var(--emerald-600);
+    }
+
+    .prob-tools {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .font-btn {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--slate-700);
+      background: #fff;
+      border: 1px solid var(--slate-300);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .font-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .font-btn:not(:disabled):hover {
+      border-color: var(--indigo-500);
+      color: var(--indigo-600);
+    }
+
+    .problem-title {
+      margin: 0 0 5px;
+      font-size: calc(var(--prob-font-size) * 1.08);
+      font-weight: 800;
+      color: var(--navy-900);
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+
+    .problem-body {
+      font-size: var(--prob-font-size);
+      color: var(--navy-900);
+      line-height: 1.6;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+    }
+
+    .cond-box {
+      margin-top: 7px;
+      padding: 8px 11px;
+      background: #f8fafc;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--slate-200);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: calc(var(--prob-font-size) * 0.96);
+      line-height: 1.54;
+    }
+
+    .cond-box strong {
+      color: var(--indigo-600);
+      font-weight: 800;
+      margin-right: 3px;
+    }
+
+    .math {
+      font-family: Georgia, "Times New Roman", "Cambria Math", serif;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      white-space: nowrap;
+    }
+
+    .math-var {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+    }
+
+    .h-sym, .c-sym {
+      display: inline-flex;
+      align-items: baseline;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .h-sym sub, .c-sym sub {
+      font-size: 0.72em;
+      font-weight: 800;
+      line-height: 0;
+      position: relative;
+      bottom: -0.22em;
+      margin: 0 1px;
+    }
+
+    /* =========================================================
+       6. 훈련창 카드 & STEP 1, 2, 3 인터랙션 스타일
+       ========================================================= */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 15px 16px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .step-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .step-badge {
+      background: var(--navy-900);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--slate-200);
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--navy-800);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--indigo-500);
+      background: var(--indigo-50);
+    }
+
+    .choice-badge {
+      flex-shrink: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--indigo-600);
+      line-height: 1.32;
+    }
+
+    .choice-btn.correct {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      color: #065f46;
+    }
+
+    .choice-btn.correct .choice-badge {
+      color: var(--emerald-600);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--coral-500);
+      background: var(--coral-50);
+      color: #9f1239;
+    }
+
+    .choice-btn.wrong .choice-badge {
+      color: var(--coral-600);
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      line-height: 1.55;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      color: #065f46;
+    }
+
+    .feedback-box.err {
+      background: var(--coral-50);
+      border: 1px solid var(--coral-100);
+      color: #9f1239;
+    }
+
+    .unlock-bar {
+      margin-top: 9px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ghost-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--indigo-600);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--indigo-50);
+    }
+
+    .locked-card {
+      opacity: 0.55;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .lock-notice {
+      font-size: 13px;
+      color: var(--slate-500);
+      font-weight: 600;
+      text-align: center;
+      padding: 12px 10px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .blank-controls {
+      display: flex;
+      gap: 5px;
+    }
+
+    .ctrl-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-600);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--indigo-500);
+      color: var(--indigo-600);
+    }
+
+    .case-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .case-tab {
+      flex: 1;
+      min-width: 82px;
+      padding: 8px 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--slate-200);
+      background: var(--bg-subtle);
+      color: var(--slate-600);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .case-tab.active {
+      background: var(--indigo-600);
+      border-color: var(--indigo-600);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
+    }
+
+    .formula-panel {
+      background: #fafbfc;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .formula-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--indigo-600);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .formula-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .formula-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--navy-900);
+      padding: 8px 10px;
+      background: #fff;
+      border-radius: var(--radius-sm);
+      border: 1px solid #eef2f6;
+    }
+
+    .formula-arrow {
+      color: var(--indigo-500);
+      font-weight: 800;
+      margin: 0 2px;
+    }
+
+    .blank-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 28px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: var(--navy-800);
+      color: #fff;
+      border: 2px solid var(--navy-900);
+      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+      vertical-align: middle;
+    }
+
+    .blank-btn:active {
+      transform: scale(0.94);
+    }
+
+    .blank-btn.revealed {
+      background: var(--emerald-50);
+      color: #047857;
+      border-color: var(--emerald-500);
+    }
+
+    .explain-toggle {
+      margin-top: 10px;
+      border-top: 1px dashed var(--slate-300);
+      padding-top: 9px;
+    }
+
+    .explain-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--slate-700);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .explain-content {
+      display: none;
+      margin-top: 7px;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--slate-700);
+      line-height: 1.58;
+    }
+
+    .explain-content.open {
+      display: block;
+    }
+
+    .sum-box {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 11px 13px;
+      background: var(--indigo-50);
+      border: 1.5px solid var(--indigo-100);
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy-900);
+    }
+
+    .trap-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--amber-50);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 13px;
+      line-height: 1.56;
+    }
+
+    .complete-stage-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--emerald-600);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    /* Stage 6 스피드 드릴 */
+    .drill-score-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--navy-800);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drill-q-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .drill-q-tab {
+      flex: 1;
+      min-width: 50px;
+      padding: 7px 5px;
+      border-radius: 8px;
+      border: 1.5px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-600);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .drill-q-tab.active {
+      background: var(--indigo-600);
+      border-color: var(--indigo-600);
+      color: #fff;
+    }
+
+    .drill-q-tab.ok {
+      border-color: var(--emerald-500);
+      color: var(--emerald-600);
+      background: var(--emerald-50);
+    }
+
+    .drill-q-tab.active.ok {
+      background: var(--emerald-600);
+      color: #fff;
+    }
+
+    .drill-q-tab.err {
+      border-color: var(--coral-500);
+      color: var(--coral-600);
+      background: var(--coral-50);
+    }
+
+    .drill-q-tab.active.err {
+      background: var(--coral-600);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 최상단 앱 헤더 (44px) -->
+    <header id="app-header">
+      <div class="brand">
+        <span class="brand-badge">확률과 통계</span>
+        <span class="brand-title">중복조합 경우나누기 훈련북</span>
+      </div>
+
+      <div class="stage-select-wrap">
+        <select id="stageSelect" class="stage-select" aria-label="스테이지 선택"></select>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="hdr-btn swap-btn" id="swapLayoutBtn" title="좌측 고정 열과 우측 훈련 열 위치 전환">좌↔우 전환</button>
+        <button type="button" class="hdr-btn" id="resetStageBtn" title="현재 스테이지를 STEP 1부터 다시 풀기 (보기 재셔플)">초기화</button>
+        <div class="progress-pill" id="headerProgress">진행 <strong>0/6</strong></div>
+      </div>
+    </header>
+
+    <!-- 분할 워크스페이스 -->
+    <div class="split-workspace viz-hidden" id="splitWorkspace">
+      <!-- 고정 열 (세로: 최상단 #problem-pane + 접이식 #viz-pane / 가로: 좌측 46% #problem-pane + #v-resizer + #viz-pane) -->
+      <aside id="fixed-column">
+        <!-- 1) 문제창 (#problem-pane): 세로·가로 모두 최상단 고정 -->
+        <section id="problem-pane" aria-label="고정 문제창"></section>
+
+        <!-- 2) 가로화면 전용 세로 높이 조절 리사이저 (#v-resizer) -->
+        <div id="v-resizer" role="separator" aria-orientation="horizontal" aria-label="문제창과 그림창 높이 조절">
+          <div class="resizer-handle">
+            <span>≡ 위아래 드래그</span>
+          </div>
+          <div class="preset-group">
+            <button type="button" class="preset-btn" data-pct="64">문제↑</button>
+            <button type="button" class="preset-btn" data-pct="50">5:5</button>
+            <button type="button" class="preset-btn" data-pct="32">그림↑</button>
+          </div>
+        </div>
+
+        <!-- 3) 시각화창 (#viz-pane): STEP 1 숨김, STEP 2부터 표시, [그림 접기 ▲ / 그림 펼치기 ▼] 토글 -->
+        <section id="viz-pane" aria-label="수학 구조 시각화 다이어그램">
+          <div class="viz-header">
+            <div class="viz-header-left">
+              <span>시각화 구조도</span>
+              <span id="vizCaseLabel" style="color:var(--indigo-600); font-weight:800;"></span>
+            </div>
+            <div class="viz-header-right">
+              <div class="height-btn-group">
+                <button type="button" class="h-btn" data-h="20dvh">소</button>
+                <button type="button" class="h-btn active" data-h="27dvh">중</button>
+                <button type="button" class="h-btn" data-h="36dvh">대</button>
+              </div>
+              <button type="button" class="viz-toggle-btn" id="vizCollapseBtn">그림 접기 ▲</button>
+            </div>
+          </div>
+          <div class="viz-body">
+            <div class="viz-svg-wrap" id="vizSvgWrap"></div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 독립 스크롤 훈련창 (#train-pane) -->
+      <main id="train-pane"></main>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. 수학 기호 헬퍼 & Fisher-Yates 무작위 셔플
+       ========================================================= */
+    const H = (n, r) => `<span class="h-sym"><sub>${n}</sub>H<sub>${r}</sub></span>`;
+    const C = (n, r) => `<span class="c-sym"><sub>${n}</sub>C<sub>${r}</sub></span>`;
+    const CIRCLED_NUMS = ["①", "②", "③", "④"];
+    const FONT_STEPS = [13.5, 15, 16.5, 18, 20];
+
+    const B = (id, content, revealedSet) => {
+      const isRev = revealedSet && revealedSet.includes(id);
+      return `<button type="button" class="blank-btn ${isRev ? "revealed" : ""}" data-blank-id="${id}" data-answer="${encodeURIComponent(content)}">${isRev ? content : "[ ? ]"}</button>`;
+    };
+
+    function fisherYatesShuffle(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    /* =========================================================
+       2. 검증된 5개 고난도 스테이지 콘텐츠 데이터
+       ========================================================= */
+    const STAGES = [
+      {
+        id: 1,
+        selectLabel: "Stage 1 · 계수 기준 분류 (정답 93)",
+        tag: "STAGE 1 · 계수 기준 분류",
+        title: "계수 큰 문자 고정 + 홀짝 여사건",
+        problemHtml: `
+          방정식 <span class="math">a + b + c + 3d = 10</span>을 만족시키는 음이 아닌 정수 <span class="math-var">a, b, c, d</span>의 모든 순서쌍 (<span class="math-var">a, b, c, d</span>) 중, <span class="math-var">a, b, c</span> 중 적어도 하나는 홀수인 순서쌍의 개수는?
+        `,
+        step1: {
+          question: "가장 효율적이고 빠짐없는(MECE) 경우나누기 기준은?",
+          options: [
+            {
+              id: "s1_d",
+              text: "계수가 가장 큰 d의 값 (d = 0, 1, 2, 3)으로 분류한다",
+              correct: true,
+              feedback: "정답! d가 정해지면 남은 합 a+b+c가 확정되고, 합이 짝수일 때만 '모두 짝수' 여사건을 빼면 깔끔하게 끝납니다."
+            },
+            {
+              id: "s1_a",
+              text: "a의 값 (0부터 10까지)을 기준으로 11가지로 분류한다",
+              correct: false,
+              feedback: "a를 고정해도 남은 b+c+3d에서 d를 다시 나눠야 하므로 이중 분류가 되어 비효율적입니다."
+            },
+            {
+              id: "s1_odd",
+              text: "a, b, c 중 홀수의 개수 (1개, 2개, 3개)만으로 분류한다",
+              correct: false,
+              feedback: "홀수 개수만 나누면 3d 항 때문에 합이 10이 되는 방정식을 한 번에 치환할 수 없습니다."
+            },
+            {
+              id: "s1_parity",
+              text: "a + b + c의 홀짝성(짝수 vs 홀수)만 두 가지로 구분한다",
+              correct: false,
+              feedback: "구체적인 d의 값이 정해지지 않으면 중복조합의 r값을 결정할 수 없습니다."
+            }
+          ]
+        },
+        cases: [
+          {
+            label: "Case 1 (d=0)",
+            title: "Case 1 : d = 0 → a + b + c = 10 (짝수 합)",
+            lines: (rev) => [
+              `전체 − 모두 짝수 : ${B("s1c1_1", H(3, 10), rev)} − ${B("s1c1_2", H(3, 5), rev)}`,
+              `소계 : ${B("s1c1_3", "66", rev)} − ${B("s1c1_4", "21", rev)} = ${B("s1c1_5", "45", rev)}`
+            ],
+            explain: "a=2a', b=2b', c=2c' (음이 아닌 정수)로 치환하면 a'+b'+c'=5이므로 모두 짝수인 여사건은 ₃H₅=21입니다."
+          },
+          {
+            label: "Case 2 (d=1)",
+            title: "Case 2 : d = 1 → a + b + c = 7 (홀수 합)",
+            lines: (rev) => [
+              `모두 짝수인 경우 (여사건) : ${B("s1c2_1", "0", rev)}`,
+              `소계 : ${B("s1c2_2", H(3, 7), rev)} = ${B("s1c2_3", "36", rev)}`
+            ],
+            explain: "짝수 3개의 합은 항상 짝수이므로 합이 홀수 7일 때는 자동으로 적어도 하나가 홀수입니다."
+          },
+          {
+            label: "Case 3 (d=2)",
+            title: "Case 3 : d = 2 → a + b + c = 4 (짝수 합)",
+            lines: (rev) => [
+              `전체 − 모두 짝수 : ${B("s1c3_1", H(3, 4), rev)} − ${B("s1c3_2", H(3, 2), rev)}`,
+              `소계 : ${B("s1c3_3", "15", rev)} − ${B("s1c3_4", "6", rev)} = ${B("s1c3_5", "9", rev)}`
+            ],
+            explain: "전체 ₃H₄=15에서 a'+b'+c'=2인 모두 짝수 여사건 ₃H₂=6을 빼면 9가지입니다."
+          },
+          {
+            label: "Case 4 (d=3)",
+            title: "Case 4 : d = 3 → a + b + c = 1 (홀수 합)",
+            lines: (rev) => [
+              `모두 짝수인 경우 (여사건) : ${B("s1c4_1", "0", rev)}`,
+              `소계 : ${B("s1c4_2", H(3, 1), rev)} = ${B("s1c4_3", "3", rev)}`
+            ],
+            explain: "합이 홀수 1이므로 자동 성립하며 ₃H₁=3가지입니다."
+          }
+        ],
+        sumLine: (rev) => `${B("s1_s1", "45", rev)} + ${B("s1_s2", "36", rev)} + ${B("s1_s3", "9", rev)} + ${B("s1_s4", "3", rev)} = ${B("s1_ans", "93", rev)}`,
+        trap: "합이 홀수일 때(d=1, 3)는 여사건이 0입니다. 또한 <strong>순서쌍 조건이 없으면</strong> 각 문자의 자리가 구별되지 않으므로 중복조합 대신 <strong>자연수의 분할(20가지)</strong>로 직접 세어야 합니다!"
+      },
+      {
+        id: 2,
+        selectLabel: "Stage 2 · 0의 개수 기준 분류 (정답 58)",
+        tag: "STAGE 2 · 0의 개수 기준 분류",
+        title: "0의 개수 기준 분류 (하한 치환)",
+        problemHtml: `
+          방정식 <span class="math">a + b + c + d = 8</span>을 만족시키는 음이 아닌 정수 <span class="math-var">a, b, c, d</span>의 모든 순서쌍 중 다음 조건을 만족시키는 순서쌍의 개수는?
+          <div class="cond-box">
+            <div><strong>(가)</strong> <span class="math-var">a, b, c, d</span> 중 <span class="math">0</span>인 것이 적어도 하나 있다.</div>
+            <div><strong>(나)</strong> <span class="math">0</span>이 아닌 수는 모두 <span class="math">2</span> 이상이다.</div>
+          </div>
+        `,
+        step1: {
+          question: "0과 2 이상이라는 불연속 조건을 깔끔하게 푸는 MECE 분류 기준은?",
+          options: [
+            {
+              id: "s2_k",
+              text: "a, b, c, d 중 0인 변수의 개수 k (k = 1, 2, 3)로 분류한다",
+              correct: true,
+              feedback: "정답! 0인 변수의 개수 k를 정하면 남은 (4−k)개 변수는 모두 2 이상이므로 한 번의 치환(−2씩)으로 중복조합이 됩니다."
+            },
+            {
+              id: "s2_max",
+              text: "네 변수 중 최댓값(2부터 8까지)으로 분류한다",
+              correct: false,
+              feedback: "최댓값을 고정해도 나머지 변수들이 0인지 2 이상인지 다시 나눠야 합니다."
+            },
+            {
+              id: "s2_a",
+              text: "a = 0인 경우와 a ≥ 2인 경우로만 나눈다",
+              correct: false,
+              feedback: "a만 고정하면 b, c, d 중 0이 몇 개인지 여전히 불분명합니다."
+            },
+            {
+              id: "s2_comp",
+              text: "전체 ₄H₈에서 1이 포함된 경우를 여사건으로 뺀다",
+              correct: false,
+              feedback: "'적어도 하나는 0'과 '1이 없음' 두 조건의 여사건은 포함-배제가 복잡해집니다."
+            }
+          ]
+        },
+        cases: [
+          {
+            label: "Case 1 (k=1)",
+            title: "Case 1 : k = 1 (0인 변수 1개, 나머지 3개 ≥ 2)",
+            lines: (rev) => [
+              `0 자리 선택 : ${B("s2c1_1", C(4, 1), rev)} = 4`,
+              `나머지 3개(≥ 2) 치환 <span class="formula-arrow">→</span> ${B("s2c1_2", H(3, 2), rev)} = 6`,
+              `소계 : 4 × 6 = ${B("s2c1_3", "24", rev)}`
+            ],
+            explain: "0 자리 ₄C₁=4를 고르고, 남은 3개에 2씩(총 6) 선지급하면 남은 합은 8−6=2이므로 ₃H₂=6입니다."
+          },
+          {
+            label: "Case 2 (k=2)",
+            title: "Case 2 : k = 2 (0인 변수 2개, 나머지 2개 ≥ 2)",
+            lines: (rev) => [
+              `0 자리 선택 : ${B("s2c2_1", C(4, 2), rev)} = 6`,
+              `나머지 2개(≥ 2) 치환 <span class="formula-arrow">→</span> ${B("s2c2_2", H(2, 4), rev)} = 5`,
+              `소계 : 6 × 5 = ${B("s2c2_3", "30", rev)}`
+            ],
+            explain: "0 자리 ₄C₂=6을 고르고, 남은 2개에 2씩(총 4) 선지급하면 남은 합은 8−4=4이므로 ₂H₄=5입니다."
+          },
+          {
+            label: "Case 3 (k=3)",
+            title: "Case 3 : k = 3 (0인 변수 3개, 나머지 1개는 8 고정)",
+            lines: (rev) => [
+              `0 자리 선택 : ${B("s2c3_1", C(4, 3), rev)} = 4`,
+              `나머지 1개 고정 : ${B("s2c3_2", "1", rev)}가지`,
+              `소계 : 4 × 1 = ${B("s2c3_3", "4", rev)}`
+            ],
+            explain: "0 자리 ₄C₃=4를 고르면 남은 1개 변수는 자동으로 8로 고정됩니다."
+          }
+        ],
+        sumLine: (rev) => `${B("s2_s1", "24", rev)} + ${B("s2_s2", "30", rev)} + ${B("s2_s3", "4", rev)} = ${B("s2_ans", "58", rev)}`,
+        trap: "k=4이면 합이 0이 되어 모순이므로 <strong>k = 1, 2, 3</strong>만 가능하며, 0이 아닌 변수마다 <strong>2씩 미리 빼서</strong> 치환해야 합니다."
+      },
+      {
+        id: 3,
+        selectLabel: "Stage 3 · 홀짝 치환 + 상한 제한 (정답 74)",
+        tag: "STAGE 3 · 홀짝 치환 + 상한 제한",
+        title: "홀수·짝수 치환 후 상한 초과 제거",
+        problemHtml: `
+          방정식 <span class="math">x + y + z + w = 17</span>을 만족시키는 자연수 <span class="math-var">x, y, z, w</span> 중 <span class="math-var">x, y, z</span>는 모두 홀수이고, <span class="math-var">w</span>는 <span class="math">8</span> 이하의 짝수인 순서쌍 (<span class="math-var">x, y, z, w</span>)의 개수는?
+        `,
+        step1: {
+          question: "홀수(x,y,z)와 8 이하의 짝수(w) 조건을 가장 깔끔하게 처리하는 기준은?",
+          options: [
+            {
+              id: "s3_sub",
+              text: "x=2a+1, y=2b+1, z=2c+1, w=2d+2 (a,b,c,d ≥ 0)로 치환한 뒤 상한 d ≤ 3을 적용한다",
+              correct: true,
+              feedback: "정답! 치환하면 a+b+c+d=6 (0 ≤ d ≤ 3)이 되므로 전체 ₄H₆에서 d ≥ 4인 여사건(₄H₂)을 한 번만 빼면 끝납니다!"
+            },
+            {
+              id: "s3_x",
+              text: "x의 값(1, 3, 5, 7, 9, 11, 13)을 7가지로 나누어 각각 센다",
+              correct: false,
+              feedback: "x를 나누어도 남은 y, z, w에 홀짝성과 w ≤ 8 조건이 모두 남아 비효율적입니다."
+            },
+            {
+              id: "s3_raw",
+              text: "전체 자연수해 ₄H₁₃에서 홀짝이 맞지 않는 경우를 여사건으로 뺀다",
+              correct: false,
+              feedback: "세 변수가 동시에 홀수이고 하나가 짝수인 여사건을 직접 빼는 것은 매우 복잡합니다."
+            },
+            {
+              id: "s3_sum",
+              text: "x + y + z의 값만 9, 11, 13, 15로 나누고 중복조합을 쓰지 않는다",
+              correct: false,
+              feedback: "치환을 활용하면 w=2,4,6,8 일일이 나열하지 않고 ₄H₆ − ₄H₂ 한 줄로 계산됩니다."
+            }
+          ]
+        },
+        cases: [
+          {
+            label: "Case 1 (치환식)",
+            title: "Case 1 : 홀수·짝수 표준 치환으로 방정식 단순화",
+            lines: (rev) => [
+              `<span class="math">x=2a+1, y=2b+1, z=2c+1, w=2d+2</span> (<span class="math">a,b,c,d ≥ 0</span>)`,
+              `대입 정리 : <span class="math">2(a+b+c+d) + 5 = 17</span> <span class="formula-arrow">→</span> <span class="math">a+b+c+d =</span> ${B("s3c1_1", "6", rev)}`,
+              `상한 조건 <span class="math">w = 2d+2 ≤ 8</span> <span class="formula-arrow">→</span> <span class="math">0 ≤ d ≤</span> ${B("s3c1_2", "3", rev)}`
+            ],
+            explain: "w는 8 이하의 자연수 짝수이므로 2, 4, 6, 8만 가능하며, w=2d+2로 두면 음이 아닌 정수 d의 범위는 0 ≤ d ≤ 3이 됩니다."
+          },
+          {
+            label: "Case 2 (여사건 계산)",
+            title: "Case 2 : 전체 ₄H₆ − 상한 초과(d ≥ 4) 여사건",
+            lines: (rev) => [
+              `상한 없는 전체 : ${B("s3c2_1", H(4, 6), rev)} = ${B("s3c2_2", "84", rev)}`,
+              `초과 사건 (<span class="math">d ≥ 4</span>, 즉 <span class="math">d'=d−4 ≥ 0</span>) : ${B("s3c2_3", H(4, 2), rev)} = ${B("s3c2_4", "10", rev)}`
+            ],
+            explain: "d ≥ 4인 경우 d'=d−4 (≥0)로 치환하면 a+b+c+d'=2이므로 ₄H₂ = ₅C₂ = 10가지입니다."
+          }
+        ],
+        sumLine: (rev) => `${B("s3_s1", "84", rev)} − ${B("s3_s2", "10", rev)} = ${B("s3_ans", "74", rev)}`,
+        trap: "w는 <strong>자연수</strong>이므로 0이 될 수 없습니다! 따라서 w=2d (d≥0)가 아니라 <strong>w=2d+2 (d≥0)</strong>로 치환해야 하며, d=0,1,2,3 각각의 합 ₃H₆+₃H₅+₃H₄+₃H₃ = 28+21+15+10 = 74와도 정확히 일치합니다."
+      },
+      {
+        id: 4,
+        selectLabel: "Stage 4 · 단조함수 곱 앵커 (정답 57)",
+        tag: "STAGE 4 · 단조함수 곱 구속 조건",
+        title: "단조함수 + 곱의 약수 쌍 기준점 고정",
+        problemHtml: `
+          집합 <span class="math">X = {1, 2, 3, 4, 5, 6}</span>에서 집합 <span class="math">Y = {1, 2, 3, 4, 5, 6}</span>으로의 함수 <span class="math-var">f</span> 중 다음 조건을 만족시키는 함수의 개수는?
+          <div class="cond-box">
+            <div><strong>(가)</strong> <span class="math">x<sub>1</sub> &lt; x<sub>2</sub></span>이면 <span class="math">f(x<sub>1</sub>) ≤ f(x<sub>2</sub>)</span></div>
+            <div><strong>(나)</strong> <span class="math">f(2) × f(5) = 12</span></div>
+          </div>
+        `,
+        step1: {
+          question: "비감소 조건 (가)와 곱셈 등식 조건 (나)를 동시에 푸는 MECE 기준은?",
+          options: [
+            {
+              id: "s4_prod",
+              text: "f(2) ≤ f(5)이고 곱이 12인 순서쌍 (f(2), f(5)) = (2, 6), (3, 4)로 분류한다",
+              correct: true,
+              feedback: "정답! 1부터 6까지의 수 중 곱이 12이고 f(2) ≤ f(5)인 쌍은 (2, 6)과 (3, 4) 단 2가지뿐입니다."
+            },
+            {
+              id: "s4_allprod",
+              text: "곱이 12인 모든 쌍 (1,12), (2,6), (3,4), (4,3), (6,2) 5가지로 분류한다",
+              correct: false,
+              feedback: "공역 Y={1..6}이므로 12는 불가하고, 비감소 조건 (가)에 의해 f(2) ≤ f(5)여야 합니다."
+            },
+            {
+              id: "s4_range",
+              text: "치역의 원소 개수(2개~6개)를 기준으로 분류한다",
+              correct: false,
+              feedback: "치역 개수만으로는 f(2)×f(5)=12 조건을 직접 제어하기 어렵습니다."
+            },
+            {
+              id: "s4_f1",
+              text: "f(1)의 값(1, 2, 3)을 먼저 고정한 뒤 나머지 함숫값을 정한다",
+              correct: false,
+              feedback: "등식 조건이 걸린 f(2)와 f(5)를 먼저 고정해야 구간이 독립됩니다."
+            }
+          ]
+        },
+        cases: [
+          {
+            label: "Case 1 (2, 6)",
+            title: "Case 1 : (f(2), f(5)) = (2, 6)",
+            lines: (rev) => [
+              `<span class="math">f(1) ∈ {1, 2}</span> : ${B("s4c1_1", "2", rev)} / <span class="math">f(6) ∈ {6}</span> : ${B("s4c1_2", "1", rev)}`,
+              `<span class="math">f(3) ≤ f(4) ∈ {2, 3, 4, 5, 6}</span> : ${B("s4c1_3", H(5, 2), rev)} = ${B("s4c1_4", "15", rev)}`,
+              `소계 : 2 × 15 × 1 = ${B("s4c1_5", "30", rev)}`
+            ],
+            explain: "f(1)은 {1,2} 중 2가지, 중간 {3,4}는 {2,3,4,5,6}(5개)에서 중복조합 ₅H₂=15가지, f(6)은 6으로 고정(1가지)입니다."
+          },
+          {
+            label: "Case 2 (3, 4)",
+            title: "Case 2 : (f(2), f(5)) = (3, 4)",
+            lines: (rev) => [
+              `<span class="math">f(1) ∈ {1, 2, 3}</span> : ${B("s4c2_1", "3", rev)} / <span class="math">f(6) ∈ {4, 5, 6}</span> : ${B("s4c2_2", "3", rev)}`,
+              `<span class="math">f(3) ≤ f(4) ∈ {3, 4}</span> : ${B("s4c2_3", H(2, 2), rev)} = ${B("s4c2_4", "3", rev)}`,
+              `소계 : 3 × 3 × 3 = ${B("s4c2_5", "27", rev)}`
+            ],
+            explain: "f(1)은 {1,2,3} 중 3가지, 중간 {3,4}는 {3,4}(2개)에서 중복조합 ₂H₂=3가지, f(6)은 {4,5,6} 중 3가지입니다."
+          }
+        ],
+        sumLine: (rev) => `${B("s4_s1", "30", rev)} + ${B("s4_s2", "27", rev)} = ${B("s4_ans", "57", rev)}`,
+        trap: "비감소 함수(<span class='math'>≤</span>)이므로 <strong>f(2) = f(5)</strong>인 경우도 원래 가능하지만, 곱이 12는 제곱수가 아니므로 (2, 6)과 (3, 4) 두 쌍만 나옵니다."
+      },
+      {
+        id: 5,
+        selectLabel: "Stage 5 · 절댓값과 음수 개수 (정답 124)",
+        tag: "STAGE 5 · 절댓값과 음수 개수 분류",
+        title: "절댓값과 합 연립 + 음수 개수 분리",
+        problemHtml: `
+          다음 두 조건을 만족시키는 정수 <span class="math-var">a, b, c, d</span>의 모든 순서쌍 (<span class="math-var">a, b, c, d</span>)의 개수는?
+          <div class="cond-box">
+            <div><strong>(가)</strong> <span class="math">|a| + |b| + |c| + |d| = 7</span></div>
+            <div><strong>(나)</strong> <span class="math">a + b + c + d = 1</span></div>
+          </div>
+        `,
+        step1: {
+          question: "절댓값의 합과 원래 합이 동시에 주어졌을 때, 최적의 분류 기준은?",
+          options: [
+            {
+              id: "s5_k",
+              text: "양수·0의 합 P=4, 음수 절댓값 합 N=3을 구한 뒤, 음수인 변수의 개수 k (k = 1, 2, 3)로 분류한다",
+              correct: true,
+              feedback: "정답! P+N=7, P−N=1에서 P=4, N=3이 고정되므로 음수 개수 k만 나누면 두 그룹이 독립된 중복조합으로 풀립니다."
+            },
+            {
+              id: "s5_zero",
+              text: "0인 변수의 개수(0개, 1개, 2개)를 먼저 분류한다",
+              correct: false,
+              feedback: "0의 개수를 먼저 나누면 남은 변수들 중 양수와 음수의 개수를 다시 나눠야 해 이중 분류가 됩니다."
+            },
+            {
+              id: "s5_absa",
+              text: "|a|의 값(0부터 7까지)으로 분류한다",
+              correct: false,
+              feedback: "|a|만 고정하면 부호와 나머지 3변수의 부호 조합이 너무 많아집니다."
+            },
+            {
+              id: "s5_sign",
+              text: "전체 ₄H₇에서 부호 2⁴을 곱한 뒤 합이 1이 아닌 경우를 뺀다",
+              correct: false,
+              feedback: "합이 1이 아닌 여사건을 구하는 것이 원래 문제보다 훨씬 어렵습니다."
+            }
+          ]
+        },
+        cases: [
+          {
+            label: "Case 1 (k=1)",
+            title: "Case 1 : k = 1 (음수 1개 합 −3, 나머지 3개 ≥ 0 합 +4)",
+            lines: (rev) => [
+              `음수 자리 : ${B("s5c1_1", C(4, 1), rev)} = 4 / 음수 분배 : ${B("s5c1_2", "1", rev)}가지 (−3)`,
+              `나머지 3개(≥ 0, 합 4) : ${B("s5c1_3", H(3, 4), rev)} = 15`,
+              `소계 : 4 × 1 × 15 = ${B("s5c1_4", "60", rev)}`
+            ],
+            explain: "음수 1개 자리 ₄C₁=4, 그 값은 −3으로 유일(1가지), 나머지 3개는 0을 포함해 합이 4이므로 ₃H₄=15입니다."
+          },
+          {
+            label: "Case 2 (k=2)",
+            title: "Case 2 : k = 2 (음수 2개 절댓값 합 3, 나머지 2개 ≥ 0 합 +4)",
+            lines: (rev) => [
+              `음수 자리 : ${B("s5c2_1", C(4, 2), rev)} = 6`,
+              `음수 2개(≥ 1, 합 3) : ${B("s5c2_2", H(2, 1), rev)} = 2`,
+              `나머지 2개(≥ 0, 합 4) : ${B("s5c2_3", H(2, 4), rev)} = 5 <span class="formula-arrow">→</span> 소계 : 6 × 2 × 5 = ${B("s5c2_4", "60", rev)}`
+            ],
+            explain: "음수는 0이 될 수 없으므로 절댓값이 1 이상입니다. 따라서 ₂H₁=2, 나머지 2개(≥0)는 ₂H₄=5입니다."
+          },
+          {
+            label: "Case 3 (k=3)",
+            title: "Case 3 : k = 3 (음수 3개 절댓값 합 3, 나머지 1개 ≥ 0 합 +4)",
+            lines: (rev) => [
+              `음수 자리 : ${B("s5c3_1", C(4, 3), rev)} = 4`,
+              `음수 3개 : ${B("s5c3_2", H(3, 0), rev)} = 1 / 나머지 1개 : ${B("s5c3_3", "1", rev)}가지 (+4)`,
+              `소계 : 4 × 1 × 1 = ${B("s5c3_4", "4", rev)}`
+            ],
+            explain: "음수 3개는 모두 −1로 유일(₃H₀=1), 남은 1개는 +4로 유일하므로 ₄C₃=4가지입니다."
+          }
+        ],
+        sumLine: (rev) => `${B("s5_s1", "60", rev)} + ${B("s5_s2", "60", rev)} + ${B("s5_s3", "4", rev)} = ${B("s5_ans", "124", rev)}`,
+        trap: "음수 변수는 절댓값이 <strong>1 이상(≥ 1)</strong>이지만, 나머지 변수는 <strong>0을 포함(≥ 0)</strong>할 수 있다는 점을 꼭 구분하세요!"
+      }
+    ];
+
+    /* =========================================================
+       3. Stage 6: 기준 잡기 스피드 드릴 (5문항)
+       ========================================================= */
+    const DRILL_QUESTIONS = [
+      {
+        id: "dq1",
+        shortTitle: "문항 1 · 계수 큰 변수",
+        problemHtml: `음이 아닌 정수 <span class="math-var">x, y, z, w</span>가 <span class="math">x + y + z + 4w = 14</span>를 만족시킬 때, 가장 효율적인 MECE 분류 기준은?`,
+        options: [
+          { id: "dq1_a", text: "계수가 가장 큰 w의 값 (w = 0, 1, 2, 3)으로 분류한다", correct: true },
+          { id: "dq1_b", text: "x의 값을 0부터 14까지 15가지로 나눈다", correct: false },
+          { id: "dq1_c", text: "x + y의 홀짝성으로 나눈다", correct: false },
+          { id: "dq1_d", text: "네 변수 중 0의 개수로 분류한다", correct: false }
+        ],
+        explain: "계수가 가장 큰 4w의 w(0, 1, 2, 3)를 고정하면 단 4가지 케이스로 압축되고 나머지가 즉시 ₃Hᵣ 형태가 됩니다."
+      },
+      {
+        id: "dq2",
+        shortTitle: "문항 2 · 단조함수 앵커",
+        problemHtml: `<span class="math">X = {1,2,3,4} → Y = {1..6}</span>에서 <span class="math">f(1) ≤ f(2) ≤ f(3) ≤ f(4)</span>이고 <span class="math">f(2)·f(3) = 12</span>일 때, 최적의 분류 기준은?`,
+        options: [
+          { id: "dq2_a", text: "곱이 12이고 f(2) ≤ f(3)인 약수 쌍 (2, 6), (3, 4)로 분류한다", correct: true },
+          { id: "dq2_b", text: "치역의 원소 개수(1개~4개)로 분류한다", correct: false },
+          { id: "dq2_c", text: "f(1)의 값(1~3)으로 분류한다", correct: false },
+          { id: "dq2_d", text: "f(4) − f(1)의 값으로 분류한다", correct: false }
+        ],
+        explain: "곱이 12이고 f(2) ≤ f(3)인 쌍은 (2, 6)과 (3, 4) 단 2가지뿐이며, 고정 즉시 f(1)과 f(4) 구간이 완전히 독립됩니다."
+      },
+      {
+        id: "dq3",
+        shortTitle: "문항 3 · 다중 상한 여사건",
+        problemHtml: `음이 아닌 정수 <span class="math-var">a, b, c, d</span>가 <span class="math">a + b + c + d = 10</span>이고 <span class="math">a ≤ 4, b ≤ 4, c ≤ 4</span>를 만족시킬 때, 최적의 전략은?`,
+        options: [
+          { id: "dq3_a", text: "초과 사건 A(a≥5), B(b≥5), C(c≥5)의 포함-배제 여사건을 적용한다", correct: true },
+          { id: "dq3_b", text: "d의 값(0~10)으로 11가지로 나눈다", correct: false },
+          { id: "dq3_c", text: "a = b인 경우와 a ≠ b인 경우로 나눈다", correct: false },
+          { id: "dq3_d", text: "a, b, c에 0~4를 직접 대입해 125가지를 모두 센다", correct: false }
+        ],
+        explain: "상한 초과 사건에 포함-배제를 쓰면 ₄H₁₀ − ₃C₁·₄H₅ + ₃C₂·₄H₀로 단 3개 항 계산만에 끝납니다."
+      },
+      {
+        id: "dq4",
+        shortTitle: "문항 4 · 곱의 짝수 조건",
+        problemHtml: `자연수 <span class="math-var">a, b, c</span>가 <span class="math">a + b + c = 9</span>이고 <span class="math">abc</span>가 짝수일 때, 가장 빠른 해결 기준은?`,
+        options: [
+          { id: "dq4_a", text: "전체 자연수해(₃H₆)에서 'a, b, c 모두 홀수'인 여사건을 뺀다", correct: true },
+          { id: "dq4_b", text: "a의 값(1~7)으로 7가지로 나눈다", correct: false },
+          { id: "dq4_c", text: "a, b, c 중 최댓값으로 분류한다", correct: false },
+          { id: "dq4_d", text: "짝수가 1개인 경우, 2개인 경우, 3개인 경우를 모두 따로 치환한다", correct: false }
+        ],
+        explain: "abc가 짝수라는 것은 적어도 하나가 짝수라는 뜻이므로, 전체 ₃H₆에서 모두 홀수(₃H₃)를 빼는 여사건이 가장 빠릅니다."
+      },
+      {
+        id: "dq5",
+        shortTitle: "문항 5 · 절댓값과 합",
+        problemHtml: `정수 <span class="math-var">x, y, z</span>가 <span class="math">|x| + |y| + |z| = 8</span>, <span class="math">x + y + z = 2</span>를 만족시킬 때, 최적의 분류 기준은?`,
+        options: [
+          { id: "dq5_a", text: "양수·0의 합 P=5, 음수 절댓값 합 N=3을 구한 뒤 음수인 변수의 개수 k (1, 2)로 분류한다", correct: true },
+          { id: "dq5_b", text: "x의 부호(양수, 0, 음수)만 3가지로 나눈다", correct: false },
+          { id: "dq5_c", text: "|x|의 값(0~8)으로 9가지로 나눈다", correct: false },
+          { id: "dq5_d", text: "0인 변수의 개수로 먼저 분류한다", correct: false }
+        ],
+        explain: "P+N=8, P−N=2에서 P=5, N=3이 즉시 확정되므로 음수 변수의 개수 k(1개 또는 2개)만 나누면 끝납니다."
+      }
+    ];
+
+    /* =========================================================
+       4. 영구 상태(localStorage) & 런타임 셔플 상태
+       ========================================================= */
+    const STORAGE_KEY = "comb_trainer_v7_pinned_top";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        currentStage: 1,
+        completedStages: [],
+        unlockedStages: {},
+        revealedBlanks: {},
+        drillAnswers: {},
+        drillBestScore: 0,
+        swapped: false,
+        probHeightPct: 46,
+        vizHeight: "27dvh",
+        vizCollapsed: false,
+        probFontSize: 13.5
+      };
+    }
+
+    const appState = loadState();
+
+    const runtimeState = {
+      selectedCase: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+      activeDrillIdx: 0,
+      shuffledStep1: {},
+      shuffledDrill: {}
+    };
+
+    function shuffleStageStep1(stageId) {
+      const stage = STAGES.find((s) => s.id === stageId);
+      if (stage) runtimeState.shuffledStep1[stageId] = fisherYatesShuffle(stage.step1.options);
+    }
+
+    function shuffleAllDrillOptions() {
+      DRILL_QUESTIONS.forEach((dq, idx) => {
+        runtimeState.shuffledDrill[idx] = fisherYatesShuffle(dq.options);
+      });
+    }
+
+    function initAllShuffles() {
+      STAGES.forEach((s) => shuffleStageStep1(s.id));
+      shuffleAllDrillOptions();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+      updateHeaderAndSelect();
+    }
+
+    function markCompleted(stageId) {
+      if (!appState.completedStages.includes(stageId)) {
+        appState.completedStages.push(stageId);
+        saveState();
+      }
+    }
+
+    function isVizVisible() {
+      if (appState.currentStage === 6) {
+        return appState.drillAnswers[runtimeState.activeDrillIdx] !== undefined;
+      }
+      const sId = appState.currentStage;
+      return Boolean(appState.unlockedStages[sId] || appState.completedStages.includes(sId));
+    }
+
+    function updateVizVisibility() {
+      const ws = document.getElementById("splitWorkspace");
+      const vizPane = document.getElementById("viz-pane");
+      const fixedCol = document.getElementById("fixed-column");
+      const collapseBtn = document.getElementById("vizCollapseBtn");
+      const show = isVizVisible();
+      const isCol = Boolean(appState.vizCollapsed);
+
+      ws.classList.toggle("viz-hidden", !show);
+      vizPane.classList.toggle("collapsed", isCol);
+      fixedCol.classList.toggle("viz-collapsed", show && isCol);
+      collapseBtn.textContent = isCol ? "그림 펼치기 ▼" : "그림 접기 ▲";
+
+      if (show) {
+        renderViz();
+      } else {
+        document.getElementById("vizSvgWrap").innerHTML = "";
+        document.getElementById("vizCaseLabel").textContent = "";
+      }
+    }
+
+    /* =========================================================
+       5. 순수 SVG 시각화 렌더러 (viewBox + preserveAspectRatio 완벽 준수)
+       ========================================================= */
+    function getStageSVG(stageId, caseIdx) {
+      if (stageId === 1) {
+        const d = caseIdx;
+        const used = 3 * d;
+        const rem = 10 - used;
+        const isEven = rem % 2 === 0;
+        const cellW = 34;
+        const startX = 40;
+
+        let cells = "";
+        for (let i = 0; i < 10; i++) {
+          const x = startX + i * cellW;
+          const isD = i < used;
+          const fill = isD ? "#4f46e5" : (isEven ? "#eef2ff" : "#ecfdf5");
+          const stroke = isD ? "#3730a3" : (isEven ? "#6366f1" : "#10b981");
+          cells += `<rect x="${x}" y="62" width="${cellW - 4}" height="36" rx="6" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>`;
+          cells += `<text x="${x + 15}" y="85" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isD ? '#fff' : '#0f172a'}">${isD ? 'd' : i - used + 1}</text>`;
+        }
+
+        return `
+          <svg viewBox="0 0 420 195" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            ${[0, 1, 2, 3].map((v) => {
+              const x = 40 + v * 87;
+              const act = v === d;
+              return `
+                <rect x="${x}" y="12" width="78" height="26" rx="7" fill="${act ? '#4f46e5' : '#e2e8f0'}"/>
+                <text x="${x + 39}" y="30" text-anchor="middle" font-size="12" font-weight="800" fill="${act ? '#fff' : '#64748b'}">d = ${v}</text>
+              `;
+            }).join("")}
+            ${cells}
+            ${used > 0 ? `<text x="${startX + (used * cellW) / 2}" y="118" text-anchor="middle" font-size="11.5" font-weight="800" fill="#4338ca">3d = ${used}</text>` : ""}
+            <text x="${startX + used * cellW + (rem * cellW) / 2}" y="118" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">a+b+c = ${rem} (${isEven ? '짝수' : '홀수'})</text>
+            ${isEven ? `
+              <rect x="55" y="138" width="310" height="36" rx="9" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.6"/>
+              <text x="210" y="161" text-anchor="middle" font-size="12" font-weight="800" fill="#be123c">전체 ₃H${rem} − 모두 짝수(₃H${rem / 2})</text>
+            ` : `
+              <rect x="55" y="138" width="310" height="36" rx="9" fill="#ecfdf5" stroke="#10b981" stroke-width="1.6"/>
+              <text x="210" y="161" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">합이 홀수 → 자동 성립 (₃H${rem})</text>
+            `}
+          </svg>
+        `;
+      }
+
+      if (stageId === 2) {
+        const k = caseIdx + 1;
+        const nonZero = 4 - k;
+        const rem = 8 - 2 * nonZero;
+        const vars = ["a", "b", "c", "d"];
+
+        return `
+          <svg viewBox="0 0 420 195" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="210" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">
+              0인 상자 ${k}개 잠금 (₄C${k}) · 나머지 ${nonZero}개에 2씩 선지급
+            </text>
+            ${vars.map((nm, i) => {
+              const x = 22 + i * 96;
+              const isZero = i < k;
+              return `
+                <rect x="${x}" y="34" width="84" height="92" rx="11" fill="${isZero ? '#f1f5f9' : '#ffffff'}" stroke="${isZero ? '#94a3b8' : '#4f46e5'}" stroke-width="2"/>
+                <text x="${x + 42}" y="53" text-anchor="middle" font-size="13.5" font-weight="800" font-style="italic" fill="#0f172a">${nm}</text>
+                ${isZero ? `
+                  <rect x="${x + 16}" y="68" width="52" height="32" rx="7" fill="#cbd5e1"/>
+                  <text x="${x + 42}" y="89" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">0 잠금</text>
+                ` : `
+                  <circle cx="${x + 30}" cy="80" r="9.5" fill="#4f46e5"/>
+                  <circle cx="${x + 54}" cy="80" r="9.5" fill="#4f46e5"/>
+                  <text x="${x + 42}" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#059669">2 + 자유</text>
+                `}
+              `;
+            }).join("")}
+            <rect x="55" y="144" width="310" height="35" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="210" y="166" text-anchor="middle" font-size="12" font-weight="800" fill="#4338ca">
+              ${nonZero === 1 ? "나머지 1개는 8로 고정 (1가지)" : `잔여 합 ${rem}을 ${nonZero}개에 분배 (${nonZero}H${rem})`}
+            </text>
+          </svg>
+        `;
+      }
+
+      if (stageId === 3) {
+        // Stage 3: x+y+z+w=17 (x,y,z 홀수, w는 8 이하 짝수) -> a+b+c+d=6 (0<=d<=3)
+        const isCase1 = caseIdx === 0;
+        const vars = ["a", "b", "c", "d"];
+        return `
+          <svg viewBox="0 0 420 195" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="210" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">
+              ${isCase1 ? "홀짝 치환 → a + b + c + d = 6 (단, 0 ≤ d ≤ 3)" : "전체 ₄H₆ = 84에서 d ≥ 4 초과 사건(₄H₂ = 10) 제거"}
+            </text>
+            ${vars.map((nm, i) => {
+              const x = 22 + i * 96;
+              const isD = i === 3;
+              return `
+                <rect x="${x}" y="34" width="84" height="92" rx="11" fill="${isD ? (isCase1 ? '#eef2ff' : '#fff1f2') : '#ffffff'}" stroke="${isD ? (isCase1 ? '#4f46e5' : '#e11d48') : '#94a3b8'}" stroke-width="2"/>
+                <text x="${x + 42}" y="54" text-anchor="middle" font-size="14" font-weight="800" font-style="italic" fill="#0f172a">${nm}</text>
+                <text x="${x + 42}" y="78" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isD ? (isCase1 ? '#4338ca' : '#be123c') : '#475569'}">
+                  ${isD ? (isCase1 ? "0 ≤ d ≤ 3" : "d ≥ 4 제외") : "≥ 0 (자유)"}
+                </text>
+                <text x="${x + 42}" y="106" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748b">
+                  ${isD ? "w = 2d + 2" : "2" + nm + " + 1"}
+                </text>
+              `;
+            }).join("")}
+            <rect x="45" y="144" width="330" height="35" rx="9" fill="${isCase1 ? '#eef2ff' : '#ecfdf5'}" stroke="${isCase1 ? '#6366f1' : '#10b981'}" stroke-width="1.5"/>
+            <text x="210" y="166" text-anchor="middle" font-size="12" font-weight="800" fill="${isCase1 ? '#4338ca' : '#047857'}">
+              ${isCase1 ? "합 6을 4개 음이 아닌 정수에 분배" : "₄H₆(84) − ₄H₂(10) = 74"}
+            </text>
+          </svg>
+        `;
+      }
+
+      if (stageId === 4) {
+        // Stage 4: X={1..6} -> Y={1..6}, f(2)*f(5)=12 -> (2,6), (3,4)
+        const pairs = [[2, 6], [3, 4]];
+        const [f2, f5] = pairs[caseIdx];
+        const pos = (i) => 24 + (i - 1) * 30;
+
+        const topY1 = pos(1) - 10, topY2 = pos(f2) + 10;
+        const midY1 = pos(f2) - 9, midY2 = pos(f5) + 9;
+        const botY1 = pos(f5) - 10, botY2 = pos(6) + 10;
+
+        return `
+          <svg viewBox="0 0 420 195" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="90" y="11" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">X</text>
+            <text x="275" y="11" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">Y</text>
+
+            <rect x="246" y="${topY1}" width="58" height="${topY2 - topY1}" rx="8" fill="#dbeafe" opacity="0.9"/>
+            <rect x="255" y="${midY1}" width="40" height="${midY2 - midY1}" rx="8" fill="#e0e7ff" opacity="0.9"/>
+            <rect x="246" y="${botY1}" width="58" height="${botY2 - botY1}" rx="8" fill="#d1fae5" opacity="0.9"/>
+
+            <text x="314" y="${(topY1 + topY2) / 2 + 4}" font-size="11" font-weight="800" fill="#2563eb">f(1) 영역</text>
+            <text x="314" y="${(midY1 + midY2) / 2 + 4}" font-size="11" font-weight="800" fill="#4f46e5">f(3),f(4)</text>
+            <text x="314" y="${(botY1 + botY2) / 2 + 4}" font-size="11" font-weight="800" fill="#059669">f(6) 영역</text>
+
+            <line x1="102" y1="${pos(2)}" x2="263" y2="${pos(f2)}" stroke="#4f46e5" stroke-width="3.2" stroke-linecap="round"/>
+            <line x1="102" y1="${pos(5)}" x2="263" y2="${pos(f5)}" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
+
+            ${[1, 2, 3, 4, 5, 6].map((i) => {
+              const isFix = i === 2 || i === 5;
+              const col = i === 2 ? "#4f46e5" : i === 5 ? "#059669" : "#334155";
+              return `
+                <circle cx="90" cy="${pos(i)}" r="10" fill="${isFix ? col : '#fff'}" stroke="${col}" stroke-width="2"/>
+                <text x="90" y="${pos(i) + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${isFix ? '#fff' : '#0f172a'}">${i}</text>
+                <circle cx="275" cy="${pos(i)}" r="10" fill="#fff" stroke="#334155" stroke-width="2"/>
+                <text x="275" y="${pos(i) + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">${i}</text>
+              `;
+            }).join("")}
+          </svg>
+        `;
+      }
+
+      if (stageId === 5) {
+        const k = caseIdx + 1;
+        const posCnt = 4 - k;
+
+        return `
+          <svg viewBox="0 0 420 195" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <text x="210" y="20" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">
+              수직선 0 기준 분리 · 음수 자리 ${k}개 선택 (₄C${k})
+            </text>
+
+            <rect x="24" y="34" width="176" height="94" rx="13" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+            <text x="112" y="56" text-anchor="middle" font-size="12.5" font-weight="800" fill="#be123c">음수 ${k}개 (합 = −3)</text>
+            <text x="112" y="80" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9f1239">절댓값 ≥ 1 (0 불가)</text>
+            <text x="112" y="108" text-anchor="middle" font-size="12.5" font-weight="800" fill="#e11d48">
+              ${k === 1 ? "1가지 (−3)" : k === 2 ? "₂H₁ = 2가지" : "₃H₀ = 1가지 (−1,−1,−1)"}
+            </text>
+
+            <rect x="220" y="34" width="176" height="94" rx="13" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+            <text x="308" y="56" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">0 이상 ${posCnt}개 (합 = +4)</text>
+            <text x="308" y="80" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">0 포함 가능 (≥ 0)</text>
+            <text x="308" y="108" text-anchor="middle" font-size="12.5" font-weight="800" fill="#059669">
+              ${posCnt === 1 ? "1가지 (+4)" : `${posCnt}H₄ = ${posCnt === 3 ? 15 : 5}가지`}
+            </text>
+
+            <rect x="65" y="144" width="290" height="35" rx="9" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="210" y="166" text-anchor="middle" font-size="12" font-weight="800" fill="#4338ca">
+              소계 = ₄C${k} × ${k === 2 ? 2 : 1} × ${posCnt === 3 ? 15 : posCnt === 2 ? 5 : 1} = ${k === 3 ? 4 : 60}
+            </text>
+          </svg>
+        `;
+      }
+
+      return "";
+    }
+
+    function getDrillSVG(qIdx) {
+      const titles = [
+        "Q1 · 계수 큰 변수 4w 고정",
+        "Q2 · 단조함수 앵커 쌍 (2,6) / (3,4)",
+        "Q3 · 3개 상한 포함-배제 원리",
+        "Q4 · 곱 짝수 → 모두 홀수 여사건",
+        "Q5 · P=5, N=3 → 음수 개수 k 분류"
+      ];
+      const bodies = [
+        `<rect x="44" y="72" width="120" height="44" rx="8" fill="#4f46e5"/><text x="104" y="99" text-anchor="middle" font-size="13.5" font-weight="800" fill="#fff">4w 고정</text><rect x="174" y="72" width="202" height="44" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="275" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#4338ca">x + y + z = 14 − 4w</text>`,
+        `<rect x="44" y="68" width="154" height="52" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="121" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#4338ca">(f(2), f(3)) = (2, 6)</text><rect x="222" y="68" width="154" height="52" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/><text x="299" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">(f(2), f(3)) = (3, 4)</text>`,
+        `<circle cx="176" cy="102" r="32" fill="rgba(244,63,94,0.18)" stroke="#e11d48" stroke-width="2"/><circle cx="244" cy="102" r="32" fill="rgba(79,70,229,0.18)" stroke="#4f46e5" stroke-width="2"/><text x="210" y="106" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">|U| − Σ|A| + Σ|A∩B|</text>`,
+        `<rect x="44" y="68" width="154" height="52" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/><text x="121" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#4338ca">전체 ₃H₆</text><rect x="222" y="68" width="154" height="52" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/><text x="299" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#be123c">− 모두 홀수 ₃H₃</text>`,
+        `<rect x="44" y="68" width="154" height="52" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/><text x="121" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#be123c">음수 k개 (합 −3)</text><rect x="222" y="68" width="154" height="52" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/><text x="299" y="99" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">나머지 3−k개 (합 +5)</text>`
+      ];
+
+      return `
+        <svg viewBox="0 0 420 180" preserveAspectRatio="xMidYMid meet" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="14" width="380" height="152" rx="13" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+          <text x="210" y="45" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">${titles[qIdx]}</text>
+          ${bodies[qIdx]}
+        </svg>
+      `;
+    }
+
+    /* =========================================================
+       6. 렌더링 (고정 문제창 / 시각화창 / 훈련창)
+       ========================================================= */
+    function adjustProbFont(dir) {
+      const cur = Number(appState.probFontSize) || 13.5;
+      let idx = FONT_STEPS.findIndex((v) => Math.abs(v - cur) < 0.1);
+      if (idx === -1) idx = 0;
+      const nextIdx = Math.min(FONT_STEPS.length - 1, Math.max(0, idx + dir));
+      appState.probFontSize = FONT_STEPS[nextIdx];
+      document.documentElement.style.setProperty("--prob-font-size", `${appState.probFontSize}px`);
+      saveState();
+      renderProblemPane();
+    }
+
+    function setProbHeightPct(pct) {
+      const clamped = Math.min(78, Math.max(18, Math.round(pct)));
+      appState.probHeightPct = clamped;
+      document.documentElement.style.setProperty("--prob-height-pct", `${clamped}%`);
+      document.querySelectorAll("#v-resizer .preset-btn").forEach((b) => {
+        b.classList.toggle("active", Math.abs(Number(b.dataset.pct) - clamped) <= 2);
+      });
+    }
+
+    function renderProblemPane() {
+      const pane = document.getElementById("problem-pane");
+      const curFont = Number(appState.probFontSize) || 13.5;
+      const isMin = curFont <= FONT_STEPS[0];
+      const isMax = curFont >= FONT_STEPS[FONT_STEPS.length - 1];
+
+      if (appState.currentStage === 6) {
+        const dq = DRILL_QUESTIONS[runtimeState.activeDrillIdx];
+        pane.innerHTML = `
+          <div class="pp-header">
+            <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+              <span class="stage-chip">STAGE 6 · 스피드 드릴</span>
+              <span style="font-size:12px; font-weight:800; color:var(--navy-900); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${dq.shortTitle}</span>
+            </div>
+            <div class="prob-tools">
+              <button type="button" class="font-btn" data-fdir="-1" ${isMin ? "disabled" : ""} title="글자 작게">가-</button>
+              <button type="button" class="font-btn" data-fdir="1" ${isMax ? "disabled" : ""} title="글자 크게">가+</button>
+            </div>
+          </div>
+          <div class="pp-body">
+            <div class="problem-body" style="font-weight:600;">${dq.problemHtml}</div>
+          </div>
+        `;
+      } else {
+        const stage = STAGES[appState.currentStage - 1];
+        const isDone = appState.completedStages.includes(stage.id);
+        pane.innerHTML = `
+          <div class="pp-header">
+            <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+              <span class="stage-chip">${stage.tag}</span>
+              <span class="status-chip ${isDone ? "done" : ""}">${isDone ? "✓ 완료" : "진행 중"}</span>
+            </div>
+            <div class="prob-tools">
+              <button type="button" class="font-btn" data-fdir="-1" ${isMin ? "disabled" : ""} title="글자 작게">가-</button>
+              <button type="button" class="font-btn" data-fdir="1" ${isMax ? "disabled" : ""} title="글자 크게">가+</button>
+            </div>
+          </div>
+          <div class="pp-body">
+            <h1 class="problem-title">${stage.title}</h1>
+            <div class="problem-body">${stage.problemHtml}</div>
+          </div>
+        `;
+      }
+
+      pane.querySelectorAll(".font-btn").forEach((b) => {
+        b.addEventListener("click", () => adjustProbFont(Number(b.dataset.fdir)));
+      });
+    }
+
+    function renderViz() {
+      const wrap = document.getElementById("vizSvgWrap");
+      const caseLbl = document.getElementById("vizCaseLabel");
+      if (!isVizVisible()) {
+        wrap.innerHTML = "";
+        caseLbl.textContent = "";
+        return;
+      }
+      if (appState.currentStage === 6) {
+        const qIdx = runtimeState.activeDrillIdx;
+        caseLbl.textContent = `· Q${qIdx + 1}`;
+        wrap.innerHTML = getDrillSVG(qIdx);
+      } else {
+        const sId = appState.currentStage;
+        const cIdx = runtimeState.selectedCase[sId] || 0;
+        const stage = STAGES[sId - 1];
+        caseLbl.textContent = `· ${stage.cases[cIdx].label}`;
+        wrap.innerHTML = getStageSVG(sId, cIdx);
+      }
+    }
+
+    function renderApp() {
+      const trainPane = document.getElementById("train-pane");
+      renderProblemPane();
+      updateVizVisibility();
+
+      if (appState.currentStage === 6) {
+        renderDrillTrainPane(trainPane);
+      } else {
+        renderStageTrainPane(trainPane, STAGES[appState.currentStage - 1]);
+      }
+
+      updateHeaderAndSelect();
+      trainPane.scrollTop = 0;
+    }
+
+    function renderStageTrainPane(container, stage) {
+      const isDone = appState.completedStages.includes(stage.id);
+      const isUnlocked = Boolean(appState.unlockedStages[stage.id] || isDone);
+      const activeCaseIdx = runtimeState.selectedCase[stage.id] || 0;
+      const activeCase = stage.cases[activeCaseIdx];
+      const revList = appState.revealedBlanks[stage.id] || [];
+      const shuffledOpts = runtimeState.shuffledStep1[stage.id] || stage.step1.options;
+
+      container.innerHTML = `
+        <!-- STEP 1 -->
+        <section class="card">
+          <div class="step-header">
+            <div class="step-title-group">
+              <span class="step-badge">STEP 1</span>
+              <h2 class="step-title">MECE 분류 기준 선택</h2>
+            </div>
+          </div>
+          <p style="margin:0 0 10px; font-size:13.5px; color:var(--slate-600); font-weight:600;">
+            ${stage.step1.question}
+          </p>
+          <div class="choice-list" id="step1Choices">
+            ${shuffledOpts.map((opt, idx) => `
+              <button type="button" class="choice-btn" data-opt-id="${opt.id}">
+                <span class="choice-badge">${CIRCLED_NUMS[idx]}</span>
+                <span>${opt.text}</span>
+              </button>
+            `).join("")}
+          </div>
+          <div class="feedback-box" id="step1Feedback"></div>
+          ${!isUnlocked ? `
+            <div class="unlock-bar">
+              <button type="button" class="ghost-btn" id="forceUnlockBtn">[바로 열기] (STEP 2 & 시각화 보기) →</button>
+            </div>
+          ` : ""}
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="card ${isUnlocked ? "" : "locked-card"}">
+          <div class="step-header">
+            <div class="step-title-group">
+              <span class="step-badge">STEP 2</span>
+              <h2 class="step-title">케이스별 수식 빈칸 훈련</h2>
+            </div>
+            <div class="blank-controls">
+              <button type="button" class="ctrl-btn" id="hideAllBlanksBtn">전체 숨기기</button>
+              <button type="button" class="ctrl-btn" id="showAllBlanksBtn">모두 열기</button>
+            </div>
+          </div>
+
+          ${!isUnlocked ? `
+            <div class="lock-notice">STEP 1에서 기준을 맞히거나 [바로 열기]를 누르면 시각화 그림과 함께 열립니다.</div>
+          ` : `
+            <div class="case-tabs" id="caseTabs">
+              ${stage.cases.map((c, idx) => `
+                <button type="button" class="case-tab ${idx === activeCaseIdx ? "active" : ""}" data-case-idx="${idx}">
+                  ${c.label}
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="formula-panel">
+              <div class="formula-title">
+                <span>${activeCase.title}</span>
+                <span style="font-size:11.5px; color:var(--slate-500);">[ ? ] 터치하여 확인</span>
+              </div>
+              <div class="formula-lines">
+                ${activeCase.lines(revList).map((line) => `<div class="formula-line">${line}</div>`).join("")}
+              </div>
+
+              <div class="explain-toggle">
+                <button type="button" class="explain-btn" id="explainToggleBtn">
+                  <span>[말로 된 원리 확인]</span>
+                  <span id="explainArrow">▼</span>
+                </button>
+                <div class="explain-content" id="explainContent">${activeCase.explain}</div>
+              </div>
+            </div>
+          `}
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="card ${isUnlocked ? "" : "locked-card"}">
+          <div class="step-header">
+            <div class="step-title-group">
+              <span class="step-badge">STEP 3</span>
+              <h2 class="step-title">최종 합산 & 실전 함정 체크</h2>
+            </div>
+          </div>
+          ${!isUnlocked ? `
+            <div class="lock-notice">STEP 2 완료 후 최종 합산과 실전 함정을 확인해 보세요.</div>
+          ` : `
+            <div class="sum-box">
+              <span>최종 계산 :</span>
+              ${stage.sumLine(revList)}
+            </div>
+            <div class="trap-box">
+              <strong>실전 함정 체크 :</strong> ${stage.trap}
+            </div>
+            <button type="button" class="complete-stage-btn" id="completeStageBtn">
+              ${isDone ? "✓ 이 스테이지 학습 완료됨" : "학습 완료 체크하고 진행률 저장"}
+            </button>
+          `}
+        </section>
+      `;
+
+      bindStageEvents(stage, shuffledOpts);
+    }
+
+    function bindStageEvents(stage, shuffledOpts) {
+      const trainPane = document.getElementById("train-pane");
+
+      const choiceBtns = document.querySelectorAll("#step1Choices .choice-btn");
+      const fb1 = document.getElementById("step1Feedback");
+      choiceBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const opt = shuffledOpts.find((o) => o.id === btn.dataset.optId);
+          if (!opt) return;
+
+          choiceBtns.forEach((b) => b.classList.remove("correct", "wrong"));
+          btn.classList.add(opt.correct ? "correct" : "wrong");
+          fb1.textContent = opt.feedback;
+          fb1.className = `feedback-box show ${opt.correct ? "ok" : "err"}`;
+
+          if (opt.correct && !appState.unlockedStages[stage.id]) {
+            appState.unlockedStages[stage.id] = true;
+            saveState();
+            setTimeout(() => {
+              const prevScroll = trainPane.scrollTop;
+              updateVizVisibility();
+              renderStageTrainPane(trainPane, stage);
+              trainPane.scrollTop = prevScroll;
+            }, 260);
+          }
+        });
+      });
+
+      const forceUnlockBtn = document.getElementById("forceUnlockBtn");
+      if (forceUnlockBtn) {
+        forceUnlockBtn.addEventListener("click", () => {
+          appState.unlockedStages[stage.id] = true;
+          saveState();
+          const prevScroll = trainPane.scrollTop;
+          updateVizVisibility();
+          renderStageTrainPane(trainPane, stage);
+          trainPane.scrollTop = prevScroll;
+        });
+      }
+
+      document.querySelectorAll("#caseTabs .case-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const prevScroll = trainPane.scrollTop;
+          runtimeState.selectedCase[stage.id] = Number(tab.dataset.caseIdx);
+          renderStageTrainPane(trainPane, stage);
+          renderViz();
+          trainPane.scrollTop = prevScroll;
+        });
+      });
+
+      document.querySelectorAll(".blank-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const bId = btn.dataset.blankId;
+          const isRev = btn.classList.toggle("revealed");
+          btn.innerHTML = isRev ? decodeURIComponent(btn.dataset.answer) : "[ ? ]";
+          if (!appState.revealedBlanks[stage.id]) appState.revealedBlanks[stage.id] = [];
+          if (isRev) {
+            if (!appState.revealedBlanks[stage.id].includes(bId)) appState.revealedBlanks[stage.id].push(bId);
+          } else {
+            appState.revealedBlanks[stage.id] = appState.revealedBlanks[stage.id].filter((x) => x !== bId);
+          }
+          saveState();
+        });
+      });
+
+      const hideBtn = document.getElementById("hideAllBlanksBtn");
+      const showBtn = document.getElementById("showAllBlanksBtn");
+      if (hideBtn) {
+        hideBtn.addEventListener("click", () => {
+          appState.revealedBlanks[stage.id] = [];
+          saveState();
+          document.querySelectorAll(".blank-btn").forEach((b) => {
+            b.classList.remove("revealed");
+            b.textContent = "[ ? ]";
+          });
+        });
+      }
+      if (showBtn) {
+        showBtn.addEventListener("click", () => {
+          if (!appState.revealedBlanks[stage.id]) appState.revealedBlanks[stage.id] = [];
+          document.querySelectorAll(".blank-btn").forEach((b) => {
+            b.classList.add("revealed");
+            b.innerHTML = decodeURIComponent(b.dataset.answer);
+            if (!appState.revealedBlanks[stage.id].includes(b.dataset.blankId)) {
+              appState.revealedBlanks[stage.id].push(b.dataset.blankId);
+            }
+          });
+          saveState();
+        });
+      }
+
+      const expBtn = document.getElementById("explainToggleBtn");
+      if (expBtn) {
+        expBtn.addEventListener("click", () => {
+          const content = document.getElementById("explainContent");
+          const arrow = document.getElementById("explainArrow");
+          const isOpen = content.classList.toggle("open");
+          arrow.textContent = isOpen ? "▲" : "▼";
+        });
+      }
+
+      const compBtn = document.getElementById("completeStageBtn");
+      if (compBtn) {
+        compBtn.addEventListener("click", () => {
+          markCompleted(stage.id);
+          renderProblemPane();
+          compBtn.textContent = "✓ 이 스테이지 학습 완료됨";
+        });
+      }
+    }
+
+    /* =========================================================
+       7. Stage 6: 스피드 드릴
+       ========================================================= */
+    function getDrillScore() {
+      let score = 0;
+      DRILL_QUESTIONS.forEach((dq, i) => {
+        const pickedId = appState.drillAnswers[i];
+        if (!pickedId) return;
+        const opt = dq.options.find((o) => o.id === pickedId);
+        if (opt && opt.correct) score++;
+      });
+      return score;
+    }
+
+    function renderDrillTrainPane(container) {
+      const correctCount = getDrillScore();
+      const qIdx = runtimeState.activeDrillIdx;
+      const dq = DRILL_QUESTIONS[qIdx];
+      const shuffledOpts = runtimeState.shuffledDrill[qIdx] || dq.options;
+      const pickedId = appState.drillAnswers[qIdx];
+      const hasPicked = pickedId !== undefined;
+      const pickedOpt = hasPicked ? dq.options.find((o) => o.id === pickedId) : null;
+      const isCorrect = Boolean(pickedOpt && pickedOpt.correct);
+
+      container.innerHTML = `
+        <div class="drill-score-bar">
+          <div>
+            <div style="font-size:11px; color:#94a3b8; font-weight:700;">STAGE 6 · 기준 잡기 스피드 드릴</div>
+            <div style="font-size:14px; font-weight:800;">
+              점수 : <span style="color:#34d399;">${correctCount} / ${DRILL_QUESTIONS.length}</span>
+              <span style="font-size:11.5px; color:#cbd5e1; margin-left:6px;">(최고 ${appState.drillBestScore || 0}점)</span>
+            </div>
+          </div>
+          <button type="button" class="h-btn" id="resetDrillBtn" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.3); padding:5px 10px;">다시 도전</button>
+        </div>
+
+        <div class="drill-q-tabs" id="drillTabs">
+          ${DRILL_QUESTIONS.map((item, i) => {
+            const ansId = appState.drillAnswers[i];
+            let st = "";
+            if (ansId !== undefined) {
+              const o = item.options.find((x) => x.id === ansId);
+              st = o && o.correct ? "ok" : "err";
+            }
+            return `<button type="button" class="drill-q-tab ${i === qIdx ? "active" : ""} ${st}" data-dq="${i}">Q${i + 1}</button>`;
+          }).join("")}
+        </div>
+
+        <section class="card">
+          <div class="step-header">
+            <div class="step-title-group">
+              <span class="step-badge">Q${qIdx + 1}</span>
+              <h2 class="step-title">가장 효율적인 경우나누기 기준은?</h2>
+            </div>
+          </div>
+
+          <div class="choice-list">
+            ${shuffledOpts.map((opt, idx) => {
+              let cls = "";
+              if (hasPicked) {
+                if (opt.correct) cls = "correct";
+                else if (opt.id === pickedId) cls = "wrong";
+              }
+              return `
+                <button type="button" class="choice-btn ${cls}" data-opt-id="${opt.id}">
+                  <span class="choice-badge">${CIRCLED_NUMS[idx]}</span>
+                  <span>${opt.text}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="feedback-box ${hasPicked ? (isCorrect ? "show ok" : "show err") : ""}">
+            ${hasPicked ? (isCorrect ? "정답! " : "오답! ") + dq.explain : ""}
+          </div>
+
+          <div style="display:flex; justify-content:space-between; margin-top:12px; gap:8px;">
+            <button type="button" class="ctrl-btn" id="prevDrillBtn" ${qIdx === 0 ? "disabled style='opacity:0.4'" : ""}>← 이전 문항</button>
+            <button type="button" class="ctrl-btn" id="nextDrillBtn" ${qIdx === DRILL_QUESTIONS.length - 1 ? "disabled style='opacity:0.4'" : ""}>다음 문항 →</button>
+          </div>
+        </section>
+      `;
+
+      container.querySelectorAll("#drillTabs .drill-q-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          runtimeState.activeDrillIdx = Number(tab.dataset.dq);
+          renderProblemPane();
+          updateVizVisibility();
+          renderDrillTrainPane(container);
+        });
+      });
+
+      container.querySelectorAll(".choice-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.drillAnswers[qIdx] = btn.dataset.optId;
+          const sc = getDrillScore();
+          if (sc > (appState.drillBestScore || 0)) appState.drillBestScore = sc;
+          if (Object.keys(appState.drillAnswers).length === DRILL_QUESTIONS.length) {
+            markCompleted(6);
+          } else {
+            saveState();
+          }
+          updateVizVisibility();
+          renderDrillTrainPane(container);
+        });
+      });
+
+      document.getElementById("prevDrillBtn").addEventListener("click", () => {
+        if (runtimeState.activeDrillIdx > 0) {
+          runtimeState.activeDrillIdx--;
+          renderProblemPane();
+          updateVizVisibility();
+          renderDrillTrainPane(container);
+        }
+      });
+
+      document.getElementById("nextDrillBtn").addEventListener("click", () => {
+        if (runtimeState.activeDrillIdx < DRILL_QUESTIONS.length - 1) {
+          runtimeState.activeDrillIdx++;
+          renderProblemPane();
+          updateVizVisibility();
+          renderDrillTrainPane(container);
+        }
+      });
+
+      document.getElementById("resetDrillBtn").addEventListener("click", () => {
+        appState.drillAnswers = {};
+        appState.completedStages = appState.completedStages.filter((id) => id !== 6);
+        runtimeState.activeDrillIdx = 0;
+        shuffleAllDrillOptions();
+        saveState();
+        renderApp();
+      });
+    }
+
+    /* =========================================================
+       8. 가로화면 세로 높이 조절기 (#v-resizer) & 그림 접기/펼치기
+       ========================================================= */
+    function initResizersAndVizControls() {
+      const vResizer = document.getElementById("v-resizer");
+      const fixedCol = document.getElementById("fixed-column");
+      let vDragging = false;
+
+      vResizer.addEventListener("pointerdown", (e) => {
+        if (e.target.closest(".preset-btn")) return;
+        vDragging = true;
+        vResizer.classList.add("dragging");
+        vResizer.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+
+      vResizer.addEventListener("pointermove", (e) => {
+        if (!vDragging) return;
+        const rect = fixedCol.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        const relY = e.clientY - rect.top;
+        const pct = (relY / rect.height) * 100;
+        setProbHeightPct(pct);
+      });
+
+      const endVDrag = (e) => {
+        if (!vDragging) return;
+        vDragging = false;
+        vResizer.classList.remove("dragging");
+        try { vResizer.releasePointerCapture(e.pointerId); } catch (_) {}
+        saveState();
+      };
+      vResizer.addEventListener("pointerup", endVDrag);
+      vResizer.addEventListener("pointercancel", endVDrag);
+
+      vResizer.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setProbHeightPct(Number(btn.dataset.pct));
+          saveState();
+        });
+      });
+
+      // 세로화면 그림창 소/중/대 높이 조절
+      document.querySelectorAll(".height-btn-group .h-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          appState.vizHeight = btn.dataset.h;
+          applyLayoutPrefs();
+          saveState();
+        });
+      });
+
+      // 그림 접기 ▲ / 그림 펼치기 ▼ 토글 버튼 (세로·가로 공통)
+      document.getElementById("vizCollapseBtn").addEventListener("click", () => {
+        appState.vizCollapsed = !appState.vizCollapsed;
+        saveState();
+        updateVizVisibility();
+      });
+    }
+
+    /* =========================================================
+       9. 헤더 드롭다운, 초기화, 좌↔우 전환 & 초기 실행
+       ========================================================= */
+    function updateHeaderAndSelect() {
+      document.getElementById("headerProgress").innerHTML = `진행 <strong>${appState.completedStages.length}/6</strong>`;
+
+      const sel = document.getElementById("stageSelect");
+      const optionsHtml = STAGES.map((s) => {
+        const done = appState.completedStages.includes(s.id) ? "✓ " : "";
+        return `<option value="${s.id}" ${appState.currentStage === s.id ? "selected" : ""}>${done}${s.selectLabel}</option>`;
+      }).join("") + `<option value="6" ${appState.currentStage === 6 ? "selected" : ""}>${appState.completedStages.includes(6) ? "✓ " : ""}Stage 6 · 기준 잡기 스피드 드릴</option>`;
+      sel.innerHTML = optionsHtml;
+    }
+
+    function applyLayoutPrefs() {
+      document.getElementById("splitWorkspace").classList.toggle("swapped", Boolean(appState.swapped));
+      setProbHeightPct(appState.probHeightPct || 46);
+      const hVal = appState.vizHeight || "27dvh";
+      document.documentElement.style.setProperty("--viz-h-portrait", hVal);
+      document.querySelectorAll(".height-btn-group .h-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.h === hVal);
+      });
+      const fSize = Number(appState.probFontSize) || 13.5;
+      document.documentElement.style.setProperty("--prob-font-size", `${fSize}px`);
+    }
+
+    document.getElementById("stageSelect").addEventListener("change", (e) => {
+      appState.currentStage = Number(e.target.value);
+      saveState();
+      renderApp();
+    });
+
+    document.getElementById("swapLayoutBtn").addEventListener("click", () => {
+      appState.swapped = !appState.swapped;
+      applyLayoutPrefs();
+      saveState();
+    });
+
+    document.getElementById("resetStageBtn").addEventListener("click", () => {
+      const sId = appState.currentStage;
+      if (sId === 6) {
+        appState.drillAnswers = {};
+        appState.completedStages = appState.completedStages.filter((id) => id !== 6);
+        runtimeState.activeDrillIdx = 0;
+        shuffleAllDrillOptions();
+      } else {
+        delete appState.unlockedStages[sId];
+        delete appState.revealedBlanks[sId];
+        appState.completedStages = appState.completedStages.filter((id) => id !== sId);
+        runtimeState.selectedCase[sId] = 0;
+        shuffleStageStep1(sId);
+      }
+      saveState();
+      renderApp();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      initAllShuffles();
+      initResizersAndVizControls();
+      applyLayoutPrefs();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
