@@ -455,8 +455,32 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 10px;
+  }
+
+  .card-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .unit-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: #FFFFFF;
+    background: var(--c-accent);
+    padding: 3px 8px;
+    border-radius: 999px;
+    line-height: 1.3;
   }
 
   .subject-badge {
@@ -467,7 +491,19 @@
     color: var(--c-accent);
     background: var(--c-soft);
     border: 1px solid var(--c-border);
-    padding: 4px 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .sub-subject-badge {
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #F1F5F9;
+    border: 1px solid var(--border);
+    padding: 3px 9px;
     border-radius: 999px;
   }
 
@@ -737,7 +773,7 @@
       <div>
         <div class="summary-label">공개된 학습북</div>
         <div class="summary-val" id="sum-books">0권</div>
-        <div class="summary-sub" id="sum-subjects">과목별 자동 분류</div>
+        <div class="summary-sub" id="sum-subjects">과정별 · 단원 순서 자동 분류</div>
       </div>
       <span class="summary-icon" aria-hidden="true">📖</span>
     </div>
@@ -758,7 +794,7 @@
     </div>
     <div class="search-wrap">
       <span class="search-icon" aria-hidden="true">🔍</span>
-      <input type="text" id="search-input" class="search-input" placeholder="제목, 설명, 과목 검색..." aria-label="학습북 검색">
+      <input type="text" id="search-input" class="search-input" placeholder="제목, 설명, 과정, 단원 검색..." aria-label="학습북 검색">
       <button type="button" id="search-clear" class="search-clear" data-act="clear-search" aria-label="검색어 지우기">✕</button>
     </div>
   </div>
@@ -971,8 +1007,10 @@
       }
 
       var totalNum = parseInt(String(cols[idxTotal] || '').replace(/[^0-9]/g, ''), 10);
+      var rawSubjVal = String(cols[idxSubj] || '').trim();
       books.push({
-        subject: String(cols[idxSubj] || '기타').trim() || '기타',
+        rawSubject: rawSubjVal,
+        subject: rawSubjVal || '기타',
         title: title || file,
         desc: String(cols[idxDesc] || '').trim(),
         file: file || '#',
@@ -1005,18 +1043,236 @@
       .replace(/&nbsp;/g, ' ');
   }
 
-  function inferSubjectFromText(title, fileName){
-    var hay = (String(title || '') + ' ' + String(fileName || '')).toLowerCase();
-    var mathKeywords = [
-      '수학', '미적', '적분', '미분', '복소수', '행렬', '조합', '순열', '확률', '통계',
-      '기하', '도형', '삼수선', '나머지', '방정식', '부등식', '함수', '수열', '집합',
-      '명제', '벡터', '다항식', '인수분해', 'math', 'calculus', 'geometry', 'matrix',
-      'comb', 'complex', 'np3', 'nc3', 'ab_ba'
-    ];
-    for (var i = 0; i < mathKeywords.length; i++) {
-      if (hay.indexOf(mathKeywords[i]) !== -1) return '수학';
+  /* =========================================================
+     3-1. 2022 개정 교육과정 기반 과정·단원 자동 분류 및 순서 규칙
+     ========================================================= */
+  var COURSE_ORDER = ['고1', '고2', '고3', '영어', '기타'];
+
+  function getCourseRank(course){
+    var idx = COURSE_ORDER.indexOf(course);
+    return idx === -1 ? COURSE_ORDER.length : idx;
+  }
+
+  function detectExplicitCourse(raw){
+    var s = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+    if (!s) return '';
+    if (s === '고1' || s === '공통수학' || s === '공통수학1' || s === '공통수학2' || s === '수학(상)' || s === '수학(하)') return '고1';
+    if (s === '고2') return '고2';
+    if (s === '고3') return '고3';
+    if (s === '영어' || s === '영문' || s === '고등영어' || s === 'english') return '영어';
+    return '';
+  }
+
+  function classifyAndOrderBook(book){
+    var rawSubj = String((book && (book.courseOverride || book.rawSubject || book.subject)) || '').trim();
+    var title = String((book && book.title) || '').trim();
+    var desc = String((book && book.desc) || '').trim();
+    var file = String((book && book.file) || '').trim();
+    var text = (title + ' ' + desc + ' ' + file).toLowerCase();
+    var explicitCourse = detectExplicitCourse(rawSubj);
+
+    var course = explicitCourse || '';
+    var subSubject = '';
+    var unitOrder = 90;
+    var unitLabel = '';
+
+    // 1. 영어
+    if (
+      explicitCourse === '영어' ||
+      /영어|영문|english|어휘|단어|독해|문법|eng_|^english\.html$/.test(text)
+    ) {
+      course = course || '영어';
+      subSubject = /고등/.test(text) ? '고등영어' : '';
+      unitOrder = 10;
+      unitLabel = '영어 내신';
     }
-    return '기타';
+    // 2. 고3 / 미적분 (초월함수 · 선택 미적분 / 미적분Ⅱ)
+    else if (
+      /초월함수|미적분\s*ⅱ|미적분2|미적분ii|치환적분|부분적분|매개변수|음함수|삼각함수.{0,6}미분|지수함수.{0,6}미분|로그함수.{0,6}미분/.test(text) ||
+      /(^|\/)calculus\.html$/i.test(file)
+    ) {
+      course = course || '고3';
+      subSubject = '미적분';
+      if (/수열의\s*극한|급수/.test(text)) { unitOrder = 10; unitLabel = '수열의 극한'; }
+      else if (/초월함수|지수.{0,4}로그|삼각함수/.test(text)) { unitOrder = 20; unitLabel = '초월함수 미적분'; }
+      else if (/도함수|미분/.test(text)) { unitOrder = 30; unitLabel = '미분법'; }
+      else if (/적분/.test(text)) { unitOrder = 40; unitLabel = '적분법'; }
+      else { unitOrder = 50; unitLabel = '미적분'; }
+    }
+    // 3. 고2 / 미적분Ⅰ (수학Ⅱ)
+    else if (
+      /미적분\s*ⅰ|미적분1|미적분i|함수의\s*극한|함수의\s*연속|function_limit|(?:^|\s|[^공통])수학\s*ⅱ|(?:^|\s|[^공통])수학2(?![0-9])/.test(text)
+    ) {
+      course = course || '고2';
+      subSubject = '미적분Ⅰ';
+      if (/함수의\s*극한|극한/.test(text)) { unitOrder = 10; unitLabel = '함수의 극한'; }
+      else if (/연속/.test(text)) { unitOrder = 15; unitLabel = '함수의 연속'; }
+      else if (/미분|도함수/.test(text)) { unitOrder = 20; unitLabel = '미분'; }
+      else if (/적분|정적분/.test(text)) { unitOrder = 25; unitLabel = '적분'; }
+      else { unitOrder = 29; unitLabel = '미적분Ⅰ'; }
+    }
+    // 4. 고2 / 확률과 통계 (중복조합 등)
+    else if (
+      /확률과\s*통계|확통|중복조합|duplicated_combination|중복순열|원순열|이항정리|같은\s*것이\s*있는|조건부확률|확률분포|정규분포|통계적\s*추정/.test(text)
+    ) {
+      course = course || '고2';
+      subSubject = '확률과 통계';
+      if (/원순열|중복순열|같은\s*것이\s*있는/.test(text)) { unitOrder = 30; unitLabel = '여러 가지 순열'; }
+      else if (/중복조합|이항정리/.test(text)) { unitOrder = 35; unitLabel = '중복조합'; }
+      else if (/확률/.test(text)) { unitOrder = 40; unitLabel = '확률'; }
+      else if (/통계|분포|추정/.test(text)) { unitOrder = 45; unitLabel = '통계'; }
+      else { unitOrder = 49; unitLabel = '확률과 통계'; }
+    }
+    // 5. 고2 / 기하 (이차곡선 → 벡터 → 공간도형·삼수선)
+    else if (
+      /기하|공간도형|삼수선|정사영|공간좌표|이차곡선|포물선|타원|쌍곡선|평면벡터|벡터|geometry_secondary_curve/.test(text)
+    ) {
+      course = course || '고2';
+      subSubject = '기하';
+      if (/공간도형|삼수선|정사영|공간좌표/.test(text)) { unitOrder = 60; unitLabel = '공간도형 · 삼수선'; }
+      else if (/벡터/.test(text)) { unitOrder = 55; unitLabel = '벡터'; }
+      else if (/이차곡선|포물선|타원|쌍곡선/.test(text)) { unitOrder = 50; unitLabel = '이차곡선'; }
+      else { unitOrder = 65; unitLabel = '기하'; }
+    }
+    // 6. 고1 / 공통수학1 (다항식 → 복소수 → 이차방정식/이차함수 → 방정식/부등식 → 경우의 수/순열·조합 → 행렬)
+    else if (
+      /다항식|나머지\s*정리|나머지|인수분해|인수정리|항등식|1_12_45/.test(text)
+    ) {
+      course = course || '고1';
+      subSubject = '공통수학1';
+      unitOrder = 10;
+      unitLabel = '다항식 · 나머지정리';
+    }
+    else if (/복소수|허수|complex_numbers/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학1';
+      unitOrder = 20;
+      unitLabel = '복소수';
+    }
+    else if (/이차방정식|이차함수|판별식|근과\s*계수|secondary_function/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학1';
+      unitOrder = 25;
+      unitLabel = '이차방정식 · 이차함수';
+    }
+    else if (/방정식|부등식/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학1';
+      unitOrder = 28;
+      unitLabel = '방정식과 부등식';
+    }
+    else if (/경우의\s*수|순열|조합|np3|nc3|npr|ncr/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학1';
+      unitOrder = 30;
+      unitLabel = '경우의 수 · 순열과 조합';
+    }
+    else if (/행렬|교환법칙|ab_ba|matrix/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학1';
+      unitOrder = 40;
+      unitLabel = '행렬';
+    }
+    // 7. 고1 / 공통수학2
+    else if (/도형의\s*방정식|직선의\s*방정식|원의\s*방정식|평행이동|대칭이동/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학2';
+      unitOrder = 50;
+      unitLabel = '도형의 방정식';
+    }
+    else if (/집합|명제/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학2';
+      unitOrder = 60;
+      unitLabel = '집합과 명제';
+    }
+    else if (/합성함수|역함수|유리함수|무리함수/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학2';
+      unitOrder = 70;
+      unitLabel = '함수';
+    }
+    // 8. 기타 명시된 과정 또는 일반 고1·고2·고3 폴백
+    else if (/공통수학1/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학1';
+      unitOrder = 45;
+      unitLabel = '공통수학1';
+    }
+    else if (/공통수학2/.test(text)) {
+      course = course || '고1';
+      subSubject = '공통수학2';
+      unitOrder = 75;
+      unitLabel = '공통수학2';
+    }
+    else if (/고1/.test(text)) {
+      course = course || '고1';
+      unitOrder = 80;
+    }
+    else if (/고2/.test(text)) {
+      course = course || '고2';
+      unitOrder = 80;
+    }
+    else if (/고3/.test(text)) {
+      course = course || '고3';
+      unitOrder = 80;
+    }
+    else {
+      course = course || '기타';
+      unitOrder = 99;
+    }
+
+    return {
+      course: course,
+      subSubject: subSubject,
+      unitOrder: unitOrder,
+      unitLabel: unitLabel
+    };
+  }
+
+  function enrichAndSortBooks(rawBooks){
+    var enriched = [];
+    for (var i = 0; i < rawBooks.length; i++) {
+      var b = rawBooks[i];
+      if (!b) continue;
+      var cls = classifyAndOrderBook(b);
+      enriched.push({
+        rawSubject: b.rawSubject || b.subject || '',
+        subject: cls.course,
+        course: cls.course,
+        subSubject: cls.subSubject,
+        unitOrder: cls.unitOrder,
+        unitLabel: cls.unitLabel,
+        title: b.title || b.file || '',
+        desc: b.desc || '',
+        file: b.file || '#',
+        storageKey: b.storageKey || '',
+        total: b.total || 0,
+        visible: b.visible !== false
+      });
+    }
+
+    enriched.sort(function(a, b){
+      var ra = getCourseRank(a.course);
+      var rb = getCourseRank(b.course);
+      if (ra !== rb) return ra - rb;
+      if (a.unitOrder !== b.unitOrder) return a.unitOrder - b.unitOrder;
+      return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
+    });
+
+    var seqCounters = {};
+    for (var j = 0; j < enriched.length; j++) {
+      var c = enriched[j].course;
+      seqCounters[c] = (seqCounters[c] || 0) + 1;
+      enriched[j].seqNum = seqCounters[c];
+      enriched[j].seqLabel = String(seqCounters[c]).padStart(2, '0');
+    }
+
+    return enriched;
+  }
+
+  function inferSubjectFromText(title, fileName){
+    return classifyAndOrderBook({ title: title, file: fileName }).course;
   }
 
   function extractBookMetaFromHtml(htmlText, fileName){
@@ -1066,10 +1322,21 @@
     var countMatch = title.match(/(\d+)\s*문항/);
     if (countMatch && countMatch[1]) {
       total = parseInt(countMatch[1], 10) || 0;
+    } else {
+      var totalConstMatch = text.match(/TOTAL_QUESTIONS\s*=\s*(\d+)/);
+      if (totalConstMatch && totalConstMatch[1]) {
+        total = parseInt(totalConstMatch[1], 10) || 0;
+      }
     }
 
+    var cls = classifyAndOrderBook({ title: title, desc: desc, file: fileName });
     return {
-      subject: inferSubjectFromText(title, fileName),
+      rawSubject: '',
+      subject: cls.course,
+      course: cls.course,
+      subSubject: cls.subSubject,
+      unitOrder: cls.unitOrder,
+      unitLabel: cls.unitLabel,
       title: title,
       desc: desc,
       file: fileName,
@@ -1119,14 +1386,21 @@
   /* =========================================================
      4. 과목별 포인트 컬러 & 학습 진도율 자동 읽기
      ========================================================= */
-  function getSubjectTheme(subject){
-    var s = String(subject || '');
-    if (s.indexOf('수학') !== -1 || s.indexOf('미적') !== -1 || s.indexOf('확률') !== -1 || s.indexOf('기하') !== -1) return 'indigo';
-    if (s.indexOf('영어') !== -1 || s.indexOf('영문') !== -1) return 'emerald';
-    if (s.indexOf('한국사') !== -1 || s.indexOf('역사') !== -1 || s.indexOf('사회') !== -1) return 'amber';
-    if (s.indexOf('과학') !== -1 || s.indexOf('물리') !== -1 || s.indexOf('화학') !== -1 || s.indexOf('생명') !== -1 || s.indexOf('지구') !== -1) return 'cyan';
-    if (s.indexOf('국어') !== -1 || s.indexOf('문학') !== -1 || s.indexOf('독서') !== -1) return 'rose';
+  function getCourseTheme(course){
+    var c = String(course || '');
+    if (c === '고1') return 'indigo';
+    if (c === '고2') return 'cyan';
+    if (c === '고3') return 'rose';
+    if (c === '영어') return 'emerald';
+    if (c.indexOf('한국사') !== -1 || c.indexOf('역사') !== -1 || c.indexOf('사회') !== -1) return 'amber';
+    if (c.indexOf('과학') !== -1) return 'cyan';
+    if (c.indexOf('국어') !== -1) return 'rose';
+    if (c.indexOf('수학') !== -1 || c.indexOf('미적') !== -1 || c.indexOf('확률') !== -1 || c.indexOf('기하') !== -1) return 'indigo';
     return 'slate';
+  }
+
+  function getSubjectTheme(subject){
+    return getCourseTheme(subject);
   }
 
   function readBookProgress(book){
@@ -1223,7 +1497,7 @@
       try {
         var parsed = JSON.parse(cachedRaw);
         if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
-          state.books = parsed.books;
+          state.books = enrichAndSortBooks(parsed.books);
           state.syncMode = 'cached';
           state.syncTime = parsed.time || '';
           return;
@@ -1232,7 +1506,7 @@
         safeStorage.remove(CACHE_KEY);
       }
     }
-    state.books = DEFAULT_BOOKS.slice();
+    state.books = enrichAndSortBooks(DEFAULT_BOOKS.slice());
     state.syncMode = 'cached';
   }
 
@@ -1313,7 +1587,7 @@
       }
 
       return Promise.all(extraPromises).then(function(autoBooks){
-        var merged = baseBooks.concat(autoBooks);
+        var merged = enrichAndSortBooks(baseBooks.concat(autoBooks));
         var nowStr = formatHHMM(new Date());
 
         if (sheetRes.ok && ghRes.ok) {
@@ -1413,7 +1687,7 @@
 
     var subjCount = Object.keys(subjectsMap).length;
     if (elBooks) elBooks.textContent = state.books.length + '권';
-    if (elSubj) elSubj.textContent = subjCount > 0 ? ('총 ' + subjCount + '개 과목 분류') : '등록된 과목 없음';
+    if (elSubj) elSubj.textContent = subjCount > 0 ? ('총 ' + subjCount + '개 과정 · 단원 순 정렬') : '등록된 과정 없음';
 
     if (linkedCount > 0) {
       var avg = Math.round(pctSum / linkedCount);
@@ -1429,16 +1703,18 @@
     var elPills = document.getElementById('filter-pills');
     if (!elPills) return;
 
-    var subjects = [];
     var counts = {};
     for (var i = 0; i < state.books.length; i++) {
-      var s = state.books[i].subject || '기타';
-      if (!counts[s]) {
-        counts[s] = 0;
-        subjects.push(s);
-      }
-      counts[s]++;
+      var s = state.books[i].course || state.books[i].subject || '기타';
+      counts[s] = (counts[s] || 0) + 1;
     }
+
+    var subjects = Object.keys(counts).sort(function(a, b){
+      var ra = getCourseRank(a);
+      var rb = getCourseRank(b);
+      if (ra !== rb) return ra - rb;
+      return String(a).localeCompare(String(b), 'ko');
+    });
 
     if (state.filter !== 'all' && !counts[state.filter]) {
       state.filter = 'all';
@@ -1469,9 +1745,10 @@
     var filtered = [];
     for (var i = 0; i < state.books.length; i++) {
       var b = state.books[i];
-      if (state.filter !== 'all' && b.subject !== state.filter) continue;
+      var bCourse = b.course || b.subject || '기타';
+      if (state.filter !== 'all' && bCourse !== state.filter) continue;
       if (q) {
-        var hay = (b.title + ' ' + b.desc + ' ' + b.subject).toLowerCase();
+        var hay = (b.title + ' ' + b.desc + ' ' + bCourse + ' ' + (b.subSubject || '') + ' ' + (b.unitLabel || '')).toLowerCase();
         if (hay.indexOf(q) === -1) continue;
       }
       filtered.push(b);
@@ -1490,8 +1767,11 @@
     var html = '';
     for (var k = 0; k < filtered.length; k++) {
       var book = filtered[k];
-      var theme = getSubjectTheme(book.subject);
+      var cardCourse = book.course || book.subject || '기타';
+      var theme = getCourseTheme(cardCourse);
       var prog = readBookProgress(book);
+      var seqText = book.seqLabel || String(k + 1).padStart(2, '0');
+      var subBadgeHtml = book.subSubject ? ('<span class="sub-subject-badge">' + esc(book.subSubject) + '</span>') : '';
 
       var progHtml = '';
       if (prog) {
@@ -1514,7 +1794,11 @@
         '<a class="book-card theme-' + theme + '" href="' + esc(book.file) + '"' + targetAttr + '>' +
           '<div>' +
             '<div class="card-top">' +
-              '<span class="subject-badge">' + esc(book.subject) + '</span>' +
+              '<div class="card-badges">' +
+                '<span class="unit-num-badge">' + esc(seqText) + '</span>' +
+                '<span class="subject-badge">' + esc(cardCourse) + '</span>' +
+                subBadgeHtml +
+              '</div>' +
               countPill +
             '</div>' +
             '<h2 class="card-title">' + esc(book.title) + '</h2>' +
