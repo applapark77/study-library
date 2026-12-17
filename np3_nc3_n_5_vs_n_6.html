@@ -89,7 +89,7 @@
 
     .top-bar-row {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
@@ -99,13 +99,26 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .app-title {
-      font-size: clamp(14px, 1.8vw, 17px);
+      font-size: clamp(13px, 1.7vw, 17px);
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-bar-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
     }
 
     /* n=5 / n=6 전환 세그먼트 탭 */
@@ -134,6 +147,66 @@
       background: var(--text-primary);
       color: #ffffff;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+    }
+
+    /* 전체화면 토글 버튼 및 CSS 폴백 */
+    .n-tabs {
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .n-tab-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fs-toggle-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .fs-toggle-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .fs-toggle-btn[aria-pressed="true"] {
+      background: var(--text-primary);
+      border-color: var(--text-primary);
+      color: #ffffff;
+    }
+
+    body.is-css-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 9999;
+      overflow: hidden;
+    }
+
+    @media (max-width: 640px) {
+      .n-tab-btn {
+        font-size: 11.5px;
+        padding: 4px 7px;
+      }
+      .fs-toggle-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+      }
     }
 
     /* 3단계 수식 진행 배너 */
@@ -843,14 +916,18 @@
           <h1 class="app-title">고등수학 순열(nP3)과 조합(nC3) 원리 탐구</h1>
         </div>
 
-        <!-- n=5 vs n=6 전환 탭 -->
-        <div class="n-tabs" role="tablist" aria-label="원소 개수 선택">
-          <button type="button" class="n-tab-btn active" id="tabN5" role="tab" aria-selected="true">
-            5개 중 3개 (5! = 120)
-          </button>
-          <button type="button" class="n-tab-btn" id="tabN6" role="tab" aria-selected="false">
-            6개 중 3개 (6! = 720)
-          </button>
+        <div class="top-bar-controls">
+          <!-- n=5 vs n=6 전환 탭 -->
+          <div class="n-tabs" role="tablist" aria-label="원소 개수 선택">
+            <button type="button" class="n-tab-btn active" id="tabN5" role="tab" aria-selected="true">
+              5개 중 3개 (5! = 120)
+            </button>
+            <button type="button" class="n-tab-btn" id="tabN6" role="tab" aria-selected="false">
+              6개 중 3개 (6! = 720)
+            </button>
+          </div>
+
+          <button type="button" class="fs-toggle-btn" id="btnFullscreen" title="전체화면 전환" aria-label="전체화면 전환" aria-pressed="false">⛶</button>
         </div>
       </div>
 
@@ -1635,6 +1712,110 @@
 
       document.getElementById('btnFontDown').addEventListener('click', () => applyFontPx(fontSizePx - 1));
       document.getElementById('btnFontUp').addEventListener('click', () => applyFontPx(fontSizePx + 1));
+
+      // 전체화면 토글 (표준 Fullscreen API + WebKit + CSS 폴백)
+      const btnFullscreen = document.getElementById('btnFullscreen');
+
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function isCssFullscreen() {
+        return document.body.classList.contains('is-css-fullscreen');
+      }
+
+      function isAnyFullscreen() {
+        return Boolean(getFullscreenElement()) || isCssFullscreen();
+      }
+
+      function syncFullscreenUI() {
+        if (!btnFullscreen) return;
+        const active = isAnyFullscreen();
+        btnFullscreen.textContent = active ? '🗗' : '⛶';
+        const label = active ? '전체화면 종료' : '전체화면 전환';
+        btnFullscreen.setAttribute('title', label);
+        btnFullscreen.setAttribute('aria-label', label);
+        btnFullscreen.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+
+      function toggleFullscreen() {
+        if (getFullscreenElement()) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFn) {
+            Promise.resolve(exitFn.call(document)).catch(() => {
+              document.body.classList.remove('is-css-fullscreen');
+              syncFullscreenUI();
+            });
+          } else {
+            document.body.classList.remove('is-css-fullscreen');
+            syncFullscreenUI();
+          }
+          return;
+        }
+
+        if (isCssFullscreen()) {
+          document.body.classList.remove('is-css-fullscreen');
+          syncFullscreenUI();
+          return;
+        }
+
+        const rootEl = document.documentElement;
+        const reqFn = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+        if (reqFn) {
+          try {
+            const result = reqFn.call(rootEl);
+            if (result && typeof result.then === 'function') {
+              result.then(() => {
+                syncFullscreenUI();
+              }).catch(() => {
+                document.body.classList.add('is-css-fullscreen');
+                syncFullscreenUI();
+              });
+            } else {
+              // 동기 호출 환경(구형 WebKit 등): 직후 상태 확인 후 미적용 시 폴백
+              setTimeout(() => {
+                if (!getFullscreenElement()) {
+                  document.body.classList.add('is-css-fullscreen');
+                }
+                syncFullscreenUI();
+              }, 120);
+            }
+          } catch (err) {
+            document.body.classList.add('is-css-fullscreen');
+            syncFullscreenUI();
+          }
+        } else {
+          document.body.classList.add('is-css-fullscreen');
+          syncFullscreenUI();
+        }
+      }
+
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', toggleFullscreen);
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (getFullscreenElement()) {
+          document.body.classList.remove('is-css-fullscreen');
+        }
+        syncFullscreenUI();
+      });
+
+      document.addEventListener('webkitfullscreenchange', () => {
+        if (getFullscreenElement()) {
+          document.body.classList.remove('is-css-fullscreen');
+        }
+        syncFullscreenUI();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isCssFullscreen() && !getFullscreenElement()) {
+          document.body.classList.remove('is-css-fullscreen');
+          syncFullscreenUI();
+        }
+      });
+
+      syncFullscreenUI();
 
       // 초기 렌더링 실행
       renderCurrentDataset();
