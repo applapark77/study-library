@@ -105,7 +105,7 @@
     max-width: 1120px;
     margin: 0 auto;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -132,7 +132,31 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .btn-fs {
+    min-height: 40px;
+    padding: 0 13px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .btn-fs .fs-icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  body.is-fullscreen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 9999;
+    overflow-y: auto;
+    background: var(--bg);
   }
 
   .sync-badge {
@@ -210,7 +234,7 @@
     max-width: 1120px;
     margin: 0 auto;
     padding: 22px 16px 40px;
-    min-height: calc(100vh - var(--header-h) - 86px);
+    min-height: calc(100vh - var(--header-h));
   }
 
   /* 상단 요약 바 */
@@ -724,12 +748,15 @@
     .hdr-inner {
       gap: 8px;
     }
-    .hdr-actions {
-      width: 100%;
-      justify-content: space-between;
+    .hdr-logo {
+      height: 32px;
+      max-width: 180px;
     }
-    .search-wrap {
-      flex: 1 1 100%;
+    .btn-fs {
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      gap: 4px;
     }
     #book-grid {
       grid-template-columns: 1fr;
@@ -746,114 +773,26 @@
       <img src="./vs_bisang_logo.png" alt="VS비상학원" class="hdr-logo">
     </a>
     <div class="hdr-actions">
-      <span class="sync-badge" id="sync-badge">🟡 목록 불러오는 중...</span>
-      <button type="button" class="btn" id="btn-refresh" data-act="refresh-sheet">🔄 목록 새로고침</button>
+      <button type="button" class="btn btn-fs" id="btn-fullscreen" data-act="toggle-fullscreen" aria-pressed="false" aria-label="전체보기">
+        <span class="fs-icon" aria-hidden="true">⛶</span>
+        <span class="fs-label">전체보기</span>
+      </button>
     </div>
   </div>
 </header>
 
 <!-- 메인 콘텐츠 -->
 <main id="main">
-  <!-- 상단 요약 바 -->
-  <section class="summary-bar" aria-label="서재 요약">
-    <div class="summary-card">
-      <div>
-        <div class="summary-label">공개된 학습북</div>
-        <div class="summary-val" id="sum-books">0권</div>
-        <div class="summary-sub" id="sum-subjects">과정별 · 단원 순서 자동 분류</div>
-      </div>
-      <span class="summary-icon" aria-hidden="true">📖</span>
-    </div>
-    <div class="summary-card">
-      <div>
-        <div class="summary-label">진도 연동 평균 진행률</div>
-        <div class="summary-val" id="sum-avg">-</div>
-        <div class="summary-sub" id="sum-avg-sub">현재 기기 브라우저 기준</div>
-      </div>
-      <span class="summary-icon" aria-hidden="true">📊</span>
-    </div>
-  </section>
-
-  <!-- 필터 칩 & 실시간 검색 -->
+  <!-- 과정 필터 칩 -->
   <div class="controls-bar">
     <div class="filter-scroll">
       <div class="filter-pills" id="filter-pills"></div>
-    </div>
-    <div class="search-wrap">
-      <span class="search-icon" aria-hidden="true">🔍</span>
-      <input type="text" id="search-input" class="search-input" placeholder="제목, 설명, 과정, 단원 검색..." aria-label="학습북 검색">
-      <button type="button" id="search-clear" class="search-clear" data-act="clear-search" aria-label="검색어 지우기">✕</button>
     </div>
   </div>
 
   <!-- 학습북 카드 그리드 -->
   <section id="book-grid" aria-live="polite"></section>
 </main>
-
-<!-- 하단 푸터 -->
-<footer id="footer">
-  <span>풀이 진도와 오답 기록은 접속한 각자의 기기 브라우저에 독립적으로 저장됩니다.</span>
-  <button type="button" class="btn" data-act="open-guide">📘 구글 시트 관리 안내</button>
-</footer>
-
-<!-- 구글 시트 관리 안내 바텀 시트 / 모달 -->
-<div id="guide-overlay" data-act="guide-backdrop">
-  <div class="guide-sheet" role="dialog" aria-modal="true" aria-label="구글 시트 관리 안내">
-    <div class="guide-head">
-      <h2>📘 구글 시트 관리 안내</h2>
-      <button type="button" class="btn" style="min-height:38px;padding:0 12px;" data-act="close-guide" aria-label="닫기">✕</button>
-    </div>
-    <div class="guide-body">
-      <div class="guide-section">
-        <h3>1. 새 학습북 추가 2단계</h3>
-        <ol style="margin:0;padding-left:20px;line-height:1.75;">
-          <li>새로 만든 단일 HTML 학습북 파일을 이 <code>index.html</code>과 <b>같은 폴더(또는 GitHub Pages 저장소)</b>에 업로드합니다.</li>
-          <li>연결된 구글 시트의 다음 빈 행에 <b>1줄만 입력</b>하면(약 1~5분 내 자동 반영) 서재에 새 카드가 나타납니다.</li>
-        </ol>
-      </div>
-
-      <div class="guide-section">
-        <h3>2. 구글 시트 열 작성법 (1행 헤더 기준)</h3>
-        <div class="guide-table-wrap">
-          <table class="guide-table">
-            <thead>
-              <tr>
-                <th>과목</th><th>제목</th><th>설명</th><th>파일명</th><th>저장키</th><th>총문항</th><th>공개</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>수학</td>
-                <td>복소수 마스터북</td>
-                <td>고1 공통수학1 11단계</td>
-                <td>complex_numbers_book.html</td>
-                <td>complex_book_v3_state</td>
-                <td>40</td>
-                <td>Y</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="guide-section">
-        <h3>3. 공개 / 숨김 제어</h3>
-        <p style="margin:0;">
-          <code>공개</code> 열에 <b><code>N</code>, <code>FALSE</code>, <code>0</code>, <code>비공개</code></b>를 입력하면 파일을 삭제하지 않고도 서재에서 즉시 숨길 수 있습니다. <b><code>Y</code>, <code>TRUE</code>, <code>1</code> 또는 빈칸</b>이면 공개됩니다.
-        </p>
-      </div>
-
-      <div class="guide-section" style="margin-bottom:0;">
-        <h3>4. 현재 연결된 구글 시트 CSV 주소</h3>
-        <div class="url-box" id="guide-csv-url"></div>
-      </div>
-    </div>
-    <div class="guide-foot">
-      <button type="button" class="btn" id="btn-copy-url" data-act="copy-csv-url">📋 CSV 주소 복사</button>
-      <button type="button" class="btn btn-primary" data-act="close-guide">닫기</button>
-    </div>
-  </div>
-</div>
 
 <script>
 (function(){
@@ -1746,7 +1685,7 @@
         '<div class="empty-state">' +
           '<div style="font-size:30px;margin-bottom:8px;">📭</div>' +
           '<div style="font-weight:800;color:#0F172A;margin-bottom:4px;">표시할 학습북이 없습니다</div>' +
-          '<div style="font-size:14px;">검색어나 과목 필터를 변경해 보세요.</div>' +
+          '<div style="font-size:14px;">다른 과정 필터를 선택해 보세요.</div>' +
         '</div>';
       return;
     }
@@ -1756,22 +1695,8 @@
       var book = filtered[k];
       var cardCourse = book.course || book.subject || '기타';
       var theme = getCourseTheme(cardCourse);
-      var prog = readBookProgress(book);
       var seqText = book.seqLabel || String(k + 1).padStart(2, '0');
       var subBadgeHtml = book.subSubject ? ('<span class="sub-subject-badge">' + esc(book.subSubject) + '</span>') : '';
-
-      var progHtml = '';
-      if (prog) {
-        var rightTxt = prog.solved + ' / ' + prog.total + ' (' + prog.pct + '%)';
-        if (prog.correct !== null && prog.solved > 0) {
-          rightTxt += ' · 정답 ' + prog.correct;
-        }
-        progHtml =
-          '<div class="prog-box">' +
-            '<div class="prog-head"><span>학습 진행률</span><span>' + esc(rightTxt) + '</span></div>' +
-            '<div class="prog-track"><div class="prog-fill" style="width:' + prog.pct + '%;"></div></div>' +
-          '</div>';
-      }
 
       var countPill = book.total > 0 ? ('<span class="card-count-pill">총 ' + book.total + '문항</span>') : '';
       var isExt = /^https?:\/\//i.test(book.file);
@@ -1792,7 +1717,6 @@
             '<p class="card-desc">' + esc(book.desc || '클릭하여 인터랙티브 학습을 시작하세요.') + '</p>' +
           '</div>' +
           '<div class="card-bottom">' +
-            progHtml +
             '<div class="card-cta"><span>학습 시작하기</span><span aria-hidden="true">' + (isExt ? '↗' : '▶') + '</span></div>' +
           '</div>' +
         '</a>';
@@ -1810,11 +1734,92 @@
   /* =========================================================
      7. 최상위 이벤트 위임 및 진도 자동 갱신
      ========================================================= */
+  function isNativeFullscreen(){
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function isFullscreenActive(){
+    return isNativeFullscreen() || document.body.classList.contains('is-fullscreen');
+  }
+
+  function updateFullscreenButton(){
+    var btn = document.getElementById('btn-fullscreen');
+    if (!btn) return;
+    var active = isFullscreenActive();
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    btn.setAttribute('aria-label', active ? '전체보기 닫기' : '전체보기');
+    var iconEl = btn.querySelector('.fs-icon');
+    var labelEl = btn.querySelector('.fs-label');
+    if (iconEl) iconEl.textContent = active ? '🗗' : '⛶';
+    if (labelEl) labelEl.textContent = active ? '닫기' : '전체보기';
+  }
+
+  function enterCssFullscreen(){
+    document.body.classList.add('is-fullscreen');
+    updateFullscreenButton();
+  }
+
+  function exitCssFullscreen(){
+    document.body.classList.remove('is-fullscreen');
+    updateFullscreenButton();
+  }
+
+  function toggleFullscreen(){
+    var docEl = document.documentElement;
+    if (isFullscreenActive()) {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function(){ exitCssFullscreen(); });
+      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+        try { document.webkitExitFullscreen(); } catch(err) { exitCssFullscreen(); }
+      }
+      exitCssFullscreen();
+      return;
+    }
+
+    var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    if (req) {
+      try {
+        var result = req.call(docEl);
+        if (result && typeof result.then === 'function') {
+          result.then(function(){
+            updateFullscreenButton();
+          }).catch(function(){
+            enterCssFullscreen();
+          });
+        } else {
+          setTimeout(function(){
+            if (!isNativeFullscreen()) enterCssFullscreen();
+            else updateFullscreenButton();
+          }, 80);
+        }
+      } catch(err) {
+        enterCssFullscreen();
+      }
+    } else {
+      enterCssFullscreen();
+    }
+  }
+
+  document.addEventListener('fullscreenchange', function(){
+    if (!isNativeFullscreen()) document.body.classList.remove('is-fullscreen');
+    updateFullscreenButton();
+  });
+
+  document.addEventListener('webkitfullscreenchange', function(){
+    if (!isNativeFullscreen()) document.body.classList.remove('is-fullscreen');
+    updateFullscreenButton();
+  });
+
   document.addEventListener('click', function(e){
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     var act = el.getAttribute('data-act');
     var val = el.getAttribute('data-val') || '';
+
+    if (act === 'toggle-fullscreen') {
+      toggleFullscreen();
+      return;
+    }
 
     if (act === 'refresh-sheet') {
       syncBooks();
@@ -1827,53 +1832,11 @@
       renderGrid();
       return;
     }
-
-    if (act === 'clear-search') {
-      state.search = '';
-      var inp = document.getElementById('search-input');
-      if (inp) { inp.value = ''; inp.focus(); }
-      renderFilters();
-      renderGrid();
-      return;
-    }
-
-    if (act === 'open-guide') {
-      var urlEl = document.getElementById('guide-csv-url');
-      if (urlEl) urlEl.textContent = SHEET_CSV_URL;
-      var ov = document.getElementById('guide-overlay');
-      if (ov) ov.classList.add('open');
-      return;
-    }
-
-    if (act === 'close-guide' || (act === 'guide-backdrop' && e.target === el)) {
-      var ov2 = document.getElementById('guide-overlay');
-      if (ov2) ov2.classList.remove('open');
-      return;
-    }
-
-    if (act === 'copy-csv-url') {
-      var btn = document.getElementById('btn-copy-url');
-      if (copyToClipboard(SHEET_CSV_URL) && btn) {
-        btn.textContent = '✅ 복사 완료!';
-        setTimeout(function(){ btn.textContent = '📋 CSV 주소 복사'; }, 1800);
-      }
-      return;
-    }
   });
 
-  var searchInput = document.getElementById('search-input');
-  if (searchInput) {
-    searchInput.addEventListener('input', function(e){
-      state.search = e.target.value || '';
-      renderFilters();
-      renderGrid();
-    });
-  }
-
   document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape') {
-      var ov = document.getElementById('guide-overlay');
-      if (ov) ov.classList.remove('open');
+    if (e.key === 'Escape' && document.body.classList.contains('is-fullscreen')) {
+      exitCssFullscreen();
     }
   });
 
