@@ -47,7 +47,7 @@ html,body{
   padding:8px 14px;min-height:56px;white-space:nowrap;
 }
 .top-left{justify-self:start;display:flex;align-items:center;min-width:0;}
-.top-right{justify-self:end;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;}
+.top-right{justify-self:end;display:flex;align-items:center;gap:6px;min-width:0;}
 .unit-badge{
   display:inline-flex;align-items:center;
   font-size:13.5px;font-weight:800;padding:4px 12px;border-radius:999px;
@@ -81,20 +81,6 @@ html,body{
   transition:transform .1s,background .15s;
 }
 #btn-fs-top:active{transform:scale(.95);}
-#btn-fullscreen-top{
-  width:36px;height:36px;padding:0;border-radius:999px;
-  border:1.5px solid #C7D2FE;background:var(--pri-soft);color:var(--pri-dark);
-  font-size:15px;line-height:1;font-weight:800;cursor:pointer;white-space:nowrap;
-  flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
-  transition:transform .1s,background .15s;
-}
-#btn-fullscreen-top:active{transform:scale(.95);}
-#btn-fullscreen-top[aria-pressed="true"]{
-  background:var(--pri);border-color:var(--pri);color:#FFFFFF;
-}
-body.is-css-fullscreen{
-  position:fixed;inset:0;width:100vw;height:100dvh;z-index:9999;overflow:hidden;
-}
 .top-pbar{height:3px;width:100%;background:#E2E8F0;overflow:hidden;}
 .top-pfill{height:100%;width:0%;background:linear-gradient(90deg,var(--pri),var(--rose));transition:width .25s ease;}
 
@@ -339,6 +325,22 @@ body.is-css-fullscreen{
   margin-top:12px;min-height:44px;padding:0 16px;border:none;border-radius:10px;
   background:var(--rose);color:#fff;font-weight:800;font-size:14px;cursor:pointer;
 }
+
+/* 단원 경계 안내 토스트 */
+#toast{
+  position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));
+  transform:translate(-50%, 10px);
+  max-width:calc(100vw - 28px);
+  padding:10px 16px;border-radius:999px;
+  background:rgba(15,23,42,.92);color:#FFFFFF;
+  font-size:13.5px;font-weight:700;text-align:center;line-height:1.4;
+  box-shadow:0 8px 24px rgba(15,23,42,.22);
+  opacity:0;pointer-events:none;z-index:45;
+  transition:opacity .2s ease, transform .2s ease;
+}
+#toast.show{
+  opacity:1;transform:translate(-50%, 0);
+}
 </style>
 </head>
 <body>
@@ -354,7 +356,6 @@ body.is-css-fullscreen{
         <span id="track-badge" class="track-badge">핵심</span>
         <span id="stat-pill" class="stat-pill">0 / 45</span>
         <button type="button" id="btn-fs-top" data-act="cycle-fs" aria-label="글자 크기 변경">가·중</button>
-        <button type="button" id="btn-fullscreen-top" title="전체화면 전환" aria-label="전체화면 전환" aria-pressed="false">⛶</button>
       </div>
     </div>
     <div class="top-pbar"><div id="top-pfill" class="top-pfill"></div></div>
@@ -381,6 +382,9 @@ body.is-css-fullscreen{
     </div>
   </nav>
 </div>
+
+<!-- 단원 경계 안내 토스트 -->
+<div id="toast" role="status" aria-live="polite"></div>
 
 <!-- 정적 목차 슬라이드업 시트 -->
 <div id="toc-overlay" data-act="toc-backdrop">
@@ -411,7 +415,7 @@ body.is-css-fullscreen{
     var btn = document.getElementById("btn-boot-recover");
     if (btn) {
       btn.addEventListener("click", function() {
-        try { window.localStorage.removeItem("rem_mastery_12_v4"); } catch (e) {}
+        try { window.localStorage.removeItem("rem_mastery_12_v5"); } catch (e) {}
         window.location.reload();
       });
     }
@@ -434,7 +438,7 @@ body.is-css-fullscreen{
 function byId(id) { return document.getElementById(id); }
 
 /* 버전 관리 safeStorage (localStorage + 메모리 폴백) */
-var STORE_KEY = "rem_mastery_12_v4";
+var STORE_KEY = "rem_mastery_12_v5";
 var memStore = {};
 var safeStorage = {
   get: function(k) {
@@ -1338,6 +1342,18 @@ function getShuf(id) {
 }
 
 var UI = { hint: {}, sol: {} };
+var toastTimer = null;
+function showToast(msg) {
+  var el = byId("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "show";
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function() {
+    var t = byId("toast");
+    if (t) t.className = "";
+  }, 1800);
+}
 var LAB = {
   bIdx: 0, bSel: -1,
   s3c: [1, -2, 3, 1], s3p: 1,
@@ -1714,44 +1730,48 @@ function render() {
         }
       }
       var titleTxt = isF2 ? "실전 종합 12문항 & 성취도 리포트" : STAGES[ti].t;
+      var stepTag = (ti < 9 ? "0" : "") + (ti + 1);
+      var statTxt = tok + " / " + tt + (tbad ? " (오답 " + tbad + ")" : (td === tt ? " ✓" : ""));
       tl += '<button type="button" class="titem' + (S.stage === ti ? ' cur' : '') + '" data-act="jump-unit" data-val="' + ti + '">'
-        + '<div class="tl"><span class="tt">제 ' + (ti < 9 ? '0' : '') + (ti + 1) + ' 단원. ' + esc(titleTxt) + '</span>'
-        + '<span class="ts">풀이 ' + td + '/' + tt + ' · 정답 ' + tok + ' · 오답 ' + tbad + '</span></div>'
-        + '<span class="tr">' + td + '/' + tt + '</span></button>';
+        + '<div class="tl"><span class="tt">제 ' + stepTag + ' 단원 · ' + esc(titleTxt) + '</span>'
+        + '<span class="ts">' + (isF2 ? '종합 12문항 &amp; 리포트' : (STAGES[ti].part === 2 ? '🔥 최상위 킬러 · 연습 3문항' : '핵심 유형 · 연습 3문항')) + '</span></div>'
+        + '<span class="tr">' + statTxt + '</span></button>';
     }
     var elTocList = byId("toc-list");
     if (elTocList) elTocList.innerHTML = tl;
   }
 }
 
-/* ===== 스와이프 & 화살표 키: 내부 탭 순차 이동 ===== */
+/* ===== 스와이프 & 화살표 키: 현재 단원 내부 탭 전용 순차 이동 (단원 이탈 금지) ===== */
 function stepSequential(dir) {
-  if (S.stage < 11) {
+  var curStage = parseInt(S.stage, 10);
+  if (isNaN(curStage)) curStage = 0;
+
+  if (curStage < 11) {
     var idx = SUB_ORDER.indexOf(S.tab);
     if (idx < 0) idx = 0;
     if (dir > 0) {
       if (idx < SUB_ORDER.length - 1) {
         S.tab = SUB_ORDER[idx + 1];
       } else {
-        S.stage = 11;
-        S.tab = "quiz";
-        var fl = getFilteredFinal();
-        if (fl.length) S.fidx = fl[0];
+        showToast("이 단원의 마지막 문제입니다. 다음 단원은 하단 [다음 ▶] 버튼을 눌러주세요.");
+        return;
       }
     } else {
       if (idx > 0) {
         S.tab = SUB_ORDER[idx - 1];
-      } else if (S.stage > 0) {
-        S.stage--;
-        S.tab = "q3";
       } else {
+        showToast("이 단원의 첫 화면입니다. 이전 단원은 하단 [◀ 이전] 버튼을 눌러주세요.");
         return;
       }
     }
   } else {
     var fl2 = getFilteredFinal();
     if (dir > 0) {
-      if (S.tab === "report") return;
+      if (S.tab === "report") {
+        showToast("이 단원의 마지막 화면입니다.");
+        return;
+      }
       var pos = fl2.indexOf(S.fidx);
       if (pos >= 0 && pos < fl2.length - 1) {
         S.fidx = fl2[pos + 1];
@@ -1760,15 +1780,20 @@ function stepSequential(dir) {
       }
     } else {
       if (S.tab === "report") {
-        S.tab = "quiz";
-        if (fl2.length) S.fidx = fl2[fl2.length - 1];
+        if (fl2.length) {
+          S.tab = "quiz";
+          S.fidx = fl2[fl2.length - 1];
+        } else {
+          showToast("이 단원의 첫 화면입니다. 이전 단원은 하단 [◀ 이전] 버튼을 눌러주세요.");
+          return;
+        }
       } else {
         var pos2 = fl2.indexOf(S.fidx);
         if (pos2 > 0) {
           S.fidx = fl2[pos2 - 1];
         } else {
-          S.stage = 10;
-          S.tab = "q3";
+          showToast("이 단원의 첫 화면입니다. 이전 단원은 하단 [◀ 이전] 버튼을 눌러주세요.");
+          return;
         }
       }
     }
@@ -1789,20 +1814,23 @@ document.addEventListener("click", function(e) {
   var id = el.getAttribute("data-id");
 
   if (act === "cycle-fs") {
-    S.fsIndex = (S.fsIndex + 1) % FS_LIST.length;
+    S.fsIndex = (parseInt(S.fsIndex, 10) + 1) % FS_LIST.length;
     saveState(); render(); return;
   }
   if (act === "prev-unit") {
-    if (S.stage > 0) {
-      S.stage--; S.tab = "concept"; LAB.bIdx = 0; LAB.bSel = -1;
+    var curP = parseInt(S.stage, 10);
+    if (Number.isInteger(curP) && curP > 0) {
+      S.stage = Math.max(0, curP - 1);
+      S.tab = "concept"; LAB.bIdx = 0; LAB.bSel = -1;
       saveState(); render();
       var m1 = byId("main"); if (m1) m1.scrollTop = 0;
     }
     return;
   }
   if (act === "next-unit") {
-    if (S.stage < 11) {
-      S.stage++;
+    var curN = parseInt(S.stage, 10);
+    if (Number.isInteger(curN) && curN < 11) {
+      S.stage = Math.min(11, curN + 1);
       if (S.stage === 11) { S.tab = "quiz"; var fl = getFilteredFinal(); if (fl.length) S.fidx = fl[0]; }
       else { S.tab = "concept"; }
       LAB.bIdx = 0; LAB.bSel = -1;
@@ -1816,7 +1844,7 @@ document.addEventListener("click", function(e) {
   if (act === "toc-backdrop") { if (e.target === el) { S.toc = false; render(); } return; }
   if (act === "jump-unit") {
     var tgt = parseInt(val, 10);
-    if (!isNaN(tgt) && tgt >= 0 && tgt <= 11) {
+    if (Number.isInteger(tgt) && tgt >= 0 && tgt <= 11) {
       S.stage = tgt;
       S.tab = (tgt === 11) ? "quiz" : "concept";
       S.toc = false; LAB.bIdx = 0; LAB.bSel = -1;
@@ -1919,7 +1947,7 @@ var touchX = 0, touchY = 0, touchSkip = false;
 document.addEventListener("touchstart", function(e) {
   if (!e.touches || e.touches.length !== 1) return;
   var t = e.target;
-  touchSkip = !!(t && t.closest && t.closest("#bottom-dock,.dmid,#toc-overlay,input,button,.katex-display"));
+  touchSkip = !!(t && t.closest && t.closest("#bottom-dock,.dmid,#toc-overlay,input,select,button,.katex-display"));
   touchX = e.touches[0].clientX;
   touchY = e.touches[0].clientY;
 }, { passive: true });
@@ -1937,86 +1965,6 @@ document.addEventListener("touchend", function(e) {
 window.__rerenderMath = function() {
   try { render(); } catch (e) {}
 };
-
-/* 전체화면 토글 (표준 Fullscreen API + WebKit + CSS 폴백) */
-(function initFullscreenToggle() {
-  var btn = document.getElementById("btn-fullscreen-top");
-  function getFsEl() {
-    return document.fullscreenElement || document.webkitFullscreenElement || null;
-  }
-  function isCssFs() {
-    return document.body.classList.contains("is-css-fullscreen");
-  }
-  function syncBtn() {
-    if (!btn) return;
-    var active = Boolean(getFsEl()) || isCssFs();
-    btn.textContent = active ? "🗗" : "⛶";
-    var label = active ? "전체화면 종료" : "전체화면 전환";
-    btn.setAttribute("title", label);
-    btn.setAttribute("aria-label", label);
-    btn.setAttribute("aria-pressed", active ? "true" : "false");
-  }
-  function toggleFs() {
-    if (getFsEl()) {
-      var exitFn = document.exitFullscreen || document.webkitExitFullscreen;
-      if (exitFn) {
-        Promise.resolve(exitFn.call(document)).catch(function() {
-          document.body.classList.remove("is-css-fullscreen");
-          syncBtn();
-        });
-      } else {
-        document.body.classList.remove("is-css-fullscreen");
-        syncBtn();
-      }
-      return;
-    }
-    if (isCssFs()) {
-      document.body.classList.remove("is-css-fullscreen");
-      syncBtn();
-      return;
-    }
-    var rootEl = document.documentElement;
-    var reqFn = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
-    if (reqFn) {
-      try {
-        var res = reqFn.call(rootEl);
-        if (res && typeof res.then === "function") {
-          res.then(syncBtn).catch(function() {
-            document.body.classList.add("is-css-fullscreen");
-            syncBtn();
-          });
-        } else {
-          setTimeout(function() {
-            if (!getFsEl()) document.body.classList.add("is-css-fullscreen");
-            syncBtn();
-          }, 120);
-        }
-      } catch (err) {
-        document.body.classList.add("is-css-fullscreen");
-        syncBtn();
-      }
-    } else {
-      document.body.classList.add("is-css-fullscreen");
-      syncBtn();
-    }
-  }
-  if (btn) btn.addEventListener("click", toggleFs);
-  document.addEventListener("fullscreenchange", function() {
-    if (getFsEl()) document.body.classList.remove("is-css-fullscreen");
-    syncBtn();
-  });
-  document.addEventListener("webkitfullscreenchange", function() {
-    if (getFsEl()) document.body.classList.remove("is-css-fullscreen");
-    syncBtn();
-  });
-  document.addEventListener("keydown", function(e) {
-    if (e.key === "Escape" && isCssFs() && !getFsEl()) {
-      document.body.classList.remove("is-css-fullscreen");
-      syncBtn();
-    }
-  });
-  syncBtn();
-})();
 
 render();
 })();
