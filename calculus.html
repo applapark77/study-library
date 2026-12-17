@@ -95,6 +95,46 @@
     input[type="range"] {
       accent-color: #4F46E5;
     }
+
+    #btn-fullscreen {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #F1F5F9;
+      color: #0F172A;
+      font-size: 16px;
+      line-height: 1;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    #btn-fullscreen:hover {
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+      color: #4F46E5;
+    }
+    #btn-fullscreen[aria-pressed="true"] {
+      background: #4F46E5;
+      border-color: #4F46E5;
+      color: #FFFFFF;
+    }
+    body.is-css-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 9999;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: #F8FAFC;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900 font-scale-md">
@@ -154,12 +194,15 @@
         </div>
 
         <!-- Mobile/Tablet Right TOC Drawer Toggle -->
-        <button type="button" id="mobile-menu-btn" aria-label="목차 열기" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 active:scale-95 transition shadow-2xs">
+        <button type="button" id="mobile-menu-btn" aria-label="목차 열기" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 active:scale-95 transition shadow-2xs shrink-0 whitespace-nowrap">
           <span>목차</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
+
+        <!-- Fullscreen Toggle -->
+        <button type="button" id="btn-fullscreen" title="전체화면 전환" aria-label="전체화면 전환" aria-pressed="false">⛶</button>
       </div>
     </div>
   </header>
@@ -2634,10 +2677,90 @@
       });
     }
 
+    /* 전체화면 토글 (표준 Fullscreen API + WebKit + CSS 폴백) */
+    function initFullscreenToggle() {
+      const btn = document.getElementById('btn-fullscreen');
+      const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+      const isCssFs = () => document.body.classList.contains('is-css-fullscreen');
+
+      function syncBtn() {
+        if (!btn) return;
+        const active = Boolean(getFsEl()) || isCssFs();
+        btn.textContent = active ? '🗗' : '⛶';
+        const label = active ? '전체화면 종료' : '전체화면 전환';
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      }
+
+      function toggleFs() {
+        if (getFsEl()) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFn) {
+            Promise.resolve(exitFn.call(document)).catch(() => {
+              document.body.classList.remove('is-css-fullscreen');
+              syncBtn();
+            });
+          } else {
+            document.body.classList.remove('is-css-fullscreen');
+            syncBtn();
+          }
+          return;
+        }
+        if (isCssFs()) {
+          document.body.classList.remove('is-css-fullscreen');
+          syncBtn();
+          return;
+        }
+        const rootEl = document.documentElement;
+        const reqFn = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+        if (reqFn) {
+          try {
+            const res = reqFn.call(rootEl);
+            if (res && typeof res.then === 'function') {
+              res.then(syncBtn).catch(() => {
+                document.body.classList.add('is-css-fullscreen');
+                syncBtn();
+              });
+            } else {
+              setTimeout(() => {
+                if (!getFsEl()) document.body.classList.add('is-css-fullscreen');
+                syncBtn();
+              }, 120);
+            }
+          } catch (err) {
+            document.body.classList.add('is-css-fullscreen');
+            syncBtn();
+          }
+        } else {
+          document.body.classList.add('is-css-fullscreen');
+          syncBtn();
+        }
+      }
+
+      if (btn) btn.addEventListener('click', toggleFs);
+      document.addEventListener('fullscreenchange', () => {
+        if (getFsEl()) document.body.classList.remove('is-css-fullscreen');
+        syncBtn();
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        if (getFsEl()) document.body.classList.remove('is-css-fullscreen');
+        syncBtn();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isCssFs() && !getFsEl()) {
+          document.body.classList.remove('is-css-fullscreen');
+          syncBtn();
+        }
+      });
+      syncBtn();
+    }
+
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp);
+      document.addEventListener('DOMContentLoaded', () => { initApp(); initFullscreenToggle(); });
     } else {
       initApp();
+      initFullscreenToggle();
     }
   </script>
 </body>
