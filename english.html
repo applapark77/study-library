@@ -79,7 +79,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .header-inner::-webkit-scrollbar {
+      display: none;
     }
 
     .brand {
@@ -90,6 +96,15 @@
       font-size: 1rem;
       color: var(--text);
       letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+
+    .brand > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .brand-icon {
@@ -102,13 +117,46 @@
       align-items: center;
       justify-content: center;
       font-size: 0.9rem;
+      flex-shrink: 0;
     }
 
     .audio-controls {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fs-pill {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      line-height: 1;
+      flex-shrink: 0;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .fs-pill[aria-pressed="true"] {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    body.is-css-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 9999;
+      overflow-y: auto;
+      overflow-x: hidden;
     }
 
     .ctrl-pill {
@@ -1160,6 +1208,7 @@
           <option value="Puck">Puck</option>
           <option value="Fenrir">Fenrir</option>
         </select>
+        <button type="button" id="btnFullscreen" class="ctrl-pill fs-pill" title="전체화면 전환" aria-label="전체화면 전환" aria-pressed="false">⛶</button>
       </div>
     </div>
 
@@ -2822,12 +2871,92 @@
     /* =========================================================================
        12. 안전한 즉시 초기화 (UI 최우선 동기 렌더링 → 400ms 후 백그라운드 AI 녹음)
        ========================================================================= */
+    /* 전체화면 토글 (표준 Fullscreen API + WebKit + CSS 폴백) */
+    function initFullscreenToggle() {
+      const btn = document.getElementById("btnFullscreen");
+      const getFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+      const isCssFs = () => document.body.classList.contains("is-css-fullscreen");
+
+      function syncBtn() {
+        if (!btn) return;
+        const active = Boolean(getFsEl()) || isCssFs();
+        btn.textContent = active ? "🗗" : "⛶";
+        const label = active ? "전체화면 종료" : "전체화면 전환";
+        btn.setAttribute("title", label);
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      }
+
+      function toggleFs() {
+        if (getFsEl()) {
+          const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exitFn) {
+            Promise.resolve(exitFn.call(document)).catch(() => {
+              document.body.classList.remove("is-css-fullscreen");
+              syncBtn();
+            });
+          } else {
+            document.body.classList.remove("is-css-fullscreen");
+            syncBtn();
+          }
+          return;
+        }
+        if (isCssFs()) {
+          document.body.classList.remove("is-css-fullscreen");
+          syncBtn();
+          return;
+        }
+        const rootEl = document.documentElement;
+        const reqFn = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+        if (reqFn) {
+          try {
+            const res = reqFn.call(rootEl);
+            if (res && typeof res.then === "function") {
+              res.then(syncBtn).catch(() => {
+                document.body.classList.add("is-css-fullscreen");
+                syncBtn();
+              });
+            } else {
+              setTimeout(() => {
+                if (!getFsEl()) document.body.classList.add("is-css-fullscreen");
+                syncBtn();
+              }, 120);
+            }
+          } catch (err) {
+            document.body.classList.add("is-css-fullscreen");
+            syncBtn();
+          }
+        } else {
+          document.body.classList.add("is-css-fullscreen");
+          syncBtn();
+        }
+      }
+
+      if (btn) btn.addEventListener("click", toggleFs);
+      document.addEventListener("fullscreenchange", () => {
+        if (getFsEl()) document.body.classList.remove("is-css-fullscreen");
+        syncBtn();
+      });
+      document.addEventListener("webkitfullscreenchange", () => {
+        if (getFsEl()) document.body.classList.remove("is-css-fullscreen");
+        syncBtn();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && isCssFs() && !getFsEl()) {
+          document.body.classList.remove("is-css-fullscreen");
+          syncBtn();
+        }
+      });
+      syncBtn();
+    }
+
     function initApp() {
       try {
         globalAudio = document.getElementById("globalAudio");
         initMcq();
         initOrderAll();
         bindEvents();
+        initFullscreenToggle();
         renderAll();
       } catch (err) {
         console.error("Init error:", err);
