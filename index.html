@@ -259,7 +259,7 @@
     max-width: 1120px;
     margin: 0 auto;
     padding: 22px 16px 40px;
-    min-height: calc(100vh - var(--header-h));
+    min-height: calc(100vh - var(--header-h) - 80px);
   }
 
   /* 상단 요약 바 */
@@ -800,6 +800,16 @@
       grid-template-columns: 1fr;
     }
   }
+  .site-footer {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px 36px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748B;
+  }
 </style>
 </head>
 <body>
@@ -832,6 +842,9 @@
   <!-- 학습북 카드 그리드 -->
   <section id="book-grid" aria-live="polite"></section>
 </main>
+
+<footer class="site-footer">주식회사 브이에스에듀텍 대표 박현성, 서울시 강남구 남부순환로 2936, 510호</footer>
+
 
 <script>
 (function(){
