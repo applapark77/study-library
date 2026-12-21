@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>인터랙티브 디지털 학습북 서재</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800;900&display=swap" rel="stylesheet">
 
 <!-- 최상단 독립 부트 에러 가드: 런타임 오류 시 백지화면 원천 차단 -->
 <script>
@@ -24,19 +21,20 @@
       var safeLoc = loc ? ('\n위치: ' + String(loc).replace(/</g, '&lt;').replace(/>/g, '&gt;')) : '';
       box.innerHTML =
         '<div style="max-width:460px;width:100%;background:#FFFFFF;border:2px solid #E11D48;border-radius:16px;padding:24px;box-shadow:0 12px 32px rgba(15,23,42,0.12);">' +
-        '<h2 style="margin:0 0 10px;color:#E11D48;font-size:19px;">서재 페이지 실행 중 오류가 발생했습니다</h2>' +
-        '<p style="margin:0 0 12px;color:#334155;font-size:14px;line-height:1.6;">캐시 데이터 충돌이나 브라우저 환경 문제일 수 있습니다. 아래 버튼으로 캐시를 초기화하고 복구해 주세요.</p>' +
-        '<pre style="background:#F1F5F9;padding:12px;border-radius:8px;font-size:12px;color:#0F172A;overflow:auto;max-height:150px;white-space:pre-wrap;margin:0 0 16px;">' +
-        safeMsg + safeLoc +
-        '</pre>' +
-        '<button type="button" id="boot-reset-btn" style="width:100%;padding:13px;background:#E11D48;color:#FFFFFF;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">캐시 초기화 및 복구</button>' +
+          '<h2 style="margin:0 0 10px;color:#E11D48;font-size:19px;">서재 페이지 실행 중 오류가 발생했습니다</h2>' +
+          '<p style="margin:0 0 12px;color:#334155;font-size:14px;line-height:1.6;">캐시 데이터 충돌이나 브라우저 환경 문제일 수 있습니다. 아래 버튼으로 캐시를 초기화하고 복구해 주세요.</p>' +
+          '<pre style="background:#F1F5F9;padding:12px;border-radius:8px;font-size:12px;color:#0F172A;overflow:auto;max-height:150px;white-space:pre-wrap;margin:0 0 16px;">' +
+            safeMsg + safeLoc +
+          '</pre>' +
+          '<button type="button" id="boot-reset-btn" style="width:100%;padding:13px;background:#E11D48;color:#FFFFFF;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">캐시 초기화 및 복구</button>' +
         '</div>';
       var btn = document.getElementById('boot-reset-btn');
       if (btn) {
         btn.addEventListener('click', function(){
           try {
-            window.localStorage.removeItem('study_library_sheet_cache_v1');
-            window.localStorage.removeItem('study_library_ui_v1');
+            window.localStorage.removeItem('study_library_repo_cache_v2');
+            window.localStorage.removeItem('study_library_hidden_v1');
+            window.localStorage.removeItem('study_library_meta_cache_v1');
           } catch(e){}
           window.location.reload();
         });
@@ -64,7 +62,6 @@
     --border: #E2E8F0;
     --border-hover: #CBD5E1;
 
-    /* 과목별 포인트 컬러 토큰 */
     --indigo: #4F46E5; --indigo-soft: #EEF2FF; --indigo-border: #C7D2FE;
     --emerald: #059669; --emerald-soft: #ECFDF5; --emerald-border: #A7F3D0;
     --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
@@ -107,81 +104,47 @@
   .hdr-inner {
     max-width: 1120px;
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    justify-content: space-between;
+    gap: 10px;
   }
 
   .hdr-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .hdr-emblem {
+    flex: 0 0 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    color: #FFFFFF;
     display: inline-flex;
     align-items: center;
-    justify-self: start;
-    flex-shrink: 0;
-    min-width: 0;
-    background: transparent;
-    text-decoration: none;
+    justify-content: center;
+    font-size: 19px;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
   }
 
-  .hdr-logo {
-    height: 38px;
-    width: auto;
-    max-width: 240px;
-    object-fit: contain;
-    display: block;
-  }
-
-  .hdr-center-title {
+  .hdr-title {
     margin: 0;
-    justify-self: center;
-    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-    font-size: clamp(13px, 3vw, 22px);
+    font-size: clamp(17px, 2.3vw, 22px);
     font-weight: 800;
-    letter-spacing: 0.14em;
-    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--text);
     white-space: nowrap;
-    text-transform: uppercase;
-    user-select: none;
-  }
-
-  .hdr-center-title .sc-stage {
-    color: #1B365D;
-  }
-
-  .hdr-center-title .sc-clear {
-    color: #F97316;
   }
 
   .hdr-actions {
     display: flex;
     align-items: center;
-    justify-self: end;
     gap: 8px;
-    flex-wrap: nowrap;
-    flex-shrink: 0;
-  }
-
-  .btn-fs {
-    min-height: 40px;
-    padding: 0 13px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .btn-fs .fs-icon {
-    font-size: 15px;
-    line-height: 1;
-  }
-
-  body.is-fullscreen {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    z-index: 9999;
-    overflow-y: auto;
-    background: var(--bg);
+    flex-wrap: wrap;
   }
 
   .sync-badge {
@@ -211,13 +174,13 @@
   }
 
   .btn {
-    min-height: 44px;
-    padding: 0 15px;
+    min-height: 42px;
+    padding: 0 14px;
     border-radius: 11px;
     border: 1px solid var(--border);
     background: #FFFFFF;
     color: var(--text);
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
     font-family: inherit;
     cursor: pointer;
@@ -226,7 +189,7 @@
     justify-content: center;
     gap: 6px;
     white-space: nowrap;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
   }
 
   .btn:hover:not(:disabled) {
@@ -254,12 +217,57 @@
     border-color: #4338CA;
   }
 
+  .btn-danger {
+    background: var(--rose-soft);
+    color: var(--rose);
+    border-color: var(--rose-border);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #FFE4E6;
+    border-color: var(--rose);
+  }
+
+  .btn-danger.active {
+    background: var(--rose);
+    color: #FFFFFF;
+    border-color: var(--rose);
+  }
+
   /* 메인 영역 */
   #main {
     max-width: 1120px;
     margin: 0 auto;
-    padding: 22px 16px 40px;
-    min-height: calc(100vh - var(--header-h) - 80px);
+    padding: 20px 16px 40px;
+    min-height: calc(100vh - var(--header-h) - 72px);
+  }
+
+  /* 편집 모드 안내 배너 */
+  #edit-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: var(--rose-soft);
+    border: 1.5px solid var(--rose-border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    color: #881337;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  #edit-banner.visible {
+    display: flex;
+  }
+
+  .edit-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   /* 상단 요약 바 */
@@ -450,11 +458,18 @@
     gap: 18px;
   }
 
+  .book-card-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
   .book-card {
     --c-accent: var(--slate);
     --c-soft: var(--slate-soft);
     --c-border: var(--slate-border);
 
+    flex: 1 1 auto;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -476,9 +491,9 @@
     border-color: var(--c-border);
   }
 
-  .book-card:focus-visible {
-    outline: 3px solid var(--c-accent);
-    outline-offset: 2px;
+  .book-card.edit-mode {
+    border-style: dashed;
+    border-color: var(--rose-border);
   }
 
   .book-card.theme-indigo { --c-accent: var(--indigo); --c-soft: var(--indigo-soft); --c-border: var(--indigo-border); }
@@ -492,32 +507,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 10px;
   }
 
-  .card-badges {
+  .card-top-right {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 6px;
-    min-width: 0;
-  }
-
-  .unit-num-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: 0.02em;
-    color: #FFFFFF;
-    background: var(--c-accent);
-    padding: 3px 8px;
-    border-radius: 999px;
-    line-height: 1.3;
   }
 
   .subject-badge {
@@ -528,19 +525,7 @@
     color: var(--c-accent);
     background: var(--c-soft);
     border: 1px solid var(--c-border);
-    padding: 3px 10px;
-    border-radius: 999px;
-  }
-
-  .sub-subject-badge {
-    display: inline-flex;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted);
-    background: #F1F5F9;
-    border: 1px solid var(--border);
-    padding: 3px 9px;
+    padding: 4px 10px;
     border-radius: 999px;
   }
 
@@ -552,6 +537,33 @@
     border: 1px solid var(--border);
     padding: 3px 9px;
     border-radius: 999px;
+  }
+
+  .card-del-btn {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 10;
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--rose);
+    background: var(--rose);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(225, 29, 72, 0.28);
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  .card-del-btn:hover {
+    background: #BE123C;
+  }
+
+  .card-del-btn:active {
+    transform: scale(0.95);
   }
 
   .card-title {
@@ -568,6 +580,15 @@
     font-size: 0.94em;
     color: var(--muted);
     line-height: 1.65;
+  }
+
+  .card-file-tag {
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--subtle);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all;
+    opacity: 0.85;
   }
 
   .card-bottom {
@@ -633,6 +654,70 @@
     color: var(--muted);
   }
 
+  /* 삭제 목록 복원 패널 */
+  #hidden-panel {
+    display: none;
+    margin-top: 22px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+
+  #hidden-panel.visible {
+    display: block;
+  }
+
+  .hidden-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .hidden-head h3 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .hidden-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hidden-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .hidden-item-info {
+    min-width: 0;
+  }
+
+  .hidden-item-title {
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .hidden-item-file {
+    font-size: 12px;
+    color: var(--subtle);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    word-break: break-all;
+  }
+
   /* 하단 푸터 */
   #footer {
     max-width: 1120px;
@@ -648,167 +733,20 @@
     color: var(--subtle);
   }
 
-  /* 바텀 시트 / 모달 (구글 시트 관리 안내) */
-  #guide-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    background: rgba(15, 23, 42, 0.5);
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 0;
-  }
-
-  #guide-overlay.open {
-    display: flex;
-  }
-
-  .guide-sheet {
-    width: 100%;
-    max-width: 660px;
-    max-height: 86vh;
-    background: #FFFFFF;
-    border-radius: 22px 22px 0 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.22);
-  }
-
-  .guide-head {
-    padding: 18px 20px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .guide-head h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 800;
-  }
-
-  .guide-body {
-    padding: 18px 20px;
-    overflow-y: auto;
-    font-size: 14.5px;
-    color: var(--muted);
-  }
-
-  .guide-section {
-    margin-bottom: 18px;
-  }
-
-  .guide-section h3 {
-    margin: 0 0 8px;
-    font-size: 15.5px;
-    color: var(--text);
-  }
-
-  .guide-table-wrap {
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-top: 8px;
-  }
-
-  .guide-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    text-align: left;
-    min-width: 460px;
-  }
-
-  .guide-table th, .guide-table td {
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .guide-table th {
-    background: #F8FAFC;
-    color: var(--text);
-    font-weight: 800;
-  }
-
-  .url-box {
-    background: #F1F5F9;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    color: var(--text);
-    word-break: break-all;
-    margin-top: 6px;
-  }
-
-  .guide-foot {
-    padding: 12px 20px;
-    border-top: 1px solid var(--border);
-    background: #F8FAFC;
-    display: flex;
-    gap: 10px;
-  }
-
-  .guide-foot .btn {
-    flex: 1;
-    min-height: 46px;
-  }
-
-  @media (min-width: 720px) {
-    #guide-overlay {
-      align-items: center;
-      padding: 20px;
-    }
-    .guide-sheet {
-      border-radius: 20px;
-    }
-  }
-
   @media (max-width: 639px) {
-    #top-header {
-      padding: 8px 10px;
-    }
     .hdr-inner {
-      display: flex;
-      flex-wrap: nowrap;
+      gap: 8px;
+    }
+    .hdr-actions {
+      width: 100%;
       justify-content: space-between;
-      gap: 6px;
     }
-    .hdr-logo {
-      height: 24px;
-      max-width: 105px;
-    }
-    .hdr-center-title {
-      font-size: clamp(12px, 3.2vw, 15px);
-      letter-spacing: 0.08em;
-    }
-    .btn-fs {
-      min-height: 34px;
-      padding: 0 8px;
-      font-size: 12px;
-      gap: 3px;
-    }
-    .btn-fs .fs-icon {
-      font-size: 13px;
+    .search-wrap {
+      flex: 1 1 100%;
     }
     #book-grid {
       grid-template-columns: 1fr;
     }
-  }
-  .site-footer {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 24px 16px 36px;
-    border-top: 1px solid var(--border);
-    text-align: center;
-    font-size: 12px;
-    line-height: 1.5;
-    color: #64748B;
   }
 </style>
 </head>
@@ -817,55 +755,219 @@
 <!-- 상단 고정 헤더 -->
 <header id="top-header">
   <div class="hdr-inner">
-    <a href="./" class="hdr-brand" aria-label="VS비상학원">
-      <img src="./vs_bisang_logo.png" alt="VS비상학원" class="hdr-logo">
-    </a>
-    <h1 class="hdr-center-title" aria-label="STAGE CLEAR"><span class="sc-stage">STAGE</span> <span class="sc-clear">CLEAR</span></h1>
+    <div class="hdr-brand">
+      <span class="hdr-emblem" aria-hidden="true">📚</span>
+      <h1 class="hdr-title">인터랙티브 학습북 서재</h1>
+    </div>
     <div class="hdr-actions">
-      <button type="button" class="btn btn-fs" id="btn-fullscreen" data-act="toggle-fullscreen" aria-pressed="false" aria-label="전체보기">
-        <span class="fs-icon" aria-hidden="true">⛶</span>
-        <span class="fs-label">전체보기</span>
-      </button>
+      <span class="sync-badge" id="sync-badge">🟡 서재 불러오는 중...</span>
+      <button type="button" class="btn" id="btn-refresh" data-act="refresh-repo">🔄 새로고침</button>
+      <button type="button" class="btn btn-danger" id="btn-edit-mode" data-act="toggle-edit">🗑️ 삭제 관리</button>
     </div>
   </div>
 </header>
 
 <!-- 메인 콘텐츠 -->
 <main id="main">
-  <!-- 과정 필터 칩 -->
+  <!-- 삭제 관리 모드 안내 배너 -->
+  <div id="edit-banner" role="status">
+    <span>🗑️ 삭제 관리 모드: 카드 우측 상단의 [삭제] 버튼으로 중복·불필요 항목을 서재에서 제거할 수 있습니다.</span>
+    <div class="edit-banner-actions">
+      <button type="button" class="btn" id="btn-restore-all" data-act="restore-all" style="display:none;">↩ 전체 복원</button>
+      <button type="button" class="btn btn-primary" data-act="toggle-edit">완료</button>
+    </div>
+  </div>
+
+  <!-- 상단 요약 바 -->
+  <section class="summary-bar" aria-label="서재 요약">
+    <div class="summary-card">
+      <div>
+        <div class="summary-label">등록된 학습북</div>
+        <div class="summary-val" id="sum-books">0권</div>
+        <div class="summary-sub" id="sum-subjects">자동 중복 제거 적용됨</div>
+      </div>
+      <span class="summary-icon" aria-hidden="true">📖</span>
+    </div>
+    <div class="summary-card">
+      <div>
+        <div class="summary-label">진도 연동 평균 진행률</div>
+        <div class="summary-val" id="sum-avg">-</div>
+        <div class="summary-sub" id="sum-avg-sub">현재 기기 브라우저 기준</div>
+      </div>
+      <span class="summary-icon" aria-hidden="true">📊</span>
+    </div>
+  </section>
+
+  <!-- 필터 칩 & 실시간 검색 -->
   <div class="controls-bar">
     <div class="filter-scroll">
       <div class="filter-pills" id="filter-pills"></div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">🔍</span>
+      <input type="text" id="search-input" class="search-input" placeholder="제목, 설명, 과목 검색..." aria-label="학습북 검색">
+      <button type="button" id="search-clear" class="search-clear" data-act="clear-search" aria-label="검색어 지우기">✕</button>
     </div>
   </div>
 
   <!-- 학습북 카드 그리드 -->
   <section id="book-grid" aria-live="polite"></section>
+
+  <!-- 삭제(숨김)된 학습북 복원 패널 (삭제 관리 모드에서만 표시) -->
+  <section id="hidden-panel" aria-label="삭제된 학습북 목록">
+    <div class="hidden-head">
+      <h3 id="hidden-title">삭제된 학습북 (0건)</h3>
+      <button type="button" class="btn" data-act="restore-all">↩ 전체 복원</button>
+    </div>
+    <div id="hidden-list" class="hidden-list"></div>
+  </section>
 </main>
 
-<footer class="site-footer">주식회사 브이에스에듀텍 대표 박현성, 서울시 강남구 남부순환로 2936, 510호</footer>
-
+<!-- 하단 푸터 -->
+<footer id="footer">
+  <span>구글 드라이브 자동배포 폴더의 HTML 학습북을 자동 감지·중복 제거하여 표시합니다.</span>
+  <span id="dedup-note">풀이 진도 및 삭제 설정은 현재 기기 브라우저에 저장됩니다.</span>
+</footer>
 
 <script>
 (function(){
   'use strict';
 
   /* =========================================================
-     1. 구글 시트 & GitHub 저장소 자동 연동 설정 & 내장 기본 폴백 목록
+     1. 저장 키 & 기본 내장 메타데이터 (구글 시트 의존성 완전 제거)
      ========================================================= */
-  var SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRI6IcSrRvttV9ZC17i4dHQeAzR4l_-zOTQyggXRXHn2Lc0Ec-gyjLTINqAjhO5OTqTNsH0fiNK2jfC/pub?gid=0&single=true&output=csv';
-  var GITHUB_CONTENTS_API = 'https://api.github.com/repos/applapark77/study-library/contents/?ref=main';
-  var CACHE_KEY = 'study_library_sheet_cache_v1';
+  var CACHE_KEY = 'study_library_repo_cache_v2';
+  var HIDDEN_KEY = 'study_library_hidden_v1';
+  var META_CACHE_KEY = 'study_library_meta_cache_v1';
 
-  var DEFAULT_BOOKS = [
+  // 자동 제외할 시스템/임시 파일명 (소문자·NFC 기준)
+  var IGNORED_FILES = {
+    'index.html': true,
+    '404.html': true,
+    'stat_estimation_masterbook.html': true,
+    'stat_estimation_masterbook_standalone.html': true
+  };
+
+  // 알려진 학습북 메타데이터 (파일명 매칭 및 오프라인/로컬 폴백 목록)
+  var KNOWN_BOOKS = [
     {
       subject: '수학',
       title: '복소수 마스터북',
-      desc: '고1 공통수학1 핵심·킬러 11단계',
+      desc: '고1 공통수학1 핵심·킬러 11단계 (40문항)',
       file: 'complex_numbers_book.html',
       storageKey: 'complex_book_v3_state',
       total: 40,
-      visible: true
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '나머지 정리 마스터북',
+      desc: '고1 공통수학1 12단계 마스터 에디션 (45문항)',
+      file: '고1 나머지 정리 — 12단계 마스터 에디션 (완전판 · 45문항).html',
+      aliases: ['1_12_45.html'],
+      storageKey: 'rem_mastery_12_v4',
+      total: 45,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '이차방정식과 이차함수 마스터북',
+      desc: '고1 공통수학1 이차방정식·이차함수 핵심·킬러 11단계',
+      file: 'secondary_function.html',
+      storageKey: 'math_book_quad_v1_state',
+      total: 40,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '행렬 교환법칙(AB = BA) 8가지 핵심 정리',
+      desc: '공통수학1 행렬 교환법칙 8가지 정리 및 실전 O/X 퀴즈',
+      file: 'ab_ba_8.html',
+      storageKey: 'matrix_comm_book_v1',
+      total: 8,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '미적분Ⅰ 함수의 극한 마스터북',
+      desc: '고2 미적분Ⅰ 함수의 극한 핵심·킬러 11단계 (40문항)',
+      file: 'function_limit.html',
+      storageKey: 'math_book_calc1_limit_v1_state',
+      total: 40,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '미적분Ⅰ 함수의 연속 마스터북',
+      desc: '고2 미적분Ⅰ 함수의 연속 핵심·킬러 11단계 (40문항)',
+      file: '미적분Ⅰ_함수의_연속_마스터북.html',
+      storageKey: 'math_book_calc1_continuity_v1_state',
+      total: 40,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '미적분Ⅰ 미분과 도함수 활용 마스터북',
+      desc: '고2 미적분Ⅰ 미분계수·도함수 활용 핵심·킬러 마스터북',
+      file: 'differntial.html',
+      storageKey: 'math_book_calc1_diff_v1_state',
+      total: 40,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '미적분 초월함수 마스터북',
+      desc: '고등 미적분 7개 챕터 공식·유도과정 및 빈칸 퀴즈',
+      file: 'calculus.html',
+      storageKey: 'kr_calculus_masterbook_v4',
+      total: 12,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '중복조합 고난도 경우나누기 훈련북',
+      desc: '확률과 통계 MECE 분류·수식 빈칸 및 6단계 스피드 드릴',
+      file: 'duplicated_combination.html',
+      storageKey: 'comb_trainer_v7_pinned_top',
+      total: 5,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '순열(nP3)과 조합(nC3) 원리 탐구',
+      desc: '고등수학 순열(nP3)과 조합(nC3) 원리 3단계 인터랙티브 탐구 (n=5, n=6)',
+      file: 'np3_nc3_n_5_vs_n_6.html',
+      storageKey: 'np3_nc3_n_5_vs_n_6_state',
+      total: 0,
+      priority: 10
+    },
+    {
+      subject: '수학',
+      title: '모평균과 모비율의 추정 마스터북',
+      desc: '확률과 통계 11단계 · 40문항 (10종 SVG 시뮬레이터)',
+      file: '모평균과_모비율의_추정_인터랙티브_학습북.html',
+      aliases: ['stat_estimation_masterbook.html', 'stat_estimation_masterbook_standalone.html'],
+      storageKey: 'math_book_stat_estimation_v1_state',
+      total: 40,
+      priority: 20
+    },
+    {
+      subject: '수학',
+      title: '공간도형 · 평행과 수직·삼수선 워크북',
+      desc: '기하 공간도형 평행·수직·삼수선 정리 단계별 증명 워크북',
+      file: 'geometry_secondary_curve.html',
+      storageKey: 'geometry_secondary_curve_state',
+      total: 0,
+      priority: 10
+    },
+    {
+      subject: '영어',
+      title: '고등영어 내신 인터랙티브북',
+      desc: '고등영어 내신 지문 분석·음성 학습·실전 훈련북',
+      file: 'english.html',
+      storageKey: 'english_book_v1_state',
+      total: 0,
+      priority: 10
     }
   ];
 
@@ -888,497 +990,140 @@
   };
 
   /* =========================================================
-     3. RFC 4180 호환 자체 CSV 파서 (BOM, \r\n, 따옴표, "" 지원)
+     3. 문자열 정규화(NFC) & 자동 중복 제거 로직
      ========================================================= */
-  function parseCSV(rawText){
-    if (typeof rawText !== 'string' || !rawText.trim()) return [];
-    var text = rawText.replace(/^\uFEFF/, ''); // UTF-8 BOM 제거
-    var rows = [];
-    var row = [];
-    var field = '';
-    var inQuotes = false;
+  function toNFC(str){
+    var s = String(str == null ? '' : str);
+    return typeof s.normalize === 'function' ? s.normalize('NFC') : s;
+  }
 
-    for (var i = 0; i < text.length; i++) {
-      var ch = text.charAt(i);
-      var next = text.charAt(i + 1);
+  function normFileKey(file){
+    var s = String(file || '').trim();
+    try { s = decodeURIComponent(s); } catch(e) {}
+    return toNFC(s).toLowerCase();
+  }
 
-      if (inQuotes) {
-        if (ch === '"') {
-          if (next === '"') {
-            field += '"';
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          field += ch;
-        }
-      } else {
-        if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ',') {
-          row.push(field);
-          field = '';
-        } else if (ch === '\r' && next === '\n') {
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = '';
-          i++;
-        } else if (ch === '\n' || ch === '\r') {
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = '';
-        } else {
-          field += ch;
+  function normTitleKey(title){
+    var s = toNFC(String(title || '').trim().toLowerCase());
+    // 괄호 부가설명, 구분 기호, 공백, 공통 접미어 정규화하여 동일 주제 중복 탐지
+    s = s.replace(/\([^)]*\)/g, '');
+    s = s.replace(/[—–\-·•_|:,./\\]/g, ' ');
+    s = s.replace(/마스터북|인터랙티브|학습북|워크북|훈련북|완전판|에디션|고1|고2|고3|공통수학1|확률과\s*통계/g, '');
+    s = s.replace(/\s+/g, '');
+    return s;
+  }
+
+  function getBookId(book){
+    return normFileKey(book.file) || normTitleKey(book.title);
+  }
+
+  function findKnownMeta(fileName){
+    var key = normFileKey(fileName);
+    for (var i = 0; i < KNOWN_BOOKS.length; i++) {
+      var kb = KNOWN_BOOKS[i];
+      if (normFileKey(kb.file) === key) return kb;
+      if (Array.isArray(kb.aliases)) {
+        for (var j = 0; j < kb.aliases.length; j++) {
+          if (normFileKey(kb.aliases[j]) === key) return kb;
         }
       }
     }
-
-    if (field.length > 0 || row.length > 0) {
-      row.push(field);
-      rows.push(row);
-    }
-    return rows;
+    return null;
   }
 
-  function isRowVisible(val){
-    var v = String(val == null ? '' : val).trim().toLowerCase();
-    if (v === 'n' || v === 'false' || v === '0' || v === '비공개') return false;
-    return true;
+  function inferSubjectFromText(text){
+    var s = toNFC(String(text || '')).toLowerCase();
+    if (/영어|english|영문|독해|문법/.test(s)) return '영어';
+    if (/물리|화학|생명|지구|과학|physics|chem|bio/.test(s)) return '과학';
+    if (/국어|문학|독서|화법|언매/.test(s)) return '국어';
+    if (/한국사|역사|사회|지리|윤리/.test(s)) return '사회';
+    return '수학';
   }
 
-  function parseSheetRows(rows){
-    if (!Array.isArray(rows) || rows.length < 2) return { books: [], hiddenFiles: {} };
-    var header = rows[0].map(function(h){ return String(h || '').trim(); });
+  function prettyTitleFromFile(fileName){
+    var base = toNFC(String(fileName || '')).replace(/\.html?$/i, '');
+    base = base.replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return base || fileName;
+  }
 
-    function findCol(names, fallbackIdx){
-      for (var i = 0; i < names.length; i++) {
-        var idx = header.indexOf(names[i]);
-        if (idx !== -1) return idx;
+  // 핵심: 파일명(NFC), 저장키(storageKey), 정규화 제목(normTitleKey) 3중 자동 중복 제거
+  function deduplicateBooks(rawBooks){
+    if (!Array.isArray(rawBooks)) return { books: [], removedCount: 0 };
+
+    var byFile = {};
+    var byKey = {};
+    var byTitle = {};
+    var kept = [];
+    var removedCount = 0;
+
+    function scoreBook(b){
+      var sc = (b.priority || 0) * 10;
+      if (b.storageKey) sc += 5;
+      if (b.total > 0) sc += 3;
+      if (b.desc) sc += 2;
+      if (b.size && b.size > 0) sc += Math.min(5, Math.floor(b.size / 40000));
+      // 한글 정식 파일명이나 최신본 우대, standalone/임시명 감점
+      var fn = normFileKey(b.file);
+      if (fn.indexOf('standalone') !== -1 || fn.indexOf('fixed') !== -1 || fn.indexOf('final') !== -1 || fn.indexOf('copy') !== -1) {
+        sc -= 6;
       }
-      return fallbackIdx;
+      return sc;
     }
 
-    var idxSubj = findCol(['과목', 'subject'], 0);
-    var idxTitle = findCol(['제목', 'title'], 1);
-    var idxDesc = findCol(['설명', 'desc', 'description'], 2);
-    var idxFile = findCol(['파일명', 'file', '링크', 'url'], 3);
-    var idxKey = findCol(['저장키', 'storageKey', 'key'], 4);
-    var idxTotal = findCol(['총문항', 'total', '문항수'], 5);
-    var idxPub = findCol(['공개', 'visible', '노출'], 6);
-
-    var books = [];
-    var hiddenFiles = {};
-    for (var r = 1; r < rows.length; r++) {
-      var cols = rows[r];
-      if (!cols || cols.length === 0) continue;
-      var title = String(cols[idxTitle] || '').trim();
-      var file = String(cols[idxFile] || '').trim();
-      if (!title && !file) continue;
-
-      var visible = isRowVisible(cols[idxPub]);
-      if (!visible) {
-        if (file) hiddenFiles[normalizeFileKey(file)] = true;
-        continue;
+    function replaceInKept(existingIdx, candidate){
+      var prev = kept[existingIdx];
+      if (scoreBook(candidate) > scoreBook(prev)) {
+        kept[existingIdx] = candidate;
       }
-
-      var totalNum = parseInt(String(cols[idxTotal] || '').replace(/[^0-9]/g, ''), 10);
-      var rawSubjVal = String(cols[idxSubj] || '').trim();
-      books.push({
-        rawSubject: rawSubjVal,
-        subject: rawSubjVal || '기타',
-        title: title || file,
-        desc: String(cols[idxDesc] || '').trim(),
-        file: file || '#',
-        storageKey: String(cols[idxKey] || '').trim(),
-        total: (!isNaN(totalNum) && totalNum > 0) ? totalNum : 0,
-        visible: true
-      });
-    }
-    return { books: books, hiddenFiles: hiddenFiles };
-  }
-
-  function normalizeFileKey(filePath){
-    return String(filePath || '')
-      .split('?')[0]
-      .split('#')[0]
-      .replace(/^\.\//, '')
-      .split('/')
-      .pop()
-      .trim()
-      .toLowerCase();
-  }
-
-  function decodeHtmlEntities(str){
-    return String(str || '')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&nbsp;/g, ' ');
-  }
-
-  /* =========================================================
-     3-1. 2022 개정 교육과정 기반 과정·단원 자동 분류 및 순서 규칙
-     ========================================================= */
-  var COURSE_ORDER = ['고1', '고2', '고3', '영어', '기타'];
-
-  function getCourseRank(course){
-    var idx = COURSE_ORDER.indexOf(course);
-    return idx === -1 ? COURSE_ORDER.length : idx;
-  }
-
-  function detectExplicitCourse(raw){
-    var s = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
-    if (!s) return '';
-    if (s === '고1' || s === '공통수학' || s === '공통수학1' || s === '공통수학2' || s === '수학(상)' || s === '수학(하)') return '고1';
-    if (s === '고2') return '고2';
-    if (s === '고3') return '고3';
-    if (s === '영어' || s === '영문' || s === '고등영어' || s === 'english') return '영어';
-    return '';
-  }
-
-  function classifyAndOrderBook(book){
-    var rawSubj = String((book && (book.courseOverride || book.rawSubject || book.subject)) || '').trim();
-    var title = String((book && book.title) || '').trim();
-    var desc = String((book && book.desc) || '').trim();
-    var file = String((book && book.file) || '').trim();
-    var text = (title + ' ' + desc + ' ' + file).toLowerCase();
-    var explicitCourse = detectExplicitCourse(rawSubj);
-
-    var course = explicitCourse || '';
-    var subSubject = '';
-    var unitOrder = 90;
-    var unitLabel = '';
-
-    // 1. 영어
-    if (
-      explicitCourse === '영어' ||
-      /영어|영문|english|어휘|단어|독해|문법|eng_|^english\.html$/.test(text)
-    ) {
-      course = course || '영어';
-      subSubject = /고등/.test(text) ? '고등영어' : '';
-      unitOrder = 10;
-      unitLabel = '영어 내신';
-    }
-    // 2. 고3 / 미적분 (초월함수 · 선택 미적분 / 미적분Ⅱ)
-    else if (
-      /초월함수|미적분\s*ⅱ|미적분2|미적분ii|치환적분|부분적분|매개변수|음함수|삼각함수.{0,6}미분|지수함수.{0,6}미분|로그함수.{0,6}미분/.test(text) ||
-      /(^|\/)calculus\.html$/i.test(file)
-    ) {
-      course = course || '고3';
-      subSubject = '미적분';
-      if (/수열의\s*극한|급수/.test(text)) { unitOrder = 10; unitLabel = '수열의 극한'; }
-      else if (/초월함수|지수.{0,4}로그|삼각함수/.test(text)) { unitOrder = 20; unitLabel = '초월함수 미적분'; }
-      else if (/도함수|미분/.test(text)) { unitOrder = 30; unitLabel = '미분법'; }
-      else if (/적분/.test(text)) { unitOrder = 40; unitLabel = '적분법'; }
-      else { unitOrder = 50; unitLabel = '미적분'; }
-    }
-    // 3. 고2 / 미적분Ⅰ (수학Ⅱ)
-    else if (
-      /미적분\s*ⅰ|미적분1|미적분i|함수의\s*극한|함수의\s*연속|function_limit|(?:^|\s|[^공통])수학\s*ⅱ|(?:^|\s|[^공통])수학2(?![0-9])/.test(text)
-    ) {
-      course = course || '고2';
-      subSubject = '미적분Ⅰ';
-      if (/함수의\s*극한|극한/.test(text)) { unitOrder = 10; unitLabel = '함수의 극한'; }
-      else if (/연속/.test(text)) { unitOrder = 15; unitLabel = '함수의 연속'; }
-      else if (/미분|도함수/.test(text)) { unitOrder = 20; unitLabel = '미분'; }
-      else if (/적분|정적분/.test(text)) { unitOrder = 25; unitLabel = '적분'; }
-      else { unitOrder = 29; unitLabel = '미적분Ⅰ'; }
-    }
-    // 4. 고2 / 확률과 통계 (중복조합 등)
-    else if (
-      /확률과\s*통계|확통|중복조합|duplicated_combination|중복순열|원순열|이항정리|같은\s*것이\s*있는|조건부확률|확률분포|정규분포|통계적\s*추정/.test(text)
-    ) {
-      course = course || '고2';
-      subSubject = '확률과 통계';
-      if (/원순열|중복순열|같은\s*것이\s*있는/.test(text)) { unitOrder = 30; unitLabel = '여러 가지 순열'; }
-      else if (/중복조합|이항정리/.test(text)) { unitOrder = 35; unitLabel = '중복조합'; }
-      else if (/확률/.test(text)) { unitOrder = 40; unitLabel = '확률'; }
-      else if (/통계|분포|추정/.test(text)) { unitOrder = 45; unitLabel = '통계'; }
-      else { unitOrder = 49; unitLabel = '확률과 통계'; }
-    }
-    // 5. 고2 / 기하 (이차곡선 → 벡터 → 공간도형·삼수선)
-    else if (
-      /기하|공간도형|삼수선|정사영|공간좌표|이차곡선|포물선|타원|쌍곡선|평면벡터|벡터|geometry_secondary_curve/.test(text)
-    ) {
-      course = course || '고2';
-      subSubject = '기하';
-      if (/공간도형|삼수선|정사영|공간좌표/.test(text)) { unitOrder = 60; unitLabel = '공간도형 · 삼수선'; }
-      else if (/벡터/.test(text)) { unitOrder = 55; unitLabel = '벡터'; }
-      else if (/이차곡선|포물선|타원|쌍곡선/.test(text)) { unitOrder = 50; unitLabel = '이차곡선'; }
-      else { unitOrder = 65; unitLabel = '기하'; }
-    }
-    // 6. 고1 / 공통수학1 (다항식 → 복소수 → 이차방정식/이차함수 → 방정식/부등식 → 경우의 수/순열·조합 → 행렬)
-    else if (
-      /다항식|나머지\s*정리|나머지|인수분해|인수정리|항등식|1_12_45/.test(text)
-    ) {
-      course = course || '고1';
-      subSubject = '공통수학1';
-      unitOrder = 10;
-      unitLabel = '다항식 · 나머지정리';
-    }
-    else if (/복소수|허수|complex_numbers/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학1';
-      unitOrder = 20;
-      unitLabel = '복소수';
-    }
-    else if (/이차방정식|이차함수|판별식|근과\s*계수|secondary_function/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학1';
-      unitOrder = 25;
-      unitLabel = '이차방정식 · 이차함수';
-    }
-    else if (/방정식|부등식/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학1';
-      unitOrder = 28;
-      unitLabel = '방정식과 부등식';
-    }
-    else if (/경우의\s*수|순열|조합|np3|nc3|npr|ncr/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학1';
-      unitOrder = 30;
-      unitLabel = '경우의 수 · 순열과 조합';
-    }
-    else if (/행렬|교환법칙|ab_ba|matrix/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학1';
-      unitOrder = 40;
-      unitLabel = '행렬';
-    }
-    // 7. 고1 / 공통수학2
-    else if (/도형의\s*방정식|직선의\s*방정식|원의\s*방정식|평행이동|대칭이동/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학2';
-      unitOrder = 50;
-      unitLabel = '도형의 방정식';
-    }
-    else if (/집합|명제/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학2';
-      unitOrder = 60;
-      unitLabel = '집합과 명제';
-    }
-    else if (/합성함수|역함수|유리함수|무리함수/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학2';
-      unitOrder = 70;
-      unitLabel = '함수';
-    }
-    // 8. 기타 명시된 과정 또는 일반 고1·고2·고3 폴백
-    else if (/공통수학1/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학1';
-      unitOrder = 45;
-      unitLabel = '공통수학1';
-    }
-    else if (/공통수학2/.test(text)) {
-      course = course || '고1';
-      subSubject = '공통수학2';
-      unitOrder = 75;
-      unitLabel = '공통수학2';
-    }
-    else if (/고1/.test(text)) {
-      course = course || '고1';
-      unitOrder = 80;
-    }
-    else if (/고2/.test(text)) {
-      course = course || '고2';
-      unitOrder = 80;
-    }
-    else if (/고3/.test(text)) {
-      course = course || '고3';
-      unitOrder = 80;
-    }
-    else {
-      course = course || '기타';
-      unitOrder = 99;
+      removedCount++;
     }
 
-    return {
-      course: course,
-      subSubject: subSubject,
-      unitOrder: unitOrder,
-      unitLabel: unitLabel
-    };
-  }
-
-  function enrichAndSortBooks(rawBooks){
-    var enriched = [];
     for (var i = 0; i < rawBooks.length; i++) {
       var b = rawBooks[i];
-      if (!b) continue;
-      var cls = classifyAndOrderBook(b);
-      enriched.push({
-        rawSubject: b.rawSubject || b.subject || '',
-        subject: cls.course,
-        course: cls.course,
-        subSubject: cls.subSubject,
-        unitOrder: cls.unitOrder,
-        unitLabel: cls.unitLabel,
-        title: b.title || b.file || '',
-        desc: b.desc || '',
-        file: b.file || '#',
-        storageKey: b.storageKey || '',
-        total: b.total || 0,
-        visible: b.visible !== false
-      });
-    }
+      if (!b || !b.file) continue;
+      var fKey = normFileKey(b.file);
+      if (IGNORED_FILES[fKey]) {
+        removedCount++;
+        continue;
+      }
+      var sKey = String(b.storageKey || '').trim().toLowerCase();
+      var tKey = normTitleKey(b.title);
 
-    enriched.sort(function(a, b){
-      var ra = getCourseRank(a.course);
-      var rb = getCourseRank(b.course);
-      if (ra !== rb) return ra - rb;
-      if (a.unitOrder !== b.unitOrder) return a.unitOrder - b.unitOrder;
-      return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
-    });
+      var dupIdx = -1;
+      if (byFile[fKey] !== undefined) dupIdx = byFile[fKey];
+      else if (sKey && byKey[sKey] !== undefined) dupIdx = byKey[sKey];
+      else if (tKey && tKey.length >= 4 && byTitle[tKey] !== undefined) dupIdx = byTitle[tKey];
 
-    var seqCounters = {};
-    for (var j = 0; j < enriched.length; j++) {
-      var c = enriched[j].course;
-      seqCounters[c] = (seqCounters[c] || 0) + 1;
-      enriched[j].seqNum = seqCounters[c];
-      enriched[j].seqLabel = String(seqCounters[c]).padStart(2, '0');
-    }
-
-    return enriched;
-  }
-
-  function inferSubjectFromText(title, fileName){
-    return classifyAndOrderBook({ title: title, file: fileName }).course;
-  }
-
-  function extractBookMetaFromHtml(htmlText, fileName){
-    var text = String(htmlText || '');
-    var title = '';
-
-    var titleMatch = text.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-    if (titleMatch && titleMatch[1]) {
-      title = decodeHtmlEntities(titleMatch[1]).replace(/\s+/g, ' ').trim();
-    }
-
-    if (!title) {
-      var h1Match = text.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-      if (h1Match && h1Match[1]) {
-        var h1Clean = decodeHtmlEntities(h1Match[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
-        if (h1Clean && h1Clean.indexOf('${') === -1) {
-          title = h1Clean;
-        }
+      if (dupIdx !== -1) {
+        replaceInKept(dupIdx, b);
+        var winner = kept[dupIdx];
+        byFile[normFileKey(winner.file)] = dupIdx;
+        if (winner.storageKey) byKey[String(winner.storageKey).trim().toLowerCase()] = dupIdx;
+        var wt = normTitleKey(winner.title);
+        if (wt && wt.length >= 4) byTitle[wt] = dupIdx;
+      } else {
+        var newIdx = kept.length;
+        kept.push(b);
+        byFile[fKey] = newIdx;
+        if (sKey) byKey[sKey] = newIdx;
+        if (tKey && tKey.length >= 4) byTitle[tKey] = newIdx;
       }
     }
 
-    if (!title) {
-      title = fileName.replace(/\.html$/i, '');
-    }
-
-    var desc = '';
-    var descMatch = text.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i);
-    if (descMatch && descMatch[1]) {
-      desc = decodeHtmlEntities(descMatch[1]).replace(/\s+/g, ' ').trim();
-    }
-
-    var storageKey = '';
-    var constKeyMatch = text.match(/(?:STORAGE_KEY|LS_KEY|STATE_KEY|SAVE_KEY|BOOK_KEY|PROGRESS_KEY)\s*=\s*(['"])([^'"]+)\1/);
-    if (constKeyMatch && constKeyMatch[2]) {
-      storageKey = constKeyMatch[2].trim();
-    } else {
-      var lsMatch = text.match(/localStorage\.(?:getItem|setItem)\(\s*(['"])([^'"]+)\1/);
-      if (lsMatch && lsMatch[2]) {
-        storageKey = lsMatch[2].trim();
-      }
-    }
-    if (!storageKey) {
-      storageKey = fileName + '_state';
-    }
-
-    var total = 0;
-    var countMatch = title.match(/(\d+)\s*문항/);
-    if (countMatch && countMatch[1]) {
-      total = parseInt(countMatch[1], 10) || 0;
-    } else {
-      var totalConstMatch = text.match(/TOTAL_QUESTIONS\s*=\s*(\d+)/);
-      if (totalConstMatch && totalConstMatch[1]) {
-        total = parseInt(totalConstMatch[1], 10) || 0;
-      }
-    }
-
-    var cls = classifyAndOrderBook({ title: title, desc: desc, file: fileName });
-    return {
-      rawSubject: '',
-      subject: cls.course,
-      course: cls.course,
-      subSubject: cls.subSubject,
-      unitOrder: cls.unitOrder,
-      unitLabel: cls.unitLabel,
-      title: title,
-      desc: desc,
-      file: fileName,
-      storageKey: storageKey,
-      total: total,
-      visible: true
-    };
-  }
-
-  function fetchHtmlWithFallback(fileName, downloadUrl){
-    var localUrl = './' + encodeURIComponent(fileName) + '?_t=' + Date.now();
-    return fetch(localUrl, { cache: 'no-store' })
-      .then(function(res){
-        if (!res.ok) throw new Error('Local fetch failed: ' + res.status);
-        return res.text();
-      })
-      .catch(function(){
-        if (!downloadUrl) throw new Error('No download_url');
-        return fetch(downloadUrl, { cache: 'no-store' }).then(function(res2){
-          if (!res2.ok) throw new Error('Raw fetch failed: ' + res2.status);
-          return res2.text();
-        });
-      });
-  }
-
-  function fetchGitHubHtmlFiles(){
-    return fetch(GITHUB_CONTENTS_API, {
-      cache: 'no-store',
-      headers: { 'Accept': 'application/vnd.github+json' }
-    })
-      .then(function(res){
-        if (!res.ok) throw new Error('GitHub API HTTP ' + res.status);
-        return res.json();
-      })
-      .then(function(items){
-        if (!Array.isArray(items)) return [];
-        return items.filter(function(item){
-          return item &&
-            item.type === 'file' &&
-            typeof item.name === 'string' &&
-            /\.html$/i.test(item.name) &&
-            item.name.toLowerCase() !== 'index.html';
-        });
-      });
+    return { books: kept, removedCount: removedCount };
   }
 
   /* =========================================================
-     4. 과목별 포인트 컬러 & 학습 진도율 자동 읽기
+     4. 과목 테마 & 학습 진도율 읽기
      ========================================================= */
-  function getCourseTheme(course){
-    var c = String(course || '');
-    if (c === '고1') return 'indigo';
-    if (c === '고2') return 'cyan';
-    if (c === '고3') return 'rose';
-    if (c === '영어') return 'emerald';
-    if (c.indexOf('한국사') !== -1 || c.indexOf('역사') !== -1 || c.indexOf('사회') !== -1) return 'amber';
-    if (c.indexOf('과학') !== -1) return 'cyan';
-    if (c.indexOf('국어') !== -1) return 'rose';
-    if (c.indexOf('수학') !== -1 || c.indexOf('미적') !== -1 || c.indexOf('확률') !== -1 || c.indexOf('기하') !== -1) return 'indigo';
-    return 'slate';
-  }
-
   function getSubjectTheme(subject){
-    return getCourseTheme(subject);
+    var s = String(subject || '');
+    if (s.indexOf('수학') !== -1 || s.indexOf('미적') !== -1 || s.indexOf('확률') !== -1 || s.indexOf('기하') !== -1) return 'indigo';
+    if (s.indexOf('영어') !== -1 || s.indexOf('영문') !== -1) return 'emerald';
+    if (s.indexOf('한국사') !== -1 || s.indexOf('역사') !== -1 || s.indexOf('사회') !== -1) return 'amber';
+    if (s.indexOf('과학') !== -1 || s.indexOf('물리') !== -1 || s.indexOf('화학') !== -1 || s.indexOf('생명') !== -1 || s.indexOf('지구') !== -1) return 'cyan';
+    if (s.indexOf('국어') !== -1 || s.indexOf('문학') !== -1 || s.indexOf('독서') !== -1) return 'rose';
+    return 'slate';
   }
 
   function readBookProgress(book){
@@ -1420,8 +1165,10 @@
           var entry = target[keys[k]];
           if (entry && typeof entry === 'object') {
             var isAnswered = (entry.selectedOrigIdx !== null && entry.selectedOrigIdx !== undefined) ||
+                             (entry.chosen !== null && entry.chosen !== undefined) ||
                              (entry.selected !== null && entry.selected !== undefined) ||
-                             (entry.done === true) || (entry.solved === true);
+                             (entry.done === true) || (entry.solved === true) ||
+                             (typeof entry.correct === 'boolean') || (typeof entry.isCorrect === 'boolean');
             if (isAnswered) {
               solved++;
               if (typeof entry.correct === 'boolean') {
@@ -1453,13 +1200,16 @@
   }
 
   /* =========================================================
-     5. 상태 관리 및 캐시·자동 감지 동기화
+     5. 상태 관리 · 삭제(숨김) 관리 · GitHub Pages 자동 스캔
      ========================================================= */
   var state = {
-    books: [],
+    allBooks: [],
+    removedDupCount: 0,
+    hiddenIds: {},
+    editMode: false,
     filter: 'all',
     search: '',
-    syncMode: 'cached', // 'both' | 'github' | 'sheet' | 'cached'
+    syncMode: 'loading', // 'loading' | 'live' | 'cached'
     syncTime: ''
   };
 
@@ -1469,13 +1219,49 @@
     return hh + ':' + mm;
   }
 
+  function loadHiddenIds(){
+    var raw = safeStorage.get(HIDDEN_KEY);
+    if (!raw) return {};
+    try {
+      var parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch(e) {
+      return {};
+    }
+  }
+
+  function saveHiddenIds(){
+    safeStorage.set(HIDDEN_KEY, JSON.stringify(state.hiddenIds));
+  }
+
+  function getVisibleBooks(){
+    var out = [];
+    for (var i = 0; i < state.allBooks.length; i++) {
+      var b = state.allBooks[i];
+      if (!state.hiddenIds[getBookId(b)]) out.push(b);
+    }
+    return out;
+  }
+
+  function getHiddenBooks(){
+    var out = [];
+    for (var i = 0; i < state.allBooks.length; i++) {
+      var b = state.allBooks[i];
+      if (state.hiddenIds[getBookId(b)]) out.push(b);
+    }
+    return out;
+  }
+
   function loadInitialBooks(){
+    state.hiddenIds = loadHiddenIds();
     var cachedRaw = safeStorage.get(CACHE_KEY);
     if (cachedRaw) {
       try {
         var parsed = JSON.parse(cachedRaw);
         if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
-          state.books = enrichAndSortBooks(parsed.books);
+          var dedupC = deduplicateBooks(parsed.books);
+          state.allBooks = dedupC.books;
+          state.removedDupCount = dedupC.removedCount;
           state.syncMode = 'cached';
           state.syncTime = parsed.time || '';
           return;
@@ -1484,117 +1270,164 @@
         safeStorage.remove(CACHE_KEY);
       }
     }
-    state.books = enrichAndSortBooks(DEFAULT_BOOKS.slice());
+    var dedupD = deduplicateBooks(KNOWN_BOOKS.slice());
+    state.allBooks = dedupD.books;
+    state.removedDupCount = dedupD.removedCount;
     state.syncMode = 'cached';
   }
 
-  function syncBooks(){
+  function detectGitHubRepo(){
+    var host = (window.location && window.location.hostname) ? window.location.hostname : '';
+    var path = (window.location && window.location.pathname) ? window.location.pathname : '';
+    if (!/\.github\.io$/i.test(host)) return null;
+    var owner = host.replace(/\.github\.io$/i, '');
+    var parts = path.split('/').filter(function(p){ return p.length > 0; });
+    var repo = (parts.length > 0 && !/\.html?$/i.test(parts[0])) ? parts[0] : host;
+    return { owner: owner, repo: repo };
+  }
+
+  function loadMetaCache(){
+    var raw = safeStorage.get(META_CACHE_KEY);
+    if (!raw) return {};
+    try {
+      var p = JSON.parse(raw);
+      return (p && typeof p === 'object') ? p : {};
+    } catch(e) { return {}; }
+  }
+
+  function saveMetaCache(cache){
+    safeStorage.set(META_CACHE_KEY, JSON.stringify(cache));
+  }
+
+  function enrichUnknownBookMeta(book){
+    var cache = loadMetaCache();
+    var key = normFileKey(book.file);
+    if (cache[key]) {
+      book.title = cache[key].title || book.title;
+      book.storageKey = cache[key].storageKey || book.storageKey;
+      book.total = cache[key].total || book.total;
+      book.subject = cache[key].subject || book.subject;
+      return Promise.resolve();
+    }
+    return fetch(book.file, { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.text() : ''; })
+      .then(function(html){
+        if (!html) return;
+        var tm = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+        var title = tm ? tm[1].replace(/\s+/g, ' ').trim() : book.title;
+        var skm = html.match(/(?:STORAGE_KEY|storageKey)\s*[:=]\s*['"]([a-zA-Z0-9_\-]+)['"]/);
+        var sk = skm ? skm[1] : '';
+        var totm = html.match(/(?:TOTAL_QUESTIONS|totalQuestions)\s*[:=]\s*(\d+)/);
+        var tot = totm ? parseInt(totm[1], 10) : 0;
+        var subj = inferSubjectFromText(title + ' ' + book.file);
+
+        book.title = title || book.title;
+        if (sk) book.storageKey = sk;
+        if (tot > 0) book.total = tot;
+        book.subject = subj;
+
+        var c2 = loadMetaCache();
+        c2[key] = { title: book.title, storageKey: book.storageKey, total: book.total, subject: book.subject };
+        saveMetaCache(c2);
+      })
+      .catch(function(){});
+  }
+
+  function fetchRepoBooks(){
     var btn = document.getElementById('btn-refresh');
     if (btn) {
       btn.disabled = true;
-      btn.textContent = '🔄 불러오는 중...';
+      btn.textContent = '🔄 스캔 중...';
     }
 
-    var sep = SHEET_CSV_URL.indexOf('?') !== -1 ? '&' : '?';
-    var sheetUrl = SHEET_CSV_URL + sep + '_t=' + Date.now();
-
-    var sheetPromise = fetch(sheetUrl, { cache: 'no-store' })
-      .then(function(res){
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.text();
-      })
-      .then(function(csvText){
-        var parsed = parseSheetRows(parseCSV(csvText));
-        return { ok: true, books: parsed.books, hiddenFiles: parsed.hiddenFiles };
-      })
-      .catch(function(){
-        return { ok: false, books: [], hiddenFiles: {} };
-      });
-
-    var githubPromise = fetchGitHubHtmlFiles()
-      .then(function(files){
-        return { ok: true, files: files };
-      })
-      .catch(function(){
-        return { ok: false, files: [] };
-      });
-
-    Promise.all([sheetPromise, githubPromise]).then(function(results){
-      var sheetRes = results[0];
-      var ghRes = results[1];
-
-      var baseBooks = (sheetRes.ok && sheetRes.books.length > 0)
-        ? sheetRes.books.slice()
-        : (state.books.length > 0 ? state.books.slice() : DEFAULT_BOOKS.slice());
-
-      var existingMap = {};
-      for (var i = 0; i < baseBooks.length; i++) {
-        var key = normalizeFileKey(baseBooks[i].file);
-        if (key) existingMap[key] = true;
-      }
-
-      var hiddenFiles = sheetRes.hiddenFiles || {};
-      var extraPromises = [];
-
-      if (ghRes.ok && Array.isArray(ghRes.files)) {
-        for (var j = 0; j < ghRes.files.length; j++) {
-          (function(item){
-            var fKey = normalizeFileKey(item.name);
-            if (!fKey || existingMap[fKey] || hiddenFiles[fKey]) return;
-            existingMap[fKey] = true;
-
-            extraPromises.push(
-              fetchHtmlWithFallback(item.name, item.download_url)
-                .then(function(htmlText){
-                  return extractBookMetaFromHtml(htmlText, item.name);
-                })
-                .catch(function(){
-                  return {
-                    subject: inferSubjectFromText('', item.name),
-                    title: item.name.replace(/\.html$/i, ''),
-                    desc: '',
-                    file: item.name,
-                    storageKey: item.name + '_state',
-                    total: 0,
-                    visible: true
-                  };
-                })
-            );
-          })(ghRes.files[j]);
-        }
-      }
-
-      return Promise.all(extraPromises).then(function(autoBooks){
-        var merged = enrichAndSortBooks(baseBooks.concat(autoBooks));
-        var nowStr = formatHHMM(new Date());
-
-        if (sheetRes.ok && ghRes.ok) {
-          state.syncMode = 'both';
-        } else if (ghRes.ok) {
-          state.syncMode = 'github';
-        } else if (sheetRes.ok) {
-          state.syncMode = 'sheet';
-        } else {
-          state.syncMode = 'cached';
-        }
-
-        if (sheetRes.ok || ghRes.ok) {
-          state.books = merged;
-          state.syncTime = nowStr;
-          safeStorage.set(CACHE_KEY, JSON.stringify({
-            books: merged,
-            time: nowStr
-          }));
-        }
-
-        renderAll();
-      });
-    }).finally(function(){
+    var gh = detectGitHubRepo();
+    if (!gh) {
+      // 로컬/비-GitHub 환경에서는 내장 목록 기준 자동 중복 제거
+      var dedupLocal = deduplicateBooks(KNOWN_BOOKS.slice());
+      state.allBooks = dedupLocal.books;
+      state.removedDupCount = dedupLocal.removedCount;
+      state.syncMode = 'cached';
+      state.syncTime = formatHHMM(new Date());
+      renderAll();
       if (btn) {
         btn.disabled = false;
-        btn.textContent = '🔄 목록 새로고침';
+        btn.textContent = '🔄 새로고침';
       }
-    });
+      return;
+    }
+
+    var apiUrl = 'https://api.github.com/repos/' + encodeURIComponent(gh.owner) + '/' + encodeURIComponent(gh.repo) + '/contents/?_t=' + Date.now();
+    fetch(apiUrl, { cache: 'no-store' })
+      .then(function(res){
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function(items){
+        if (!Array.isArray(items)) throw new Error('Invalid repo response');
+        var discovered = [];
+        var unknownPromises = [];
+
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          if (!it || it.type !== 'file' || !/\.html?$/i.test(it.name)) continue;
+          var fnKey = normFileKey(it.name);
+          if (IGNORED_FILES[fnKey]) continue;
+
+          var meta = findKnownMeta(it.name);
+          if (meta) {
+            discovered.push({
+              subject: meta.subject,
+              title: meta.title,
+              desc: meta.desc,
+              file: it.name,
+              storageKey: meta.storageKey,
+              total: meta.total,
+              priority: meta.priority || 10,
+              size: it.size || 0
+            });
+          } else {
+            var newBook = {
+              subject: inferSubjectFromText(it.name),
+              title: prettyTitleFromFile(it.name),
+              desc: '자동 배포된 인터랙티브 학습북입니다.',
+              file: it.name,
+              storageKey: '',
+              total: 0,
+              priority: 5,
+              size: it.size || 0
+            };
+            discovered.push(newBook);
+            unknownPromises.push(enrichUnknownBookMeta(newBook));
+          }
+        }
+
+        return Promise.all(unknownPromises).then(function(){
+          var resDedup = deduplicateBooks(discovered);
+          if (resDedup.books.length > 0) {
+            state.allBooks = resDedup.books;
+            state.removedDupCount = resDedup.removedCount;
+            state.syncMode = 'live';
+            state.syncTime = formatHHMM(new Date());
+            safeStorage.set(CACHE_KEY, JSON.stringify({
+              books: state.allBooks,
+              time: state.syncTime
+            }));
+          } else {
+            state.syncMode = 'cached';
+          }
+          renderAll();
+        });
+      })
+      .catch(function(){
+        state.syncMode = 'cached';
+        renderAll();
+      })
+      .finally(function(){
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔄 새로고침';
+        }
+      });
   }
 
   /* =========================================================
@@ -1608,38 +1441,62 @@
       .replace(/"/g, '&quot;');
   }
 
-  function copyToClipboard(text){
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.left = '-9999px';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      return true;
-    } catch(e) {
-      return false;
-    }
-  }
-
   function renderSyncBadge(){
     var el = document.getElementById('sync-badge');
     if (!el) return;
-    if (state.syncMode === 'both') {
+    if (state.syncMode === 'live') {
       el.className = 'sync-badge live';
-      el.textContent = '🟢 구글 시트 · GitHub 자동 연동됨 · ' + state.syncTime;
-    } else if (state.syncMode === 'github') {
-      el.className = 'sync-badge live';
-      el.textContent = '🟢 GitHub 저장소 자동 연동됨 · ' + state.syncTime;
-    } else if (state.syncMode === 'sheet') {
-      el.className = 'sync-badge live';
-      el.textContent = '🟢 구글 시트 연동됨 · ' + state.syncTime;
+      el.textContent = '🟢 자동배포 폴더 연동 · ' + state.syncTime;
     } else {
       el.className = 'sync-badge cached';
-      el.textContent = '🟡 캐시·기본 목록 표시 중';
+      el.textContent = '🟡 기본·캐시 목록 표시 중';
+    }
+  }
+
+  function renderEditUI(){
+    var editBtn = document.getElementById('btn-edit-mode');
+    var banner = document.getElementById('edit-banner');
+    var restoreAllBtn = document.getElementById('btn-restore-all');
+    var hiddenPanel = document.getElementById('hidden-panel');
+    var hiddenTitle = document.getElementById('hidden-title');
+    var hiddenList = document.getElementById('hidden-list');
+
+    var hiddenBooks = getHiddenBooks();
+    if (editBtn) {
+      editBtn.classList.toggle('active', state.editMode);
+      editBtn.textContent = state.editMode ? '✅ 편집 완료' : '🗑️ 삭제 관리';
+    }
+    if (banner) {
+      banner.classList.toggle('visible', state.editMode);
+    }
+    if (restoreAllBtn) {
+      restoreAllBtn.style.display = hiddenBooks.length > 0 ? 'inline-flex' : 'none';
+      restoreAllBtn.textContent = '↩ 전체 복원 (' + hiddenBooks.length + ')';
+    }
+
+    if (hiddenPanel && hiddenTitle && hiddenList) {
+      if (state.editMode && hiddenBooks.length > 0) {
+        hiddenPanel.classList.add('visible');
+        hiddenTitle.textContent = '삭제(숨김)된 학습북 (' + hiddenBooks.length + '건)';
+        var out = [];
+        for (var i = 0; i < hiddenBooks.length; i++) {
+          var hb = hiddenBooks[i];
+          var hid = getBookId(hb);
+          out.push(
+            '<div class="hidden-item">' +
+              '<div class="hidden-item-info">' +
+                '<div class="hidden-item-title">' + esc(hb.title) + '</div>' +
+                '<div class="hidden-item-file">' + esc(hb.file) + '</div>' +
+              '</div>' +
+              '<button type="button" class="btn" data-act="restore-book" data-val="' + esc(hid) + '">↩ 복원</button>' +
+            '</div>'
+          );
+        }
+        hiddenList.innerHTML = out.join('');
+      } else {
+        hiddenPanel.classList.remove('visible');
+        hiddenList.innerHTML = '';
+      }
     }
   }
 
@@ -1648,13 +1505,15 @@
     var elSubj = document.getElementById('sum-subjects');
     var elAvg = document.getElementById('sum-avg');
     var elAvgSub = document.getElementById('sum-avg-sub');
+    var elDedup = document.getElementById('dedup-note');
 
+    var visible = getVisibleBooks();
     var subjectsMap = {};
     var linkedCount = 0;
     var pctSum = 0;
 
-    for (var i = 0; i < state.books.length; i++) {
-      var b = state.books[i];
+    for (var i = 0; i < visible.length; i++) {
+      var b = visible[i];
       subjectsMap[b.subject] = true;
       var prog = readBookProgress(b);
       if (prog) {
@@ -1664,8 +1523,12 @@
     }
 
     var subjCount = Object.keys(subjectsMap).length;
-    if (elBooks) elBooks.textContent = state.books.length + '권';
-    if (elSubj) elSubj.textContent = subjCount > 0 ? ('총 ' + subjCount + '개 과정 · 단원 순 정렬') : '등록된 과정 없음';
+    if (elBooks) elBooks.textContent = visible.length + '권';
+    if (elSubj) {
+      var subText = subjCount > 0 ? ('총 ' + subjCount + '개 과목') : '등록된 과목 없음';
+      if (state.removedDupCount > 0) subText += ' · 중복 ' + state.removedDupCount + '건 자동 정리됨';
+      elSubj.textContent = subText;
+    }
 
     if (linkedCount > 0) {
       var avg = Math.round(pctSum / linkedCount);
@@ -1675,43 +1538,53 @@
       if (elAvg) elAvg.textContent = '-';
       if (elAvgSub) elAvgSub.textContent = '진도 연동 학습북 없음';
     }
+
+    if (elDedup) {
+      var hiddenCnt = getHiddenBooks().length;
+      elDedup.textContent = hiddenCnt > 0
+        ? ('삭제(숨김) 항목 ' + hiddenCnt + '건 · [삭제 관리]에서 언제든 복원 가능')
+        : '풀이 진도 및 삭제 설정은 현재 기기 브라우저에 저장됩니다.';
+    }
   }
 
   function renderFilters(){
     var elPills = document.getElementById('filter-pills');
     if (!elPills) return;
 
+    var visible = getVisibleBooks();
+    var subjects = [];
     var counts = {};
-    for (var i = 0; i < state.books.length; i++) {
-      var s = state.books[i].course || state.books[i].subject || '기타';
-      counts[s] = (counts[s] || 0) + 1;
+    for (var i = 0; i < visible.length; i++) {
+      var s = visible[i].subject || '기타';
+      if (!counts[s]) {
+        counts[s] = 0;
+        subjects.push(s);
+      }
+      counts[s]++;
     }
-
-    var subjects = Object.keys(counts).sort(function(a, b){
-      var ra = getCourseRank(a);
-      var rb = getCourseRank(b);
-      if (ra !== rb) return ra - rb;
-      return String(a).localeCompare(String(b), 'ko');
-    });
 
     if (state.filter !== 'all' && !counts[state.filter]) {
       state.filter = 'all';
     }
 
-    var html = '<button type="button" class="pill-btn' + (state.filter === 'all' ? ' active' : '') + '" data-act="set-filter" data-val="all">' +
-      '전체 <span class="pill-cnt">' + state.books.length + '</span></button>';
+    var out = [];
+    out.push(
+      '<button type="button" class="pill-btn' + (state.filter === 'all' ? ' active' : '') + '" data-act="set-filter" data-val="all">' +
+      '전체 <span class="pill-cnt">' + visible.length + '</span></button>'
+    );
 
     for (var j = 0; j < subjects.length; j++) {
       var subj = subjects[j];
-      html += '<button type="button" class="pill-btn' + (state.filter === subj ? ' active' : '') + '" data-act="set-filter" data-val="' + esc(subj) + '">' +
-        esc(subj) + ' <span class="pill-cnt">' + counts[subj] + '</span></button>';
+      out.push(
+        '<button type="button" class="pill-btn' + (state.filter === subj ? ' active' : '') + '" data-act="set-filter" data-val="' + esc(subj) + '">' +
+        esc(subj) + ' <span class="pill-cnt">' + counts[subj] + '</span></button>'
+      );
     }
-    elPills.innerHTML = html;
+    elPills.innerHTML = out.join('');
 
     var elClear = document.getElementById('search-clear');
     if (elClear) {
-      if (state.search.length > 0) elClear.classList.add('visible');
-      else elClear.classList.remove('visible');
+      elClear.classList.toggle('visible', state.search.length > 0);
     }
   }
 
@@ -1719,14 +1592,14 @@
     var grid = document.getElementById('book-grid');
     if (!grid) return;
 
+    var visible = getVisibleBooks();
     var q = state.search.trim().toLowerCase();
     var filtered = [];
-    for (var i = 0; i < state.books.length; i++) {
-      var b = state.books[i];
-      var bCourse = b.course || b.subject || '기타';
-      if (state.filter !== 'all' && bCourse !== state.filter) continue;
+    for (var i = 0; i < visible.length; i++) {
+      var b = visible[i];
+      if (state.filter !== 'all' && b.subject !== state.filter) continue;
       if (q) {
-        var hay = (b.title + ' ' + b.desc + ' ' + bCourse + ' ' + (b.subSubject || '') + ' ' + (b.unitLabel || '')).toLowerCase();
+        var hay = (b.title + ' ' + b.desc + ' ' + b.subject + ' ' + b.file).toLowerCase();
         if (hay.indexOf(q) === -1) continue;
       }
       filtered.push(b);
@@ -1737,47 +1610,68 @@
         '<div class="empty-state">' +
           '<div style="font-size:30px;margin-bottom:8px;">📭</div>' +
           '<div style="font-weight:800;color:#0F172A;margin-bottom:4px;">표시할 학습북이 없습니다</div>' +
-          '<div style="font-size:14px;">다른 과정 필터를 선택해 보세요.</div>' +
+          '<div style="font-size:14px;">검색어나 과목 필터를 변경하거나 삭제된 항목을 복원해 보세요.</div>' +
         '</div>';
       return;
     }
 
-    var html = '';
+    var out = [];
     for (var k = 0; k < filtered.length; k++) {
       var book = filtered[k];
-      var cardCourse = book.course || book.subject || '기타';
-      var theme = getCourseTheme(cardCourse);
-      var seqText = book.seqLabel || String(k + 1).padStart(2, '0');
-      var subBadgeHtml = book.subSubject ? ('<span class="sub-subject-badge">' + esc(book.subSubject) + '</span>') : '';
+      var bid = getBookId(book);
+      var theme = getSubjectTheme(book.subject);
+      var prog = readBookProgress(book);
+
+      var progHtml = '';
+      if (prog) {
+        var rightTxt = prog.solved + ' / ' + prog.total + ' (' + prog.pct + '%)';
+        if (prog.correct !== null && prog.solved > 0) {
+          rightTxt += ' · 정답 ' + prog.correct;
+        }
+        progHtml =
+          '<div class="prog-box">' +
+            '<div class="prog-head"><span>학습 진행률</span><span>' + esc(rightTxt) + '</span></div>' +
+            '<div class="prog-track"><div class="prog-fill" style="width:' + prog.pct + '%;"></div></div>' +
+          '</div>';
+      }
 
       var countPill = book.total > 0 ? ('<span class="card-count-pill">총 ' + book.total + '문항</span>') : '';
       var isExt = /^https?:\/\//i.test(book.file);
       var targetAttr = isExt ? ' target="_blank" rel="noopener"' : '';
+      var delBtnHtml = state.editMode
+        ? ('<button type="button" class="card-del-btn" data-act="delete-book" data-val="' + esc(bid) + '" aria-label="' + esc(book.title) + ' 삭제">🗑️ 삭제</button>')
+        : '';
+      var fileTagHtml = state.editMode
+        ? ('<div class="card-file-tag">' + esc(book.file) + '</div>')
+        : '';
 
-      html +=
-        '<a class="book-card theme-' + theme + '" href="' + esc(book.file) + '"' + targetAttr + '>' +
-          '<div>' +
-            '<div class="card-top">' +
-              '<div class="card-badges">' +
-                '<span class="unit-num-badge">' + esc(seqText) + '</span>' +
-                '<span class="subject-badge">' + esc(cardCourse) + '</span>' +
-                subBadgeHtml +
+      out.push(
+        '<div class="book-card-wrap">' +
+          delBtnHtml +
+          '<a class="book-card theme-' + theme + (state.editMode ? ' edit-mode' : '') + '" href="' + esc(encodeURI(book.file)) + '"' + targetAttr + '>' +
+            '<div>' +
+              '<div class="card-top">' +
+                '<span class="subject-badge">' + esc(book.subject) + '</span>' +
+                '<div class="card-top-right">' + (state.editMode ? '' : countPill) + '</div>' +
               '</div>' +
-              countPill +
+              '<h2 class="card-title">' + esc(book.title) + '</h2>' +
+              '<p class="card-desc">' + esc(book.desc || '클릭하여 인터랙티브 학습을 시작하세요.') + '</p>' +
+              fileTagHtml +
             '</div>' +
-            '<h2 class="card-title">' + esc(book.title) + '</h2>' +
-            '<p class="card-desc">' + esc(book.desc || '클릭하여 인터랙티브 학습을 시작하세요.') + '</p>' +
-          '</div>' +
-          '<div class="card-bottom">' +
-            '<div class="card-cta"><span>학습 시작하기</span><span aria-hidden="true">' + (isExt ? '↗' : '▶') + '</span></div>' +
-          '</div>' +
-        '</a>';
+            '<div class="card-bottom">' +
+              progHtml +
+              '<div class="card-cta"><span>학습 시작하기</span><span aria-hidden="true">' + (isExt ? '↗' : '▶') + '</span></div>' +
+            '</div>' +
+          '</a>' +
+        '</div>'
+      );
     }
-    grid.innerHTML = html;
+    grid.innerHTML = out.join('');
   }
 
   function renderAll(){
     renderSyncBadge();
+    renderEditUI();
     renderSummary();
     renderFilters();
     renderGrid();
@@ -1786,95 +1680,47 @@
   /* =========================================================
      7. 최상위 이벤트 위임 및 진도 자동 갱신
      ========================================================= */
-  function isNativeFullscreen(){
-    return !!(document.fullscreenElement || document.webkitFullscreenElement);
-  }
-
-  function isFullscreenActive(){
-    return isNativeFullscreen() || document.body.classList.contains('is-fullscreen');
-  }
-
-  function updateFullscreenButton(){
-    var btn = document.getElementById('btn-fullscreen');
-    if (!btn) return;
-    var active = isFullscreenActive();
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btn.setAttribute('aria-label', active ? '전체보기 닫기' : '전체보기');
-    var iconEl = btn.querySelector('.fs-icon');
-    var labelEl = btn.querySelector('.fs-label');
-    if (iconEl) iconEl.textContent = active ? '🗗' : '⛶';
-    if (labelEl) labelEl.textContent = active ? '닫기' : '전체보기';
-  }
-
-  function enterCssFullscreen(){
-    document.body.classList.add('is-fullscreen');
-    updateFullscreenButton();
-  }
-
-  function exitCssFullscreen(){
-    document.body.classList.remove('is-fullscreen');
-    updateFullscreenButton();
-  }
-
-  function toggleFullscreen(){
-    var docEl = document.documentElement;
-    if (isFullscreenActive()) {
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(function(){ exitCssFullscreen(); });
-      } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-        try { document.webkitExitFullscreen(); } catch(err) { exitCssFullscreen(); }
-      }
-      exitCssFullscreen();
-      return;
-    }
-
-    var req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
-    if (req) {
-      try {
-        var result = req.call(docEl);
-        if (result && typeof result.then === 'function') {
-          result.then(function(){
-            updateFullscreenButton();
-          }).catch(function(){
-            enterCssFullscreen();
-          });
-        } else {
-          setTimeout(function(){
-            if (!isNativeFullscreen()) enterCssFullscreen();
-            else updateFullscreenButton();
-          }, 80);
-        }
-      } catch(err) {
-        enterCssFullscreen();
-      }
-    } else {
-      enterCssFullscreen();
-    }
-  }
-
-  document.addEventListener('fullscreenchange', function(){
-    if (!isNativeFullscreen()) document.body.classList.remove('is-fullscreen');
-    updateFullscreenButton();
-  });
-
-  document.addEventListener('webkitfullscreenchange', function(){
-    if (!isNativeFullscreen()) document.body.classList.remove('is-fullscreen');
-    updateFullscreenButton();
-  });
-
   document.addEventListener('click', function(e){
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
     var act = el.getAttribute('data-act');
     var val = el.getAttribute('data-val') || '';
 
-    if (act === 'toggle-fullscreen') {
-      toggleFullscreen();
+    if (act === 'refresh-repo') {
+      fetchRepoBooks();
       return;
     }
 
-    if (act === 'refresh-sheet') {
-      syncBooks();
+    if (act === 'toggle-edit') {
+      state.editMode = !state.editMode;
+      renderAll();
+      return;
+    }
+
+    if (act === 'delete-book') {
+      e.preventDefault();
+      e.stopPropagation();
+      if (val) {
+        state.hiddenIds[val] = true;
+        saveHiddenIds();
+        renderAll();
+      }
+      return;
+    }
+
+    if (act === 'restore-book') {
+      if (val && state.hiddenIds[val]) {
+        delete state.hiddenIds[val];
+        saveHiddenIds();
+        renderAll();
+      }
+      return;
+    }
+
+    if (act === 'restore-all') {
+      state.hiddenIds = {};
+      saveHiddenIds();
+      renderAll();
       return;
     }
 
@@ -1884,15 +1730,33 @@
       renderGrid();
       return;
     }
-  });
 
-  document.addEventListener('keydown', function(e){
-    if (e.key === 'Escape' && document.body.classList.contains('is-fullscreen')) {
-      exitCssFullscreen();
+    if (act === 'clear-search') {
+      state.search = '';
+      var inp = document.getElementById('search-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+      renderFilters();
+      renderGrid();
+      return;
     }
   });
 
-  // 학습북에서 뒤로가기로 돌아왔을 때 진도율 자동 갱신
+  var searchInput = document.getElementById('search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', function(e){
+      state.search = e.target.value || '';
+      renderFilters();
+      renderGrid();
+    });
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && state.editMode) {
+      state.editMode = false;
+      renderAll();
+    }
+  });
+
   window.addEventListener('pageshow', function(){
     renderSummary();
     renderGrid();
@@ -1905,10 +1769,10 @@
     }
   });
 
-  // 초기 실행: 캐시/기본 목록 즉시 표시 후 백그라운드 시트 + GitHub 저장소 동기화
+  // 초기 실행: 캐시/기본 목록 즉시 표시 후 백그라운드 저장소 자동 스캔
   loadInitialBooks();
   renderAll();
-  syncBooks();
+  fetchRepoBooks();
 })();
 </script>
 </body>
