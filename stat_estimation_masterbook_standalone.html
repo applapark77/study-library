@@ -7,6 +7,1344 @@
  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
  <style>
 /* ==========================================================================
+ 인터랙티브 디지털 학습북 공통 스타일 엔진 (book-engine.css)
+ 규격: 1줄 정중앙 제목 헤더 / 6탭(개념·예제·훈련·연습1~3) / 우측 끝 목차 /
+ 4단계 반응형 객관식 그리드 / 오답 재셔플 애니메이션 / KaTeX + CSS 수학 폴백
+ ========================================================================== */
+:root {
+ --bg: #F8FAFC;
+ --surface: #FFFFFF;
+ --surface-sub: #F1F5F9;
+ --border: #E2E8F0;
+ --border-strong: #CBD5E1;
+ --text: #0F172A;
+ --text-sub: #475569;
+ --text-muted: #64748B;
+
+ --indigo: #4F46E5;
+ --indigo-dark: #3730A3;
+ --indigo-soft: #EEF2FF;
+ --indigo-border: #C7D2FE;
+
+ --rose: #E11D48;
+ --rose-dark: #9F1239;
+ --rose-soft: #FFF1F2;
+ --rose-border: #FECDD3;
+
+ --emerald: #059669;
+ --emerald-dark: #065F46;
+ --emerald-soft: #ECFDF5;
+ --emerald-border: #A7F3D0;
+
+ --amber: #D97706;
+ --amber-dark: #92400E;
+ --amber-soft: #FFFBEB;
+ --amber-border: #FDE68A;
+
+ --slate: #334155;
+ --base-size: 17px;
+ --header-h: 58px;
+ --radius-card: 16px;
+ --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+ --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+html[data-font="sm"] { --base-size: 15px; }
+html[data-font="md"] { --base-size: 17px; }
+html[data-font="lg"] { --base-size: 19.5px; }
+
+* {
+ box-sizing: border-box;
+ -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+ margin: 0;
+ padding: 0;
+ width: 100%;
+ height: 100%;
+ background: var(--bg);
+ color: var(--text);
+ font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+ font-size: var(--base-size);
+ line-height: 1.75;
+ overflow: hidden;
+}
+
+button, input, select {
+ font-family: inherit;
+}
+
+/* ==========================================================================
+ App Shell & Fullscreen Fallback
+ ========================================================================== */
+#appShell {
+ display: flex;
+ flex-direction: column;
+ width: 100%;
+ height: 100dvh;
+ background: var(--bg);
+ position: relative;
+}
+
+#appShell.is-fullscreen {
+ position: fixed !important;
+ inset: 0 !important;
+ z-index: 9999 !important;
+ width: 100vw !important;
+ height: 100dvh !important;
+ background: var(--bg) !important;
+}
+
+/* ==========================================================================
+ Boot Error Guard
+ ========================================================================== */
+#bootErrorGuard {
+ display: none;
+ position: fixed;
+ inset: 0;
+ z-index: 99999;
+ background: rgba(15, 23, 42, 0.86);
+ align-items: center;
+ justify-content: center;
+ padding: 20px;
+}
+
+#bootErrorGuard.visible {
+ display: flex;
+}
+
+.boot-card {
+ background: #FFFFFF;
+ color: #0F172A;
+ max-width: 480px;
+ width: 100%;
+ border-radius: 16px;
+ padding: 24px;
+ box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.boot-card h2 {
+ margin: 0 0 8px;
+ color: var(--rose);
+ font-size: 19px;
+ font-weight: 800;
+}
+
+.boot-msg {
+ background: #F8FAFC;
+ border: 1px solid #E2E8F0;
+ border-radius: 10px;
+ padding: 12px;
+ font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+ font-size: 13px;
+ color: #334155;
+ word-break: break-all;
+ margin: 12px 0 16px;
+ max-height: 160px;
+ overflow: auto;
+}
+
+.boot-btn {
+ width: 100%;
+ padding: 12px 16px;
+ border: none;
+ border-radius: 10px;
+ background: var(--indigo);
+ color: #FFFFFF;
+ font-size: 15px;
+ font-weight: 700;
+ cursor: pointer;
+}
+
+/* ==========================================================================
+ Top Header (1-Line, 58px, True Center Title)
+ ========================================================================== */
+.app-header {
+ flex: 0 0 auto;
+ background: var(--surface);
+ border-bottom: 1px solid var(--border);
+ position: relative;
+ z-index: 30;
+ box-shadow: var(--shadow-sm);
+}
+
+.top-header {
+ display: grid;
+ grid-template-columns: 1fr minmax(0, auto) 1fr;
+ align-items: center;
+ gap: 10px;
+ height: var(--header-h);
+ padding: 0 14px;
+ max-width: 1120px;
+ margin: 0 auto;
+ width: 100%;
+}
+
+.hdr-left {
+ justify-self: start;
+ display: flex;
+ align-items: center;
+ min-width: 0;
+}
+
+.unit-badge {
+ display: inline-flex;
+ align-items: center;
+ background: var(--indigo-soft);
+ color: var(--indigo);
+ border: 1px solid var(--indigo-border);
+ font-weight: 800;
+ font-size: 13px;
+ padding: 5px 11px;
+ border-radius: 999px;
+ letter-spacing: -0.02em;
+ white-space: nowrap;
+}
+
+.unit-badge.is-killer {
+ background: var(--rose-soft);
+ color: var(--rose);
+ border-color: var(--rose-border);
+}
+
+.unit-badge.is-final {
+ background: var(--emerald-soft);
+ color: var(--emerald);
+ border-color: var(--emerald-border);
+}
+
+.unit-badge .u-short {
+ display: none;
+}
+
+.hdr-title {
+ justify-self: center;
+ text-align: center;
+ margin: 0;
+ font-size: clamp(18px, 2.3vw, 23px);
+ font-weight: 800;
+ color: var(--text);
+ letter-spacing: -0.03em;
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ max-width: 100%;
+}
+
+.hdr-right {
+ justify-self: end;
+ display: flex;
+ flex-wrap: nowrap;
+ align-items: center;
+ gap: 6px;
+}
+
+.track-badge {
+ font-size: 12.5px;
+ font-weight: 800;
+ padding: 5px 9px;
+ border-radius: 8px;
+ white-space: nowrap;
+}
+
+.track-core { background: var(--indigo-soft); color: var(--indigo); }
+.track-killer { background: var(--rose-soft); color: var(--rose); }
+.track-final { background: var(--emerald-soft); color: var(--emerald); }
+
+.prog-pill {
+ font-size: 12.5px;
+ font-weight: 800;
+ color: var(--slate);
+ background: var(--surface-sub);
+ border: 1px solid var(--border);
+ padding: 5px 9px;
+ border-radius: 8px;
+ white-space: nowrap;
+}
+
+.hdr-btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ height: 34px;
+ padding: 0 10px;
+ border-radius: 8px;
+ border: 1px solid var(--border-strong);
+ background: var(--surface);
+ color: var(--slate);
+ font-size: 13px;
+ font-weight: 700;
+ cursor: pointer;
+ white-space: nowrap;
+ transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.hdr-btn:hover {
+ background: var(--surface-sub);
+}
+
+.hdr-btn.active {
+ background: var(--indigo);
+ border-color: var(--indigo);
+ color: #FFFFFF;
+}
+
+.hdr-prog-track {
+ width: 100%;
+ height: 4px;
+ background: var(--border);
+ overflow: hidden;
+}
+
+#hdrProgFill {
+ height: 100%;
+ width: 0%;
+ background: linear-gradient(90deg, var(--indigo), var(--emerald));
+ transition: width 0.25s ease;
+}
+
+/* ==========================================================================
+ Main Scroll Container & Editorial Cards
+ ========================================================================== */
+#mainScroll {
+ flex: 1 1 auto;
+ overflow-y: auto;
+ -webkit-overflow-scrolling: touch;
+ padding: 18px 14px 28px;
+}
+
+#mainContent {
+ max-width: 920px;
+ margin: 0 auto;
+ width: 100%;
+}
+
+.card {
+ background: var(--surface);
+ border: 1px solid var(--border);
+ border-radius: var(--radius-card);
+ padding: 22px;
+ margin-bottom: 16px;
+ box-shadow: var(--shadow-sm);
+}
+
+.card-meta-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ flex-wrap: wrap;
+ margin-bottom: 12px;
+}
+
+.pill-tag {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ padding: 4px 11px;
+ border-radius: 999px;
+ font-size: 0.78em;
+ font-weight: 800;
+ background: var(--indigo-soft);
+ color: var(--indigo);
+}
+
+.pill-tag.diff-심화 { background: var(--amber-soft); color: var(--amber-dark); }
+.pill-tag.diff-킬러 { background: var(--rose-soft); color: var(--rose); }
+.pill-tag.tag-emerald { background: var(--emerald-soft); color: var(--emerald); }
+.pill-tag.tag-slate { background: var(--surface-sub); color: var(--slate); }
+
+.sec-title {
+ margin: 0 0 12px;
+ font-size: 1.2em;
+ font-weight: 800;
+ color: var(--text);
+ letter-spacing: -0.02em;
+ line-height: 1.4;
+}
+
+.concept-lead {
+ margin: 0 0 14px;
+ color: var(--text-sub);
+ font-size: 1em;
+}
+
+.formula-box {
+ background: #F8FAFC;
+ border: 1.5px solid var(--indigo-border);
+ border-left: 4px solid var(--indigo);
+ border-radius: 12px;
+ padding: 14px 16px;
+ margin: 14px 0;
+ color: var(--text);
+ overflow-x: auto;
+}
+
+.formula-box.is-killer {
+ background: #FFF5F6;
+ border-color: var(--rose-border);
+ border-left-color: var(--rose);
+}
+
+.formula-title {
+ font-size: 0.85em;
+ font-weight: 800;
+ color: var(--indigo);
+ margin-bottom: 6px;
+}
+
+.formula-box.is-killer .formula-title {
+ color: var(--rose);
+}
+
+.note-box {
+ background: var(--amber-soft);
+ border: 1px solid var(--amber-border);
+ border-radius: 12px;
+ padding: 13px 16px;
+ margin: 14px 0;
+ color: var(--amber-dark);
+ font-size: 0.94em;
+}
+
+.diagram-wrap {
+ margin: 16px 0;
+ padding: 14px;
+ background: #FFFFFF;
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ text-align: center;
+}
+
+.diagram-wrap svg {
+ width: 100%;
+ max-width: 480px;
+ height: auto;
+ display: block;
+ margin: 0 auto;
+}
+
+.diagram-caption {
+ margin-top: 8px;
+ font-size: 0.84em;
+ color: var(--text-muted);
+ font-weight: 600;
+}
+
+/* ==========================================================================
+ Example & Question Stems / 4-Tier Responsive Choices
+ ========================================================================== */
+.ex-stem, .q-stem {
+ font-size: 1.18em;
+ font-weight: 700;
+ color: var(--text);
+ line-height: 1.72;
+ margin: 4px 0 16px;
+ word-break: keep-all;
+}
+
+.ex-stem .katex, .q-stem .katex {
+ font-size: 1.06em;
+}
+
+.q-cond-box {
+ margin: 12px 0 16px;
+ padding: 14px 16px;
+ background: #F8FAFC;
+ border: 1px solid var(--border-strong);
+ border-radius: 12px;
+ font-size: 0.98em;
+ line-height: 1.75;
+}
+
+.q-cond-title {
+ font-size: 0.82em;
+ font-weight: 800;
+ color: var(--text-muted);
+ margin-bottom: 6px;
+ letter-spacing: 0.04em;
+}
+
+.choices-grid {
+ display: grid;
+ gap: 10px;
+ margin: 16px 0;
+}
+
+.choices-1row {
+ grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.choices-fluid {
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.choices-2col {
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.choices-1col {
+ grid-template-columns: 1fr;
+}
+
+.choice-btn {
+ display: flex;
+ align-items: center;
+ justify-content: flex-start;
+ gap: 9px;
+ width: 100%;
+ min-height: 50px;
+ padding: 10px 14px;
+ border-radius: 12px;
+ border: 1.5px solid var(--border-strong);
+ background: var(--surface);
+ color: var(--text);
+ font-size: 1em;
+ font-weight: 600;
+ text-align: left;
+ cursor: pointer;
+ transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+.choices-1row .choice-btn {
+ justify-content: center;
+ padding: 10px 8px;
+ gap: 6px;
+}
+
+.choice-btn:hover:not(:disabled) {
+ border-color: var(--indigo);
+ background: var(--indigo-soft);
+}
+
+.choice-btn:active:not(:disabled) {
+ transform: scale(0.98);
+}
+
+.choice-btn:disabled {
+ cursor: default;
+ opacity: 0.72;
+}
+
+.choice-btn.is-correct {
+ opacity: 1 !important;
+ border-color: var(--emerald);
+ background: var(--emerald-soft);
+ color: var(--emerald-dark);
+ box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
+}
+
+.choice-num {
+ flex: 0 0 auto;
+ font-weight: 800;
+ color: var(--indigo);
+ font-size: 1.05em;
+}
+
+.choice-btn.is-correct .choice-num {
+ color: var(--emerald);
+}
+
+.choice-body {
+ min-width: 0;
+ line-height: 1.45;
+ overflow-x: auto;
+}
+
+/* ==========================================================================
+ Feedback Banners & Wrong Shake Animation
+ ========================================================================== */
+@keyframes wrongShake {
+ 0%, 100% { transform: translateX(0); }
+ 20% { transform: translateX(-6px); }
+ 40% { transform: translateX(6px); }
+ 60% { transform: translateX(-4px); }
+ 80% { transform: translateX(4px); }
+}
+
+.feedback-banner {
+ border-radius: 12px;
+ padding: 12px 16px;
+ margin: 12px 0;
+ font-weight: 700;
+ font-size: 0.96em;
+ line-height: 1.55;
+}
+
+.feedback-wrong {
+ background: var(--rose-soft);
+ border: 1.5px solid var(--rose-border);
+ color: var(--rose-dark);
+ animation: wrongShake 0.34s ease;
+}
+
+.feedback-correct {
+ background: var(--emerald-soft);
+ border: 1.5px solid var(--emerald-border);
+ color: var(--emerald-dark);
+}
+
+/* ==========================================================================
+ Question Action Toolbar & Card Bottom-Right Next Nav
+ ========================================================================== */
+.q-toolbar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+ margin-top: 14px;
+}
+
+.tool-btn {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ min-height: 42px;
+ padding: 0 14px;
+ border-radius: 10px;
+ border: 1.5px solid var(--border-strong);
+ background: var(--surface);
+ color: var(--slate);
+ font-size: 0.9em;
+ font-weight: 700;
+ cursor: pointer;
+ transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.tool-btn:hover {
+ background: var(--surface-sub);
+ border-color: var(--slate);
+}
+
+.tool-btn.hint-btn {
+ background: var(--amber-soft);
+ border-color: var(--amber-border);
+ color: var(--amber-dark);
+}
+
+.tool-btn.hint-btn:hover {
+ background: #FEF3C7;
+}
+
+.tool-btn.retry-btn {
+ background: var(--indigo-soft);
+ border-color: var(--indigo-border);
+ color: var(--indigo);
+}
+
+.btn-next-right {
+ margin-left: auto;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ min-height: 44px;
+ padding: 0 18px;
+ border-radius: 11px;
+ border: none;
+ background: var(--indigo);
+ color: #FFFFFF;
+ font-size: 0.94em;
+ font-weight: 800;
+ cursor: pointer;
+ transition: background 0.15s, transform 0.1s;
+}
+
+.btn-next-right:hover {
+ background: var(--indigo-dark);
+}
+
+.btn-next-right:active {
+ transform: scale(0.98);
+}
+
+.card-next-nav {
+ display: flex;
+ justify-content: flex-end;
+ margin-top: 18px;
+ padding-top: 14px;
+ border-top: 1px solid var(--border);
+}
+
+.hint-card {
+ margin-top: 10px;
+ padding: 13px 16px;
+ border-radius: 12px;
+ background: var(--amber-soft);
+ border: 1px solid var(--amber-border);
+ color: var(--amber-dark);
+ font-size: 0.94em;
+ line-height: 1.65;
+}
+
+.hint-label {
+ font-weight: 800;
+ margin-bottom: 4px;
+ font-size: 0.88em;
+}
+
+/* ==========================================================================
+ 3-Stage Vertical Solution (3단 수직 풀이)
+ ========================================================================== */
+.sol-wrap {
+ margin-top: 18px;
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+}
+
+.sol-stage {
+ border-radius: 14px;
+ padding: 16px 18px;
+ border: 1px solid var(--border);
+}
+
+.sol-stage.s1 {
+ background: var(--indigo-soft);
+ border-color: var(--indigo-border);
+}
+
+.sol-stage.s2 {
+ background: #FFFFFF;
+ border-color: var(--border-strong);
+}
+
+.sol-stage.s3 {
+ background: var(--rose-soft);
+ border-color: var(--rose-border);
+}
+
+.sol-head {
+ font-size: 0.92em;
+ font-weight: 800;
+ margin-bottom: 8px;
+ display: flex;
+ align-items: center;
+ gap: 6px;
+}
+
+.sol-stage.s1 .sol-head { color: var(--indigo-dark); }
+.sol-stage.s2 .sol-head { color: var(--text); }
+.sol-stage.s3 .sol-head { color: var(--rose-dark); }
+
+.v-steps {
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+}
+
+.v-step {
+ background: #F8FAFC;
+ border-left: 3.5px solid var(--indigo);
+ border-radius: 0 10px 10px 0;
+ padding: 10px 14px;
+ overflow-x: auto;
+ line-height: 1.72;
+}
+
+/* ==========================================================================
+ Simulator UI Controls
+ ========================================================================== */
+.sim-box {
+ background: #F8FAFC;
+ border: 1.5px solid var(--border-strong);
+ border-radius: 14px;
+ padding: 16px;
+ margin-top: 10px;
+}
+
+.sim-controls {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+ gap: 12px;
+ margin-bottom: 14px;
+}
+
+.sim-ctrl-item {
+ background: #FFFFFF;
+ border: 1px solid var(--border);
+ border-radius: 11px;
+ padding: 10px 13px;
+}
+
+.sim-label {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ font-size: 0.88em;
+ font-weight: 700;
+ color: var(--slate);
+ margin-bottom: 6px;
+}
+
+.sim-val {
+ color: var(--indigo);
+ font-weight: 800;
+}
+
+.sim-range {
+ width: 100%;
+ accent-color: var(--indigo);
+ cursor: pointer;
+}
+
+.sim-btn-row {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-bottom: 12px;
+}
+
+.sim-chip {
+ padding: 7px 13px;
+ border-radius: 9px;
+ border: 1.5px solid var(--border-strong);
+ background: #FFFFFF;
+ color: var(--slate);
+ font-size: 0.88em;
+ font-weight: 700;
+ cursor: pointer;
+}
+
+.sim-chip.active {
+ background: var(--indigo);
+ border-color: var(--indigo);
+ color: #FFFFFF;
+}
+
+.sim-readout {
+ margin-top: 12px;
+ padding: 12px 15px;
+ border-radius: 11px;
+ background: var(--indigo-soft);
+ border: 1px solid var(--indigo-border);
+ color: var(--text);
+ font-size: 0.94em;
+ line-height: 1.65;
+}
+
+/* ==========================================================================
+ Report Dashboard (Unit 11 📊 Tab)
+ ========================================================================== */
+.kpi-grid {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 12px;
+ margin: 14px 0 18px;
+}
+
+.kpi-card {
+ background: #F8FAFC;
+ border: 1px solid var(--border);
+ border-radius: 14px;
+ padding: 16px;
+ text-align: center;
+}
+
+.kpi-label {
+ font-size: 0.82em;
+ font-weight: 700;
+ color: var(--text-muted);
+ margin-bottom: 4px;
+}
+
+.kpi-num {
+ font-size: 1.55em;
+ font-weight: 900;
+ color: var(--indigo);
+}
+
+.kpi-num.ok { color: var(--emerald); }
+.kpi-num.no { color: var(--rose); }
+
+.bar-list {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ margin: 14px 0;
+}
+
+.bar-row {
+ display: grid;
+ grid-template-columns: minmax(120px, 210px) 1fr 64px;
+ align-items: center;
+ gap: 10px;
+ font-size: 0.88em;
+}
+
+.bar-name {
+ font-weight: 700;
+ color: var(--slate);
+ white-space: nowrap;
+ overflow: hidden;
+ text-overflow: ellipsis;
+}
+
+.bar-track {
+ height: 12px;
+ background: var(--surface-sub);
+ border-radius: 999px;
+ overflow: hidden;
+}
+
+.bar-fill {
+ height: 100%;
+ background: var(--indigo);
+ border-radius: 999px;
+ transition: width 0.3s ease;
+}
+
+.bar-fill.high { background: var(--emerald); }
+.bar-fill.low { background: var(--rose); }
+
+.bar-pct {
+ text-align: right;
+ font-weight: 800;
+ color: var(--slate);
+}
+
+.wrong-jump-list {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+ margin-top: 10px;
+}
+
+.wrong-jump-btn {
+ padding: 8px 13px;
+ border-radius: 10px;
+ border: 1.5px solid var(--rose-border);
+ background: var(--rose-soft);
+ color: var(--rose-dark);
+ font-size: 0.88em;
+ font-weight: 700;
+ cursor: pointer;
+}
+
+.wrong-jump-btn:hover {
+ background: #FFE4E6;
+}
+
+/* ==========================================================================
+ Bottom Integrated Dock (.bottom-dock-bar, 1-Line, 46px / 14.5px / 12px)
+ ========================================================================== */
+.bottom-dock-bar {
+ flex: 0 0 auto;
+ background: var(--surface);
+ border-top: 1px solid var(--border);
+ box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+ padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+ z-index: 30;
+}
+
+.dock-inner {
+ max-width: 1120px;
+ margin: 0 auto;
+ display: flex;
+ flex-wrap: nowrap;
+ align-items: center;
+ gap: 8px;
+ width: 100%;
+}
+
+.dock-nav-btn {
+ flex: 0 0 auto;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ min-height: 46px;
+ padding: 0 14px;
+ border-radius: 12px;
+ border: 1.5px solid var(--border-strong);
+ background: var(--surface);
+ color: var(--slate);
+ font-size: 14.5px;
+ font-weight: 800;
+ cursor: pointer;
+ white-space: nowrap;
+ transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.dock-nav-btn:hover:not(:disabled) {
+ background: var(--surface-sub);
+ border-color: var(--slate);
+}
+
+.dock-nav-btn.primary {
+ background: var(--indigo);
+ border-color: var(--indigo);
+ color: #FFFFFF;
+}
+
+.dock-nav-btn.primary:hover:not(:disabled) {
+ background: var(--indigo-dark);
+}
+
+.dock-nav-btn:disabled {
+ opacity: 0.4;
+ cursor: not-allowed;
+}
+
+.dock-nav-btn .nav-short {
+ display: none;
+}
+
+.dock-scroll-wrap {
+ flex: 1 1 auto;
+ min-width: 0;
+ overflow-x: auto;
+ scrollbar-width: none;
+ display: flex;
+}
+
+.dock-scroll-wrap::-webkit-scrollbar {
+ display: none;
+}
+
+.dock-tabs-inner {
+ display: flex;
+ flex-wrap: nowrap;
+ align-items: center;
+ gap: 6px;
+ margin: 0 auto;
+}
+
+.dock-tab-btn {
+ position: relative;
+ flex: 0 0 auto;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 5px;
+ min-height: 46px;
+ padding: 0 13px;
+ border-radius: 12px;
+ border: 1.5px solid var(--border);
+ background: var(--surface-sub);
+ color: var(--slate);
+ font-size: 14.5px;
+ font-weight: 700;
+ cursor: pointer;
+ white-space: nowrap;
+ transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.dock-tab-btn:hover {
+ border-color: var(--indigo-border);
+ background: var(--indigo-soft);
+ color: var(--indigo);
+}
+
+.dock-tab-btn.active {
+ background: var(--indigo);
+ border-color: var(--indigo);
+ color: #FFFFFF;
+}
+
+.dock-tab-btn.toc-btn {
+ background: #FFFFFF;
+ border-color: var(--border-strong);
+ color: var(--text);
+ font-weight: 800;
+}
+
+.dock-tab-btn.toc-btn:hover {
+ border-color: var(--indigo);
+ color: var(--indigo);
+}
+
+.dock-tab-btn.filter-btn {
+ background: var(--amber-soft);
+ border-color: var(--amber-border);
+ color: var(--amber-dark);
+ font-weight: 800;
+}
+
+.tab-dot {
+ width: 7px;
+ height: 7px;
+ border-radius: 50%;
+ display: inline-block;
+}
+
+.tab-dot.ok { background: var(--emerald); }
+.tab-dot.no { background: var(--rose); }
+.dock-tab-btn.active .tab-dot.ok { background: #6EE7B7; }
+.dock-tab-btn.active .tab-dot.no { background: #FDA4AF; }
+
+/* ==========================================================================
+ TOC Slide-Up Bottom Sheet (#tocSheet)
+ ========================================================================== */
+#tocOverlay {
+ display: none;
+ position: fixed;
+ inset: 0;
+ z-index: 80;
+ background: rgba(15, 23, 42, 0.45);
+ align-items: flex-end;
+ justify-content: center;
+}
+
+#tocOverlay.open {
+ display: flex;
+}
+
+#tocSheet {
+ width: 100%;
+ max-width: 780px;
+ max-height: 82dvh;
+ background: var(--surface);
+ border-radius: 20px 20px 0 0;
+ display: flex;
+ flex-direction: column;
+ overflow: hidden;
+ box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.22);
+}
+
+.toc-header {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 16px 20px;
+ border-bottom: 1px solid var(--border);
+}
+
+.toc-header h3 {
+ margin: 0;
+ font-size: 1.05em;
+ font-weight: 800;
+ color: var(--text);
+}
+
+.toc-body {
+ flex: 1 1 auto;
+ overflow-y: auto;
+ padding: 14px 20px;
+}
+
+.toc-part-label {
+ font-size: 0.8em;
+ font-weight: 800;
+ color: var(--text-muted);
+ margin: 12px 0 8px;
+ letter-spacing: 0.02em;
+}
+
+.toc-part-label:first-child {
+ margin-top: 0;
+}
+
+.toc-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+ gap: 8px;
+}
+
+.toc-item {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ padding: 11px 13px;
+ border-radius: 12px;
+ border: 1.5px solid var(--border);
+ background: #F8FAFC;
+ color: var(--text);
+ font-size: 0.9em;
+ font-weight: 700;
+ text-align: left;
+ cursor: pointer;
+}
+
+.toc-item:hover {
+ border-color: var(--indigo);
+ background: var(--indigo-soft);
+}
+
+.toc-item.current {
+ border-color: var(--indigo);
+ background: var(--indigo-soft);
+ color: var(--indigo-dark);
+}
+
+.toc-count {
+ flex: 0 0 auto;
+ font-size: 0.82em;
+ font-weight: 800;
+ color: var(--text-muted);
+ background: #FFFFFF;
+ border: 1px solid var(--border);
+ padding: 2px 8px;
+ border-radius: 999px;
+}
+
+.toc-footer {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px));
+ border-top: 1px solid var(--border);
+ background: #F8FAFC;
+}
+
+.toc-reset-btn {
+ min-height: 42px;
+ padding: 0 14px;
+ border-radius: 10px;
+ border: 1.5px solid var(--rose-border);
+ background: var(--rose-soft);
+ color: var(--rose-dark);
+ font-size: 0.88em;
+ font-weight: 800;
+ cursor: pointer;
+}
+
+.toc-close-btn {
+ min-height: 42px;
+ padding: 0 18px;
+ border-radius: 10px;
+ border: 1.5px solid var(--border-strong);
+ background: #FFFFFF;
+ color: var(--slate);
+ font-size: 0.9em;
+ font-weight: 800;
+ cursor: pointer;
+}
+
+/* ==========================================================================
+ KaTeX Typography & Textbook-Grade CSS Math Fallback
+ ========================================================================== */
+.katex {
+ font-size: 1.07em;
+ line-height: 1.4;
+}
+
+.katex-display {
+ margin: 0.45em 0;
+ overflow-x: auto;
+ overflow-y: hidden;
+ padding: 2px 0;
+}
+
+.math-inline, .math-block {
+ font-family: "KaTeX_Main", "Cambria Math", "STIX Two Math", "STIXGeneral", "Times New Roman", Georgia, serif;
+ font-size: 1.04em;
+ letter-spacing: 0.01em;
+}
+
+.math-block {
+ display: block;
+ text-align: center;
+ margin: 0.55em 0;
+ overflow-x: auto;
+ padding: 3px 0;
+}
+
+.math-inline var, .math-block var {
+ font-style: italic;
+ padding-right: 0.04em;
+}
+
+.mop {
+ font-style: normal;
+ font-family: "KaTeX_Main", "Cambria Math", "Times New Roman", serif;
+}
+
+.mfrac {
+ display: inline-flex;
+ flex-direction: column;
+ align-items: center;
+ vertical-align: middle;
+ margin: 0 3px;
+ line-height: 1.15;
+ font-size: 0.92em;
+}
+
+.mfrac-num {
+ border-bottom: 1.2px solid currentColor;
+ padding: 0 4px 2px;
+ text-align: center;
+}
+
+.mfrac-den {
+ padding: 2px 4px 0;
+ text-align: center;
+}
+
+.msqrt {
+ display: inline-flex;
+ align-items: baseline;
+}
+
+.msqrt-rad {
+ font-size: 1.06em;
+ margin-right: 1px;
+}
+
+.msqrt-body {
+ border-top: 1.2px solid currentColor;
+ padding: 0 3px;
+ line-height: 1.15;
+}
+
+.mover {
+ display: inline-block;
+ border-top: 1.3px solid currentColor;
+ padding-top: 1px;
+ line-height: 1.05;
+}
+
+.mhat {
+ position: relative;
+ display: inline-block;
+}
+
+.mhat::before {
+ content: "^";
+ position: absolute;
+ top: -0.58em;
+ left: 50%;
+ transform: translateX(-50%);
+ font-size: 0.78em;
+ font-style: normal;
+}
+
+.mlim {
+ display: inline-flex;
+ flex-direction: column;
+ align-items: center;
+ vertical-align: middle;
+ line-height: 1.05;
+ margin: 0 3px;
+}
+
+.mlim-sub {
+ font-size: 0.68em;
+}
+
+.mcases {
+ display: inline-flex;
+ align-items: center;
+ vertical-align: middle;
+}
+
+.mcases-brace {
+ font-size: 1.9em;
+ line-height: 1;
+ margin-right: 4px;
+}
+
+.mcases-rows {
+ display: inline-flex;
+ flex-direction: column;
+ text-align: left;
+ gap: 2px;
+}
+
+/* ==========================================================================
  Responsive Breakpoints
  ========================================================================== */
 @media (max-width: 760px) {
@@ -1960,7 +3298,1565 @@
 
  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" id="katexJsTag"></script>
  <script>
-/* ========================================================================
+/* ==========================================================================
+ 인터랙티브 디지털 학습북 공통 스크립트 엔진 (book-engine.js)
+ window.BOOK_DATA 및 window.BOOK_PLUGINS를 읽어 전체 학습북 UI/UX를 구동합니다.
+ ========================================================================== */
+(function () {
+ "use strict";
+
+ var FONT_CYCLE = ["sm", "md", "lg"];
+ var FONT_LABELS = { sm: "가·소", md: "가·중", lg: "가·대" };
+ var FILTER_CYCLE = ["all", "내신핵심", "심화", "킬러", "wrong"];
+ var FILTER_LABELS = {
+ all: "전체▾",
+ "내신핵심": "핵심▾",
+ "심화": "심화▾",
+ "킬러": "킬러▾",
+ wrong: "오답▾"
+ };
+ var CIRCLED = ["①", "②", "③", "④", "⑤"];
+ var UNIT_TAB_LABELS = ["개념", "예제", "훈련", "연습1", "연습2", "연습3"];
+
+ var memStore = {};
+ var DATA = null;
+ var PLUGINS = {};
+ var state = null;
+ var uiSession = {
+ qid: null,
+ order: null,
+ status: "idle", // idle | wrong | correct
+ wrongCount: 0,
+ hintLevel: 0,
+ wrongNonce: 0
+ };
+ var simStates = {};
+ var booted = false;
+ var listenersBound = false;
+
+ function $id(id) {
+ return document.getElementById(id);
+ }
+
+ function escHtml(str) {
+ return String(str == null ? "" : str)
+ .replace(/&/g, "&amp;")
+ .replace(/</g, "&lt;")
+ .replace(/>/g, "&gt;")
+ .replace(/"/g, "&quot;")
+ .replace(/'/g, "&#39;");
+ }
+
+ function escAttr(str) {
+ return escHtml(str);
+ }
+
+ /* ========================================================================
+ 1. Boot Error Guard & Shell Mount
+ ======================================================================== */
+ function showBootError(msg) {
+ var guard = $id("bootErrorGuard");
+ var msgEl = $id("bootErrorMsg");
+ if (guard && msgEl) {
+ msgEl.textContent = String(msg || "알 수 없는 오류가 발생했습니다.");
+ guard.classList.add("visible");
+ return;
+ }
+ var root = $id("bookAppRoot") || document.body;
+ if (!root) return;
+ root.innerHTML =
+ '<div style="max-width:520px;margin:40px auto;padding:22px;background:#FFF1F2;border:2px solid #E11D48;border-radius:16px;font-family:sans-serif;color:#881337;">' +
+ '<h2 style="margin:0 0 8px;font-size:18px;">학습북 화면을 불러오는 중 오류가 발생했습니다.</h2>' +
+ '<div style="background:#FFF;padding:10px;border-radius:8px;font-family:monospace;font-size:13px;margin:10px 0 14px;word-break:break-all;">' +
+ escHtml(msg || "알 수 없는 오류") +
+ "</div>" +
+ '<button type="button" data-boot-act="hardReset" style="padding:11px 16px;background:#4F46E5;color:#FFF;border:none;border-radius:10px;font-weight:700;cursor:pointer;">저장 데이터 초기화 및 복구</button>' +
+ "</div>";
+ }
+
+ function mountShell() {
+ if ($id("appShell")) return;
+ var root = $id("bookAppRoot") || document.body;
+ var titleText = (window.BOOK_DATA && window.BOOK_DATA.bookTitle) || "인터랙티브 학습북";
+ var totalQ = (window.BOOK_DATA && window.BOOK_DATA.totalQuestions) || 40;
+ var out = [];
+ out.push('<div id="bootErrorGuard" role="alertdialog" aria-modal="true">');
+ out.push(' <div class="boot-card">');
+ out.push(' <h2>학습북 화면을 불러오는 중 오류가 발생했습니다.</h2>');
+ out.push(' <div id="bootErrorMsg" class="boot-msg"></div>');
+ out.push(' <button type="button" class="boot-btn" data-boot-act="hardReset">저장 데이터 초기화 및 복구</button>');
+ out.push(" </div>");
+ out.push("</div>");
+
+ out.push('<div id="appShell">');
+ out.push(' <header class="app-header">');
+ out.push(' <div class="top-header">');
+ out.push(' <div class="hdr-left">');
+ out.push(' <span id="hdrUnitBadge" class="unit-badge"><span class="u-full">제 01 단원 / 11</span><span class="u-short">01 / 11</span></span>');
+ out.push(" </div>");
+ out.push(' <h1 id="hdrTitle" class="hdr-title">' + escHtml(titleText) + "</h1>");
+ out.push(' <div class="hdr-right">');
+ out.push(' <span id="hdrTrackBadge" class="track-badge track-core">핵심</span>');
+ out.push(' <span id="hdrProgText" class="prog-pill">0 / ' + totalQ + "</span>");
+ out.push(' <button type="button" id="btnFontSize" class="hdr-btn" data-act="cycleFont" title="글자 크기 변경">가·중</button>');
+ out.push(' <button type="button" id="btnFullscreen" class="hdr-btn" data-act="toggleFs" title="전체화면 전환">⛶</button>');
+ out.push(" </div>");
+ out.push(" </div>");
+ out.push(' <div class="hdr-prog-track"><div id="hdrProgFill"></div></div>');
+ out.push(" </header>");
+
+ out.push(' <main id="mainScroll">');
+ out.push(' <div id="mainContent">');
+ out.push(' <div class="card"><p class="concept-lead">' + escHtml(titleText) + " 학습북을 불러오는 중입니다...</p></div>");
+ out.push(" </div>");
+ out.push(" </main>");
+
+ out.push(' <nav class="bottom-dock-bar" aria-label="학습북 하단 조작 바">');
+ out.push(' <div class="dock-inner">');
+ out.push(' <button type="button" id="btnPrevUnit" class="dock-nav-btn" data-act="prevUnit" aria-label="이전단원" title="이전단원 (Shift+←)"><span class="nav-full">◀ 이전단원</span><span class="nav-short">◀ 이전</span></button>');
+ out.push(' <div class="dock-scroll-wrap"><div id="dockCenter" class="dock-tabs-inner"></div></div>');
+ out.push(' <button type="button" id="btnNextUnit" class="dock-nav-btn primary" data-act="nextUnit" aria-label="다음단원" title="다음단원 (Shift+→)"><span class="nav-full">다음단원 ▶</span><span class="nav-short">다음 ▶</span></button>');
+ out.push(" </div>");
+ out.push(" </nav>");
+
+ out.push(' <div id="tocOverlay" data-act="closeTocBackdrop">');
+ out.push(' <div id="tocSheet" role="dialog" aria-modal="true" aria-label="전체 커리큘럼 목차">');
+ out.push(' <div class="toc-header">');
+ out.push(' <h3 id="tocHeading">전체 커리큘럼</h3>');
+ out.push(' <button type="button" class="toc-close-btn" data-act="closeToc">닫기 ✕</button>');
+ out.push(" </div>");
+ out.push(' <div id="tocBody" class="toc-body"></div>');
+ out.push(' <div class="toc-footer">');
+ out.push(' <button type="button" class="toc-reset-btn" data-act="resetProgress">🗑️ 진도 초기화</button>');
+ out.push(' <button type="button" class="toc-close-btn" data-act="closeToc">닫기 ✕</button>');
+ out.push(" </div>");
+ out.push(" </div>");
+ out.push(" </div>");
+ out.push("</div>");
+
+ root.innerHTML = out.join("\n");
+ }
+
+ window.addEventListener("error", function (ev) {
+ var msg = ev && ev.message ? ev.message : "Script Error";
+ if (ev && ev.lineno) msg += " (Line " + ev.lineno + ")";
+ showBootError(msg);
+ });
+
+ window.addEventListener("unhandledrejection", function (ev) {
+ var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Unhandled Promise Rejection";
+ showBootError(reason);
+ });
+
+ /* ========================================================================
+ 2. Safe Storage (Memory Fallback + Library Sync)
+ ======================================================================== */
+ var safeStorage = {
+ get: function (key) {
+ try {
+ return window.localStorage.getItem(key);
+ } catch (e) {
+ return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+ }
+ },
+ set: function (key, val) {
+ memStore[key] = String(val);
+ try {
+ window.localStorage.setItem(key, String(val));
+ } catch (e) {}
+ },
+ remove: function (key) {
+ delete memStore[key];
+ try {
+ window.localStorage.removeItem(key);
+ } catch (e) {}
+ }
+ };
+
+ function getTotalUnits() {
+ return (DATA && DATA.units ? DATA.units.length : 10) + 1;
+ }
+
+ function isFinalUnit(uIdx) {
+ return uIdx === DATA.units.length;
+ }
+
+ function createDefaultState() {
+ return {
+ unit: 0,
+ tab: 0,
+ font: "md",
+ filter: "all",
+ answers: {},
+ solved: {},
+ totalQuestions: DATA.totalQuestions || 40
+ };
+ }
+
+ function loadState() {
+ var def = createDefaultState();
+ var raw = safeStorage.get(DATA.storageKey);
+ if (!raw) return def;
+ try {
+ var parsed = JSON.parse(raw);
+ if (!parsed || typeof parsed !== "object") return def;
+ var totalU = getTotalUnits();
+ var u = typeof parsed.unit === "number" && parsed.unit >= 0 && parsed.unit < totalU ? parsed.unit : 0;
+ var maxTab = isFinalUnit(u) ? DATA.finalQuestions.length : 5;
+ var t = typeof parsed.tab === "number" && parsed.tab >= 0 && parsed.tab <= maxTab ? parsed.tab : 0;
+ var f = FONT_CYCLE.indexOf(parsed.font) >= 0 ? parsed.font : "md";
+ var flt = FILTER_CYCLE.indexOf(parsed.filter) >= 0 ? parsed.filter : "all";
+ var ans = parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {};
+ var slv = parsed.solved && typeof parsed.solved === "object" ? parsed.solved : {};
+ return {
+ unit: u,
+ tab: t,
+ font: f,
+ filter: flt,
+ answers: ans,
+ solved: slv,
+ totalQuestions: DATA.totalQuestions || 40
+ };
+ } catch (e) {
+ return def;
+ }
+ }
+
+ function saveState() {
+ if (!DATA || !state) return;
+ state.totalQuestions = DATA.totalQuestions || 40;
+ try {
+ safeStorage.set(DATA.storageKey, JSON.stringify(state));
+ } catch (e) {}
+ }
+
+ /* ========================================================================
+ 3. Hybrid Math Renderer (Single-Pass + Textbook CSS Fallback + KaTeX)
+ ======================================================================== */
+ var SYM_MAP = {
+ "\\alpha": "α", "\\beta": "β", "\\gamma": "γ", "\\delta": "δ",
+ "\\theta": "θ", "\\pi": "π", "\\sigma": "σ", "\\mu": "μ",
+ "\\lambda": "λ", "\\epsilon": "ε", "\\varepsilon": "ε", "\\phi": "φ",
+ "\\infty": "∞", "\\to": "→", "\\rightarrow": "→", "\\leftarrow": "←",
+ "\\implies": "⇒", "\\Rightarrow": "⇒", "\\iff": "⇔", "\\Leftrightarrow": "⇔",
+ "\\neq": "≠", "\\ne": "≠", "\\le": "≤", "\\leq": "≤", "\\ge": "≥", "\\geq": "≥",
+ "\\pm": "±", "\\mp": "∓", "\\cdot": "·", "\\times": "×", "\\div": "÷",
+ "\\approx": "≈", "\\equiv": "≡", "\\cdots": "⋯", "\\dots": "…", "\\ldots": "…",
+ "\\sum": "∑", "\\prod": "∏", "\\int": "∫", "\\partial": "∂",
+ "\\in": "∈", "\\notin": "∉", "\\subset": "⊂", "\\cup": "∪", "\\cap": "∩",
+ "\\forall": "∀", "\\exists": "∃", "\\therefore": "∴", "\\because": "∵",
+ "\\left": "", "\\right": "", "\\,": " ", "\\;": " ", "\\:": " ", "\\!": "",
+ "\\quad": " ", "\\qquad": " ", "\\%": "%"
+ };
+
+ function readBraced(str, pos) {
+ while (pos < str.length && str.charAt(pos) === " ") pos++;
+ if (pos >= str.length) return { content: "", next: pos };
+ if (str.charAt(pos) !== "{") {
+ if (str.charAt(pos) === "\\") {
+ var m = str.slice(pos).match(/^\\[a-zA-Z]+/);
+ if (m) return { content: m[0], next: pos + m[0].length };
+ }
+ return { content: str.charAt(pos), next: pos + 1 };
+ }
+ var depth = 0;
+ var start = pos + 1;
+ var i = pos;
+ var guard = 0;
+ while (i < str.length && guard < 400) {
+ guard++;
+ var ch = str.charAt(i);
+ if (ch === "{") depth++;
+ else if (ch === "}") {
+ depth--;
+ if (depth === 0) {
+ return { content: str.slice(start, i), next: i + 1 };
+ }
+ }
+ i++;
+ }
+ return { content: str.slice(start), next: str.length };
+ }
+
+ function texToFallback(tex, depth) {
+ if (depth == null) depth = 0;
+ if (depth > 8) return escHtml(tex);
+ var s = String(tex || "").trim();
+ if (!s) return "";
+
+ // \begin{cases}...\end{cases}
+ if (s.indexOf("\\begin{cases}") >= 0) {
+ s = s.replace(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/g, function (_, body) {
+ var rows = body.split("\\\\");
+ var rOut = [];
+ for (var r = 0; r < rows.length; r++) {
+ var rowStr = rows[r].replace(/&/g, " ").trim();
+ if (rowStr) rOut.push("<div>" + texToFallback(rowStr, depth + 1) + "</div>");
+ }
+ return '<span class="mcases"><span class="mcases-brace">{</span><span class="mcases-rows">' + rOut.join("") + "</span></span>";
+ });
+ }
+
+ // \begin{aligned}...\end{aligned}
+ if (s.indexOf("\\begin{aligned}") >= 0) {
+ s = s.replace(/\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}/g, function (_, body) {
+ var rows = body.split("\\\\");
+ var rOut = [];
+ for (var r = 0; r < rows.length; r++) {
+ var rowStr = rows[r].replace(/&/g, " ").trim();
+ if (rowStr) rOut.push("<div>" + texToFallback(rowStr, depth + 1) + "</div>");
+ }
+ return '<span class="mcases-rows">' + rOut.join("") + "</span>";
+ });
+ }
+
+ // If already converted fully by block env
+ if (s.indexOf('<span class="mcases') === 0) return s;
+
+ var out = [];
+ var i = 0;
+ var guard = 0;
+ while (i < s.length && guard < 240) {
+ guard++;
+ var ch = s.charAt(i);
+ if (ch === "\\") {
+ var cmdMatch = s.slice(i).match(/^\\([a-zA-Z]+|[,;:!%{}])/);
+ if (!cmdMatch) {
+ i++;
+ continue;
+ }
+ var cmd = cmdMatch[0];
+ var nextPos = i + cmd.length;
+
+ if (cmd === "\\frac" || cmd === "\\dfrac" || cmd === "\\tfrac") {
+ var num = readBraced(s, nextPos);
+ var den = readBraced(s, num.next);
+ out.push(
+ '<span class="mfrac"><span class="mfrac-num">' +
+ texToFallback(num.content, depth + 1) +
+ '</span><span class="mfrac-den">' +
+ texToFallback(den.content, depth + 1) +
+ "</span></span>"
+ );
+ i = den.next;
+ continue;
+ }
+ if (cmd === "\\sqrt") {
+ var body = readBraced(s, nextPos);
+ out.push(
+ '<span class="msqrt"><span class="msqrt-rad">√</span><span class="msqrt-body">' +
+ texToFallback(body.content, depth + 1) +
+ "</span></span>"
+ );
+ i = body.next;
+ continue;
+ }
+ if (cmd === "\\overline" || cmd === "\\bar") {
+ var ov = readBraced(s, nextPos);
+ out.push('<span class="mover">' + texToFallback(ov.content, depth + 1) + "</span>");
+ i = ov.next;
+ continue;
+ }
+ if (cmd === "\\hat" || cmd === "\\widehat") {
+ var ht = readBraced(s, nextPos);
+ out.push('<span class="mhat">' + texToFallback(ht.content, depth + 1) + "</span>");
+ i = ht.next;
+ continue;
+ }
+ if (cmd === "\\text" || cmd === "\\mathrm" || cmd === "\\mathbf" || cmd === "\\operatorname") {
+ var tx = readBraced(s, nextPos);
+ out.push('<span class="mop">' + escHtml(tx.content) + "</span>");
+ i = tx.next;
+ continue;
+ }
+ if (cmd === "\\lim") {
+ if (s.charAt(nextPos) === "_") {
+ var lsub = readBraced(s, nextPos + 1);
+ out.push(
+ '<span class="mlim"><span class="mop">lim</span><span class="mlim-sub">' +
+ texToFallback(lsub.content, depth + 1) +
+ "</span></span>"
+ );
+ i = lsub.next;
+ } else {
+ out.push('<span class="mop">lim</span>');
+ i = nextPos;
+ }
+ continue;
+ }
+ if (cmd === "\\log" || cmd === "\\ln" || cmd === "\\sin" || cmd === "\\cos" || cmd === "\\tan") {
+ out.push('<span class="mop">' + cmd.slice(1) + "</span>");
+ i = nextPos;
+ continue;
+ }
+ if (cmd === "\\{" || cmd === "\\}") {
+ out.push(cmd.slice(1));
+ i = nextPos;
+ continue;
+ }
+ if (Object.prototype.hasOwnProperty.call(SYM_MAP, cmd)) {
+ out.push(SYM_MAP[cmd]);
+ i = nextPos;
+ continue;
+ }
+ i = nextPos;
+ continue;
+ }
+
+ if (ch === "^" || ch === "_") {
+ var tag = ch === "^" ? "sup" : "sub";
+ var arg = readBraced(s, i + 1);
+ out.push("<" + tag + ">" + texToFallback(arg.content, depth + 1) + "</" + tag + ">");
+ i = arg.next;
+ continue;
+ }
+
+ if (ch === "{" || ch === "}") {
+ i++;
+ continue;
+ }
+
+ // Multi-letter uppercase probability/expectation/variance operators remain upright
+ if (/[PEVNZ]/.test(ch) && (s.charAt(i + 1) === "(" || s.charAt(i + 1) === "~" || s.charAt(i + 1) === " ")) {
+ out.push('<span class="mop">' + ch + "</span>");
+ i++;
+ continue;
+ }
+
+ // Single Latin letters -> italic <var>
+ if (/[a-zA-Z]/.test(ch)) {
+ out.push("<var>" + ch + "</var>");
+ i++;
+ continue;
+ }
+
+ if (ch === "-") {
+ out.push("−");
+ i++;
+ continue;
+ }
+
+ out.push(escHtml(ch));
+ i++;
+ }
+ return out.join("");
+ }
+
+ function renderMathText(raw) {
+ if (raw == null) return "";
+ var text = String(raw);
+ var out = [];
+ var i = 0;
+ var len = text.length;
+ var guard = 0;
+
+ while (i < len && guard < 2000) {
+ guard++;
+ var idx = text.indexOf("$", i);
+ if (idx < 0) {
+ out.push(escHtml(text.slice(i)).replace(/\n/g, "<br>"));
+ break;
+ }
+ if (idx > i) {
+ out.push(escHtml(text.slice(i, idx)).replace(/\n/g, "<br>"));
+ }
+ var isDisplay = text.charAt(idx + 1) === "$";
+ var delim = isDisplay ? "$$" : "$";
+ var start = idx + delim.length;
+ var end = text.indexOf(delim, start);
+ if (end < 0) {
+ out.push(escHtml(text.slice(idx)).replace(/\n/g, "<br>"));
+ break;
+ }
+ var tex = text.slice(start, end);
+ var cls = isDisplay ? "math-block" : "math-inline";
+ out.push(
+ '<span class="' +
+ cls +
+ '" data-tex="' +
+ escAttr(tex) +
+ '" data-display="' +
+ (isDisplay ? "1" : "0") +
+ '">' +
+ texToFallback(tex, 0) +
+ "</span>"
+ );
+ i = end + delim.length;
+ }
+ return out.join("");
+ }
+
+ function upgradeKaTeX(root) {
+ if (!window.katex || typeof window.katex.render !== "function") return false;
+ var el = root || document;
+ var nodes = el.querySelectorAll("[data-tex]");
+ for (var i = 0; i < nodes.length; i++) {
+ var node = nodes[i];
+ if (node.getAttribute("data-katex-done") === "1") continue;
+ var tex = node.getAttribute("data-tex");
+ var isDisplay = node.getAttribute("data-display") === "1";
+ try {
+ window.katex.render(tex, node, {
+ displayMode: isDisplay,
+ throwOnError: false,
+ strict: false
+ });
+ node.setAttribute("data-katex-done", "1");
+ } catch (e) {}
+ }
+ return true;
+ }
+
+ function initKatexLoader() {
+ var kTag = $id("katexJsTag");
+ if (kTag) {
+ kTag.addEventListener("load", function () {
+ upgradeKaTeX($id("mainContent"));
+ });
+ }
+ var tries = 0;
+ var timer = setInterval(function () {
+ tries++;
+ if (upgradeKaTeX($id("mainContent")) || tries >= 50) {
+ clearInterval(timer);
+ }
+ }, 100);
+ }
+
+ /* ========================================================================
+ 4. Choice Shuffle & Layout Tier Calculation
+ ======================================================================== */
+ function fisherYates(arr) {
+ var a = arr.slice();
+ for (var i = a.length - 1; i > 0; i--) {
+ var j = Math.floor(Math.random() * (i + 1));
+ var tmp = a[i];
+ a[i] = a[j];
+ a[j] = tmp;
+ }
+ return a;
+ }
+
+ function reshuffleDifferent(prevOrder) {
+ var base = prevOrder && prevOrder.length === 5 ? prevOrder.slice() : [0, 1, 2, 3, 4];
+ var next = fisherYates(base);
+ var tries = 0;
+ while (tries < 12) {
+ var diff = false;
+ for (var i = 0; i < next.length; i++) {
+ if (next[i] !== base[i]) {
+ diff = true;
+ break;
+ }
+ }
+ if (diff) return next;
+ next = fisherYates(base);
+ tries++;
+ }
+ var first = next.shift();
+ next.push(first);
+ return next;
+ }
+
+ function calcChoiceVisualLen(str) {
+ var s = String(str || "");
+ s = s
+ .replace(/\\dfrac|\\frac|\\tfrac|\\sqrt|\\overline|\\hat|\\left|\\right|\\cdot|\\times|\\le|\\ge|\\neq|\\pm|\\sigma|\\mu|\\alpha|\\beta/g, "X")
+ .replace(/[$^{}\\_]/g, "")
+ .replace(/\s+/g, " ")
+ .trim();
+ return s.length;
+ }
+
+ function getChoicesGridClass(choices) {
+ var maxLen = 0;
+ for (var i = 0; i < choices.length; i++) {
+ var l = calcChoiceVisualLen(choices[i]);
+ if (l > maxLen) maxLen = l;
+ }
+ if (maxLen <= 11) return "choices-1row";
+ if (maxLen <= 24) return "choices-fluid";
+ if (maxLen <= 46) return "choices-2col";
+ return "choices-1col";
+ }
+
+ function resetQuestionView() {
+ uiSession = {
+ qid: null,
+ order: null,
+ status: "idle",
+ wrongCount: 0,
+ hintLevel: 0,
+ wrongNonce: 0
+ };
+ }
+
+ function ensureSessionForQuestion(qid) {
+ if (uiSession.qid !== qid || !uiSession.order) {
+ uiSession = {
+ qid: qid,
+ order: fisherYates([0, 1, 2, 3, 4]),
+ status: "idle",
+ wrongCount: 0,
+ hintLevel: 0,
+ wrongNonce: 0
+ };
+ }
+ }
+
+ /* ========================================================================
+ 5. Fullscreen Toggle (#appShell.is-fullscreen Fallback)
+ ======================================================================== */
+ function isNativeFs() {
+ return !!(document.fullscreenElement || document.webkitFullscreenElement);
+ }
+
+ function syncFsBtn() {
+ var shell = $id("appShell");
+ var btn = $id("btnFullscreen");
+ var active = isNativeFs() || (shell && shell.classList.contains("is-fullscreen"));
+ if (btn) {
+ btn.textContent = active ? "🗗" : "⛶";
+ btn.classList.toggle("active", active);
+ }
+ }
+
+ function toggleFullscreen() {
+ var shell = $id("appShell");
+ if (!shell) return;
+ if (isNativeFs() || shell.classList.contains("is-fullscreen")) {
+ shell.classList.remove("is-fullscreen");
+ try {
+ if (document.fullscreenElement && document.exitFullscreen) {
+ var p = document.exitFullscreen();
+ if (p && p.catch) p.catch(function () {});
+ } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+ document.webkitExitFullscreen();
+ }
+ } catch (e) {}
+ syncFsBtn();
+ return;
+ }
+ var req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+ if (req) {
+ try {
+ var res = req.call(shell);
+ if (res && typeof res.then === "function") {
+ res.then(syncFsBtn).catch(function () {
+ shell.classList.add("is-fullscreen");
+ syncFsBtn();
+ });
+ } else {
+ setTimeout(function () {
+ if (!isNativeFs()) shell.classList.add("is-fullscreen");
+ syncFsBtn();
+ }, 120);
+ }
+ } catch (e) {
+ shell.classList.add("is-fullscreen");
+ syncFsBtn();
+ }
+ } else {
+ shell.classList.add("is-fullscreen");
+ syncFsBtn();
+ }
+ }
+
+ /* ========================================================================
+ 6. Filtering & Progress Helpers
+ ======================================================================== */
+ function getAllQuestions() {
+ var list = [];
+ for (var u = 0; u < DATA.units.length; u++) {
+ var qs = DATA.units[u].questions || [];
+ for (var i = 0; i < qs.length; i++) {
+ list.push({ q: qs[i], unitIdx: u, tabIdx: 3 + i, label: (u + 1) + "단원 · 연습" + (i + 1) });
+ }
+ }
+ for (var f = 0; f < DATA.finalQuestions.length; f++) {
+ var fq = DATA.finalQuestions[f];
+ list.push({ q: fq, unitIdx: DATA.units.length, tabIdx: f, label: "종합 · " + (f + 1) + "번" });
+ }
+ return list;
+ }
+
+ function countSolvedTotal() {
+ var all = getAllQuestions();
+ var c = 0;
+ for (var i = 0; i < all.length; i++) {
+ if (state.solved[all[i].q.id] === true) c++;
+ }
+ return c;
+ }
+
+ function countUnitSolved(uIdx) {
+ var qs = isFinalUnit(uIdx) ? DATA.finalQuestions : DATA.units[uIdx].questions;
+ var c = 0;
+ for (var i = 0; i < qs.length; i++) {
+ if (state.solved[qs[i].id] === true) c++;
+ }
+ return c;
+ }
+
+ function getFilteredFinalIndices() {
+ var res = [];
+ var flt = state.filter || "all";
+ for (var i = 0; i < DATA.finalQuestions.length; i++) {
+ var q = DATA.finalQuestions[i];
+ if (flt === "all") {
+ res.push(i);
+ } else if (flt === "wrong") {
+ var rec = state.answers[q.id];
+ if (rec && rec.correct === false) res.push(i);
+ } else if (q.diff === flt) {
+ res.push(i);
+ }
+ }
+ return res;
+ }
+
+ /* ========================================================================
+ 7. Render Functions (out.push / join Pattern)
+ ======================================================================== */
+ function renderSolutionBlock(sol) {
+ if (!sol) return "";
+ var out = [];
+ out.push('<div class="sol-wrap">');
+ out.push(' <div class="sol-stage s1">');
+ out.push(' <div class="sol-head">① 접근 전략 &amp; 핵심 발상</div>');
+ out.push(" <div>" + renderMathText(sol.strategy) + "</div>");
+ out.push(" </div>");
+
+ out.push(' <div class="sol-stage s2">');
+ out.push(' <div class="sol-head">② 단계별 수직 수식 풀이</div>');
+ out.push(' <div class="v-steps">');
+ var steps = sol.steps || [];
+ for (var i = 0; i < steps.length; i++) {
+ out.push(' <div class="v-step">' + renderMathText(steps[i]) + "</div>");
+ }
+ out.push(" </div>");
+ out.push(" </div>");
+
+ out.push(' <div class="sol-stage s3">');
+ out.push(' <div class="sol-head">③ 함정 포인트 &amp; 검산/서술형 체크</div>');
+ out.push(" <div>" + renderMathText(sol.trap) + "</div>");
+ out.push(" </div>");
+ out.push("</div>");
+ return out.join("\n");
+ }
+
+ function renderDiagramHtml(spec) {
+ if (!spec) return "";
+ if (PLUGINS && typeof PLUGINS.renderDiagram === "function") {
+ try {
+ var svg = PLUGINS.renderDiagram(spec, { escHtml: escHtml, renderMathText: renderMathText });
+ if (svg) {
+ var out = [];
+ out.push('<div class="diagram-wrap">');
+ out.push(svg);
+ if (spec.caption) {
+ out.push('<div class="diagram-caption">' + renderMathText(spec.caption) + "</div>");
+ }
+ out.push("</div>");
+ return out.join("\n");
+ }
+ } catch (e) {}
+ }
+ return "";
+ }
+
+ function renderConceptTab(unit) {
+ var c = unit.concept || {};
+ var out = [];
+ out.push('<section class="card">');
+ out.push(' <div class="card-meta-row">');
+ out.push(' <span class="pill-tag">' + (unit.id) + '단원 · 핵심 개념</span>');
+ out.push(' <span class="pill-tag tag-slate">' + escHtml(unit.track === "killer" ? "최상위 킬러 유형" : "핵심 개념 · 내신 1등급") + "</span>");
+ out.push(" </div>");
+ out.push(' <h2 class="sec-title">' + renderMathText(c.heading || unit.title) + "</h2>");
+ if (c.lead) {
+ out.push(' <p class="concept-lead">' + renderMathText(c.lead) + "</p>");
+ }
+ var formulas = c.formulas || [];
+ for (var i = 0; i < formulas.length; i++) {
+ var fm = formulas[i];
+ out.push(' <div class="formula-box' + (unit.track === "killer" ? " is-killer" : "") + '">');
+ if (fm.title) out.push(' <div class="formula-title">' + renderMathText(fm.title) + "</div>");
+ out.push(" <div>" + renderMathText(fm.body) + "</div>");
+ out.push(" </div>");
+ }
+ if (c.diagram) {
+ out.push(renderDiagramHtml(c.diagram));
+ }
+ if (c.note) {
+ out.push(' <div class="note-box"><strong>⚠️ 주의 포인트:</strong> ' + renderMathText(c.note) + "</div>");
+ }
+ out.push(' <div class="card-next-nav">');
+ out.push(' <button type="button" class="btn-next-right" data-act="goNextStep">대표 예제로 이동 →</button>');
+ out.push(" </div>");
+ out.push("</section>");
+ return out.join("\n");
+ }
+
+ function renderExampleTab(unit) {
+ var ex = unit.example || {};
+ var out = [];
+ out.push('<section class="card">');
+ out.push(' <div class="card-meta-row">');
+ out.push(' <span class="pill-tag tag-emerald">' + unit.id + "단원 · 대표 예제</span>");
+ out.push(' <span class="pill-tag tag-slate">3단 수직 풀이</span>');
+ out.push(" </div>");
+ out.push(' <div class="ex-stem">' + renderMathText(ex.stem || "") + "</div>");
+ if (ex.cond) {
+ out.push(' <div class="q-cond-box"><div class="q-cond-title">[보기 / 조건]</div>' + renderMathText(ex.cond) + "</div>");
+ }
+ if (ex.diagram) {
+ out.push(renderDiagramHtml(ex.diagram));
+ }
+ out.push(renderSolutionBlock(ex.solution));
+ out.push(' <div class="card-next-nav">');
+ out.push(' <button type="button" class="btn-next-right" data-act="goNextStep">훈련 시뮬레이터로 이동 →</button>');
+ out.push(" </div>");
+ out.push("</section>");
+ return out.join("\n");
+ }
+
+ function renderSimulatorTab(unit) {
+ if (!simStates[unit.id]) {
+ simStates[unit.id] = Object.assign({}, unit.simDefault || {});
+ }
+ var out = [];
+ out.push('<section class="card">');
+ out.push(' <div class="card-meta-row">');
+ out.push(' <span class="pill-tag">' + unit.id + "단원 · 인터랙티브 훈련</span>");
+ out.push(' <span class="pill-tag tag-slate">실시간 SVG 시뮬레이터</span>');
+ out.push(" </div>");
+ out.push(' <h2 class="sec-title">' + renderMathText(unit.simTitle || (unit.title + " 시뮬레이터")) + "</h2>");
+ if (unit.simDesc) {
+ out.push(' <p class="concept-lead">' + renderMathText(unit.simDesc) + "</p>");
+ }
+ out.push(' <div class="sim-box">');
+ if (PLUGINS && typeof PLUGINS.renderSimulator === "function") {
+ out.push(
+ PLUGINS.renderSimulator(unit.id, simStates[unit.id], {
+ escHtml: escHtml,
+ renderMathText: renderMathText,
+ renderDiagram: PLUGINS.renderDiagram
+ })
+ );
+ } else {
+ out.push('<p class="concept-lead">시뮬레이터 플러그인이 등록되지 않았습니다.</p>');
+ }
+ out.push(" </div>");
+ out.push(' <div class="card-next-nav">');
+ out.push(' <button type="button" class="btn-next-right" data-act="goNextStep">연습1로 이동 →</button>');
+ out.push(" </div>");
+ out.push("</section>");
+ return out.join("\n");
+ }
+
+ function renderQuestionTab(q, metaLabel, nextLabel) {
+ ensureSessionForQuestion(q.id);
+ var gridCls = getChoicesGridClass(q.choices);
+ var isSolvedNow = uiSession.status === "correct";
+ var out = [];
+
+ out.push('<section class="card">');
+ out.push(' <div class="card-meta-row">');
+ out.push(' <span class="pill-tag">' + escHtml(metaLabel) + "</span>");
+ out.push(' <span class="pill-tag diff-' + escAttr(q.diff || "내신핵심") + '">' + escHtml(q.diff || "내신핵심") + "</span>");
+ out.push(" </div>");
+ out.push(' <div class="q-stem">' + renderMathText(q.stem) + "</div>");
+ if (q.cond) {
+ out.push(' <div class="q-cond-box"><div class="q-cond-title">[보기 / 조건]</div>' + renderMathText(q.cond) + "</div>");
+ }
+ if (q.diagram) {
+ out.push(renderDiagramHtml(q.diagram));
+ }
+
+ out.push(' <div class="choices-grid ' + gridCls + '">');
+ for (var pos = 0; pos < uiSession.order.length; pos++) {
+ var origIdx = uiSession.order[pos];
+ var cls = "choice-btn";
+ if (isSolvedNow && origIdx === q.ans) {
+ cls += " is-correct";
+ }
+ out.push(
+ ' <button type="button" class="' +
+ cls +
+ '" data-act="choose" data-val="' +
+ origIdx +
+ '"' +
+ (isSolvedNow ? " disabled" : "") +
+ ">"
+ );
+ out.push(' <span class="choice-num">' + CIRCLED[pos] + "</span>");
+ out.push(' <span class="choice-body">' + renderMathText(q.choices[origIdx]) + "</span>");
+ out.push(" </button>");
+ }
+ out.push(" </div>");
+
+ if (uiSession.status === "wrong") {
+ out.push(
+ ' <div class="feedback-banner feedback-wrong" data-nonce="' +
+ uiSession.wrongNonce +
+ '">❌ 오답입니다. (' +
+ uiSession.wrongCount +
+ "회) 보기 순서가 재배치되었습니다. 다시 선택해 보세요.</div>"
+ );
+ } else if (uiSession.status === "correct") {
+ out.push(' <div class="feedback-banner feedback-correct">✅ 정답입니다! 아래 3단 수직 풀이로 핵심 발상과 검산 포인트를 확인하세요.</div>');
+ }
+
+ out.push(' <div class="q-toolbar">');
+ if (uiSession.hintLevel < 1) {
+ out.push(' <button type="button" class="tool-btn hint-btn" data-act="showHint" data-val="1">💡 힌트 1 보기</button>');
+ } else if (uiSession.hintLevel === 1) {
+ out.push(' <button type="button" class="tool-btn hint-btn" data-act="showHint" data-val="2">🔑 힌트 2 보기</button>');
+ }
+ if (isSolvedNow) {
+ out.push(' <button type="button" class="tool-btn retry-btn" data-act="retryQuestion">🔄 다시 풀기</button>');
+ }
+ if (nextLabel) {
+ out.push(' <button type="button" class="btn-next-right" data-act="goNextStep">' + escHtml(nextLabel) + "</button>");
+ }
+ out.push(" </div>");
+
+ if (uiSession.hintLevel >= 1 && q.hints && q.hints[0]) {
+ out.push(' <div class="hint-card"><div class="hint-label">💡 힌트 1 (핵심 발상)</div>' + renderMathText(q.hints[0]) + "</div>");
+ }
+ if (uiSession.hintLevel >= 2 && q.hints && q.hints[1]) {
+ out.push(' <div class="hint-card"><div class="hint-label">🔑 힌트 2 (첫 식 세팅)</div>' + renderMathText(q.hints[1]) + "</div>");
+ }
+
+ if (isSolvedNow) {
+ out.push(renderSolutionBlock(q.solution));
+ }
+ out.push("</section>");
+ return out.join("\n");
+ }
+
+ function renderReportTab() {
+ var all = getAllQuestions();
+ var attempted = 0;
+ var correct = 0;
+ var wrongItems = [];
+ var unitStats = [];
+
+ for (var u = 0; u < DATA.units.length; u++) {
+ unitStats.push({ id: DATA.units[u].id, title: DATA.units[u].title, total: 0, ok: 0 });
+ }
+
+ for (var i = 0; i < all.length; i++) {
+ var item = all[i];
+ var q = item.q;
+ var rec = state.answers[q.id];
+ var linkedUnit = (q.unitRef || (item.unitIdx + 1)) - 1;
+ if (linkedUnit >= 0 && linkedUnit < unitStats.length) {
+ unitStats[linkedUnit].total++;
+ }
+ if (rec) {
+ attempted++;
+ if (rec.correct === true) {
+ correct++;
+ if (linkedUnit >= 0 && linkedUnit < unitStats.length) {
+ unitStats[linkedUnit].ok++;
+ }
+ } else {
+ wrongItems.push(item);
+ }
+ }
+ }
+
+ var acc = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+ var weakList = [];
+ for (var w = 0; w < unitStats.length; w++) {
+ var st = unitStats[w];
+ var pct = st.total > 0 ? Math.round((st.ok / st.total) * 100) : 0;
+ if (pct < 70) weakList.push(st.id + "단원(" + st.title + ")");
+ }
+
+ var out = [];
+ out.push('<section class="card">');
+ out.push(' <div class="card-meta-row">');
+ out.push(' <span class="pill-tag tag-emerald">PART 3 · 성취도 리포트</span>');
+ out.push(' <span class="pill-tag tag-slate">전체 ' + all.length + "문항 누적 진단</span>");
+ out.push(" </div>");
+ out.push(' <h2 class="sec-title">📊 단원별 성취도 &amp; 취약 유형 리포트</h2>');
+
+ out.push(' <div class="kpi-grid">');
+ out.push(' <div class="kpi-card"><div class="kpi-label">누적 풀이 / 정답</div><div class="kpi-num">' + correct + " / " + all.length + "</div></div>");
+ out.push(' <div class="kpi-card"><div class="kpi-label">풀이 대비 정답률</div><div class="kpi-num ok">' + acc + "%</div></div>");
+ out.push(' <div class="kpi-card"><div class="kpi-label">복습 필요 오답</div><div class="kpi-num no">' + wrongItems.length + "문항</div></div>");
+ out.push(" </div>");
+
+ out.push(' <h3 style="margin:14px 0 8px;font-size:1em;">단원별 정답률 (연습 + 종합 연계)</h3>');
+ out.push(' <div class="bar-list">');
+ for (var b = 0; b < unitStats.length; b++) {
+ var us = unitStats[b];
+ var p = us.total > 0 ? Math.round((us.ok / us.total) * 100) : 0;
+ var fillCls = "bar-fill" + (p >= 80 ? " high" : p < 50 ? " low" : "");
+ out.push(' <div class="bar-row">');
+ out.push(' <div class="bar-name">' + us.id + ". " + escHtml(us.title) + "</div>");
+ out.push(' <div class="bar-track"><div class="' + fillCls + '" style="width:' + p + '%"></div></div>');
+ out.push(' <div class="bar-pct">' + us.ok + "/" + us.total + " (" + p + "%)</div>");
+ out.push(" </div>");
+ }
+ out.push(" </div>");
+
+ if (attempted === 0) {
+ out.push(' <div class="note-box">아직 풀이한 문항이 없습니다. 각 단원의 <strong>연습1~연습3</strong> 또는 <strong>최종 종합 평가 1~10번</strong>을 풀면 취약 단원이 자동 진단됩니다.</div>');
+ } else if (weakList.length > 0) {
+ out.push(' <div class="note-box"><strong>📌 집중 복습 권장 단원:</strong> ' + escHtml(weakList.slice(0, 4).join(", ")) + "</div>");
+ } else {
+ out.push(' <div class="feedback-banner feedback-correct">🏆 전 단원 고르게 최상위 성취도를 달성했습니다!</div>');
+ }
+
+ out.push(' <h3 style="margin:16px 0 6px;font-size:1em;">오답 바로가기</h3>');
+ if (wrongItems.length === 0) {
+ out.push(' <p class="concept-lead">현재 기록된 오답 문항이 없습니다.</p>');
+ } else {
+ out.push(' <div class="wrong-jump-list">');
+ for (var k = 0; k < wrongItems.length; k++) {
+ var wi = wrongItems[k];
+ out.push(
+ ' <button type="button" class="wrong-jump-btn" data-act="jumpUnitTab" data-val="' +
+ wi.unitIdx +
+ ":" +
+ wi.tabIdx +
+ '">' +
+ escHtml(wi.label) +
+ " →</button>"
+ );
+ }
+ out.push(" </div>");
+ }
+ out.push("</section>");
+ return out.join("\n");
+ }
+
+ /* ========================================================================
+ 8. Header, Dock, TOC & Main Render
+ ======================================================================== */
+ function renderHeader() {
+ var totalU = getTotalUnits();
+ var uNum = state.unit + 1;
+ var uPad = uNum < 10 ? "0" + uNum : String(uNum);
+ var isFinal = isFinalUnit(state.unit);
+ var unit = isFinal ? null : DATA.units[state.unit];
+
+ var badge = $id("hdrUnitBadge");
+ if (badge) {
+ badge.className = "unit-badge" + (isFinal ? " is-final" : unit.track === "killer" ? " is-killer" : "");
+ badge.innerHTML =
+ '<span class="u-full">제 ' + uPad + " 단원 / " + totalU + '</span><span class="u-short">' + uPad + " / " + totalU + "</span>";
+ }
+
+ var titleEl = $id("hdrTitle");
+ if (titleEl) {
+ titleEl.textContent = isFinal ? "최종 종합 평가 & 성취도 리포트" : unit.title;
+ }
+
+ var trackEl = $id("hdrTrackBadge");
+ if (trackEl) {
+ if (isFinal) {
+ trackEl.className = "track-badge track-final";
+ trackEl.textContent = "실전";
+ } else if (unit.track === "killer") {
+ trackEl.className = "track-badge track-killer";
+ trackEl.textContent = "🔥 킬러";
+ } else {
+ trackEl.className = "track-badge track-core";
+ trackEl.textContent = "핵심";
+ }
+ }
+
+ var solvedCnt = countSolvedTotal();
+ var totalQ = DATA.totalQuestions || 40;
+ var progText = $id("hdrProgText");
+ if (progText) progText.textContent = solvedCnt + " / " + totalQ;
+
+ var progFill = $id("hdrProgFill");
+ if (progFill) progFill.style.width = Math.min(100, Math.round((solvedCnt / totalQ) * 100)) + "%";
+
+ var fontBtn = $id("btnFontSize");
+ if (fontBtn) fontBtn.textContent = FONT_LABELS[state.font] || "가·중";
+ document.documentElement.setAttribute("data-font", state.font || "md");
+ }
+
+ function renderDock() {
+ var totalU = getTotalUnits();
+ var prevBtn = $id("btnPrevUnit");
+ var nextBtn = $id("btnNextUnit");
+ if (prevBtn) prevBtn.disabled = state.unit <= 0;
+ if (nextBtn) nextBtn.disabled = state.unit >= totalU - 1;
+
+ var center = $id("dockCenter");
+ if (!center) return;
+ var out = [];
+
+ if (!isFinalUnit(state.unit)) {
+ var unit = DATA.units[state.unit];
+ for (var t = 0; t < UNIT_TAB_LABELS.length; t++) {
+ var dotHtml = "";
+ if (t >= 3) {
+ var q = unit.questions[t - 3];
+ var rec = q ? state.answers[q.id] : null;
+ if (rec) {
+ dotHtml = '<span class="tab-dot ' + (rec.correct ? "ok" : "no") + '"></span>';
+ }
+ }
+ out.push(
+ '<button type="button" class="dock-tab-btn' +
+ (state.tab === t ? " active" : "") +
+ '" data-act="setTab" data-val="' +
+ t +
+ '">' +
+ UNIT_TAB_LABELS[t] +
+ dotHtml +
+ "</button>"
+ );
+ }
+ } else {
+ var flt = state.filter || "all";
+ out.push(
+ '<button type="button" class="dock-tab-btn filter-btn" data-act="cycleFilter">' +
+ escHtml(FILTER_LABELS[flt] || "전체▾") +
+ "</button>"
+ );
+ var idxs = getFilteredFinalIndices();
+ for (var i = 0; i < idxs.length; i++) {
+ var idx = idxs[i];
+ var fq = DATA.finalQuestions[idx];
+ var frec = state.answers[fq.id];
+ var fdot = frec ? '<span class="tab-dot ' + (frec.correct ? "ok" : "no") + '"></span>' : "";
+ out.push(
+ '<button type="button" class="dock-tab-btn' +
+ (state.tab === idx ? " active" : "") +
+ '" data-act="setTab" data-val="' +
+ idx +
+ '">' +
+ (idx + 1) +
+ fdot +
+ "</button>"
+ );
+ }
+ var repIdx = DATA.finalQuestions.length;
+ out.push(
+ '<button type="button" class="dock-tab-btn' +
+ (state.tab === repIdx ? " active" : "") +
+ '" data-act="setTab" data-val="' +
+ repIdx +
+ '">📊</button>'
+ );
+ }
+
+ // 📋 목차 is ALWAYS placed at the far right end of the dock center tabs
+ out.push('<button type="button" class="dock-tab-btn toc-btn" data-act="openToc">📋 목차</button>');
+ center.innerHTML = out.join("");
+ }
+
+ function renderTocBody() {
+ var body = $id("tocBody");
+ var heading = $id("tocHeading");
+ if (heading) {
+ heading.textContent = "전체 커리큘럼 (" + getTotalUnits() + "단계 · " + (DATA.totalQuestions || 40) + "문항)";
+ }
+ if (!body) return;
+ var out = [];
+
+ out.push('<div class="toc-part-label">PART 1 · 핵심 개념·내신 1등급</div>');
+ out.push('<div class="toc-grid">');
+ for (var i = 0; i < DATA.units.length; i++) {
+ var u = DATA.units[i];
+ if (u.track === "killer") continue;
+ out.push(
+ '<button type="button" class="toc-item' +
+ (state.unit === i ? " current" : "") +
+ '" data-act="jumpUnit" data-val="' +
+ i +
+ '"><span>' +
+ u.id +
+ ". " +
+ escHtml(u.title) +
+ '</span><span class="toc-count">' +
+ countUnitSolved(i) +
+ " / " +
+ u.questions.length +
+ "</span></button>"
+ );
+ }
+ out.push("</div>");
+
+ out.push('<div class="toc-part-label">PART 2 · 최상위 킬러 유형</div>');
+ out.push('<div class="toc-grid">');
+ for (var j = 0; j < DATA.units.length; j++) {
+ var ku = DATA.units[j];
+ if (ku.track !== "killer") continue;
+ out.push(
+ '<button type="button" class="toc-item' +
+ (state.unit === j ? " current" : "") +
+ '" data-act="jumpUnit" data-val="' +
+ j +
+ '"><span>' +
+ ku.id +
+ ". " +
+ escHtml(ku.title) +
+ '</span><span class="toc-count">' +
+ countUnitSolved(j) +
+ " / " +
+ ku.questions.length +
+ "</span></button>"
+ );
+ }
+ out.push("</div>");
+
+ var finIdx = DATA.units.length;
+ out.push('<div class="toc-part-label">PART 3 · 최종 종합 평가 &amp; 리포트</div>');
+ out.push('<div class="toc-grid">');
+ out.push(
+ '<button type="button" class="toc-item' +
+ (state.unit === finIdx ? " current" : "") +
+ '" data-act="jumpUnit" data-val="' +
+ finIdx +
+ '"><span>' +
+ (finIdx + 1) +
+ ". 최종 종합 평가 (" +
+ DATA.finalQuestions.length +
+ '문항) &amp; 성취도 리포트</span><span class="toc-count">' +
+ countUnitSolved(finIdx) +
+ " / " +
+ DATA.finalQuestions.length +
+ "</span></button>"
+ );
+ out.push("</div>");
+
+ body.innerHTML = out.join("");
+ }
+
+ function renderMain() {
+ var main = $id("mainContent");
+ if (!main) return;
+ var html = "";
+
+ if (!isFinalUnit(state.unit)) {
+ var unit = DATA.units[state.unit];
+ if (state.tab === 0) {
+ html = renderConceptTab(unit);
+ } else if (state.tab === 1) {
+ html = renderExampleTab(unit);
+ } else if (state.tab === 2) {
+ html = renderSimulatorTab(unit);
+ } else {
+ var qIdx = state.tab - 3;
+ var q = unit.questions[qIdx];
+ var nextLabel =
+ qIdx < unit.questions.length - 1
+ ? "연습" + (qIdx + 2) + "로 이동 →"
+ : state.unit < DATA.units.length - 1
+ ? "다음 단원으로 이동 →"
+ : "최종 종합 평가로 이동 →";
+ html = renderQuestionTab(q, unit.id + "단원 · 연습" + (qIdx + 1), nextLabel);
+ }
+ } else {
+ var repIdx = DATA.finalQuestions.length;
+ if (state.tab === repIdx) {
+ html = renderReportTab();
+ } else {
+ var filtered = getFilteredFinalIndices();
+ if (filtered.length === 0) {
+ html =
+ '<section class="card"><h2 class="sec-title">해당 필터 조건에 맞는 문항이 없습니다.</h2>' +
+ '<p class="concept-lead">하단 <strong>필터▾</strong> 버튼을 눌러 다른 난이도 또는 전체 보기로 전환해 주세요.</p></section>';
+ } else {
+ if (filtered.indexOf(state.tab) < 0) state.tab = filtered[0];
+ var fq = DATA.finalQuestions[state.tab];
+ var posInF = filtered.indexOf(state.tab);
+ var fNext = posInF < filtered.length - 1 ? "다음 문항으로 이동 →" : "성취도 리포트 보기 →";
+ html = renderQuestionTab(fq, "최종 종합 평가 · " + (state.tab + 1) + "번", fNext);
+ }
+ }
+ }
+
+ main.innerHTML = html;
+ upgradeKaTeX(main);
+ }
+
+ function render(scrollTop) {
+ renderHeader();
+ renderDock();
+ renderMain();
+ syncFsBtn();
+ if (scrollTop) {
+ var sc = $id("mainScroll");
+ if (sc) sc.scrollTop = 0;
+ }
+ }
+
+ /* ========================================================================
+ 9. Navigation & Action Handlers
+ ======================================================================== */
+ function navigateTo(unitIdx, tabIdx) {
+ var totalU = getTotalUnits();
+ var u = Math.max(0, Math.min(totalU - 1, unitIdx));
+ var maxT = isFinalUnit(u) ? DATA.finalQuestions.length : 5;
+ var t = Math.max(0, Math.min(maxT, tabIdx));
+ state.unit = u;
+ state.tab = t;
+ resetQuestionView();
+ saveState();
+ render(true);
+ }
+
+ function moveNextStep() {
+ if (!isFinalUnit(state.unit)) {
+ if (state.tab < 5) {
+ navigateTo(state.unit, state.tab + 1);
+ } else if (state.unit < getTotalUnits() - 1) {
+ navigateTo(state.unit + 1, 0);
+ }
+ } else {
+ var repIdx = DATA.finalQuestions.length;
+ if (state.tab === repIdx) return;
+ var filtered = getFilteredFinalIndices();
+ var pos = filtered.indexOf(state.tab);
+ if (pos >= 0 && pos < filtered.length - 1) {
+ navigateTo(state.unit, filtered[pos + 1]);
+ } else {
+ navigateTo(state.unit, repIdx);
+ }
+ }
+ }
+
+ function movePrevTab() {
+ if (!isFinalUnit(state.unit)) {
+ if (state.tab > 0) navigateTo(state.unit, state.tab - 1);
+ } else {
+ var repIdx = DATA.finalQuestions.length;
+ var filtered = getFilteredFinalIndices();
+ if (state.tab === repIdx) {
+ if (filtered.length > 0) navigateTo(state.unit, filtered[filtered.length - 1]);
+ } else {
+ var pos = filtered.indexOf(state.tab);
+ if (pos > 0) navigateTo(state.unit, filtered[pos - 1]);
+ }
+ }
+ }
+
+ function getCurrentQuestion() {
+ if (!isFinalUnit(state.unit)) {
+ if (state.tab >= 3) return DATA.units[state.unit].questions[state.tab - 3];
+ return null;
+ }
+ if (state.tab < DATA.finalQuestions.length) return DATA.finalQuestions[state.tab];
+ return null;
+ }
+
+ function handleChoose(origIdx) {
+ var q = getCurrentQuestion();
+ if (!q || uiSession.status === "correct") return;
+
+ var prev = state.answers[q.id] || { wrongCount: 0 };
+ if (origIdx === q.ans) {
+ uiSession.status = "correct";
+ state.answers[q.id] = {
+ chosen: origIdx,
+ correct: true,
+ wrongCount: prev.wrongCount || 0,
+ lastWrong: false
+ };
+ state.solved[q.id] = true;
+ } else {
+ uiSession.status = "wrong";
+ uiSession.wrongCount = (uiSession.wrongCount || 0) + 1;
+ uiSession.wrongNonce++;
+ uiSession.order = reshuffleDifferent(uiSession.order);
+ state.answers[q.id] = {
+ chosen: null,
+ correct: false,
+ wrongCount: (prev.wrongCount || 0) + 1,
+ lastWrong: true
+ };
+ state.solved[q.id] = false;
+ }
+ saveState();
+ render(false);
+ }
+
+ function bindGlobalEvents() {
+ if (listenersBound) return;
+ listenersBound = true;
+
+ document.addEventListener("click", function (ev) {
+ var bootBtn = ev.target.closest("[data-boot-act]");
+ if (bootBtn && bootBtn.getAttribute("data-boot-act") === "hardReset") {
+ if (DATA && DATA.storageKey) safeStorage.remove(DATA.storageKey);
+ window.location.reload();
+ return;
+ }
+
+ var simBtn = ev.target.closest("[data-sim]");
+ if (simBtn && !isFinalUnit(state.unit) && state.tab === 2) {
+ var uId = DATA.units[state.unit].id;
+ if (PLUGINS && typeof PLUGINS.onSimAction === "function") {
+ PLUGINS.onSimAction(simBtn.getAttribute("data-sim"), simBtn.getAttribute("data-val"), simStates[uId], simBtn);
+ renderMain();
+ }
+ return;
+ }
+
+ var target = ev.target.closest("[data-act]");
+ if (!target) return;
+ var act = target.getAttribute("data-act");
+ var val = target.getAttribute("data-val");
+
+ if (act === "cycleFont") {
+ var idx = FONT_CYCLE.indexOf(state.font);
+ state.font = FONT_CYCLE[(idx + 1) % FONT_CYCLE.length];
+ saveState();
+ renderHeader();
+ return;
+ }
+ if (act === "toggleFs") {
+ toggleFullscreen();
+ return;
+ }
+ if (act === "prevUnit") {
+ if (state.unit > 0) navigateTo(state.unit - 1, 0);
+ return;
+ }
+ if (act === "nextUnit") {
+ if (state.unit < getTotalUnits() - 1) navigateTo(state.unit + 1, 0);
+ return;
+ }
+ if (act === "setTab") {
+ navigateTo(state.unit, parseInt(val, 10) || 0);
+ return;
+ }
+ if (act === "goNextStep") {
+ moveNextStep();
+ return;
+ }
+ if (act === "cycleFilter") {
+ var fIdx = FILTER_CYCLE.indexOf(state.filter);
+ state.filter = FILTER_CYCLE[(fIdx + 1) % FILTER_CYCLE.length];
+ var fltList = getFilteredFinalIndices();
+ state.tab = fltList.length > 0 ? fltList[0] : DATA.finalQuestions.length;
+ resetQuestionView();
+ saveState();
+ render(true);
+ return;
+ }
+ if (act === "choose") {
+ handleChoose(parseInt(val, 10));
+ return;
+ }
+ if (act === "showHint") {
+ uiSession.hintLevel = Math.max(uiSession.hintLevel, parseInt(val, 10) || 1);
+ render(false);
+ return;
+ }
+ if (act === "retryQuestion") {
+ resetQuestionView();
+ render(false);
+ return;
+ }
+ if (act === "openToc") {
+ renderTocBody();
+ var ov = $id("tocOverlay");
+ if (ov) ov.classList.add("open");
+ return;
+ }
+ if (act === "closeToc") {
+ var ov2 = $id("tocOverlay");
+ if (ov2) ov2.classList.remove("open");
+ return;
+ }
+ if (act === "closeTocBackdrop") {
+ if (ev.target === target) target.classList.remove("open");
+ return;
+ }
+ if (act === "jumpUnit") {
+ var ov3 = $id("tocOverlay");
+ if (ov3) ov3.classList.remove("open");
+ navigateTo(parseInt(val, 10) || 0, 0);
+ return;
+ }
+ if (act === "jumpUnitTab") {
+ var parts = String(val || "0:0").split(":");
+ navigateTo(parseInt(parts[0], 10) || 0, parseInt(parts[1], 10) || 0);
+ return;
+ }
+ if (act === "resetProgress") {
+ if (window.confirm("모든 풀이 기록과 진도를 초기화할까요?")) {
+ safeStorage.remove(DATA.storageKey);
+ state = createDefaultState();
+ resetQuestionView();
+ saveState();
+ var ov4 = $id("tocOverlay");
+ if (ov4) ov4.classList.remove("open");
+ render(true);
+ }
+ return;
+ }
+ });
+
+ document.addEventListener("input", function (ev) {
+ var el = ev.target;
+ if (!el || !el.hasAttribute("data-sim")) return;
+ if (isFinalUnit(state.unit) || state.tab !== 2) return;
+ var uId = DATA.units[state.unit].id;
+ if (PLUGINS && typeof PLUGINS.onSimAction === "function") {
+ PLUGINS.onSimAction(el.getAttribute("data-sim"), el.value, simStates[uId], el);
+ renderMain();
+ }
+ });
+
+ document.addEventListener("keydown", function (ev) {
+ var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+ if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+ if (ev.key === "Escape") {
+ var ov = $id("tocOverlay");
+ if (ov && ov.classList.contains("open")) {
+ ov.classList.remove("open");
+ return;
+ }
+ var shell = $id("appShell");
+ if (shell && shell.classList.contains("is-fullscreen")) {
+ shell.classList.remove("is-fullscreen");
+ syncFsBtn();
+ }
+ return;
+ }
+
+ if (ev.shiftKey && ev.key === "ArrowLeft") {
+ ev.preventDefault();
+ if (state.unit > 0) navigateTo(state.unit - 1, 0);
+ return;
+ }
+ if (ev.shiftKey && ev.key === "ArrowRight") {
+ ev.preventDefault();
+ if (state.unit < getTotalUnits() - 1) navigateTo(state.unit + 1, 0);
+ return;
+ }
+ if (!ev.shiftKey && ev.key === "ArrowLeft") {
+ ev.preventDefault();
+ movePrevTab();
+ return;
+ }
+ if (!ev.shiftKey && ev.key === "ArrowRight") {
+ ev.preventDefault();
+ moveNextStep();
+ return;
+ }
+ });
+
+ document.addEventListener("fullscreenchange", syncFsBtn);
+ document.addEventListener("webkitfullscreenchange", syncFsBtn);
+ }
+
+ /* ========================================================================
  10. Immediate Boot + 1.8s Watchdog
  ======================================================================== */
  function bootApp() {
