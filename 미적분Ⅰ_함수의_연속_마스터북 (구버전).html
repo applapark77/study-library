@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="ko" data-font="md">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>고2 미적분Ⅰ 함수의 연속 마스터북 (11단계 · 40문항)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<style>
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-sub: #F1F5F9;
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text: #0F172A;
+  --text-sub: #475569;
+  --text-muted: #64748B;
+  --indigo: #4F46E5;
+  --indigo-dark: #3730A3;
+  --indigo-soft: #EEF2FF;
+  --rose: #E11D48;
+  --rose-soft: #FFF1F2;
+  --emerald: #059669;
+  --emerald-soft: #ECFDF5;
+  --amber: #D97706;
+  --amber-soft: #FFFBEB;
+  --slate: #334155;
+  --base-size: 17px;
+  --header-h: 58px;
+  --radius-card: 16px;
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+}
+html[data-font="sm"] { --base-size: 15px; }
+html[data-font="md"] { --base-size: 17px; }
+html[data-font="lg"] { --base-size: 19.5px; }
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: var(--base-size);
+  line-height: 1.75;
+  overflow: hidden;
+}
+
+#appShell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  position: relative;
+}
+#appShell.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  background: var(--bg) !important;
+}
+
+/* Boot Error Guard */
+#bootErrorGuard {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(15,23,42,0.86);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#bootErrorGuard.visible { display: flex; }
+.boot-card {
+  background: #FFFFFF;
+  color: #0F172A;
+  max-width: 480px;
+  width: 100%;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+.boot-card h2 { margin: 0 0 8px; color: var(--rose); font-size: 20px; }
+.boot-msg {
+  background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px;
+  padding: 12px; font-family: monospace; font-size: 13px; color: #334155;
+  word-break: break-all; margin: 12px 0 16px; max-height: 160px; overflow: auto;
+}
+.boot-btn {
+  width: 100%; padding: 12px 16px; border: none; border-radius: 10px;
+  background: var(--indigo); color: #FFF; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+
+/* Top Header (1-Line flex-nowrap, 58px) */
+.app-header {
+  flex: 0 0 auto;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 20;
+  box-shadow: var(--shadow-sm);
+}
+.header-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: var(--header-h);
+  padding: 0 14px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+.unit-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  background: #0F172A;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.unit-badge .u-short { display: none; }
+.header-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  margin: 0;
+  font-size: clamp(18px, 2.5vw, 24px);
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-right {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.track-badge {
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.track-core { background: var(--indigo-soft); color: var(--indigo); }
+.track-killer { background: var(--rose-soft); color: var(--rose); }
+.track-final { background: var(--emerald-soft); color: var(--emerald); }
+.prog-pill {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--slate);
+  background: var(--surface-sub);
+  border: 1px solid var(--border);
+  padding: 5px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--slate);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+}
+.hdr-btn:hover { background: var(--surface-sub); border-color: var(--indigo); color: var(--indigo); }
+.hdr-btn.active { background: var(--indigo); color: #FFF; border-color: var(--indigo); }
+.header-progress-track { width: 100%; height: 4px; background: #E2E8F0; overflow: hidden; }
+.header-progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--indigo), #6366F1, var(--emerald));
+  transition: width 0.3s ease;
+}
+
+/* Main Content */
+#mainScroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 14px 28px;
+}
+.content-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Editorial Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+}
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.card-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--indigo);
+  background: var(--indigo-soft);
+  padding: 4px 10px;
+  border-radius: 7px;
+}
+.card-kicker.rose { color: var(--rose); background: var(--rose-soft); }
+.card-kicker.emerald { color: var(--emerald); background: var(--emerald-soft); }
+.card-kicker.amber { color: var(--amber); background: var(--amber-soft); }
+.card h2 { margin: 0 0 10px; font-size: 1.2em; font-weight: 800; color: var(--text); line-height: 1.4; }
+.card h3 { margin: 16px 0 8px; font-size: 1.05em; font-weight: 800; color: var(--slate); }
+.card p { margin: 0 0 10px; color: var(--text); }
+.summary-lead {
+  font-size: 0.96em; color: var(--text-sub);
+  margin: 0 0 14px; padding-bottom: 12px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.formula-box {
+  background: #F8FAFC;
+  border-left: 4px solid var(--indigo);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 12px 12px 0;
+  padding: 14px 16px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.note-box {
+  background: var(--amber-soft);
+  border: 1px solid #FDE68A;
+  border-radius: 12px;
+  padding: 12px 15px;
+  font-size: 0.94em;
+  color: #78350F;
+  margin-top: 10px;
+}
+
+.diagram-box {
+  margin: 14px 0;
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 12px 10px;
+  text-align: center;
+}
+.diagram-box svg { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.diagram-caption { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+
+/* 3-Step Vertical Solution */
+.sol-wrap { margin-top: 16px; display: flex; flex-direction: column; gap: 12px; }
+.sol-stage { border-radius: 13px; padding: 15px 17px; border: 1px solid var(--border); }
+.sol-stage.s1 { background: #EEF2FF; border-color: #C7D2FE; }
+.sol-stage.s2 { background: #FFFFFF; border-color: #CBD5E1; }
+.sol-stage.s3 { background: #FFF1F2; border-color: #FECDD3; }
+.sol-label { font-size: 0.92em; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.sol-stage.s1 .sol-label { color: var(--indigo-dark); }
+.sol-stage.s2 .sol-label { color: var(--slate); }
+.sol-stage.s3 .sol-label { color: var(--rose); }
+.v-steps { display: flex; flex-direction: column; gap: 9px; }
+.v-step {
+  padding: 8px 12px;
+  background: #F8FAFC;
+  border-left: 3px solid var(--indigo);
+  border-radius: 0 8px 8px 0;
+  line-height: 1.85;
+  word-break: keep-all;
+}
+
+/* Question UI */
+.q-stem { font-size: 1.04em; font-weight: 600; line-height: 1.85; color: var(--text); margin: 8px 0 16px; }
+.choices-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.choice-btn {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; text-align: left;
+  padding: 13px 15px; border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface); color: var(--text);
+  font-size: 1em; line-height: 1.55; cursor: pointer;
+  transition: all 0.15s ease;
+}
+.choice-btn:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+.choice-num {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface-sub); color: var(--slate);
+  font-size: 14px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.choice-btn.correct { border-color: var(--emerald); background: var(--emerald-soft); }
+.choice-btn.correct .choice-num { background: var(--emerald); color: #FFF; }
+.choice-btn.wrong { border-color: var(--rose); background: var(--rose-soft); }
+.choice-btn.wrong .choice-num { background: var(--rose); color: #FFF; }
+.choice-btn:disabled { cursor: default; }
+
+.q-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.action-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 9px 14px; border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--slate);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.action-btn:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+.action-btn.primary { background: var(--indigo); color: #FFF; border-color: var(--indigo); }
+.action-btn.primary:hover { background: var(--indigo-dark); color: #FFF; }
+.action-btn.danger { color: var(--rose); border-color: #FDA4AF; background: var(--rose-soft); }
+.action-btn.danger-confirm { color: #FFF; border-color: var(--rose); background: var(--rose); }
+
+.hint-card {
+  margin-top: 12px; padding: 12px 15px; border-radius: 11px;
+  background: #FFFBEB; border: 1px solid #FCD34D; color: #78350F; font-size: 0.95em;
+}
+.feedback-banner {
+  margin-top: 14px; padding: 12px 15px; border-radius: 12px;
+  font-weight: 800; font-size: 0.96em;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.feedback-banner.ok { background: var(--emerald-soft); color: #065F46; border: 1px solid #A7F3D0; }
+.feedback-banner.no { background: var(--rose-soft); color: #9F1239; border: 1px solid #FECDD3; }
+
+/* Simulators */
+.sim-panel { background: #F8FAFC; border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-top: 12px; }
+.sim-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.sim-slider { flex: 1 1 200px; accent-color: var(--indigo); height: 28px; cursor: pointer; }
+.sim-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.sim-pill {
+  padding: 8px 13px; border-radius: 9px;
+  border: 1.5px solid var(--border-strong);
+  background: #FFFFFF; color: var(--slate);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.sim-pill.active { background: var(--indigo); color: #FFF; border-color: var(--indigo); }
+
+/* Report Dashboard */
+.report-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 18px; }
+.kpi-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 14px 10px; text-align: center; }
+.kpi-val { font-size: 1.45em; font-weight: 900; color: var(--indigo); line-height: 1.2; }
+.kpi-lbl { font-size: 12.5px; font-weight: 700; color: var(--text-muted); margin-top: 4px; }
+.bar-row { display: grid; grid-template-columns: 128px 1fr 56px; align-items: center; gap: 10px; margin: 8px 0; font-size: 13.5px; }
+.bar-track { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--indigo); transition: width 0.3s ease; }
+.wrong-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+/* Bottom Dock (1-Line flex-nowrap, min-height 46px, 14.5px, 12px) */
+.bottom-dock-bar {
+  flex: 0 0 auto;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -4px 16px rgba(15,23,42,0.05);
+  z-index: 25;
+}
+.dock-inner {
+  max-width: 1040px; margin: 0 auto;
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between;
+  gap: 6px; min-height: 46px;
+}
+.dock-nav-btn {
+  flex: 0 0 auto; min-height: 46px; padding: 0 13px; border-radius: 12px;
+  border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--text);
+  font-size: 14.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.dock-nav-btn:hover:not(:disabled) { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-soft); }
+.dock-nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+.dock-nav-btn .m-short { display: none; }
+
+.dock-center {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+  gap: 5px; overflow-x: auto; scrollbar-width: none; padding: 0 2px;
+}
+.dock-center::-webkit-scrollbar { display: none; }
+.dock-tab {
+  flex: 0 0 auto; min-height: 46px; padding: 0 11px; border-radius: 12px;
+  border: 1.5px solid var(--border); background: var(--surface-sub); color: var(--slate);
+  font-size: 14.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.dock-tab.active { background: var(--indigo); border-color: var(--indigo); color: #FFFFFF; }
+.dock-tab.toc-btn { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
+.dock-tab.filter-btn { background: var(--amber-soft); border-color: #FCD34D; color: #92400E; }
+.tab-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.tab-dot.ok { background: #10B981; }
+.tab-dot.no { background: #F43F5E; }
+
+/* Slide-up TOC Sheet */
+#tocBackdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 10000; }
+#tocBackdrop.open { display: block; }
+#tocSheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10001;
+  background: var(--surface); border-radius: 20px 20px 0 0; max-height: 82dvh;
+  display: flex; flex-direction: column;
+  transform: translateY(105%); transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 -10px 40px rgba(15,23,42,0.2);
+}
+#tocSheet.open { transform: translateY(0); }
+.toc-handle { width: 42px; height: 5px; border-radius: 99px; background: #CBD5E1; margin: 10px auto 6px; }
+.toc-header { padding: 6px 20px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.toc-header h3 { margin: 0; font-size: 18px; font-weight: 800; }
+.toc-body { flex: 1 1 auto; overflow-y: auto; padding: 12px 16px; }
+.toc-part-title { font-size: 12.5px; font-weight: 800; color: var(--text-muted); margin: 12px 4px 6px; text-transform: uppercase; }
+.toc-item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 13px; margin-bottom: 6px; border-radius: 12px;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 15px; font-weight: 700; text-align: left; cursor: pointer;
+}
+.toc-item.current { border-color: var(--indigo); background: var(--indigo-soft); color: var(--indigo-dark); }
+.toc-item-meta { font-size: 12.5px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+.toc-footer {
+  flex: 0 0 auto; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border); display: flex; gap: 10px; background: var(--surface);
+}
+.toc-footer button { flex: 1 1 50%; min-height: 46px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+
+/* KaTeX Typography Calibration */
+.katex { font-size: 1.08em; line-height: 1.45; }
+.katex-display { margin: 0.45em 0; overflow-x: auto; overflow-y: hidden; padding: 3px 0; }
+
+/* Textbook-Grade Math Serif Fallback CSS */
+.math-inline {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  font-family: "KaTeX_Main", "Cambria Math", "STIXGeneral", "Times New Roman", Georgia, serif;
+  font-style: normal;
+  font-size: 1.08em;
+  line-height: 1.35;
+  padding: 0 1.5px;
+  letter-spacing: 0.01em;
+}
+.math-block {
+  display: block;
+  text-align: center;
+  font-family: "KaTeX_Main", "Cambria Math", "STIXGeneral", "Times New Roman", Georgia, serif;
+  font-style: normal;
+  font-size: 1.12em;
+  line-height: 1.7;
+  margin: 5px 0;
+  overflow-x: auto;
+}
+.mvar { font-style: italic; padding-right: 1px; }
+.mop { font-style: normal; font-weight: 500; }
+.mfrac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.15; font-size: 0.92em;
+}
+.mfrac-num { border-bottom: 1.2px solid currentColor; padding: 0 4px 2px; text-align: center; }
+.mfrac-den { padding: 2px 4px 0; text-align: center; }
+.mlim {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 3px; line-height: 1.05;
+}
+.mlim-op { font-style: normal; font-weight: 500; }
+.mlim-sub { font-size: 0.68em; margin-top: 1px; white-space: nowrap; }
+.msqrt { display: inline-flex; align-items: center; vertical-align: middle; }
+.msqrt-rad { font-size: 1.14em; margin-right: 1px; font-style: normal; }
+.msqrt-body { border-top: 1.2px solid currentColor; padding: 0 3px; line-height: 1.25; }
+.mover { text-decoration: overline; }
+.mcases { display: inline-flex; align-items: center; vertical-align: middle; margin: 2px 4px; }
+.mcases-brace { font-size: 2.3em; font-weight: 300; line-height: 0.95; margin-right: 4px; font-style: normal; }
+.mcases-rows { display: flex; flex-direction: column; text-align: left; gap: 3px; font-size: 0.94em; }
+.maligned { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; }
+.math-inline sup, .math-block sup { font-size: 0.72em; line-height: 0; vertical-align: super; }
+.math-inline sub, .math-block sub { font-size: 0.72em; line-height: 0; vertical-align: sub; }
+
+@media (max-width: 680px) {
+  .header-row { padding: 0 8px; gap: 6px; }
+  .unit-badge { padding: 5px 8px; font-size: 12px; }
+  .unit-badge .u-full { display: none; }
+  .unit-badge .u-short { display: inline; }
+  .track-badge { display: none; }
+  .prog-pill { padding: 4px 7px; font-size: 12px; }
+  .hdr-btn { height: 32px; padding: 0 7px; font-size: 12px; }
+  .card { padding: 18px 15px; }
+  .dock-nav-btn { padding: 0 11px; }
+  .dock-nav-btn .m-full { display: none; }
+  .dock-nav-btn .m-short { display: inline; }
+  .dock-tab { padding: 0 9px; font-size: 13.5px; }
+  .dock-center { justify-content: flex-start; }
+  .bar-row { grid-template-columns: 102px 1fr 48px; font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+<!-- Independent Boot Error Guard -->
+<div id="bootErrorGuard" role="alert">
+  <div class="boot-card">
+    <h2>⚠️ 학습북 실행 중 오류가 발생했습니다</h2>
+    <p style="margin:0;font-size:14.5px;color:#475569;">저장 데이터 손상이나 스크립트 충돌로 화면을 그리지 못했습니다. 아래 버튼으로 안전하게 복구할 수 있습니다.</p>
+    <div id="bootErrorMsg" class="boot-msg">알 수 없는 오류</div>
+    <button type="button" class="boot-btn" data-boot-act="hardReset">🔄 데이터 초기화 및 복구</button>
+  </div>
+</div>
+<script>
+(function () {
+  var STORAGE_KEY = "math_book_calc1_continuity_v1_state";
+  function showBootError(msg) {
+    var guard = document.getElementById("bootErrorGuard");
+    var box = document.getElementById("bootErrorMsg");
+    if (box) box.textContent = String(msg || "오류 상세 정보 없음");
+    if (guard) guard.classList.add("visible");
+  }
+  window.onerror = function (message, source, lineno, colno) {
+    showBootError(message + " (" + (lineno || 0) + ":" + (colno || 0) + ")");
+    return false;
+  };
+  window.onunhandledrejection = function (ev) {
+    var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Unhandled Promise Rejection";
+    showBootError(reason);
+  };
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest("[data-boot-act='hardReset']") : null;
+    if (!btn) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    try { location.reload(); } catch (e2) {
+      var guard = document.getElementById("bootErrorGuard");
+      if (guard) guard.classList.remove("visible");
+    }
+  });
+})();
+</script>
+
+<!-- Static HTML Shell -->
+<div id="appShell">
+  <header class="app-header">
+    <div class="header-row">
+      <div id="hdrUnitBadge" class="unit-badge">
+        <span class="u-full">제 01 단원 / 11</span>
+        <span class="u-short">01 / 11</span>
+      </div>
+      <h1 id="hdrTitle" class="header-title">함수의 연속의 정의</h1>
+      <div class="header-right">
+        <span id="hdrTrack" class="track-badge track-core">핵심</span>
+        <span id="hdrProg" class="prog-pill">0 / 40</span>
+        <button type="button" id="btnFontCycle" class="hdr-btn" data-act="cycleFont" aria-label="글씨 크기 조절">가·중</button>
+        <button type="button" id="btnFullscreen" class="hdr-btn" data-act="toggleFullscreen" aria-label="전체화면 전환">⛶</button>
+      </div>
+    </div>
+    <div class="header-progress-track">
+      <div id="hdrProgFill" class="header-progress-fill"></div>
+    </div>
+  </header>
+
+  <main id="mainScroll">
+    <div id="mainContent" class="content-wrap">
+      <div class="card"><p>학습북을 불러오는 중입니다...</p></div>
+    </div>
+  </main>
+
+  <nav class="bottom-dock-bar" aria-label="단원 및 탭 내비게이션">
+    <div class="dock-inner">
+      <button type="button" id="btnPrevChap" class="dock-nav-btn" data-act="prevChapter">
+        <span class="m-full">◀ 이전</span><span class="m-short">◀</span>
+      </button>
+      <div id="dockCenter" class="dock-center"></div>
+      <button type="button" id="btnNextChap" class="dock-nav-btn" data-act="nextChapter">
+        <span class="m-full">다음 ▶</span><span class="m-short">▶</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- TOC Slide-up Sheet -->
+<div id="tocBackdrop" data-act="closeToc"></div>
+<aside id="tocSheet" aria-label="학습북 목차">
+  <div class="toc-handle"></div>
+  <div class="toc-header">
+    <h3>📋 미적분Ⅰ 함수의 연속 목차 (11단계)</h3>
+    <span id="tocProgSummary" style="font-size:13px;font-weight:800;color:#4F46E5;">0 / 40 완료</span>
+  </div>
+  <div id="tocBody" class="toc-body"></div>
+  <div class="toc-footer">
+    <button type="button" id="btnResetProg" class="action-btn danger" data-act="resetProgress">🗑️ 진도 초기화</button>
+    <button type="button" class="action-btn primary" data-act="closeToc">닫기 ✕</button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "math_book_calc1_continuity_v1_state";
+  var TOTAL_CHAPTERS = 11;
+  var TOTAL_QUESTIONS = 40;
+  var resetArmed = false;
+
+  var BOOK_DATA = {
+    chapters: [
+      /* 1단원 */
+      {
+        id: 1, part: 1, track: "핵심", title: "함수의 연속의 정의", shortTitle: "연속의 정의",
+        summary: "함수 f(x)가 한 점 x=a에서 연속일 3가지 필수 조건과 불연속 3대 유형을 완벽히 구분합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 함수 $f(x)$가 $x=a$에서 연속일 3조건",
+              body: "함수 $f(x)$가 실수 $a$에서 <strong>연속</strong>이려면 아래 세 조건이 <strong>모두</strong> 성립해야 합니다.",
+              formula: "\\begin{aligned} &\\text{① } f(a)\\text{가 정의되어 있다. (함숫값 존재)} \\\\ &\\text{② } \\lim_{x \\to a} f(x)\\text{가 존재한다. (좌극한 = 우극한)} \\\\ &\\text{③ } \\lim_{x \\to a} f(x) = f(a) \\text{ (극한값 = 함숫값)} \\end{aligned}",
+              note: "실전 판정 공식: 세 조건을 한 줄로 요약하면 '(좌극한) = (우극한) = (함숫값)'입니다!"
+            },
+            {
+              heading: "2. 불연속의 3가지 대표 유형",
+              body: "세 조건 중 하나라도 깨지면 $x=a$에서 <strong>불연속</strong>입니다.",
+              formula: "\\text{① 구멍형 } (\\lim f \\neq f(a)) \\quad \\text{② 점프형 } (\\lim_{a-} f \\neq \\lim_{a+} f) \\quad \\text{③ 발산형 } (f(x) \\to \\pm\\infty)",
+              note: "구멍형 불연속은 함숫값 $f(a)$ 하나만 극한값으로 채워 넣으면 즉시 연속이 됩니다."
+            }
+          ],
+          diagram: { type: "cont_hole", k: 2, L: 6, label: "x=3에서 구멍(3,6)을 점(3,a)가 채워야 연속!" }
+        },
+        example: {
+          title: "대표 예제 — 구멍 뚫린 함수가 x=3에서 연속일 조건",
+          problem: "함수 $f(x) = \\begin{cases} \\dfrac{x^2 - 9}{x - 3} & (x \\neq 3) \\\\ a & (x = 3) \\end{cases}$ 가 $x = 3$에서 연속일 때, 상수 $a$의 값을 구하시오.",
+          diagram: { type: "cont_hole", k: 6, L: 6, label: "a=6일 때 구멍(3, 6)이 채워져 연속" },
+          sol: {
+            s1: "$x=3$에서 연속이려면 $\\lim_{x \\to 3} f(x) = f(3)$이어야 합니다. $x \\neq 3$ 식을 인수분해하여 약분한 극한값이 곧 $a$입니다.",
+            s2: [
+              "$\\lim_{x \\to 3} f(x) = \\lim_{x \\to 3} \\dfrac{x^2 - 9}{x - 3}$",
+              "$= \\lim_{x \\to 3} \\dfrac{(x - 3)(x + 3)}{x - 3} = \\lim_{x \\to 3} (x + 3) = 6$",
+              "연속 조건 $\\lim_{x \\to 3} f(x) = f(3)$에서 $a = 6$"
+            ],
+            s3: "서술형 체크: '$x \\neq 3$이므로 $(x-3)$을 약분할 수 있다'와 '$\\lim_{x \\to 3} f(x) = f(3)$이므로 $a=6$'을 반드시 명시하세요."
+          }
+        },
+        questions: [
+          {
+            id: "u1_q1", diff: "내신핵심",
+            stem: "함수 $f(x) = \\begin{cases} \\dfrac{x^2 - x - 2}{x - 2} & (x \\neq 2) \\\\ a & (x = 2) \\end{cases}$ 가 $x = 2$에서 연속일 때, 상수 $a$의 값은?",
+            choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 2,
+            hints: ["연속 조건 $\\lim_{x \\to 2} f(x) = f(2)$를 세우세요.", "분자 $x^2 - x - 2 = (x - 2)(x + 1)$을 인수분해하여 약분합니다."],
+            sol: {
+              s1: "$x=2$에서의 극한값과 함숫값 $a$가 같다는 등식을 세웁니다.",
+              s2: ["$\\lim_{x \\to 2} \\dfrac{(x - 2)(x + 1)}{x - 2} = \\lim_{x \\to 2} (x + 1) = 3$", "따라서 $a = f(2) = 3$"],
+              s3: "인수분해 부호 실수($x-1$로 잘못 묶는 오류)에 주의하세요."
+            }
+          },
+          {
+            id: "u1_q2", diff: "심화",
+            stem: "함수 $f(x) = \\begin{cases} \\dfrac{\\sqrt{x + 3} - 2}{x - 1} & (x \\neq 1) \\\\ k & (x = 1) \\end{cases}$ 가 $x = 1$에서 연속일 때, 상수 $k$의 값은?",
+            choices: ["$\\dfrac{1}{8}$", "$\\dfrac{1}{4}$", "$\\dfrac{1}{2}$", "$1$", "$2$"], ans: 1,
+            hints: ["$x \\to 1$일 때 $\\frac{0}{0}$ 꼴이므로 분자의 켤레식 $(\\sqrt{x+3}+2)$를 곱해 유리화하세요.", "분자가 $(x+3)-4 = x-1$이 되어 분모와 깔끔하게 약분됩니다."],
+            sol: {
+              s1: "무리식 $\\frac{0}{0}$ 꼴의 극한을 유리화로 구해 함숫값 $k$와 같다고 놓습니다.",
+              s2: ["$\\lim_{x \\to 1} \\dfrac{(x + 3) - 4}{(x - 1)(\\sqrt{x + 3} + 2)}$", "$= \\lim_{x \\to 1} \\dfrac{1}{\\sqrt{x + 3} + 2} = \\dfrac{1}{2 + 2} = \\dfrac{1}{4}$", "따라서 $k = \\dfrac{1}{4}$"],
+              s3: "분모 $(x-1)(\\sqrt{x+3}+2)$는 전개하지 말고 그대로 두어야 약분이 한눈에 보입니다."
+            }
+          },
+          {
+            id: "u1_q3", diff: "킬러",
+            stem: "함수 $f(x) = \\begin{cases} \\dfrac{x^2 + ax + b}{x - 2} & (x \\neq 2) \\\\ 5 & (x = 2) \\end{cases}$ 가 $x = 2$에서 연속일 때, 상수 $a, b$에 대하여 $a - b$의 값은?",
+            choices: ["$-5$", "$1$", "$5$", "$7$", "$11$"], ans: 3,
+            hints: ["$\\lim_{x \\to 2} \\frac{x^2+ax+b}{x-2} = 5$에서 분모 $\\to 0$이므로 분자도 $0$입니다 ($4+2a+b=0$).", "$b = -2a - 4$를 대입해 인수분해하면 $\\lim_{x \\to 2}(x + 2 + a) = 4 + a = 5$가 됩니다."],
+            sol: {
+              s1: "$0/0$ 수렴 필요조건으로 $b$를 소거한 뒤, 약분 후 극한값이 $5$임을 이용해 $a, b$를 결정합니다.",
+              s2: ["$4 + 2a + b = 0 \\implies b = -2a - 4$", "$\\lim_{x \\to 2} \\dfrac{(x - 2)(x + 2 + a)}{x - 2} = 4 + a = 5 \\implies a = 1$", "$b = -2(1) - 4 = -6$", "따라서 $a - b = 1 - (-6) = 7$"],
+              s3: "검산: $x^2 + x - 6 = (x - 2)(x + 3)$이므로 $x \\to 2$ 극한값은 $5$로 완벽히 일치합니다."
+            }
+          }
+        ]
+      },
+      /* 2단원 */
+      {
+        id: 2, part: 1, track: "핵심", title: "구간과 연속함수", shortTitle: "구간과 연속",
+        summary: "열린구간·닫힌구간에서의 연속 정의와 경계점에서 이어 붙이는 구간별 함수의 연속 조건을 익힙니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 구간에서의 연속 (닫힌구간 $[a, b]$)",
+              body: "함수 $f(x)$가 열린구간 $(a, b)$의 모든 점에서 연속이고, 양 끝점에서 <strong>우연속·좌연속</strong>이면 닫힌구간 $[a, b]$에서 연속이라 합니다.",
+              formula: "\\lim_{x \\to a+} f(x) = f(a), \\quad \\lim_{x \\to b-} f(x) = f(b)",
+              note: "구간별 정의 함수는 각 구간 내부가 다항함수(연속)이므로, 오직 <strong>구간이 바뀌는 경계점</strong>에서만 좌극한 = 우극한 = 함숫값을 체크하면 됩니다!"
+            }
+          ],
+          diagram: { type: "piecewise_u2", a: -1, label: "x=1에서 좌극한 a+2와 우극한 1이 일치(a=-1)" }
+        },
+        example: {
+          title: "대표 예제 — 구간별 함수가 실수 전체에서 연속일 조건",
+          problem: "함수 $f(x) = \\begin{cases} x^2 + ax + 1 & (x < 1) \\\\ 3x - 2 & (x \\ge 1) \\end{cases}$ 가 실수 전체의 집합에서 연속일 때, 상수 $a$의 값을 구하시오.",
+          diagram: { type: "piecewise_u2", a: -1, label: "a=-1일 때 x=1에서 매끄럽게 연결" },
+          sol: {
+            s1: "$x < 1$과 $x > 1$에서 모두 다항함수이므로 경계점 $x = 1$에서만 연속이면 실수 전체에서 연속입니다.",
+            s2: [
+              "[좌극한] $\\lim_{x \\to 1-} (x^2 + ax + 1) = a + 2$",
+              "[우극한 & 함숫값] $\\lim_{x \\to 1+} (3x - 2) = f(1) = 1$",
+              "$a + 2 = 1 \\implies a = -1$"
+            ],
+            s3: "경계점에 등호($\\ge 1$)가 포함된 식에서 우극한과 함숫값이 동시에 결정됩니다."
+          }
+        },
+        questions: [
+          {
+            id: "u2_q1", diff: "내신핵심",
+            stem: "함수 $f(x) = \\begin{cases} 2x + k & (x < 2) \\\\ x^2 - 1 & (x \\ge 2) \\end{cases}$ 가 실수 전체에서 연속일 때, 상수 $k$의 값은?",
+            choices: ["$-3$", "$-2$", "$-1$", "$1$", "$2$"], ans: 2,
+            hints: ["경계점 $x = 2$에서 좌극한과 우극한(함숫값)이 같아야 합니다.", "좌극한 $4 + k$와 우극한 $2^2 - 1 = 3$을 같다고 놓으세요."],
+            sol: {
+              s1: "$x=2$에서 좌극한과 우극한을 일치시킵니다.",
+              s2: ["$2(2) + k = 2^2 - 1 \\implies 4 + k = 3 \\implies k = -1$"],
+              s3: "검산: $k=-1$일 때 $x=2$에서 양쪽 모두 $3$으로 연결됩니다."
+            }
+          },
+          {
+            id: "u2_q2", diff: "심화",
+            stem: "함수 $f(x) = \\begin{cases} ax + b & (|x| \\le 1) \\\\ x^2 + 2x & (|x| > 1) \\end{cases}$ 가 실수 전체에서 연속일 때, 상수 $a, b$에 대하여 $ab$의 값은?",
+            choices: ["$-2$", "$0$", "$1$", "$2$", "$4$"], ans: 3,
+            hints: ["$|x| \\le 1$은 $-1 \\le x \\le 1$이므로 경계점이 $x = -1$과 $x = 1$ 두 곳입니다!", "$x=1$에서 $a+b=3$, $x=-1$에서 $-a+b=-1$을 연립하세요."],
+            sol: {
+              s1: "두 경계점 $x=1$과 $x=-1$에서 각각 연속 조건을 세워 연립방정식을 풉니다.",
+              s2: ["[$x=1$] $a + b = 1^2 + 2(1) = 3$", "[$x=-1$] $-a + b = (-1)^2 + 2(-1) = -1$", "두 식을 더하면 $2b = 2 \\implies b = 1$, $a = 2$", "따라서 $ab = 2 \\times 1 = 2$"],
+              s3: "부호 주의: $x=-1$에서 $(-1)^2 + 2(-1) = 1 - 2 = -1$입니다."
+            }
+          },
+          {
+            id: "u2_q3", diff: "킬러",
+            stem: "모든 실수 $x$에서 연속인 함수 $f(x)$가 $(x - 2)f(x) = x^3 - 3x^2 + ax + b$ 와 $f(2) = 3$ 을 만족시킬 때, 상수 $a, b$에 대하여 $a + b$의 값은?",
+            choices: ["$-2$", "$-1$", "$0$", "$1$", "$2$"], ans: 3,
+            hints: ["$x \\neq 2$일 때 $f(x) = \\frac{x^3 - 3x^2 + ax + b}{x - 2}$이고, 연속이므로 $\\lim_{x \\to 2} f(x) = f(2) = 3$입니다.", "$x=2$ 대입 시 분자 $=0$에서 $b = -2a + 4$를 얻고 조립제법으로 $(x-2)$를 약분하세요."],
+            sol: {
+              s1: "$x=2$에서 함숫값 $f(2)=3$이 극한값과 같음을 이용해 미정계수 $a, b$를 구합니다.",
+              s2: ["$x=2$ 대입: $8 - 12 + 2a + b = 0 \\implies b = -2a + 4$", "$x^3 - 3x^2 + ax - 2a + 4 = (x - 2)(x^2 - x + a - 2)$", "$\\lim_{x \\to 2} f(x) = 4 - 2 + a - 2 = a = 3$", "$b = -6 + 4 = -2 \\implies a + b = 3 + (-2) = 1$"],
+              s3: "미분 검산: $g(x)=x^3-3x^2+ax+b$라 하면 $f(2)=g'(2)=12-12+a=3 \\implies a=3$!"
+            }
+          }
+        ]
+      },
+      /* 3단원 */
+      {
+        id: 3, part: 1, track: "핵심", title: "연속함수의 성질", shortTitle: "연속함수 성질",
+        summary: "연속함수의 사칙연산과 분수함수가 실수 전체에서 연속일 판별식·최고차항 0 조건을 정복합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 연속함수의 사칙연산 & 분수함수 연속 조건",
+              body: "$f(x), g(x)$가 $x=a$에서 연속이면 $cf, f\\pm g, fg$는 항상 연속이고, $\\dfrac{f(x)}{g(x)}$는 <strong>$g(a) \\neq 0$</strong>일 때 연속입니다.",
+              formula: "\\dfrac{P(x)}{ax^2 + bx + c}\\text{가 실수 전체 연속} \\iff ax^2 + bx + c = 0\\text{의 실근 없음 } (a \\neq 0\\text{일 때 } D < 0)",
+              note: "최상위 함정: 이차항 계수에 미지수가 있을 때($a=k-1$ 등)는 반드시 <strong>$a=0$이 되어 분모가 0이 아닌 상수</strong>가 되는 경우도 따로 체크해야 합니다!"
+            }
+          ],
+          diagram: { type: "denom_parabola", k: 1, label: "D/4 = k²-4 < 0이면 분모가 x축과 만나지 않아 항상 연속" }
+        },
+        example: {
+          title: "대표 예제 — 분수함수가 실수 전체에서 연속일 정수 k의 개수",
+          problem: "함수 $h(x) = \\dfrac{1}{x^2 - 2kx + k + 6}$ 이 모든 실수 $x$에서 연속이 되도록 하는 정수 $k$의 개수를 구하시오.",
+          diagram: { type: "denom_parabola", k: 1, label: "분모 > 0 ⇔ 판별식 D/4 < 0" },
+          sol: {
+            s1: "분자와 분모가 모두 연속인 다항함수이므로, 분모가 모든 실수 $x$에서 $0$이 되지 않을 조건($D/4 < 0$)을 풉니다.",
+            s2: [
+              "$x^2 - 2kx + k + 6 = 0$이 실근을 갖지 않아야 하므로",
+              "$\\dfrac{D}{4} = k^2 - (k + 6) < 0$",
+              "$(k - 3)(k + 2) < 0 \\implies -2 < k < 3$",
+              "정수 $k$는 $-1, 0, 1, 2$로 총 $4$개"
+            ],
+            s3: "부등호 주의: $D \\le 0$이 아니라 $D < 0$이어야 합니다! $D = 0$이면 중근에서 분모가 $0$이 되어 불연속입니다."
+          }
+        },
+        questions: [
+          {
+            id: "u3_q1", diff: "내신핵심",
+            stem: "함수 $f(x) = \\dfrac{1}{x^2 - 4x + a}$ 가 모든 실수 $x$에서 연속이 되도록 하는 최소의 정수 $a$의 값은?",
+            choices: ["$3$", "$4$", "$5$", "$6$", "$7$"], ans: 2,
+            hints: ["분모 $x^2 - 4x + a = 0$의 판별식 $D/4 < 0$을 적용하세요.", "$4 - a < 0 \\implies a > 4$입니다."],
+            sol: {
+              s1: "분모가 $0$이 되지 않도록 $D/4 < 0$ 부등식을 풉니다.",
+              s2: ["$\\dfrac{D}{4} = (-2)^2 - a < 0 \\implies a > 4$", "따라서 최소의 정수 $a$는 $5$"],
+              s3: "$a=4$이면 $(x-2)^2=0$이 되어 $x=2$에서 불연속이므로 $5$가 정답입니다."
+            }
+          },
+          {
+            id: "u3_q2", diff: "심화",
+            stem: "함수 $f(x) = \\dfrac{x + 1}{x^2 - 3x + 2 - k}$ 가 실수 전체에서 연속이 되도록 하는 최대의 정수 $k$의 값은?",
+            choices: ["$-2$", "$-1$", "$0$", "$1$", "$2$"], ans: 1,
+            hints: ["분모 $x^2 - 3x + (2 - k) = 0$이 실근을 갖지 않아야 합니다.", "$D = 9 - 4(2 - k) < 0 \\implies k < -\\frac{1}{4}$입니다."],
+            sol: {
+              s1: "분모 이차방정식의 판별식 $D < 0$ 조건으로 $k$의 범위를 구합니다.",
+              s2: ["$D = (-3)^2 - 4(2 - k) = 1 + 4k < 0$", "$k < -\\dfrac{1}{4}$", "따라서 최대의 정수 $k$는 $-1$"],
+              s3: "그래프 관점: $x^2-3x+2$의 최솟값이 $-\\frac{1}{4}$이므로 $y=k$가 그 아래에 있어야 만나지 않습니다."
+            }
+          },
+          {
+            id: "u3_q3", diff: "킬러",
+            stem: "함수 $h(x) = \\dfrac{1}{(k - 1)x^2 + 2(k - 1)x + 3}$ 이 모든 실수 $x$에서 연속이 되도록 하는 정수 $k$의 개수는?",
+            choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 2,
+            hints: ["함정 주의! $k = 1$이면 분모가 상수 $3 \\neq 0$이 되어 실수 전체에서 연속입니다!", "$k \\neq 1$일 때는 $k-1 > 0$이고 $D/4 < 0$이어야 합니다."],
+            sol: {
+              s1: "이차항 계수 $(k-1)$이 $0$인 경우와 $0$이 아닌 경우로 반드시 나누어 풉니다.",
+              s2: ["[Case 1] $k = 1$: 분모 $= 3 \\neq 0$이므로 항상 연속! ($k=1$ 성립)", "[Case 2] $k \\neq 1$: $\\dfrac{D}{4} = (k - 1)^2 - 3(k - 1) < 0$", "$(k - 1)(k - 4) < 0 \\implies 1 < k < 4$", "종합하면 $1 \\le k < 4$이므로 정수 $k = 1, 2, 3$ (총 $3$개)"],
+              s3: "내신 최다 감점 포인트: $k=1$을 누락해 $2$개를 고르는 학생이 절반 이상입니다!"
+            }
+          }
+        ]
+      },
+      /* 4단원 */
+      {
+        id: 4, part: 1, track: "핵심", title: "최대·최소 정리", shortTitle: "최대·최소 정리",
+        summary: "닫힌구간 연속함수의 최댓값·최솟값 존재 보장과 열린구간·불연속 반례를 비교합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 최대·최소 정리",
+              body: "함수 $f(x)$가 <strong>닫힌구간 $[a, b]$에서 연속</strong>이면, $f(x)$는 이 구간에서 반드시 <strong>최댓값과 최솟값</strong>을 갖습니다.",
+              formula: "f \\text{가 } [a, b]\\text{에서 연속} \\implies \\exists\\; M = \\max_{[a,b]} f(x), \\; m = \\min_{[a,b]} f(x)",
+              note: "두 전제 조건 중 하나라도 빠지면(열린구간이거나 불연속점이 있으면) 최댓값 또는 최솟값이 존재하지 않을 수 있습니다!"
+            }
+          ],
+          diagram: { type: "maxmin_u4", mode: "closed", label: "닫힌구간 [0, 3]에서 연속 → 최댓값 5, 최솟값 1 존재" }
+        },
+        example: {
+          title: "대표 예제 — 닫힌구간에서 이차함수의 최대·최소",
+          problem: "닫힌구간 $[0, 3]$에서 함수 $f(x) = x^2 - 4x + 5$ 의 최댓값 $M$과 최솟값 $m$의 합 $M + m$을 구하시오.",
+          diagram: { type: "maxmin_u4", mode: "closed", label: "꼭짓점 x=2에서 최소 1, 끝점 x=0에서 최대 5" },
+          sol: {
+            s1: "표준형으로 변형해 꼭짓점이 구간 $[0, 3]$ 안에 들어오는지 확인한 뒤 양 끝점과 비교합니다.",
+            s2: [
+              "$f(x) = (x - 2)^2 + 1$",
+              "$x = 2 \\in [0, 3]$에서 최솟값 $m = 1$",
+              "$f(0) = 5$, $f(3) = 2$이므로 최댓값 $M = 5$",
+              "따라서 $M + m = 5 + 1 = 6$"
+            ],
+            s3: "꼭짓점과 구간 양 끝점 중 가장 먼 점에서 최댓값이 나옵니다."
+          }
+        },
+        questions: [
+          {
+            id: "u4_q1", diff: "내신핵심",
+            stem: "닫힌구간 $[-1, 2]$에서 함수 $f(x) = -x^2 + 2x + 3$ 의 최댓값 $M$과 최솟값 $m$에 대하여 $M - m$의 값은?",
+            choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 3,
+            hints: ["$f(x) = -(x - 1)^2 + 4$로 표준형을 만드세요.", "꼭짓점 $x=1$에서 최대 $4$, 가장 먼 끝점 $x=-1$에서 최소 $0$입니다."],
+            sol: {
+              s1: "위로 볼록한 이차함수의 꼭짓점과 양 끝점 함숫값을 비교합니다.",
+              s2: ["$f(x) = -(x - 1)^2 + 4$", "$x = 1$에서 $M = 4$, $x = -1$에서 $m = 0$", "따라서 $M - m = 4 - 0 = 4$"],
+              s3: "구간 끝점 $f(2) = 3$과 $f(-1) = 0$을 모두 비교하는 습관을 들이세요."
+            }
+          },
+          {
+            id: "u4_q2", diff: "심화",
+            stem: "닫힌구간 $[1, 4]$에서 함수 $f(x) = \\dfrac{2x + 1}{x + 1}$ 의 최댓값 $M$과 최솟값 $m$에 대하여 $10(M - m)$의 값은?",
+            choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 2,
+            hints: ["$f(x) = 2 - \\frac{1}{x + 1}$로 변형하면 $[1, 4]$에서 계속 증가하는 함수임을 알 수 있습니다!", "따라서 $x=1$에서 최솟값, $x=4$에서 최댓값을 갖습니다."],
+            sol: {
+              s1: "유리함수를 표준형으로 바꾸어 단조 증가를 확인한 뒤 양 끝점에서 최대·최소를 구합니다.",
+              s2: ["$f(x) = 2 - \\dfrac{1}{x + 1}$ (구간 $[1, 4]$에서 연속·증가)", "$m = f(1) = \\dfrac{3}{2}$, $M = f(4) = \\dfrac{9}{5}$", "$10(M - m) = 10\\left(\\dfrac{9}{5} - \\dfrac{3}{2}\\right) = 18 - 15 = 3$"],
+              s3: "유리함수는 분모가 $0$이 되는 점($x=-1$)이 구간 밖에 있어야 연속입니다."
+            }
+          },
+          {
+            id: "u4_q3", diff: "킬러",
+            stem: "닫힌구간 $[-2, 2]$에서 정의된 함수 $f(x) = \\begin{cases} x^2 - 1 & (x \\le 1) \\\\ -2x + a & (x > 1) \\end{cases}$ 가 연속일 때, 이 구간에서의 최댓값 $M$과 최솟값 $m$의 합 $M + m$은?",
+            choices: ["$-1$", "$0$", "$1$", "$2$", "$3$"], ans: 2,
+            hints: ["먼저 $x=1$에서 연속 조건으로 $a = 2$를 구하세요.", "$[-2, 1]$에서 $x^2-1$의 범위는 $[-1, 3]$, $(1, 2]$에서 $-2x+2$의 범위는 $[-2, 0)$입니다!"],
+            sol: {
+              s1: "연속 조건으로 $a$를 먼저 결정한 뒤, 두 구간의 치역을 합쳐 전체 최대·최소를 찾습니다.",
+              s2: ["$x=1$ 연속: $1^2 - 1 = -2(1) + a \\implies a = 2$", "$[-2, 1]$에서 $f(-2)=3$ (최대), $f(0)=-1$", "$(1, 2]$에서 $f(2) = -2$ (전체 최소!)", "따라서 $M = 3, m = -2 \\implies M + m = 1$"],
+              s3: "함정 포인트: 최솟값을 포물선 꼭짓점 $-1$로 착각하기 쉽습니다. $f(2) = -2$가 더 작습니다!"
+            }
+          }
+        ]
+      },
+      /* 5단원 */
+      {
+        id: 5, part: 1, track: "핵심", title: "사잇값 정리", shortTitle: "사잇값 정리",
+        summary: "연속함수의 부호 변화를 이용해 방정식의 실근 존재 구간과 최소 실근 개수를 판별합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 사잇값 정리의 활용 (방정식 실근 존재 조건)",
+              body: "함수 $f(x)$가 닫힌구간 $[a, b]$에서 연속이고 $f(a)$와 $f(b)$의 <strong>부호가 서로 다르면</strong>, 방정식 $f(x)=0$은 열린구간 $(a, b)$에 <strong>적어도 하나의 실근</strong>을 갖습니다.",
+              formula: "f(a) \\cdot f(b) < 0 \\implies \\exists\\; c \\in (a, b) \\text{ s.t. } f(c) = 0",
+              note: "응용 비법: 방정식 $f(x) = g(x)$의 실근은 반드시 $h(x) = f(x) - g(x)$로 치환하여 $h(a)h(b) < 0$을 확인하세요!"
+            }
+          ],
+          diagram: { type: "ivt_u5", fa: -2, fb: 3, label: "f(a)<0, f(b)>0이면 연속곡선은 x축을 반드시 통과!" }
+        },
+        example: {
+          title: "대표 예제 — 삼차방정식의 실근이 속하는 구간 찾기",
+          problem: "방정식 $x^3 - 2x - 5 = 0$ 이 오직 하나의 실근을 가질 때, 이 실근이 속하는 정수 단위 열린구간을 구하시오.",
+          diagram: { type: "ivt_u5", fa: -1, fb: 4, label: "f(2)=-1 < 0, f(3)=16 > 0 → (2, 3)에 실근 존재" },
+          sol: {
+            s1: "$f(x) = x^3 - 2x - 5$로 두고 정수를 차례로 대입해 부호가 바뀌는 구간을 찾습니다.",
+            s2: [
+              "$f(1) = 1 - 2 - 5 = -6 < 0$",
+              "$f(2) = 8 - 4 - 5 = -1 < 0$",
+              "$f(3) = 27 - 6 - 5 = 16 > 0$",
+              "$f(2)f(3) < 0$이므로 실근은 열린구간 $(2, 3)$에 속한다."
+            ],
+            s3: "다항함수는 실수 전체에서 연속이므로 사잇값 정리를 항상 적용할 수 있습니다."
+          }
+        },
+        questions: [
+          {
+            id: "u5_q1", diff: "내신핵심",
+            stem: "방정식 $x^3 + x^2 - 3x - 1 = 0$ 의 실근이 반드시 존재하는 열린구간은?",
+            choices: ["$(-2, -1)$", "$(0, 1)$", "$(1, 2)$", "$(2, 3)$", "$(3, 4)$"], ans: 2,
+            hints: ["$f(x) = x^3 + x^2 - 3x - 1$에 각 구간 양 끝 정수를 대입해 부호가 다른 구간을 찾으세요.", "$f(1) = -2$, $f(2) = 5$입니다."],
+            sol: {
+              s1: "각 선택지 구간의 양 끝 함숫값 곱이 음수인 구간을 찾습니다.",
+              s2: ["$f(1) = 1 + 1 - 3 - 1 = -2 < 0$", "$f(2) = 8 + 4 - 6 - 1 = 5 > 0$", "$f(1)f(2) < 0$이므로 $(1, 2)$에 실근 존재"],
+              s3: "검산: $f(-2)=1, f(-1)=2, f(0)=-1$이므로 $(-1, 0)$에도 실근이 있으나 보기에 없습니다."
+            }
+          },
+          {
+            id: "u5_q2", diff: "심화",
+            stem: "연속함수 $f(x)$가 $f(0)=1$, $f(1)=-2$, $f(2)=3$, $f(3)=-1$ 을 만족시킬 때, 열린구간 $(0, 3)$에서 방정식 $f(x)=0$이 갖는 실근의 최소 개수는?",
+            choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 2,
+            hints: ["이웃한 두 함숫값의 부호가 몇 번 바뀌는지 세어 보세요.", "$+1 \\to -2 \\to +3 \\to -1$로 총 3번 바뀝니다."],
+            sol: {
+              s1: "각 소구간에서 $f(a)f(b) < 0$이 성립하는 횟수를 셉니다.",
+              s2: ["$(0, 1)$: $+1 \\to -2$ (1개 이상)", "$(1, 2)$: $-2 \\to +3$ (1개 이상)", "$(2, 3)$: $+3 \\to -1$ (1개 이상)", "따라서 최소 $3$개"],
+              s3: "부호 변화 횟수가 곧 사잇값 정리로 보장되는 실근의 최소 개수입니다."
+            }
+          },
+          {
+            id: "u5_q3", diff: "킬러",
+            stem: "연속함수 $f(x)$가 $f(0)=2$, $f(1)=3$, $f(2)=1$, $f(3)=5$ 을 만족시킬 때, 열린구간 $(0, 3)$에서 방정식 $f(x) = x$ 가 갖는 실근의 최소 개수는?",
+            choices: ["$0$", "$1$", "$2$", "$3$", "$4$"], ans: 2,
+            hints: ["새로운 함수 $h(x) = f(x) - x$를 정의하세요!", "$h(0)=2, h(1)=2, h(2)=-1, h(3)=2$의 부호 변화를 셉니다."],
+            sol: {
+              s1: "$h(x) = f(x) - x$로 치환하여 $h(x) = 0$의 부호 변화 횟수를 구합니다.",
+              s2: ["$h(0) = 2 - 0 = +2$", "$h(1) = 3 - 1 = +2$", "$h(2) = 1 - 2 = -1$", "$h(3) = 5 - 3 = +2$", "$(1, 2)$와 $(2, 3)$에서 각각 적어도 1개씩 총 최소 $2$개"],
+              s3: "$(0, 1)$에서는 $h(0), h(1)$이 모두 양수이므로 실근 존재를 보장할 수 없습니다."
+            }
+          }
+        ]
+      },
+      /* 6단원 */
+      {
+        id: 6, part: 1, track: "핵심", title: "특수 함수의 연속", shortTitle: "특수 함수 연속",
+        summary: "절댓값·가우스 함수의 불연속점과 주기함수가 실수 전체에서 연속일 경계 조건을 정복합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 가우스 $[x]$와 주기함수 $f(x+p)=f(x)$의 연속 조건",
+              body: "가우스 $[x]$는 정수점에서 점프 불연속입니다. 주기 $p$인 함수가 $[0, p)$에서 정의되어 실수 전체에서 연속이려면 <strong>내부 경계</strong>와 <strong>주기 끝점</strong>이 모두 이어져야 합니다.",
+              formula: "\\lim_{x \\to p-} f(x) = f(0) \\quad (\\text{주기 } p \\text{ 연결 조건!})",
+              note: "주기함수 문제에서 $f(0) = \\lim_{x \\to p-} f(x)$ 조건을 빠뜨리면 미지수가 1개 부족해집니다!"
+            }
+          ],
+          diagram: { type: "periodic_u6", b: -5, label: "주기 3 함수: f(3-)=6+b가 f(0)=1과 같아야 전체 연속!" }
+        },
+        example: {
+          title: "대표 예제 — 주기함수가 실수 전체에서 연속일 미정계수",
+          problem: "실수 전체에서 연속이고 $f(x + 3) = f(x)$인 함수 $f(x) = \\begin{cases} x^2 + ax + 1 & (0 \\le x < 1) \\\\ 2x + b & (1 \\le x < 3) \\end{cases}$ 에서 상수 $a, b$를 구하시오.",
+          diagram: { type: "periodic_u6", b: -5, label: "b=-5일 때 x=3에서 f(0)=1과 정확히 연결" },
+          sol: {
+            s1: "주기 끝점 $x=3$ 연결 조건($\\lim_{x\\to 3-} f(x) = f(0)$)과 내부 경계 $x=1$ 연속 조건을 연립합니다.",
+            s2: [
+              "[주기 연결] $\\lim_{x \\to 3-} (2x + b) = f(0) \\implies 6 + b = 1 \\implies b = -5$",
+              "[$x=1$ 연속] $1 + a + 1 = 2(1) + (-5) \\implies a + 2 = -3 \\implies a = -5$"
+            ],
+            s3: "항상 주기 연결 조건($f(p-)=f(0)$)을 먼저 쓰면 $b$가 즉시 구해집니다."
+          }
+        },
+        questions: [
+          {
+            id: "u6_q1", diff: "내신핵심",
+            stem: "구간 $[0, 3)$에서 함수 $f(x) = x^2 - [x]$ 가 불연속인 점의 개수는? (단, $[x]$는 $x$보다 크지 않은 최대의 정수)",
+            choices: ["$0$", "$1$", "$2$", "$3$", "$4$"], ans: 2,
+            hints: ["$x^2$은 연속이고 $[x]$는 정수에서 불연속입니다.", "구간 $[0, 3)$ 내부의 정수 경계점은 $x = 1, 2$입니다."],
+            sol: {
+              s1: "연속함수 $x^2$과 불연속함수 $[x]$의 차는 $[x]$의 불연속점에서 그대로 불연속입니다.",
+              s2: ["$x=0$은 구간의 시작점(우연속), $x=3$은 구간 미포함", "구간 내부 정수점 $x=1, 2$에서 좌·우극한이 $1$씩 차이 나므로 불연속점은 $2$개"],
+              s3: "구간의 양 끝($0$은 포함, $3$은 미포함)을 정확히 확인하세요."
+            }
+          },
+          {
+            id: "u6_q2", diff: "심화",
+            stem: "함수 $f(x) = [x]^2 + a[x]$ 가 $x = 2$에서 연속이 되도록 하는 상수 $a$의 값은?",
+            choices: ["$-4$", "$-3$", "$-2$", "$-1$", "$3$"], ans: 1,
+            hints: ["$x \\to 2-$일 때 $[x] = 1$, $x \\to 2+$일 때 $[x] = 2$입니다.", "좌극한 $1^2 + a$와 우극한 $2^2 + 2a$가 같아야 합니다."],
+            sol: {
+              s1: "$x=2$에서의 좌극한($[x]=1$)과 우극한·함숫값($[x]=2$)을 같다고 놓습니다.",
+              s2: ["좌극한: $1^2 + a = 1 + a$", "우극한·함숫값: $2^2 + 2a = 4 + 2a$", "$1 + a = 4 + 2a \\implies a = -3$"],
+              s3: "가우스 함수 자체는 불연속이어도, 이차식 결합으로 특정 정수점에서 연속을 만들 수 있습니다."
+            }
+          },
+          {
+            id: "u6_q3", diff: "킬러",
+            stem: "모든 실수 $x$에서 연속이고 $f(x + 4) = f(x)$를 만족시키는 함수 $f(x) = \\begin{cases} x^2 + ax + b & (0 \\le x < 2) \\\\ 3x - 2 & (2 \\le x < 4) \\end{cases}$ 에 대하여 $f(9)$의 값은?",
+            choices: ["$2$", "$4$", "$6$", "$8$", "$10$"], ans: 2,
+            hints: ["주기 4 연결: $\\lim_{x \\to 4-} (3x - 2) = f(0) \\implies b = 10$입니다.", "$x=2$ 연속: $4 + 2a + 10 = 4 \\implies a = -5$이고, $f(9) = f(1)$입니다."],
+            sol: {
+              s1: "주기 연결 조건과 내부 경계 연속 조건으로 $a, b$를 구한 뒤 주기를 이용해 $f(9)=f(1)$을 계산합니다.",
+              s2: ["[주기 연결] $3(4) - 2 = b \\implies b = 10$", "[$x=2$ 연속] $4 + 2a + 10 = 3(2) - 2 = 4 \\implies a = -5$", "$f(x) = x^2 - 5x + 10$ ($0 \\le x < 2$)", "$f(9) = f(4 \\times 2 + 1) = f(1) = 1 - 5 + 10 = 6$"],
+              s3: "$f(9)$를 $3x-2$ 식에 대입하지 않도록 $9 \\equiv 1 \\pmod 4$ 구간을 정확히 확인하세요."
+            }
+          }
+        ]
+      },
+      /* 7단원 (PART 2 KILLER) */
+      {
+        id: 7, part: 2, track: "🔥 킬러", title: "곱함수의 연속성", shortTitle: "곱함수 연속",
+        summary: "불연속 함수와 연속함수의 곱이 연속이 되는 '0 인자 소거 원리'와 자기 자신 곱 킬러 유형을 마스터합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 곱함수 $f(x)g(x)$의 0 인자 소거 원리",
+              body: "$f(x)$가 $x=a$에서 점프 불연속(좌극한 $L \\neq$ 우극한 $R$)이고 $g(x)$가 $x=a$에서 연속일 때, 곱함수 $f(x)g(x)$가 $x=a$에서 연속일 필요충분조건은 <strong>$g(a) = 0$</strong>입니다!",
+              formula: "L \\cdot g(a) = R \\cdot g(a) \\; (L \\neq R) \\iff \\mathbf{g(a) = 0}",
+              note: "최고난도 주의: $f(x)f(x-k)$처럼 불연속 함수끼리 곱할 때는 $k=0$일 때 $(L)^2 = (R)^2 = (f(a))^2$으로 자체 연속이 될 수 있으므로 반드시 $k=0$을 따로 점검하세요!"
+            }
+          ],
+          diagram: { type: "prod_u7", c: 2, label: "g(2)=0이면 불연속 f(x)의 좌·우극한이 모두 0으로 소거!" }
+        },
+        example: {
+          title: "대표 예제 — 불연속 함수 × 이차함수의 실수 전체 연속",
+          problem: "두 함수 $f(x) = \\begin{cases} x + 1 & (x < 2) \\\\ 2x - 3 & (x \\ge 2) \\end{cases}$, $g(x) = x^2 - kx + 2$ 에 대하여 $f(x)g(x)$가 실수 전체에서 연속일 때, 상수 $k$를 구하시오.",
+          diagram: { type: "prod_u7", c: 2, label: "x=2에서 g(2)=0이 되어 곱함수가 연속" },
+          sol: {
+            s1: "$f(x)$는 $x=2$에서 좌극한 $3$, 우극한 $1$로 불연속이므로 $g(2) = 0$이어야 합니다.",
+            s2: [
+              "$\\lim_{x \\to 2-} f(x) = 3 \\neq 1 = \\lim_{x \\to 2+} f(x)$",
+              "곱함수 연속 조건: $g(2) = 0$",
+              "$2^2 - 2k + 2 = 0 \\implies 2k = 6 \\implies k = 3$"
+            ],
+            s3: "수능·모의고사 4점 단골 1순위 원리입니다. '불연속점 = 연속함수의 근'을 바로 떠올리세요."
+          }
+        },
+        questions: [
+          {
+            id: "u7_q1", diff: "내신핵심",
+            stem: "$x = 1$에서만 불연속(좌극한 $2$, 우극한 $-1$)인 함수 $f(x)$와 이차함수 $g(x) = x^2 + ax + 2$ 에 대하여 $f(x)g(x)$가 실수 전체에서 연속일 때, 상수 $a$의 값은?",
+            choices: ["$-4$", "$-3$", "$-2$", "$2$", "$3$"], ans: 1,
+            hints: ["$f(x)$가 $x=1$에서 점프 불연속이므로 $g(1) = 0$이어야 합니다.", "$1 + a + 2 = 0$을 푸세요."],
+            sol: {
+              s1: "$x=1$에서 0 인자 소거 조건 $g(1)=0$을 적용합니다.",
+              s2: ["$g(1) = 1^2 + a + 2 = 0 \\implies a = -3$"],
+              s3: "좌극한·우극한이 달라도 $g(1)=0$이면 $2 \\cdot 0 = (-1) \\cdot 0 = 0$으로 일치합니다."
+            }
+          },
+          {
+            id: "u7_q2", diff: "심화",
+            stem: "함수 $f(x) = \\begin{cases} x + 3 & (x < -1) \\\\ 1 & (-1 \\le x < 2) \\\\ 2x + 1 & (x \\ge 2) \\end{cases}$ 와 최고차항 계수가 $1$인 이차함수 $g(x)$에 대하여 $f(x)g(x)$가 실수 전체에서 연속일 때, $g(4)$의 값은?",
+            choices: ["$6$", "$8$", "$10$", "$12$", "$15$"], ans: 2,
+            hints: ["$f(x)$의 불연속점이 $x = -1$과 $x = 2$ 두 곳임을 먼저 확인하세요.", "따라서 $g(-1) = 0$, $g(2) = 0 \\implies g(x) = (x + 1)(x - 2)$입니다."],
+            sol: {
+              s1: "$f(x)$의 두 불연속점 $x=-1, 2$가 곧 이차함수 $g(x)$의 두 근입니다.",
+              s2: ["$x=-1$: 좌극한 $2 \\neq$ 우극한 $1$ (불연속)", "$x=2$: 좌극한 $1 \\neq$ 우극한 $5$ (불연속)", "따라서 $g(x) = (x + 1)(x - 2)$", "$g(4) = 5 \\times 2 = 10$"],
+              s3: "최고차항 계수가 $1$이고 근이 2개 확정되면 $g(x)$가 유일하게 결정됩니다."
+            }
+          },
+          {
+            id: "u7_q3", diff: "킬러",
+            stem: "함수 $f(x) = \\begin{cases} x + 2 & (x < 0) \\\\ 2 & (x = 0) \\\\ 2x - 2 & (x > 0) \\end{cases}$ 에 대하여 함수 $f(x)f(x - k)$ 가 $x = 0$에서 연속이 되도록 하는 모든 실수 $k$의 개수는?",
+            choices: ["$0$", "$1$", "$2$", "$3$", "$4$"], ans: 3,
+            hints: ["$k \\neq 0$이면 $f(x-k)$는 $x=0$에서 연속이므로 $f(-k) = 0$이어야 합니다 ($k = 2, -1$).", "킬러 함정! $k = 0$일 때 $\\{f(x)\\}^2$의 좌극한·우극한·함숫값을 직접 계산해 보세요!"],
+            sol: {
+              s1: "$k \\neq 0$일 때의 0 인자 소거($f(-k)=0$)와 $k=0$일 때의 자체 연속성을 모두 검사합니다.",
+              s2: ["[Case 1: $k \\neq 0$] $f(-k) = 0$이어야 하므로", "$-k > 0$에서 $2(-k)-2=0 \\implies k = -1$", "$-k < 0$에서 $-k+2=0 \\implies k = 2$", "[Case 2: $k = 0$] $\\{f(x)\\}^2$: 좌극한 $2^2=4$, 우극한 $(-2)^2=4$, 함숫값 $2^2=4$ (연속!)", "따라서 $k = -1, 0, 2$로 총 $3$개"],
+              s3: "수능 최상위 킬러 함정: $k=0$일 때 부호만 반대인 $(+2)^2 = (-2)^2 = 4$가 되어 연속이 되는 케이스를 놓치면 $2$개로 틀립니다!"
+            }
+          }
+        ]
+      },
+      /* 8단원 (PART 2 KILLER) */
+      {
+        id: 8, part: 2, track: "🔥 킬러", title: "합성함수의 연속성", shortTitle: "합성함수 연속",
+        summary: "합성함수 f(g(x))의 불연속 후보점 2종과 g(f(x))의 좌극한·우극한·함숫값 일치 원리를 정복합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 합성함수 $f(g(x))$와 $g(f(x))$의 연속성 판별",
+              body: "합성함수 $f(g(x))$의 불연속 후보점은 <strong>① $g(x)$가 불연속인 $x$</strong>와 <strong>② $f(t)$가 불연속인 $t=b$를 만드는 $g(x)=b$의 해</strong>입니다.",
+              formula: "g(f(x))\\text{가 } x=a\\text{에서 연속} \\iff g\\left(\\lim_{a-} f\\right) = g\\left(\\lim_{a+} f\\right) = g(f(a))",
+              note: "$g(x)$가 이차함수처럼 연속일 때 $f(x)$의 좌극한($\\alpha$)과 우극한($\\beta$)이 달라도 $g(\\alpha) = g(\\beta)$이면 합성함수는 연속이 됩니다!"
+            }
+          ],
+          diagram: { type: "comp_u8", a: -4, label: "g(3) = g(1)이 되도록 대칭축을 맞추면 g(f(x)) 연속!" }
+        },
+        example: {
+          title: "대표 예제 — 이차함수와 불연속 함수의 합성 연속",
+          problem: "두 함수 $f(x) = \\begin{cases} x + 2 & (x < 1) \\\\ 1 & (x = 1) \\\\ 2x - 1 & (x > 1) \\end{cases}$, $g(x) = x^2 + ax + 1$ 에 대하여 $g(f(x))$가 $x = 1$에서 연속일 때, 상수 $a$를 구하시오.",
+          diagram: { type: "comp_u8", a: -4, label: "a=-4일 때 g(3)=g(1)=-2로 일치!" },
+          sol: {
+            s1: "$x=1$에서 $f(x)$의 좌극한 $3$, 우극한 $1$, 함숫값 $1$을 연속함수 $g(t)$에 대입해 모두 같게 만듭니다.",
+            s2: [
+              "$x \\to 1-$: $f(x) \\to 3 \\implies g(f(x)) \\to g(3) = 10 + 3a$",
+              "$x \\to 1+$ 및 $x=1$: $f(x) \\to 1, f(1)=1 \\implies g(1) = 2 + a$",
+              "$10 + 3a = 2 + a \\implies 2a = -8 \\implies a = -4$"
+            ],
+            s3: "이차함수 대칭축 꿀팁: $g(3)=g(1)$이므로 대칭축 $-\\frac{a}{2} = \\frac{3+1}{2} = 2 \\implies a = -4$로 2초 만에 구할 수 있습니다!"
+          }
+        },
+        questions: [
+          {
+            id: "u8_q1", diff: "내신핵심",
+            stem: "두 함수 $f(x) = \\dfrac{1}{x - 1}$, $g(x) = \\dfrac{1}{x - 2}$ 에 대하여 합성함수 $f(g(x))$가 불연속인 모든 실수 $x$의 값의 합은?",
+            choices: ["$2$", "$3$", "$4$", "$5$", "$6$"], ans: 3,
+            hints: ["후보점 ① 속함수 $g(x)$의 분모가 $0$인 $x = 2$!", "후보점 ② 겉함수 $f(t)$의 분모가 $0$이 되는 $g(x) = 1 \\implies x = 3$!"],
+            sol: {
+              s1: "속함수의 불연속점과 겉함수의 분모를 $0$으로 만드는 $x$를 모두 찾습니다.",
+              s2: ["① $g(x)$ 불연속: $x - 2 = 0 \\implies x = 2$", "② $f(g(x))$ 분모 $0$: $g(x) = 1 \\implies \\dfrac{1}{x - 2} = 1 \\implies x = 3$", "따라서 합은 $2 + 3 = 5$"],
+              s3: "함정 주의: $f(g(x)) = \\frac{x-2}{3-x}$로 식을 먼저 정리해 버리면 $x=2$가 약분되어 숨어 버립니다! 반드시 정리 전 원식에서 $x=2$를 챙겨야 합니다."
+            }
+          },
+          {
+            id: "u8_q2", diff: "심화",
+            stem: "함수 $f(x) = \\begin{cases} x + 1 & (x \\le 1) \\\\ -x + a & (x > 1) \\end{cases}$ 에 대하여 합성함수 $f(f(x))$가 $x = 1$에서 연속이 되도록 하는 상수 $a$의 값은?",
+            choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 2,
+            hints: ["$x \\to 1-$이면 $t = f(x) \\to 2-$이고, $x=1$이면 $f(1) = 2$입니다.", "$x \\to 1+$이면 $t = f(x) \\to (a-1)-$입니다. $a=3$을 대입해 확인해 보세요!"],
+            sol: {
+              s1: "$x=1$에서의 함숫값·좌극한과 우극한을 $t = f(x)$의 방향을 추적해 비교합니다.",
+              s2: ["$f(f(1)) = f(2) = -2 + a$, $\\lim_{x \\to 1-} f(f(x)) = \\lim_{t \\to 2-} f(t) = -2 + a$", "$x \\to 1+$일 때 $t = -x + a \\to (a - 1)-$", "$a - 1 > 1$이면 $\\lim f(t) = -(a-1)+a = 1$, $1 = -2 + a \\implies a = 3$ (성립!)", "($a - 1 \\le 1$이면 $(a-1)+1 = a \\neq -2+a$로 모순)"],
+              s3: "속함수가 $x=1$에서 연속이 되는 $a=3$일 때 합성함수도 자연스럽게 연속이 됩니다."
+            }
+          },
+          {
+            id: "u8_q3", diff: "킬러",
+            stem: "두 함수 $f(x) = \\begin{cases} x + 2 & (x < 0) \\\\ -1 & (x = 0) \\\\ x - 1 & (x > 0) \\end{cases}$, $g(x) = x^2 + ax + 3$ 에 대하여 $g(f(x))$가 $x = 0$에서 연속일 때, $g(4)$의 값은?",
+            choices: ["$11$", "$13$", "$15$", "$17$", "$19$"], ans: 2,
+            hints: ["$x=0$에서 $f(x)$의 좌극한은 $2$, 우극한과 함숫값은 $-1$입니다.", "연속 조건 $g(2) = g(-1)$에서 $a = -1$을 구한 뒤 $g(4)$를 계산하세요."],
+            sol: {
+              s1: "$g(\\text{좌극한}) = g(\\text{우극한}) = g(\\text{함숫값})$ 등식을 세웁니다.",
+              s2: ["$g(2) = g(-1) \\implies 4 + 2a + 3 = 1 - a + 3$", "$3a = -3 \\implies a = -1$", "$g(x) = x^2 - x + 3 \\implies g(4) = 16 - 4 + 3 = 15$"],
+              s3: "대칭축 검산: $\\frac{2 + (-1)}{2} = \\frac{1}{2} = -\\frac{a}{2} \\implies a = -1$!"
+            }
+          }
+        ]
+      },
+      /* 9단원 (PART 2 KILLER) */
+      {
+        id: 9, part: 2, track: "🔥 킬러", title: "연속성 진위 판별 (ㄱ·ㄴ·ㄷ)", shortTitle: "연속 진위 판별",
+        summary: "연속성 합답형 명제의 참 증명 원칙과 수능 최다 출제 4대 필수 반례 세트를 완성합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 연속성 합답형 4대 필수 반례 무기",
+              body: "참인 명제는 연속함수의 사칙연산(분모 $\\neq 0$)·합성 정리로 증명되며, 거짓인 명제는 아래 4대 반례로 즉시 깨뜨립니다.",
+              formula: "\\begin{aligned} &\\text{① 상수 } 0 \\text{: } f(x) = 0, \\; g\\text{ 불연속} \\implies fg = 0 \\text{ (연속!)} \\\\ &\\text{② 부호함수: } f(x) = \\dfrac{|x|}{x} \\; (|f|=1, f^2=1\\text{ 연속이나 } f\\text{ 불연속}) \\\\ &\\text{③ 상보 불연속: } g(x) = -f(x) \\implies f + g = 0 \\text{ (연속!)} \\\\ &\\text{④ 전제 누락: 사잇값 정리는 '닫힌구간 연속' 전제 필수!} \\end{aligned}",
+              note: "주의: $f$가 불연속이고 $fg$가 연속이어도 $g(a)=0$이 아닐 수 있습니다! (반례: $f=g=\\frac{|x|}{x}$)"
+            }
+          ],
+          diagram: { type: "sign_u9", label: "만능 반례 f(x)=|x|/x: |f|, f²은 연속이나 f는 불연속" }
+        },
+        example: {
+          title: "대표 예제 — 연속성 합답형 필수 3명제 판별",
+          problem: "옳은 것만을 고르시오.<br>ㄱ. $f, f+g$가 $x=a$ 연속 $\\implies g$ 연속<br>ㄴ. $f, fg$가 $x=a$ 연속 $\\implies g$ 연속<br>ㄷ. $f$가 $x=a$ 연속 $\\implies |f|$ 연속",
+          sol: {
+            s1: "사칙연산(분모 $0$ 배제)과 절댓값 연속성을 각각 검증합니다.",
+            s2: ["[ㄱ] $g = (f+g) - f$ (연속끼리의 차 → 참)", "[ㄴ] 반례 $f(x)=0, g(x)=[x]$ ($f(a)=0$ 함정 → 거짓)", "[ㄷ] $|x|$가 연속이므로 합성 $|f(x)|$도 항상 연속 (참)", "따라서 ㄱ, ㄷ"],
+            s3: "나눗셈이 필요한 명제(ㄴ)는 $f(a)=0$ 반례로 항상 거짓입니다."
+          }
+        },
+        questions: [
+          {
+            id: "u9_q1", diff: "내신핵심",
+            stem: "다음 <보기>에서 항상 옳은 것만을 있는 대로 고른 것은?<br><br>ㄱ. $f(x)+g(x)$와 $f(x)-g(x)$가 모두 $x=a$에서 연속이면 $f(x)$도 $x=a$에서 연속이다.<br>ㄴ. $f(x)$와 $g(x)$가 모두 $x=a$에서 불연속이면 $f(x)+g(x)$도 $x=a$에서 불연속이다.<br>ㄷ. $f(x)$가 $x=a$에서 연속이고 $g(x)$가 $x=a$에서 불연속이면 $f(x)g(x)$는 $x=a$에서 불연속이다.",
+            choices: ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄱ, ㄴ, ㄷ"], ans: 0,
+            hints: ["ㄱ은 두 연속 함수를 더해 $2$로 나누면 $f(x)$가 됩니다.", "ㄴ은 $g(x)=-f(x)$, ㄷ은 $f(x)=0$ 반례를 떠올리세요!"],
+            sol: {
+              s1: "선형 결합은 참, 상보 불연속과 상수 $0$ 곱 반례는 거짓입니다.",
+              s2: ["[ㄱ] $f = \\frac{1}{2}\\{(f+g)+(f-g)\\}$ (참)", "[ㄴ] 반례: $g=-f$이면 $f+g=0$ (연속 → 거짓)", "[ㄷ] 반례: $f(x)=0$이면 $fg=0$ (연속 → 거짓)", "따라서 ㄱ"],
+              s3: "불연속+불연속=연속, 연속×불연속=연속 모두 가능합니다!"
+            }
+          },
+          {
+            id: "u9_q2", diff: "심화",
+            stem: "다음 <보기>에서 항상 옳은 것만을 있는 대로 고른 것은?<br><br>ㄱ. $|f(x)|$가 $x=a$에서 연속이면 $f(x)$도 $x=a$에서 연속이다.<br>ㄴ. $\\{f(x)\\}^2$이 $x=a$에서 연속이면 $f(x)$도 $x=a$에서 연속이다.<br>ㄷ. $f(x)$와 $g(x)$가 모두 실수 전체에서 연속이면 $g(f(x))$도 실수 전체에서 연속이다.",
+            choices: ["ㄱ", "ㄴ", "ㄷ", "ㄱ, ㄷ", "ㄴ, ㄷ"], ans: 2,
+            hints: ["ㄱ, ㄴ은 부호 함수 $f(x) = \\begin{cases} 1 & (x \\ge 0) \\\\ -1 & (x < 0) \\end{cases}$를 대입해 보세요.", "ㄷ은 연속함수끼리의 합성은 항상 연속이라는 기본 정리입니다."],
+            diagram: { type: "sign_u9", label: "부호함수 반례로 ㄱ, ㄴ 모두 거짓!" },
+            sol: {
+              s1: "부호함수로 ㄱ·ㄴ을 반증하고, 연속함수 합성 정리로 ㄷ을 확인합니다.",
+              s2: ["[ㄱ, ㄴ] 반례: $x\\ge 0$에서 $1$, $x<0$에서 $-1$이면 $|f|=1, f^2=1$ (연속)이나 $f$는 $x=0$ 불연속 (거짓)", "[ㄷ] 연속함수끼리의 합성은 실수 전체에서 항상 연속 (참)", "따라서 ㄷ"],
+              s3: "역방향($f$ 연속 $\\implies |f|, f^2$ 연속)은 참이지만, 정방향(ㄱ, ㄴ)은 거짓입니다."
+            }
+          },
+          {
+            id: "u9_q3", diff: "킬러",
+            stem: "다음 <보기>에서 항상 옳은 것만을 있는 대로 고른 것은?<br><br>ㄱ. $f(x)$가 $x=a$에서 연속이고 $f(a) \\neq 0$이면 $\\dfrac{1}{f(x)}$도 $x=a$에서 연속이다.<br>ㄴ. 닫힌구간 $[a, b]$에서 $f(a)f(b) < 0$이면 $f(c)=0$인 $c$가 $(a, b)$에 적어도 하나 존재한다.<br>ㄷ. $f(x)g(x)$가 $x=a$에서 연속이고 $f(x)$가 $x=a$에서 불연속이면 $g(a) = 0$이다.",
+            choices: ["ㄱ", "ㄴ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄱ, ㄴ, ㄷ"], ans: 0,
+            hints: ["ㄴ: 사잇값 정리에서 가장 중요한 전제 조건인 '연속'이 빠져 있습니다!", "ㄷ: $g(x)$도 연속이라는 말이 없으므로 $f(x)=g(x)=\\text{부호함수}$이면 $fg=1$ 연속이지만 $g(0)=1 \\neq 0$입니다!"],
+            sol: {
+              s1: "전제 조건 누락 함정(ㄴ, ㄷ)을 정밀하게 잡아냅니다.",
+              s2: ["[ㄱ] 분모 $f(a) \\neq 0$이 보장되므로 몫의 연속성 성립 (참)", "[ㄴ] $f$가 연속이라는 전제가 없어 거짓 (점프 불연속 반례)", "[ㄷ] $g$가 연속이라는 전제가 없어 반례 $f=g=\\text{부호함수}$ 존재 (거짓)", "따라서 ㄱ"],
+              s3: "수능 1등급 분수령: '연속'이라는 단어가 빠져 있으면 무조건 반례를 의심하세요!"
+            }
+          }
+        ]
+      },
+      /* 10단원 (PART 2 KILLER) */
+      {
+        id: 10, part: 2, track: "🔥 킬러", title: "교점 개수 함수의 불연속성", shortTitle: "교점 개수 불연속",
+        summary: "직선·원이 움직일 때 교점 개수 함수 g(t)가 불연속이 되는 접선·접원·꼭짓점 순간을 포착합니다.",
+        concept: {
+          blocks: [
+            {
+              heading: "1. 교점 개수 함수 $g(t)$의 불연속 발생 원리",
+              body: "도형과 직선(또는 원)의 교점 개수를 $g(t)$라 할 때, $g(t)$는 교점 개수가 갑자기 바뀌는 <strong>접할 때(접선·접원)</strong>와 <strong>꼭짓점·경계점을 지날 때</strong> 불연속이 됩니다.",
+              formula: "\\text{원 } x^2+y^2=r^2\\text{과 직선 접함} \\iff (\\text{중심과 직선 거리 } d) = r",
+              note: "킬러 연계: $g(t)$의 불연속점 $t_1, t_2$를 찾은 뒤, 곱함수 $g(t)h(t)$가 연속일 조건 $h(t_1)=h(t_2)=0$으로 연결되는 문제가 수능 최고 빈출입니다!"
+            }
+          ],
+          diagram: { type: "circle_line_u10", t: 2.0, label: "원 x²+y²=4와 직선 y=x+t: 접할 때 t=±2√2에서 불연속" }
+        },
+        example: {
+          title: "대표 예제 — 원과 직선의 교점 개수 함수 불연속점",
+          problem: "원 $x^2 + y^2 = 4$ 와 직선 $y = x + t$ 의 교점의 개수를 $g(t)$라 할 때, $g(t)$가 불연속인 모든 실수 $t$의 곱을 구하시오.",
+          diagram: { type: "circle_line_u10", t: 2.83, label: "d = |t|/√2 = 2 ⇔ t = ±2√2에서 접함" },
+          sol: {
+            s1: "원의 중심 $(0,0)$에서 직선 $x - y + t = 0$까지의 거리 $d$가 반지름 $2$와 같아지는 접선 순간을 찾습니다.",
+            s2: [
+              "$d = \\dfrac{|t|}{\\sqrt{2}} = 2 \\implies |t| = 2\\sqrt{2}$",
+              "$t = \\pm 2\\sqrt{2}$에서 $g(t)$가 $2 \\leftrightarrow 1 \\leftrightarrow 0$으로 불연속",
+              "모든 $t$의 곱은 $(2\\sqrt{2})(-2\\sqrt{2}) = -8$"
+            ],
+            s3: "접선 순간에는 교점이 $1$개이고, 그 직전·직후는 $2$개와 $0$개로 바뀌므로 반드시 불연속입니다."
+          }
+        },
+        questions: [
+          {
+            id: "u10_q1", diff: "내신핵심",
+            stem: "이차함수 $y = x^2 - 4x + 3$ 의 그래프와 직선 $y = t$ 의 교점의 개수를 $g(t)$라 할 때, 함수 $g(t)$가 불연속인 실수 $t$의 값은?",
+            choices: ["$-3$", "$-2$", "$-1$", "$0$", "$3$"], ans: 2,
+            hints: ["포물선과 수평선 $y=t$가 접하는 순간은 바로 꼭짓점의 $y$좌표입니다!", "$y = (x - 2)^2 - 1$의 꼭짓점 $y$좌표를 읽으세요."],
+            sol: {
+              s1: "이차함수의 꼭짓점 높이에서 교점 개수가 $0 \\to 1 \\to 2$로 바뀝니다.",
+              s2: ["$y = (x - 2)^2 - 1$", "$t < -1$: 0개, $t = -1$: 1개, $t > -1$: 2개", "따라서 불연속점은 $t = -1$"],
+              s3: "수평선 $y=t$가 꼭짓점에 접할 때 불연속이 발생합니다."
+            }
+          },
+          {
+            id: "u10_q2", diff: "심화",
+            stem: "원 $x^2 + y^2 = t^2$ ($t > 0$)과 직선 $3x + 4y = 10$ 의 교점의 개수를 $g(t)$라 할 때, $g(t)$가 불연속인 양수 $t$의 값은?",
+            choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 1,
+            hints: ["원점 $(0, 0)$과 직선 $3x + 4y - 10 = 0$ 사이의 거리 $d$를 구하세요.", "반지름 $t = d$일 때 원과 직선이 접하며 교점 개수가 바뀝니다."],
+            sol: {
+              s1: "원점과 직선 사이의 거리 공식으로 접하는 반지름 $t$를 구합니다.",
+              s2: ["$d = \\dfrac{|0 + 0 - 10|}{\\sqrt{3^2 + 4^2}} = \\dfrac{10}{5} = 2$", "$t = 2$에서 원과 직선이 접하므로 불연속점은 $t = 2$"],
+              s3: "$t<2$이면 $0$개, $t=2$이면 $1$개, $t>2$이면 $2$개입니다."
+            }
+          },
+          {
+            id: "u10_q3", diff: "킬러",
+            stem: "곡선 $y = |x^2 - 4|$ 와 직선 $y = t$ 의 교점의 개수를 $g(t)$라 하자. 최고차항 계수가 $1$인 이차함수 $h(t)$에 대하여 $g(t)h(t)$가 실수 전체에서 연속일 때, $h(5)$의 값은?",
+            choices: ["$3$", "$4$", "$5$", "$6$", "$8$"], ans: 2,
+            hints: ["$y = |x^2 - 4|$는 $x$축 아래 부분이 접혀 올라가 $(0, 4)$가 극댓점이 됩니다.", "따라서 $y=t$와의 교점 개수는 $t = 0$과 $t = 4$에서 불연속 → $h(t) = t(t - 4)$!"],
+            diagram: { type: "abs_parabola_u10", label: "y=|x²-4|와 y=t: t=0, t=4에서 교점 개수 불연속" },
+            sol: {
+              s1: "$g(t)$의 불연속점 두 곳을 찾아 7단원 곱함수 연속 원리($h(t_1)=h(t_2)=0$)와 결합합니다.",
+              s2: ["$t < 0$: 0개, $t = 0$: 2개, $0 < t < 4$: 4개, $t = 4$: 3개, $t > 4$: 2개", "불연속점은 $t = 0, 4$ 두 곳", "따라서 $h(t) = t(t - 4)$", "$h(5) = 5 \\times 1 = 5$"],
+              s3: "도형 교점 불연속(10단원) + 곱함수 연속(7단원)이 결합된 수능 대표 킬러 유형입니다."
+            }
+          }
+        ]
+      }
+    ],
+    /* PART 3: 최종 종합 평가 10문항 */
+    finalQuestions: [
+      {
+        id: "c1", unitRef: 1, unitName: "01 연속의 정의", diff: "내신핵심",
+        stem: "함수 $f(x) = \\begin{cases} \\dfrac{x^2 + 2x - 8}{x - 2} & (x \\neq 2) \\\\ k & (x = 2) \\end{cases}$ 가 $x = 2$에서 연속일 때, 상수 $k$의 값은?",
+        choices: ["$2$", "$4$", "$6$", "$8$", "$10$"], ans: 2,
+        hints: ["$x^2 + 2x - 8 = (x - 2)(x + 4)$로 인수분해하세요.", "약분 후 $x=2$를 대입한 값이 $k$입니다."],
+        sol: {
+          s1: "$\\lim_{x \\to 2} f(x) = f(2)$ 조건을 적용합니다.",
+          s2: ["$\\lim_{x \\to 2} \\dfrac{(x - 2)(x + 4)}{x - 2} = 2 + 4 = 6 \\implies k = 6$"],
+          s3: "인수분해 검산: $(-2) + 4 = +2$, $(-2)(4) = -8$."
+        }
+      },
+      {
+        id: "c2", unitRef: 2, unitName: "02 구간과 연속", diff: "내신핵심",
+        stem: "실수 전체에서 연속인 함수 $f(x)$가 $(x - 1)f(x) = x^3 + ax - 3$ 을 만족시킬 때, $f(1)$의 값은? (단, $a$는 상수)",
+        choices: ["$2$", "$3$", "$4$", "$5$", "$6$"], ans: 3,
+        hints: ["$x=1$을 대입하면 좌변이 $0$이므로 $1 + a - 3 = 0 \\implies a = 2$입니다.", "$x^3 + 2x - 3 = (x - 1)(x^2 + x + 3)$을 약분해 $f(1)$을 구하세요."],
+        sol: {
+          s1: "$x=1$ 대입으로 $a$를 먼저 구한 뒤 극한값으로 $f(1)$을 계산합니다.",
+          s2: ["$1 + a - 3 = 0 \\implies a = 2$", "$f(1) = \\lim_{x \\to 1} \\dfrac{(x - 1)(x^2 + x + 3)}{x - 1} = 1 + 1 + 3 = 5$"],
+          s3: "미분 검산: $(x^3+2x-3)'|_{x=1} = 3 + 2 = 5$."
+        }
+      },
+      {
+        id: "c3", unitRef: 3, unitName: "03 연속함수 성질", diff: "내신핵심",
+        stem: "함수 $\\dfrac{x - 3}{x^2 + 2ax + 2a + 8}$ 이 모든 실수 $x$에서 연속이 되도록 하는 정수 $a$의 개수는?",
+        choices: ["$3$", "$4$", "$5$", "$6$", "$7$"], ans: 2,
+        hints: ["분모의 판별식 $D/4 = a^2 - (2a + 8) < 0$을 푸세요.", "$-2 < a < 4$ 범위의 정수를 셉니다."],
+        sol: {
+          s1: "분모가 $0$이 되지 않도록 $D/4 < 0$을 풉니다.",
+          s2: ["$a^2 - 2a - 8 < 0 \\implies (a - 4)(a + 2) < 0$", "$-2 < a < 4$이므로 정수 $a = -1, 0, 1, 2, 3$ (총 $5$개)"],
+          s3: "양 끝점 $-2, 4$는 등호가 없으므로 제외합니다."
+        }
+      },
+      {
+        id: "c4", unitRef: 4, unitName: "04 최대·최소 정리", diff: "내신핵심",
+        stem: "닫힌구간 $[-1, 3]$에서 함수 $f(x) = x^2 - 2x - 2$ 의 최댓값 $M$과 최솟값 $m$에 대하여 $M - m$의 값은?",
+        choices: ["$2$", "$3$", "$4$", "$5$", "$6$"], ans: 2,
+        hints: ["$f(x) = (x - 1)^2 - 3$으로 표준형을 만드세요.", "꼭짓점 $x=1$에서 최소 $-3$, 끝점 $x=-1, 3$에서 최대 $1$입니다."],
+        sol: {
+          s1: "표준형으로 꼭짓점과 양 끝점 함숫값을 비교합니다.",
+          s2: ["$m = f(1) = -3$, $M = f(-1) = f(3) = 1$", "$M - m = 1 - (-3) = 4$"],
+          s3: "음수를 뺄 때 부호($1 - (-3) = 4$)를 주의하세요."
+        }
+      },
+      {
+        id: "c5", unitRef: 5, unitName: "05 사잇값 정리", diff: "심화",
+        stem: "연속함수 $f(x)$가 $f(0)=1$, $f(1)=3$, $f(2)=2$, $f(3)=7$ 을 만족시킬 때, 열린구간 $(0, 3)$에서 방정식 $f(x) = 2x$ 가 갖는 실근의 최소 개수는?",
+        choices: ["$0$", "$1$", "$2$", "$3$", "$4$"], ans: 2,
+        hints: ["$h(x) = f(x) - 2x$로 치환하세요.", "$h(0)=1, h(1)=1, h(2)=-2, h(3)=1$의 부호 변화를 셉니다."],
+        sol: {
+          s1: "$h(x) = f(x) - 2x$의 부호 변화 횟수를 구합니다.",
+          s2: ["$h(0) = +1$, $h(1) = +1$, $h(2) = -2$, $h(3) = +1$", "$(1, 2)$와 $(2, 3)$에서 각각 적어도 1개씩 총 최소 $2$개"],
+          s3: "$(0, 1)$에서는 부호가 같으므로 실근 존재를 보장할 수 없습니다."
+        }
+      },
+      {
+        id: "c6", unitRef: 6, unitName: "06 특수 함수 연속", diff: "심화",
+        stem: "실수 전체에서 연속이고 $f(x + 2) = f(x)$인 함수 $f(x) = \\begin{cases} 2x^2 + ax + b & (0 \\le x < 1) \\\\ -x + 4 & (1 \\le x < 2) \\end{cases}$ 에 대하여 $f\\left(\\dfrac{5}{2}\\right)$ 의 값은?",
+        choices: ["$1$", "$2$", "$3$", "$4$", "$5$"], ans: 1,
+        hints: ["주기 2 연결: $\\lim_{x \\to 2-}(-x+4) = f(0) \\implies b = 2$입니다.", "$x=1$ 연속: $2 + a + 2 = 3 \\implies a = -1$이고, $f(\\frac{5}{2}) = f(\\frac{1}{2})$입니다."],
+        sol: {
+          s1: "주기 연결 조건과 $x=1$ 연속 조건으로 $a, b$를 구합니다.",
+          s2: ["$b = -2 + 4 = 2$, $2 + a + 2 = 3 \\implies a = -1$", "$f\\left(\\dfrac{5}{2}\\right) = f\\left(\\dfrac{1}{2}\\right) = 2\\left(\\dfrac{1}{4}\\right) - \\dfrac{1}{2} + 2 = 2$"],
+          s3: "주기 $2$를 빼서 $\\frac{5}{2} - 2 = \\frac{1}{2}$로 구간 $[0, 1)$에 맞춥니다."
+        }
+      },
+      {
+        id: "c7", unitRef: 7, unitName: "07 곱함수 연속", diff: "킬러",
+        stem: "함수 $f(x) = \\begin{cases} 1 & (x < 1) \\\\ 2 & (1 \\le x < 3) \\\\ 4 & (x \\ge 3) \\end{cases}$ 와 최고차항 계수가 $1$인 이차함수 $g(x)$에 대하여 $f(x)g(x)$가 실수 전체에서 연속일 때, $g(5)$의 값은?",
+        choices: ["$4$", "$6$", "$8$", "$10$", "$12$"], ans: 2,
+        hints: ["$f(x)$의 불연속점은 $x = 1, 3$ 두 곳입니다.", "따라서 $g(x) = (x - 1)(x - 3)$입니다."],
+        sol: {
+          s1: "$f(x)$의 두 불연속점이 $g(x)$의 두 근이 됩니다.",
+          s2: ["$g(x) = (x - 1)(x - 3)$", "$g(5) = 4 \\times 2 = 8$"],
+          s3: "계단형 불연속점 2개 → 이차함수 근 2개 완벽 대응!"
+        }
+      },
+      {
+        id: "c8", unitRef: 8, unitName: "08 합성함수 연속", diff: "킬러",
+        stem: "두 함수 $f(x) = \\begin{cases} x + 3 & (x < 1) \\\\ 2 & (x = 1) \\\\ -x + 3 & (x > 1) \\end{cases}$, $g(x) = x^2 + ax + 1$ 에 대하여 $g(f(x))$가 $x = 1$에서 연속일 때, 상수 $a$의 값은?",
+        choices: ["$-8$", "$-6$", "$-4$", "$4$", "$6$"], ans: 1,
+        hints: ["$x=1$에서 $f(x)$의 좌극한은 $4$, 우극한과 함숫값은 $2$입니다.", "$g(4) = g(2)$를 풀어 $a$를 구하세요."],
+        sol: {
+          s1: "$g(\\text{좌극한}) = g(\\text{우극한}) = g(\\text{함숫값})$ 조건을 적용합니다.",
+          s2: ["$g(4) = g(2) \\implies 16 + 4a + 1 = 4 + 2a + 1$", "$2a = -12 \\implies a = -6$"],
+          s3: "대칭축 검산: $-\\frac{a}{2} = \\frac{4+2}{2} = 3 \\implies a = -6$."
+        }
+      },
+      {
+        id: "c9", unitRef: 9, unitName: "09 연속 진위 판별", diff: "킬러",
+        stem: "다음 <보기>에서 항상 옳은 것만을 있는 대로 고른 것은?<br><br>ㄱ. 함수 $f(x)$가 닫힌구간 $[a, b]$에서 연속이면 $f(x)$는 이 구간에서 반드시 최댓값과 최솟값을 갖는다.<br>ㄴ. 실수 전체에서 연속인 함수 $f(x)$가 $f(1)=2, f(2)=-1$을 만족하면 $f(c)=0$인 $c$가 $(1, 2)$에 오직 하나 존재한다.<br>ㄷ. $f(x)$가 $x=a$에서 연속이고 $g(x)$가 $x=a$에서 불연속이면 $f(x)+g(x)$는 $x=a$에서 불연속이다.",
+        choices: ["ㄱ", "ㄷ", "ㄱ, ㄴ", "ㄱ, ㄷ", "ㄱ, ㄴ, ㄷ"], ans: 3,
+        hints: ["ㄴ: '오직 하나'가 아니라 '적어도 하나'입니다! 3개 이상 존재할 수도 있습니다.", "ㄷ: 만약 $f+g$가 연속이라면 $g = (f+g) - f$도 연속이 되어 모순입니다(귀류법)!"],
+        sol: {
+          s1: "최대·최소 정리(ㄱ), 사잇값 정리 유일성 오개념(ㄴ), 귀류법 증명(ㄷ)을 판별합니다.",
+          s2: ["[ㄱ] 최대·최소 정리 그대로 (참)", "[ㄴ] 3개 이상 실근 가능 → '오직 하나'는 거짓", "[ㄷ] $f+g$가 연속이면 $g=(f+g)-f$도 연속이 되어 모순 → 반드시 불연속 (참)", "따라서 ㄱ, ㄷ"],
+          s3: "연속 + 불연속 = 항상 불연속이지만, 연속 × 불연속은 연속이 될 수 있음을 구별하세요!"
+        }
+      },
+      {
+        id: "c10", unitRef: 10, unitName: "10 교점 개수 불연속", diff: "킬러",
+        stem: "원 $(x - 3)^2 + (y - 4)^2 = 4$ 와 원 $x^2 + y^2 = r^2$ ($r > 0$)의 교점의 개수를 $g(r)$이라 할 때, $g(r)$이 불연속인 모든 양수 $r$의 값의 합은?",
+        choices: ["$5$", "$7$", "$8$", "$10$", "$12$"], ans: 3,
+        hints: ["두 원의 중심 거리 $d = \\sqrt{3^2 + 4^2} = 5$, 고정 원의 반지름은 $2$입니다.", "두 원이 외접할 때($r = 5 - 2 = 3$)와 내접할 때($r = 5 + 2 = 7$) 교점 개수가 바뀝니다!"],
+        diagram: { type: "two_circles_c10", label: "중심거리 5, 반지름 2인 원과 외접(r=3)·내접(r=7)" },
+        sol: {
+          s1: "두 원의 위치 관계에서 교점 개수가 바뀌는 외접·내접 순간을 구합니다.",
+          s2: ["두 중심 $(0,0)$과 $(3,4)$ 사이 거리 $d = 5$, 반지름 $2$", "[외접] $r + 2 = 5 \\implies r = 3$", "[내접] $r - 2 = 5 \\implies r = 7$", "모든 양수 $r$의 합은 $3 + 7 = 10$"],
+          s3: "외접과 내접 두 순간 모두 교점이 $1$개가 되며 그 전후로 $0\\leftrightarrow 2$로 바뀝니다."
+        }
+      }
+    ]
+  };
+
+  var CHAPTERS = BOOK_DATA.chapters;
+  var FINAL_QUESTIONS = BOOK_DATA.finalQuestions;
+  function $id(id) { return document.getElementById(id); }
+
+  // 1. Safe Storage
+  var memStore = {};
+  var safeStorage = {
+    get: function (key) {
+      try { var v = window.localStorage.getItem(key); if (v !== null) return v; } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memStore, key) ? memStore[key] : null;
+    },
+    set: function (key, val) {
+      memStore[key] = val;
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    },
+    remove: function (key) {
+      delete memStore[key];
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+  };
+
+  function defaultState() {
+    return {
+      version: 1, chapter: 0, tab: "concept", fontSize: "md",
+      finalFilter: "all", answers: {}, orders: {}, hints: {}, showSol: {},
+      totalQuestions: TOTAL_QUESTIONS
+    };
+  }
+
+  function loadState() {
+    var base = defaultState();
+    try {
+      var raw = safeStorage.get(STORAGE_KEY);
+      if (!raw) return base;
+      var p = JSON.parse(raw);
+      if (!p || typeof p !== "object") return base;
+      if (typeof p.chapter === "number" && p.chapter >= 0 && p.chapter < TOTAL_CHAPTERS) base.chapter = p.chapter;
+      if (typeof p.tab === "string" && p.tab.length > 0) base.tab = p.tab;
+      if (p.fontSize === "sm" || p.fontSize === "md" || p.fontSize === "lg") base.fontSize = p.fontSize;
+      if (typeof p.finalFilter === "string") base.finalFilter = p.finalFilter;
+      if (p.answers && typeof p.answers === "object") base.answers = p.answers;
+      if (p.orders && typeof p.orders === "object") base.orders = p.orders;
+      if (p.hints && typeof p.hints === "object") base.hints = p.hints;
+      if (p.showSol && typeof p.showSol === "object") base.showSol = p.showSol;
+      return base;
+    } catch (e) { return base; }
+  }
+
+  var state = loadState();
+  function saveState() {
+    try {
+      var solvedMap = {};
+      Object.keys(state.answers).forEach(function (k) { solvedMap[k] = !!state.answers[k].isCorrect; });
+      safeStorage.set(STORAGE_KEY, JSON.stringify({
+        version: 1, chapter: state.chapter, tab: state.tab, fontSize: state.fontSize,
+        finalFilter: state.finalFilter, answers: state.answers, solved: solvedMap,
+        orders: state.orders, hints: state.hints, showSol: state.showSol,
+        totalQuestions: TOTAL_QUESTIONS
+      }));
+    } catch (e) {}
+  }
+
+  function fisherYates(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function getChoiceOrder(qid, count) {
+    var ex = state.orders[qid];
+    if (Array.isArray(ex) && ex.length === count) return ex;
+    var idxs = [];
+    for (var i = 0; i < count; i++) idxs.push(i);
+    state.orders[qid] = fisherYates(idxs);
+    return state.orders[qid];
+  }
+
+  // 2. Hybrid Math Renderer (KaTeX + Textbook-Grade Italic/Serif CSS Fallback)
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function extractBraced(str, startIdx) {
+    if (str.charAt(startIdx) !== "{") return null;
+    var depth = 0;
+    for (var i = startIdx; i < str.length; i++) {
+      if (str.charAt(i) === "{") depth++;
+      else if (str.charAt(i) === "}") {
+        depth--;
+        if (depth === 0) return { content: str.slice(startIdx + 1, i), end: i + 1 };
+      }
+    }
+    return null;
+  }
+  function replaceCmd2(str, cmd, fn) {
+    var out = str, guard = 0;
+    while (guard < 60) {
+      guard++;
+      var idx = out.indexOf(cmd);
+      if (idx === -1) break;
+      var pos = idx + cmd.length;
+      while (pos < out.length && out.charAt(pos) === " ") pos++;
+      var b1 = extractBraced(out, pos);
+      if (!b1) break;
+      var pos2 = b1.end;
+      while (pos2 < out.length && out.charAt(pos2) === " ") pos2++;
+      var b2 = extractBraced(out, pos2);
+      if (!b2) break;
+      out = out.slice(0, idx) + fn(b1.content, b2.content) + out.slice(b2.end);
+    }
+    return out;
+  }
+  function replaceCmd1(str, cmd, fn) {
+    var out = str, guard = 0;
+    while (guard < 60) {
+      guard++;
+      var idx = out.indexOf(cmd);
+      if (idx === -1) break;
+      var pos = idx + cmd.length;
+      while (pos < out.length && out.charAt(pos) === " ") pos++;
+      var b1 = extractBraced(out, pos);
+      if (!b1) break;
+      out = out.slice(0, idx) + fn(b1.content) + out.slice(b1.end);
+    }
+    return out;
+  }
+  function texToFallback(rawTex, depth) {
+    if ((depth || 0) > 8) return escapeHtml(rawTex);
+    var s = String(rawTex).trim();
+    var cm = s.match(/\\begin\{cases\}([\s\S]*?)\\end\{cases\}/);
+    if (cm) {
+      var rows = cm[1].split("\\\\").map(function (r) {
+        return "<div>" + r.split("&").map(function (c) { return texToFallback(c.trim(), (depth || 0) + 1); }).join("&nbsp;&nbsp;") + "</div>";
+      }).join("");
+      return texToFallback(s.replace(cm[0], "%%CASES%%"), (depth || 0) + 1).replace("%%CASES%%", '<span class="mcases"><span class="mcases-brace">{</span><span class="mcases-rows">' + rows + "</span></span>");
+    }
+    var am = s.match(/\\begin\{aligned\}([\s\S]*?)\\end\{aligned\}/);
+    if (am) {
+      var arows = am[1].split("\\\\").map(function (r) {
+        return "<div>" + texToFallback(r.replace(/&/g, " ").trim(), (depth || 0) + 1) + "</div>";
+      }).join("");
+      return texToFallback(s.replace(am[0], "%%ALIGNED%%"), (depth || 0) + 1).replace("%%ALIGNED%%", '<span class="maligned">' + arows + "</span>");
+    }
+    s = s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/\\left|\\right|\\!/g, "").replace(/\\quad/g, "&nbsp;&nbsp;&nbsp;")
+      .replace(/\\;|\\,|\\:/g, "&nbsp;").replace(/\\\{/g, "{").replace(/\\\}/g, "}");
+
+    var tokens = [];
+    function stash(html) { var id = "@@TK" + tokens.length + "@@"; tokens.push(html); return id; }
+
+    s = replaceCmd2(s, "\\dfrac", function (a, b) { return stash('<span class="mfrac"><span class="mfrac-num">' + texToFallback(a, (depth || 0) + 1) + '</span><span class="mfrac-den">' + texToFallback(b, (depth || 0) + 1) + "</span></span>"); });
+    s = replaceCmd2(s, "\\frac", function (a, b) { return stash('<span class="mfrac"><span class="mfrac-num">' + texToFallback(a, (depth || 0) + 1) + '</span><span class="mfrac-den">' + texToFallback(b, (depth || 0) + 1) + "</span></span>"); });
+    s = replaceCmd1(s, "\\sqrt", function (a) { return stash('<span class="msqrt"><span class="msqrt-rad">√</span><span class="msqrt-body">' + texToFallback(a, (depth || 0) + 1) + "</span></span>"); });
+    s = replaceCmd1(s, "\\overline", function (a) { return stash('<span class="mover">' + texToFallback(a, (depth || 0) + 1) + "</span>"); });
+    s = replaceCmd1(s, "\\lim_", function (a) { return stash('<span class="mlim"><span class="mlim-op">lim</span><span class="mlim-sub">' + texToFallback(a, (depth || 0) + 1) + "</span></span>"); });
+    s = replaceCmd1(s, "\\text", function (a) { return stash('<span style="font-family:sans-serif;font-style:normal;font-size:0.9em;">' + a + "</span>"); });
+    s = replaceCmd1(s, "\\mathbf", function (a) { return stash("<strong>" + texToFallback(a, (depth || 0) + 1) + "</strong>"); });
+
+    var g1 = 0; while (g1 < 60) { g1++; var si = s.indexOf("^{"); if (si === -1) break; var sb = extractBraced(s, si + 1); if (!sb) break; s = s.slice(0, si) + stash("<sup>" + texToFallback(sb.content, (depth || 0) + 1) + "</sup>") + s.slice(sb.end); }
+    var g2 = 0; while (g2 < 60) { g2++; var ui = s.indexOf("_{"); if (ui === -1) break; var ub = extractBraced(s, ui + 1); if (!ub) break; s = s.slice(0, ui) + stash("<sub>" + texToFallback(ub.content, (depth || 0) + 1) + "</sub>") + s.slice(ub.end); }
+    s = s.replace(/\^([0-9a-zA-Z\+\-])/g, function (_, c) { return stash("<sup>" + (/[a-zA-Z]/.test(c) ? '<i class="mvar">' + c + '</i>' : c) + "</sup>"); });
+    s = s.replace(/_([0-9a-zA-Z])/g, function (_, c) { return stash("<sub>" + (/[a-zA-Z]/.test(c) ? '<i class="mvar">' + c + '</i>' : c) + "</sub>"); });
+
+    var map = [
+      [/\\lim\b/g, stash('<span class="mop">lim</span>')],
+      [/\\max\b/g, stash('<span class="mop">max</span>')],
+      [/\\min\b/g, stash('<span class="mop">min</span>')],
+      [/\\exists/g, "∃"], [/\\in\b/g, " ∈ "], [/\\equiv/g, " ≡ "], [/\\pmod/g, " mod "],
+      [/\\infty/g, "∞"], [/\\iff/g, " ⇔ "], [/\\implies/g, " ⇒ "], [/\\leftrightarrow/g, " ↔ "],
+      [/\\to\b/g, " → "], [/\\neq/g, " ≠ "], [/\\le\b/g, " ≤ "], [/\\ge\b/g, " ≥ "],
+      [/\\pm/g, " ± "], [/\\cdot/g, " · "], [/\\times/g, " × "], [/\\cdots/g, "⋯"],
+      [/\\alpha/g, stash('<i class="mvar">α</i>')],
+      [/\\beta/g, stash('<i class="mvar">β</i>')],
+      [/\\delta/g, stash('<i class="mvar">δ</i>')]
+    ];
+    for (var m = 0; m < map.length; m++) s = s.replace(map[m][0], map[m][1]);
+
+    // Italicize single math variables outside tokens/entities
+    s = s.replace(/\b([xyfghabcktrmnDMPLR])\b/g, function (match, ch) {
+      return '<i class="mvar">' + ch + '</i>';
+    });
+
+    for (var t = tokens.length - 1; t >= 0; t--) s = s.split("@@TK" + t + "@@").join(tokens[t]);
+    return s;
+  }
+
+  function renderMathText(htmlStr) {
+    if (!htmlStr) return "";
+    return String(htmlStr)
+      .replace(/\$\$([\s\S]*?)\$\$/g, function (_, tex) {
+        return '<div class="math-block" data-tex="' + escapeHtml(tex.trim()) + '" data-display="1">' + texToFallback(tex, 0) + "</div>";
+      })
+      .replace(/\$([^\$]+?)\$/g, function (_, tex) {
+        return '<span class="math-inline" data-tex="' + escapeHtml(tex.trim()) + '" data-display="0">' + texToFallback(tex, 0) + "</span>";
+      });
+  }
+
+  function upgradeKaTeX(root) {
+    if (!window.katex || typeof window.katex.render !== "function") return;
+    var nodes = (root || document).querySelectorAll("[data-tex]");
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (node.getAttribute("data-katex-done") === "1") continue;
+      try {
+        window.katex.render(node.getAttribute("data-tex"), node, {
+          displayMode: node.getAttribute("data-display") === "1",
+          throwOnError: false,
+          strict: false
+        });
+        node.setAttribute("data-katex-done", "1");
+      } catch (e) {}
+    }
+  }
+
+  // KaTeX load listener + 100ms polling fallback
+  var katexPoll = setInterval(function () {
+    if (window.katex && typeof window.katex.render === "function") {
+      clearInterval(katexPoll);
+      upgradeKaTeX($id("mainContent"));
+    }
+  }, 100);
+  setTimeout(function () { clearInterval(katexPoll); }, 15000);
+
+  // 3. Inline SVG Engine
+  function svgAxes(W, H, ox, oy) {
+    return '<defs>' +
+      '<marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker>' +
+      '</defs><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="12" fill="#F8FAFC"/>' +
+      '<line x1="26" y1="' + oy + '" x2="' + (W - 20) + '" y2="' + oy + '" stroke="#334155" stroke-width="1.8" marker-end="url(#arrSlate)"/>' +
+      '<line x1="' + ox + '" y1="' + (H - 18) + '" x2="' + ox + '" y2="18" stroke="#334155" stroke-width="1.8" marker-end="url(#arrSlate)"/>' +
+      '<text x="' + (W - 14) + '" y="' + (oy + 5) + '" font-size="13" font-weight="700" fill="#334155">x</text>' +
+      '<text x="' + (ox + 8) + '" y="22" font-size="13" font-weight="700" fill="#334155">y</text>' +
+      '<text x="' + (ox - 14) + '" y="' + (oy + 16) + '" font-size="12" font-weight="700" fill="#64748B">O</text>';
+  }
+
+  function renderDiagram(spec) {
+    if (!spec || !spec.type) return "";
+    var W = 460, H = 220, body = "";
+    if (spec.type === "cont_hole") {
+      var k = spec.k !== undefined ? spec.k : 2, py = 78, ky = 174 - k * 16, ok = Math.abs(k - 6) < 0.01;
+      body = svgAxes(W, H, 100, 174) +
+        '<line x1="55" y1="196" x2="395" y2="26" stroke="#4F46E5" stroke-width="3"/>' +
+        '<line x1="255" y1="78" x2="255" y2="174" stroke="#94A3B8" stroke-dasharray="5,4"/>' +
+        '<circle cx="255" cy="' + py + '" r="6.5" fill="#FFF" stroke="#4F46E5" stroke-width="3"/>' +
+        '<circle cx="255" cy="' + ky.toFixed(1) + '" r="6" fill="' + (ok ? '#059669' : '#E11D48') + '"/>' +
+        '<text x="270" y="82" font-size="12.5" font-weight="800" fill="#4F46E5">극한 (3, 6)</text>' +
+        '<text x="270" y="' + (ky + 4).toFixed(1) + '" font-size="12.5" font-weight="800" fill="' + (ok ? '#059669' : '#E11D48') + '">f(3)=' + k.toFixed(1) + (ok ? ' (연속!)' : '') + '</text>';
+    } else if (spec.type === "piecewise_u2") {
+      var a = spec.a !== undefined ? spec.a : -1, yL = 165 - (a + 2) * 28, yR = 137, ok2 = Math.abs(a + 1) < 0.01;
+      body = svgAxes(W, H, 115, 165) +
+        '<line x1="230" y1="22" x2="230" y2="165" stroke="#94A3B8" stroke-dasharray="5,4"/>' +
+        '<path d="M 70 ' + Math.min(200, yL + 35) + ' Q 150 ' + Math.min(200, yL + 45) + ' 230 ' + yL.toFixed(1) + '" fill="none" stroke="#E11D48" stroke-width="3"/>' +
+        '<line x1="230" y1="' + yR + '" x2="390" y2="38" stroke="#4F46E5" stroke-width="3"/>' +
+        '<circle cx="230" cy="' + yL.toFixed(1) + '" r="5.5" fill="#FFF" stroke="#E11D48" stroke-width="2.8"/>' +
+        '<circle cx="230" cy="' + yR + '" r="5.5" fill="' + (ok2 ? '#059669' : '#4F46E5') + '"/>';
+    } else if (spec.type === "denom_parabola") {
+      var kv = spec.k !== undefined ? spec.k : 1, minY = 4 - kv * kv, ox = 230, oy = 155, pts = [];
+      for (var i = -50; i <= 50; i++) {
+        var xv = i * 0.1, yv = xv * xv - 2 * kv * xv + 4, sy = oy - yv * 18;
+        if (sy > 14 && sy < 210) pts.push((ox + xv * 34).toFixed(1) + "," + sy.toFixed(1));
+      }
+      var safe = minY > 0;
+      body = svgAxes(W, H, ox, oy) +
+        '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + (safe ? '#059669' : '#E11D48') + '" stroke-width="3"/>' +
+        '<text x="36" y="34" font-size="12.5" font-weight="800" fill="' + (safe ? '#059669' : '#E11D48') + '">' + (safe ? 'x축과 교점 없음 → 실수 전체 연속!' : 'x축과 교점 발생 → 불연속점 존재!') + '</text>';
+    } else if (spec.type === "maxmin_u4") {
+      var mode = spec.mode || "closed", ox4 = 100, oy4 = 175, pts4 = [];
+      for (var j = 0; j <= 30; j++) { var x4 = j * 0.1, y4 = (x4 - 2) * (x4 - 2) + 1; pts4.push((ox4 + x4 * 85).toFixed(1) + "," + (oy4 - y4 * 24).toFixed(1)); }
+      body = svgAxes(W, H, ox4, oy4) +
+        '<polyline points="' + pts4.join(" ") + '" fill="none" stroke="#4F46E5" stroke-width="3"/>' +
+        '<circle cx="' + ox4 + '" cy="' + (oy4 - 120) + '" r="6" fill="' + (mode === 'open' ? '#FFF' : '#059669') + '" stroke="#059669" stroke-width="2.6"/>' +
+        '<circle cx="' + (ox4 + 255) + '" cy="' + (oy4 - 48) + '" r="6" fill="' + (mode === 'open' ? '#FFF' : '#4F46E5') + '" stroke="#4F46E5" stroke-width="2.6"/>' +
+        '<circle cx="' + (ox4 + 170) + '" cy="' + (oy4 - 24) + '" r="6" fill="' + (mode === 'hole' ? '#FFF' : '#E11D48') + '" stroke="#E11D48" stroke-width="2.6"/>';
+    } else if (spec.type === "ivt_u5") {
+      var fa = spec.fa !== undefined ? spec.fa : -2, fb = spec.fb !== undefined ? spec.fb : 3;
+      var yA = 115 - fa * 20, yB = 115 - fb * 20, cross = fa * fb < 0;
+      body = svgAxes(W, H, 70, 115) +
+        '<path d="M 130 ' + yA + ' C 210 ' + yA + ', 260 ' + yB + ', 360 ' + yB + '" fill="none" stroke="' + (cross ? '#059669' : '#4F46E5') + '" stroke-width="3"/>' +
+        '<circle cx="130" cy="' + yA + '" r="6" fill="#4F46E5"/><circle cx="360" cy="' + yB + '" r="6" fill="#E11D48"/>' +
+        '<text x="115" y="' + (yA - 10) + '" font-size="12" font-weight="800" fill="#4F46E5">f(a)=' + fa + '</text>' +
+        '<text x="345" y="' + (yB - 10) + '" font-size="12" font-weight="800" fill="#E11D48">f(b)=' + fb + '</text>';
+    } else if (spec.type === "periodic_u6") {
+      var bv = spec.b !== undefined ? spec.b : -5, yEnd = Math.max(24, Math.min(198, 140 - (6 + bv) * 14)), ok6 = Math.abs(bv + 5) < 0.01;
+      body = svgAxes(W, H, 90, 140) +
+        '<line x1="90" y1="126" x2="180" y2="175" stroke="#4F46E5" stroke-width="3"/>' +
+        '<line x1="180" y1="175" x2="360" y2="' + yEnd + '" stroke="#E11D48" stroke-width="3"/>' +
+        '<circle cx="90" cy="126" r="5.5" fill="#4F46E5"/>' +
+        '<circle cx="360" cy="' + yEnd + '" r="5.5" fill="' + (ok6 ? '#059669' : '#FFF') + '" stroke="#E11D48" stroke-width="2.6"/>' +
+        '<line x1="90" y1="126" x2="380" y2="126" stroke="#94A3B8" stroke-dasharray="5,4"/>';
+    } else if (spec.type === "prod_u7") {
+      var cv = spec.c !== undefined ? spec.c : 2, ok7 = Math.abs(cv - 2) < 0.01;
+      var yL7 = Math.max(26, Math.min(195, 135 - 3 * (2 - cv) * 12)), yR7 = Math.max(26, Math.min(195, 135 - 1 * (2 - cv) * 12));
+      body = svgAxes(W, H, 110, 135) +
+        '<line x1="240" y1="22" x2="240" y2="195" stroke="#94A3B8" stroke-dasharray="5,4"/>' +
+        '<line x1="70" y1="175" x2="240" y2="' + yL7 + '" stroke="#E11D48" stroke-width="3"/>' +
+        '<line x1="240" y1="' + yR7 + '" x2="395" y2="75" stroke="#4F46E5" stroke-width="3"/>' +
+        '<circle cx="240" cy="' + yL7 + '" r="5.5" fill="#FFF" stroke="#E11D48" stroke-width="2.6"/>' +
+        '<circle cx="240" cy="' + yR7 + '" r="5.5" fill="' + (ok7 ? '#059669' : '#4F46E5') + '"/>';
+    } else if (spec.type === "comp_u8") {
+      var av = spec.a !== undefined ? spec.a : -4, g1 = 2 + av, g3 = 10 + 3 * av, ok8 = Math.abs(g1 - g3) < 0.01;
+      body = '<rect x="0" y="0" width="460" height="220" rx="12" fill="#F8FAFC"/>' +
+        '<rect x="34" y="42" width="165" height="136" rx="14" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>' +
+        '<text x="116" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#3730A3">좌극한 g(3)</text>' +
+        '<text x="116" y="128" text-anchor="middle" font-size="22" font-weight="900" fill="#4F46E5">' + g3.toFixed(1) + '</text>' +
+        '<rect x="261" y="42" width="165" height="136" rx="14" fill="' + (ok8 ? '#ECFDF5' : '#FFF1F2') + '" stroke="' + (ok8 ? '#059669' : '#E11D48') + '" stroke-width="2"/>' +
+        '<text x="343" y="88" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">우극한·함숫값 g(1)</text>' +
+        '<text x="343" y="128" text-anchor="middle" font-size="22" font-weight="900" fill="' + (ok8 ? '#059669' : '#E11D48') + '">' + g1.toFixed(1) + '</text>' +
+        '<text x="230" y="118" text-anchor="middle" font-size="24" font-weight="900" fill="' + (ok8 ? '#059669' : '#E11D48') + '">' + (ok8 ? '=' : '≠') + '</text>';
+    } else if (spec.type === "sign_u9") {
+      body = svgAxes(W, H, 230, 115) +
+        '<line x1="70" y1="165" x2="230" y2="165" stroke="#E11D48" stroke-width="3"/>' +
+        '<line x1="230" y1="65" x2="390" y2="65" stroke="#4F46E5" stroke-width="3"/>' +
+        '<circle cx="230" cy="165" r="6" fill="#FFF" stroke="#E11D48" stroke-width="2.8"/>' +
+        '<circle cx="230" cy="65" r="6" fill="#4F46E5"/>';
+    } else if (spec.type === "circle_line_u10") {
+      var tv = spec.t !== undefined ? spec.t : 2, ox10 = 230, oy10 = 115;
+      var y1 = oy10 - (-3 + tv) * 28, y2 = oy10 - (3 + tv) * 28, dist = Math.abs(tv) / Math.SQRT2;
+      var cnt = Math.abs(dist - 2) < 0.08 ? 1 : (dist < 2 ? 2 : 0);
+      body = svgAxes(W, H, ox10, oy10) +
+        '<circle cx="230" cy="115" r="56" fill="rgba(79,70,229,0.08)" stroke="#4F46E5" stroke-width="2.6"/>' +
+        '<line x1="' + (ox10 - 84) + '" y1="' + y1.toFixed(1) + '" x2="' + (ox10 + 84) + '" y2="' + y2.toFixed(1) + '" stroke="' + (cnt === 1 ? '#E11D48' : '#059669') + '" stroke-width="2.6"/>' +
+        '<text x="34" y="34" font-size="13" font-weight="800" fill="#0F172A">교점 개수 g(' + tv.toFixed(2) + ') = ' + cnt + '개</text>';
+    } else if (spec.type === "abs_parabola_u10") {
+      body = svgAxes(W, H, 230, 175) +
+        '<path d="M 110 35 L 170 175 Q 230 15 290 175 L 350 35" fill="none" stroke="#4F46E5" stroke-width="3"/>' +
+        '<line x1="65" y1="95" x2="395" y2="95" stroke="#E11D48" stroke-dasharray="5,4" stroke-width="2"/>' +
+        '<text x="320" y="88" font-size="12.5" font-weight="800" fill="#E11D48">y = 4 (불연속)</text>';
+    } else if (spec.type === "two_circles_c10") {
+      body = svgAxes(W, H, 160, 165) +
+        '<circle cx="220" cy="85" r="40" fill="rgba(79,70,229,0.08)" stroke="#4F46E5" stroke-width="2.6"/>' +
+        '<circle cx="160" cy="165" r="60" fill="none" stroke="#059669" stroke-dasharray="5,4" stroke-width="2.2"/>' +
+        '<circle cx="160" cy="165" r="140" fill="none" stroke="#E11D48" stroke-dasharray="5,4" stroke-width="2.2"/>' +
+        '<circle cx="220" cy="85" r="4.5" fill="#4F46E5"/>' +
+        '<text x="232" y="88" font-size="12" font-weight="800" fill="#4F46E5">(3, 4)</text>';
+    } else return "";
+    return '<div class="diagram-box"><svg viewBox="0 0 ' + W + ' ' + H + '">' + body + '</svg>' +
+      (spec.label ? '<div class="diagram-caption">' + escapeHtml(spec.label) + '</div>' : '') + '</div>';
+  }
+
+  // 4. Interactive Simulators (10 Units)
+  var simState = { u1_k: 2, u2_a: 0, u3_k: 1, u4_mode: "closed", u5_fa: -2, u5_fb: 3, u6_b: -2, u7_c: 0.5, u8_a: -2, u9_ans: {}, u10_t: 1.5 };
+
+  function renderSimulator(chapIdx) {
+    var html = "";
+    if (chapIdx === 0) {
+      var k = simState.u1_k;
+      html = '<div class="card"><span class="card-kicker">🧪 인터랙티브 훈련 · 구멍 채우기 연속 시뮬레이터</span>' +
+        '<h2>$a$를 조절해 점 $(3, a)$로 구멍 $(3, 6)$을 채워 보세요</h2>' +
+        renderDiagram({ type: "cont_hole", k: k, L: 6, label: "a=" + k.toFixed(1) + (Math.abs(k - 6) < 0.01 ? " → 연속 완성!" : " → 불연속") }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>함숫값 $a = ' + k.toFixed(1) + '$</strong>' +
+        '<input type="range" class="sim-slider" data-sim="u1_k" min="0" max="10" step="0.5" value="' + k + '"></div></div></div>';
+    } else if (chapIdx === 1) {
+      var a = simState.u2_a;
+      html = '<div class="card"><span class="card-kicker">🧪 인터랙티브 훈련 · 경계점 연결 시뮬레이터</span>' +
+        '<h2>$a$를 조절해 $x=1$에서 좌극한 $(a+2)$와 우극한 $1$을 연결하세요</h2>' +
+        renderDiagram({ type: "piecewise_u2", a: a, label: "a=" + a.toFixed(1) + ", 좌극한=" + (a + 2).toFixed(1) + ", 우극한=1.0" }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>상수 $a = ' + a.toFixed(1) + '$</strong>' +
+        '<input type="range" class="sim-slider" data-sim="u2_a" min="-4" max="2" step="0.5" value="' + a + '"></div></div></div>';
+    } else if (chapIdx === 2) {
+      var kv = simState.u3_k, d4 = kv * kv - 4;
+      html = '<div class="card"><span class="card-kicker">🧪 인터랙티브 훈련 · 분모 판별식 D/4 연속 판정기</span>' +
+        '<h2>분모 $x^2 - 2kx + 4$가 $x$축과 만나지 않는 $k$ 범위 관찰</h2>' +
+        renderDiagram({ type: "denom_parabola", k: kv, label: "k=" + kv.toFixed(1) + ", D/4 = k²-4 = " + d4.toFixed(2) }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>$k = ' + kv.toFixed(1) + '$</strong>' +
+        '<input type="range" class="sim-slider" data-sim="u3_k" min="-3" max="3" step="0.2" value="' + kv + '"></div></div></div>';
+    } else if (chapIdx === 3) {
+      var m = simState.u4_mode;
+      var desc = m === "closed" ? "✅ 닫힌구간 $[0,3]$ 연속 → 최댓값 $5$, 최솟값 $1$ 모두 존재!" : (m === "open" ? "⚠️ 열린구간 $(0,3)$ → 최솟값 $1$은 존재하나 최댓값 없음!" : "⚠️ $x=2$ 구멍 불연속 → 최댓값 $5$는 존재하나 최솟값 없음!");
+      html = '<div class="card"><span class="card-kicker">🧪 인터랙티브 훈련 · 최대·최소 정리 조건 비교기</span>' +
+        '<h2>전제 조건이 깨질 때 최대·최소 존재 여부 비교</h2><div class="sim-pills">' +
+        '<button type="button" class="sim-pill' + (m === 'closed' ? ' active' : '') + '" data-act="simU4Mode" data-val="closed">닫힌구간 [0,3]</button>' +
+        '<button type="button" class="sim-pill' + (m === 'open' ? ' active' : '') + '" data-act="simU4Mode" data-val="open">열린구간 (0,3)</button>' +
+        '<button type="button" class="sim-pill' + (m === 'hole' ? ' active' : '') + '" data-act="simU4Mode" data-val="hole">x=2 구멍 불연속</button></div>' +
+        renderDiagram({ type: "maxmin_u4", mode: m }) + '<div class="note-box">' + desc + '</div></div>';
+    } else if (chapIdx === 4) {
+      var fa = simState.u5_fa, fb = simState.u5_fb;
+      html = '<div class="card"><span class="card-kicker">🧪 인터랙티브 훈련 · 사잇값 정리 부호 탐색기</span>' +
+        '<h2>$f(a)$와 $f(b)$의 부호가 반대일 때 $x$축 통과 관찰</h2>' +
+        renderDiagram({ type: "ivt_u5", fa: fa, fb: fb, label: "f(a)·f(b) = " + (fa * fb) + (fa * fb < 0 ? " < 0 (실근 반드시 존재!)" : " ≥ 0 (보장 불가)") }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>$f(a) = ' + fa + '$</strong><input type="range" class="sim-slider" data-sim="u5_fa" min="-4" max="4" step="1" value="' + fa + '"></div>' +
+        '<div class="sim-row"><strong>$f(b) = ' + fb + '$</strong><input type="range" class="sim-slider" data-sim="u5_fb" min="-4" max="4" step="1" value="' + fb + '"></div></div></div>';
+    } else if (chapIdx === 5) {
+      var bv = simState.u6_b;
+      html = '<div class="card"><span class="card-kicker">🧪 인터랙티브 훈련 · 주기함수 경계 연결기</span>' +
+        '<h2>$b$를 조절해 $f(3-) = 6+b$를 $f(0)=1$에 맞추세요</h2>' +
+        renderDiagram({ type: "periodic_u6", b: bv, label: "b=" + bv.toFixed(1) + ", f(3-)=" + (6 + bv).toFixed(1) + " vs f(0)=1" }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>$b = ' + bv.toFixed(1) + '$</strong>' +
+        '<input type="range" class="sim-slider" data-sim="u6_b" min="-7" max="0" step="0.5" value="' + bv + '"></div></div></div>';
+    } else if (chapIdx === 6) {
+      var cv = simState.u7_c;
+      html = '<div class="card"><span class="card-kicker rose">🔥 킬러 훈련 · 0 인자 소거 시뮬레이터</span>' +
+        '<h2>$g(x)=x-c$의 근 $c$를 $x=2$에 맞춰 불연속을 소거하세요</h2>' +
+        renderDiagram({ type: "prod_u7", c: cv, label: "c=" + cv.toFixed(1) + (Math.abs(cv - 2) < 0.01 ? " → g(2)=0 연속 완성!" : " → 불연속") }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>$c = ' + cv.toFixed(1) + '$</strong>' +
+        '<input type="range" class="sim-slider" data-sim="u7_c" min="0" max="4" step="0.5" value="' + cv + '"></div></div></div>';
+    } else if (chapIdx === 7) {
+      var av = simState.u8_a;
+      html = '<div class="card"><span class="card-kicker rose">🔥 킬러 훈련 · 합성함수 좌·우극한 일치기</span>' +
+        '<h2>$g(x)=x^2+ax+1$에서 $g(3)=g(1)$이 되는 $a$ 찾기</h2>' +
+        renderDiagram({ type: "comp_u8", a: av, label: "a=" + av.toFixed(1) + (Math.abs(av + 4) < 0.01 ? " → 일치! 합성함수 연속!" : " → 불일치") }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>$a = ' + av.toFixed(1) + '$</strong>' +
+        '<input type="range" class="sim-slider" data-sim="u8_a" min="-6" max="0" step="0.5" value="' + av + '"></div></div></div>';
+    } else if (chapIdx === 8) {
+      var items = [
+        { t: "$|f(x)|$가 연속이면 $f(x)$도 연속이다.", ok: false, why: "거짓! 반례: 부호함수 ($x\\ge 0$에서 $1$, $x<0$에서 $-1$)." },
+        { t: "$f$가 연속이고 $g$가 불연속이면 $f+g$는 항상 불연속이다.", ok: true, why: "참! 귀류법으로 $f+g$가 연속이면 $g=(f+g)-f$도 연속이 되어 모순!" },
+        { t: "$fg$가 연속이고 $f$가 불연속이면 반드시 $g(a)=0$이다.", ok: false, why: "거짓! $g$도 불연속이면 $f=g=$부호함수에서 $fg=1$ 연속이지만 $g(0)=1\\neq 0$!" }
+      ];
+      html = '<div class="card"><span class="card-kicker rose">🔥 킬러 훈련 · 연속성 반례 O/X 랩</span>' +
+        items.map(function (it, i) {
+          var u = simState.u9_ans[i];
+          return '<div class="sim-panel"><p style="font-weight:700;">' + it.t + '</p><div class="sim-pills">' +
+            '<button type="button" class="sim-pill" data-act="simU9" data-val="' + i + ':1">⭕ 참</button>' +
+            '<button type="button" class="sim-pill" data-act="simU9" data-val="' + i + ':0">❌ 거짓</button></div>' +
+            (u !== undefined ? '<div class="feedback-banner ' + (u === it.ok ? 'ok' : 'no') + '">' + it.why + '</div>' : '') + '</div>';
+        }).join("") + '</div>';
+    } else if (chapIdx === 9) {
+      var tv = simState.u10_t;
+      html = '<div class="card"><span class="card-kicker rose">🔥 킬러 훈련 · 교점 개수 함수 $g(t)$ 동적 시각화</span>' +
+        '<h2>$y=x+t$를 움직여 원 $x^2+y^2=4$와 접하는 불연속점 관찰</h2>' +
+        renderDiagram({ type: "circle_line_u10", t: tv, label: "t = ±2√2 ≈ ±2.83에서 접하며 교점 개수 불연속!" }) +
+        '<div class="sim-panel"><div class="sim-row"><strong>$t = ' + tv.toFixed(2) + '$</strong>' +
+        '<input type="range" class="sim-slider" data-sim="u10_t" min="-4" max="4" step="0.1" value="' + tv + '"></div></div></div>';
+    }
+    return renderMathText(html);
+  }
+
+  // 5. Render Concept, Question, Report (renderMathText called once per text node)
+  function renderSol3Stage(sol, diagram) {
+    return '<div class="sol-wrap">' + (diagram ? renderDiagram(diagram) : '') +
+      '<div class="sol-stage s1"><div class="sol-label">① 접근 전략 &amp; 핵심 발상</div><div>' + renderMathText(sol.s1) + '</div></div>' +
+      '<div class="sol-stage s2"><div class="sol-label">② 단계별 수직 수식 풀이</div><div class="v-steps">' +
+      sol.s2.map(function (l) { return '<div class="v-step">' + renderMathText(l) + '</div>'; }).join("") + '</div></div>' +
+      '<div class="sol-stage s3"><div class="sol-label">③ 함정 포인트 &amp; 검산/서술형 체크</div><div>' + renderMathText(sol.s3) + '</div></div></div>';
+  }
+
+  function renderConceptTab(chap) {
+    var blocksHtml = chap.concept.blocks.map(function (b) {
+      return '<h3>' + renderMathText(b.heading) + '</h3><p>' + renderMathText(b.body) + '</p>' +
+        '<div class="formula-box">' + renderMathText('$$' + b.formula + '$$') + '</div>' +
+        (b.note ? '<div class="note-box">💡 ' + renderMathText(b.note) + '</div>' : '');
+    }).join("");
+    return '<div class="card"><div class="card-title-row"><span class="card-kicker' + (chap.part === 2 ? ' rose' : '') + '">📘 핵심 개념 정리</span>' +
+      '<span style="font-size:13px;font-weight:700;color:#64748B;">PART ' + chap.part + '</span></div>' +
+      '<h2>제 ' + String(chap.id).padStart(2, "0") + ' 단원. ' + escapeHtml(chap.title) + '</h2>' +
+      '<p class="summary-lead">' + escapeHtml(chap.summary) + '</p>' + blocksHtml +
+      (chap.concept.diagram ? renderDiagram(chap.concept.diagram) : '') + '</div>' +
+      '<div class="card"><div class="card-title-row"><span class="card-kicker emerald">✏️ 대표 예제 &amp; 3단 수직 풀이</span></div>' +
+      '<h2>' + escapeHtml(chap.example.title) + '</h2><div class="q-stem">' + renderMathText(chap.example.problem) + '</div>' +
+      renderSol3Stage(chap.example.sol, chap.example.diagram) + '</div>';
+  }
+
+  function renderQuestionCard(q, badgeLabel, nextTabAct) {
+    var order = getChoiceOrder(q.id, q.choices.length);
+    var ansRec = state.answers[q.id], hintLvl = state.hints[q.id] || 0, showSol = !!state.showSol[q.id];
+    var nums = ["①", "②", "③", "④", "⑤"];
+    var diffCls = q.diff === "킬러" ? " rose" : (q.diff === "심화" ? " amber" : "");
+    var choicesHtml = order.map(function (origIdx, dispIdx) {
+      var cls = "choice-btn";
+      if (ansRec) {
+        if (origIdx === q.ans) cls += " correct";
+        else if (origIdx === ansRec.selectedOrig && !ansRec.isCorrect) cls += " wrong";
+      }
+      return '<button type="button" class="' + cls + '" data-act="pickChoice" data-val="' + q.id + ':' + origIdx + '"' + (ansRec ? ' disabled' : '') + '>' +
+        '<span class="choice-num">' + nums[dispIdx] + '</span><span>' + renderMathText(q.choices[origIdx]) + '</span></button>';
+    }).join("");
+
+    var fb = ansRec ? (ansRec.isCorrect
+      ? '<div class="feedback-banner ok"><span>🎉 정답입니다!</span>' + (nextTabAct ? '<button type="button" class="action-btn primary" data-act="goTab" data-val="' + nextTabAct + '">다음 단계 →</button>' : '') + '</div>'
+      : '<div class="feedback-banner no"><span>❌ 오답입니다. 아래 3단 수직 풀이로 점검해 보세요.</span></div>') : "";
+
+    var hints = (hintLvl >= 1 && q.hints[0] ? '<div class="hint-card"><strong>💡 힌트 1:</strong> ' + renderMathText(q.hints[0]) + '</div>' : '') +
+      (hintLvl >= 2 && q.hints[1] ? '<div class="hint-card"><strong>🔑 힌트 2:</strong> ' + renderMathText(q.hints[1]) + '</div>' : '');
+
+    var toolbar = '<div class="q-toolbar">' +
+      (hintLvl < 1 ? '<button type="button" class="action-btn" data-act="showHint" data-val="' + q.id + ':1">💡 힌트 1 보기</button>' : '') +
+      (hintLvl === 1 ? '<button type="button" class="action-btn" data-act="showHint" data-val="' + q.id + ':2">🔑 힌트 2 보기</button>' : '') +
+      '<button type="button" class="action-btn" data-act="toggleSol" data-val="' + q.id + '">' + (showSol ? '📖 3단 풀이 접기' : '📖 3단 수직 풀이 펼치기') + '</button>' +
+      (ansRec ? '<button type="button" class="action-btn" data-act="retryQ" data-val="' + q.id + '">🔄 다시 풀기 (선택지 재셔플)</button>' : '') + '</div>';
+
+    return '<div class="card"><div class="card-title-row"><span class="card-kicker' + diffCls + '">' + escapeHtml(badgeLabel) + ' · ' + escapeHtml(q.diff) + '</span>' +
+      (q.unitName ? '<span style="font-size:13px;font-weight:700;color:#64748B;">연계: ' + escapeHtml(q.unitName) + '</span>' : '') + '</div>' +
+      '<div class="q-stem">' + renderMathText(q.stem) + '</div><div class="choices-list">' + choicesHtml + '</div>' +
+      fb + toolbar + hints + (showSol ? renderSol3Stage(q.sol, q.diagram) : '') + '</div>';
+  }
+
+  function getAllQuestionsFlat() {
+    var list = [];
+    for (var i = 0; i < CHAPTERS.length; i++) {
+      for (var j = 0; j < CHAPTERS[i].questions.length; j++) {
+        list.push({ q: CHAPTERS[i].questions[j], chapIdx: i, tab: "q" + j, label: "제 " + String(i + 1).padStart(2, "0") + " 단원 연" + (j + 1) });
+      }
+    }
+    for (var k = 0; k < FINAL_QUESTIONS.length; k++) {
+      list.push({ q: FINAL_QUESTIONS[k], chapIdx: 10, tab: "f" + k, label: "종합 " + (k + 1) + "번" });
+    }
+    return list;
+  }
+
+  function renderReportTab() {
+    var all = getAllQuestionsFlat(), solved = 0, correct = 0, wrongList = [];
+    for (var i = 0; i < all.length; i++) {
+      var rec = state.answers[all[i].q.id];
+      if (rec) { solved++; if (rec.isCorrect) correct++; else wrongList.push(all[i]); }
+    }
+    var acc = solved > 0 ? Math.round((correct / solved) * 100) : 0;
+    var unitRows = [], weakest = null;
+    for (var u = 0; u < CHAPTERS.length; u++) {
+      var ch = CHAPTERS[u], uIds = ch.questions.map(function (q) { return q.id; });
+      for (var f = 0; f < FINAL_QUESTIONS.length; f++) if (FINAL_QUESTIONS[f].unitRef === ch.id) uIds.push(FINAL_QUESTIONS[f].id);
+      var uS = 0, uC = 0;
+      for (var m = 0; m < uIds.length; m++) { var r = state.answers[uIds[m]]; if (r) { uS++; if (r.isCorrect) uC++; } }
+      var pct = uS > 0 ? Math.round((uC / uS) * 100) : 0;
+      if (uS > 0 && (!weakest || pct < weakest.pct)) weakest = { id: ch.id, title: ch.shortTitle, pct: pct };
+      var col = uS === 0 ? "#CBD5E1" : (pct >= 75 ? "#059669" : (pct >= 50 ? "#D97706" : "#E11D48"));
+      unitRows.push('<div class="bar-row"><span style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + String(ch.id).padStart(2, "0") + '. ' + escapeHtml(ch.shortTitle) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + (uS > 0 ? pct : 0) + '%;background:' + col + ';"></div></div>' +
+        '<span style="text-align:right;font-weight:800;color:' + col + ';">' + (uS > 0 ? pct + '%' : '-') + '</span></div>');
+    }
+    var diag = solved === 0 ? "아직 풀이 기록이 없습니다. 문항을 풀면 취약 유형을 진단해 드립니다." : (wrongList.length === 0 ? "🎉 현재까지 푼 모든 문항을 100% 맞혔습니다!" : (weakest ? "🔍 가장 취약한 단원은 <strong>제 " + String(weakest.id).padStart(2, "0") + " 단원(" + escapeHtml(weakest.title) + ", " + weakest.pct + "%)</strong>입니다." : ""));
+    var wrongHtml = wrongList.length === 0 ? '<p style="color:#059669;font-weight:700;">오답 문항이 없습니다!</p>' :
+      '<div class="wrong-list">' + wrongList.map(function (it) { return '<button type="button" class="action-btn danger" data-act="jumpWrong" data-val="' + it.chapIdx + ':' + it.tab + '">↩ ' + escapeHtml(it.label) + '</button>'; }).join("") + '</div>';
+    return '<div class="card"><span class="card-kicker emerald">📊 성취도 분석 리포트</span><h2>미적분Ⅰ 함수의 연속 종합 진단</h2>' +
+      '<div class="report-kpi-grid"><div class="kpi-box"><div class="kpi-val">' + solved + ' / 40</div><div class="kpi-lbl">누적 풀이</div></div>' +
+      '<div class="kpi-box"><div class="kpi-val" style="color:#059669;">' + acc + '%</div><div class="kpi-lbl">전체 정답률</div></div>' +
+      '<div class="kpi-box"><div class="kpi-val" style="color:#E11D48;">' + wrongList.length + '문항</div><div class="kpi-lbl">오답 복습</div></div></div>' +
+      '<h3>단원별 정답률</h3>' + unitRows.join("") + '<div class="note-box" style="margin-top:14px;">' + diag + '</div><h3>오답 바로가기</h3>' + wrongHtml + '</div>';
+  }
+
+  var FILTER_ORDER = ["all", "내신핵심", "심화", "킬러", "wrong"];
+  var FILTER_LABELS = { all: "전체▾", "내신핵심": "핵심▾", "심화": "심화▾", "킬러": "킬러▾", wrong: "오답▾" };
+  function getFilteredFinalIndices() {
+    var flt = state.finalFilter || "all", out = [];
+    for (var i = 0; i < FINAL_QUESTIONS.length; i++) {
+      var q = FINAL_QUESTIONS[i];
+      if (flt === "all") out.push(i);
+      else if (flt === "wrong") { var r = state.answers[q.id]; if (r && !r.isCorrect) out.push(i); }
+      else if (q.diff === flt) out.push(i);
+    }
+    return out;
+  }
+  function getChapterTabs(chapIdx) {
+    if (chapIdx < 10) return ["concept", "train", "q0", "q1", "q2"];
+    var arr = getFilteredFinalIndices().map(function (i) { return "f" + i; });
+    arr.push("report");
+    return arr;
+  }
+
+  function render() {
+    document.documentElement.setAttribute("data-font", state.fontSize);
+    var chapIdx = state.chapter, isFinal = chapIdx === 10, chap = isFinal ? null : CHAPTERS[chapIdx];
+    var validTabs = getChapterTabs(chapIdx);
+    if (validTabs.indexOf(state.tab) === -1) state.tab = validTabs[0];
+
+    var solvedTotal = Object.keys(state.answers).length;
+    var badge = $id("hdrUnitBadge");
+    if (badge) { var ns = String(chapIdx + 1).padStart(2, "0"); badge.innerHTML = '<span class="u-full">제 ' + ns + ' 단원 / 11</span><span class="u-short">' + ns + ' / 11</span>'; }
+    var titleEl = $id("hdrTitle");
+    if (titleEl) titleEl.textContent = isFinal ? "최종 종합 평가 & 성취도 리포트" : chap.title;
+    var trackEl = $id("hdrTrack");
+    if (trackEl) {
+      trackEl.textContent = isFinal ? "실전" : (chap.part === 2 ? "🔥 킬러" : "핵심");
+      trackEl.className = "track-badge " + (isFinal ? "track-final" : (chap.part === 2 ? "track-killer" : "track-core"));
+    }
+    var progEl = $id("hdrProg"); if (progEl) progEl.textContent = solvedTotal + " / 40";
+    var fillEl = $id("hdrProgFill"); if (fillEl) fillEl.style.width = Math.round((solvedTotal / 40) * 100) + "%";
+    var fontBtn = $id("btnFontCycle"); if (fontBtn) fontBtn.textContent = state.fontSize === "sm" ? "가·소" : (state.fontSize === "lg" ? "가·대" : "가·중");
+
+    var main = $id("mainContent");
+    if (main) {
+      if (!isFinal) {
+        if (state.tab === "concept") main.innerHTML = renderConceptTab(chap);
+        else if (state.tab === "train") main.innerHTML = renderSimulator(chapIdx);
+        else { var qi = parseInt(state.tab.slice(1), 10) || 0; main.innerHTML = renderQuestionCard(chap.questions[qi], "실전 연습 " + (qi + 1), qi < 2 ? "q" + (qi + 1) : null); }
+      } else {
+        if (state.tab === "report") main.innerHTML = renderReportTab();
+        else {
+          var fi = parseInt(state.tab.slice(1), 10), fIdxs = getFilteredFinalIndices();
+          if (fIdxs.length === 0) main.innerHTML = '<div class="card"><h2>해당 필터 문항이 없습니다</h2><p>필터 버튼을 눌러 [전체▾]로 전환하세요.</p></div>';
+          else { var pos = fIdxs.indexOf(fi); main.innerHTML = renderQuestionCard(FINAL_QUESTIONS[fi], "종합 평가 " + (fi + 1) + "번", pos < fIdxs.length - 1 ? "f" + fIdxs[pos + 1] : "report"); }
+        }
+      }
+      upgradeKaTeX(main);
+    }
+
+    var prevBtn = $id("btnPrevChap"), nextBtn = $id("btnNextChap");
+    if (prevBtn) prevBtn.disabled = chapIdx <= 0;
+    if (nextBtn) nextBtn.disabled = chapIdx >= 10;
+
+    var dock = $id("dockCenter");
+    if (dock) {
+      var dh = '<button type="button" class="dock-tab toc-btn" data-act="openToc">📋 목차</button>';
+      if (!isFinal) {
+        [{ id: "concept", lbl: "개념" }, { id: "train", lbl: "훈련" }, { id: "q0", lbl: "연1", qid: chap.questions[0].id }, { id: "q1", lbl: "연2", qid: chap.questions[1].id }, { id: "q2", lbl: "연3", qid: chap.questions[2].id }].forEach(function (dt) {
+          var dot = dt.qid && state.answers[dt.qid] ? '<span class="tab-dot ' + (state.answers[dt.qid].isCorrect ? 'ok' : 'no') + '"></span>' : '';
+          dh += '<button type="button" class="dock-tab' + (state.tab === dt.id ? ' active' : '') + '" data-act="goTab" data-val="' + dt.id + '">' + dt.lbl + dot + '</button>';
+        });
+      } else {
+        dh += '<button type="button" class="dock-tab filter-btn" data-act="cycleFilter">' + (FILTER_LABELS[state.finalFilter] || "전체▾") + '</button>';
+        getFilteredFinalIndices().forEach(function (i) {
+          var fq = FINAL_QUESTIONS[i], dot = state.answers[fq.id] ? '<span class="tab-dot ' + (state.answers[fq.id].isCorrect ? 'ok' : 'no') + '"></span>' : '';
+          dh += '<button type="button" class="dock-tab' + (state.tab === ("f" + i) ? ' active' : '') + '" data-act="goTab" data-val="f' + i + '">' + (i + 1) + dot + '</button>';
+        });
+        dh += '<button type="button" class="dock-tab' + (state.tab === "report" ? ' active' : '') + '" data-act="goTab" data-val="report">📊</button>';
+      }
+      dock.innerHTML = dh;
+    }
+    saveState();
+  }
+
+  function renderToc() {
+    var body = $id("tocBody"), sum = $id("tocProgSummary");
+    if (sum) sum.textContent = Object.keys(state.answers).length + " / 40 완료";
+    if (!body) return;
+    function chapProg(c) { var cnt = 0; for (var i = 0; i < c.questions.length; i++) if (state.answers[c.questions[i].id]) cnt++; return cnt + " / " + c.questions.length; }
+    var fCnt = 0; for (var j = 0; j < FINAL_QUESTIONS.length; j++) if (state.answers[FINAL_QUESTIONS[j].id]) fCnt++;
+    var html = '<div class="toc-part-title">PART 1 · 핵심 개념 (1~6단원)</div>';
+    for (var i = 0; i < 6; i++) html += '<button type="button" class="toc-item' + (state.chapter === i ? ' current' : '') + '" data-act="goChapter" data-val="' + i + '"><span>제 ' + String(i + 1).padStart(2, "0") + ' 단원 · ' + escapeHtml(CHAPTERS[i].title) + '</span><span class="toc-item-meta">' + chapProg(CHAPTERS[i]) + '</span></button>';
+    html += '<div class="toc-part-title">PART 2 · 최상위 킬러 (7~10단원)</div>';
+    for (var p = 6; p < 10; p++) html += '<button type="button" class="toc-item' + (state.chapter === p ? ' current' : '') + '" data-act="goChapter" data-val="' + p + '"><span>🔥 제 ' + String(p + 1).padStart(2, "0") + ' 단원 · ' + escapeHtml(CHAPTERS[p].title) + '</span><span class="toc-item-meta">' + chapProg(CHAPTERS[p]) + '</span></button>';
+    html += '<div class="toc-part-title">PART 3 · 최종 평가</div><button type="button" class="toc-item' + (state.chapter === 10 ? ' current' : '') + '" data-act="goChapter" data-val="10"><span>📊 제 11 단원 · 최종 종합 평가 &amp; 리포트</span><span class="toc-item-meta">' + fCnt + ' / 10</span></button>';
+    body.innerHTML = html;
+  }
+
+  function openToc() { resetArmed = false; updateResetBtn(); renderToc(); $id("tocBackdrop").classList.add("open"); $id("tocSheet").classList.add("open"); }
+  function closeToc() { resetArmed = false; updateResetBtn(); $id("tocBackdrop").classList.remove("open"); $id("tocSheet").classList.remove("open"); }
+  function updateResetBtn() {
+    var b = $id("btnResetProg");
+    if (!b) return;
+    if (resetArmed) { b.textContent = "⚠️ 한 번 더 누르면 초기화"; b.className = "action-btn danger-confirm"; }
+    else { b.textContent = "🗑️ 진도 초기화"; b.className = "action-btn danger"; }
+  }
+  function scrollToTop() { var sc = $id("mainScroll"); if (sc) sc.scrollTop = 0; }
+  function goChapter(idx) { if (idx < 0 || idx >= 11) return; state.chapter = idx; state.tab = idx < 10 ? "concept" : getChapterTabs(10)[0]; closeToc(); render(); scrollToTop(); }
+  function moveTab(delta) { var tabs = getChapterTabs(state.chapter), cur = tabs.indexOf(state.tab); if (cur + delta >= 0 && cur + delta < tabs.length) { state.tab = tabs[cur + delta]; render(); scrollToTop(); } }
+
+  // Fullscreen (Standard + WebKit + CSS Fallback)
+  function isNativeFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function syncFsBtn() {
+    var sh = $id("appShell"), btn = $id("btnFullscreen"), act = isNativeFs() || (sh && sh.classList.contains("is-fullscreen"));
+    if (btn) { btn.textContent = act ? "🗗" : "⛶"; btn.classList.toggle("active", act); }
+  }
+  function toggleFullscreen() {
+    var sh = $id("appShell"); if (!sh) return;
+    if (isNativeFs() || sh.classList.contains("is-fullscreen")) {
+      sh.classList.remove("is-fullscreen");
+      try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); else if (document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
+      syncFsBtn(); return;
+    }
+    var req = sh.requestFullscreen || sh.webkitRequestFullscreen;
+    if (req) {
+      try {
+        var r = req.call(sh);
+        if (r && r.then) r.then(syncFsBtn).catch(function () { sh.classList.add("is-fullscreen"); syncFsBtn(); });
+        else setTimeout(function () { if (!isNativeFs()) sh.classList.add("is-fullscreen"); syncFsBtn(); }, 120);
+      } catch (e) { sh.classList.add("is-fullscreen"); syncFsBtn(); }
+    } else { sh.classList.add("is-fullscreen"); syncFsBtn(); }
+  }
+  document.addEventListener("fullscreenchange", syncFsBtn);
+  document.addEventListener("webkitfullscreenchange", syncFsBtn);
+
+  function findQuestionById(qid) {
+    for (var i = 0; i < CHAPTERS.length; i++) for (var j = 0; j < CHAPTERS[i].questions.length; j++) if (CHAPTERS[i].questions[j].id === qid) return CHAPTERS[i].questions[j];
+    for (var k = 0; k < FINAL_QUESTIONS.length; k++) if (FINAL_QUESTIONS[k].id === qid) return FINAL_QUESTIONS[k];
+    return null;
+  }
+
+  document.addEventListener("click", function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+    if (!el) return;
+    var act = el.getAttribute("data-act"), val = el.getAttribute("data-val") || "";
+    if (act === "prevChapter") goChapter(state.chapter - 1);
+    else if (act === "nextChapter") goChapter(state.chapter + 1);
+    else if (act === "goChapter") goChapter(parseInt(val, 10));
+    else if (act === "goTab") { state.tab = val; render(); scrollToTop(); }
+    else if (act === "openToc") openToc();
+    else if (act === "closeToc") closeToc();
+    else if (act === "cycleFont") { state.fontSize = state.fontSize === "md" ? "lg" : (state.fontSize === "lg" ? "sm" : "md"); render(); }
+    else if (act === "toggleFullscreen") toggleFullscreen();
+    else if (act === "cycleFilter") { state.finalFilter = FILTER_ORDER[(FILTER_ORDER.indexOf(state.finalFilter || "all") + 1) % FILTER_ORDER.length]; state.tab = getChapterTabs(10)[0]; render(); scrollToTop(); }
+    else if (act === "pickChoice") {
+      var p = val.split(":"), q = findQuestionById(p[0]);
+      if (!q || state.answers[p[0]]) return;
+      var ok = parseInt(p[1], 10) === q.ans;
+      state.answers[p[0]] = { selectedOrig: parseInt(p[1], 10), isCorrect: ok };
+      if (!ok) state.showSol[p[0]] = true;
+      render();
+    } else if (act === "showHint") { var hp = val.split(":"); state.hints[hp[0]] = parseInt(hp[1], 10); render(); }
+    else if (act === "toggleSol") { state.showSol[val] = !state.showSol[val]; render(); }
+    else if (act === "retryQ") {
+      var rq = findQuestionById(val); if (!rq) return;
+      delete state.answers[val]; delete state.hints[val]; delete state.showSol[val]; delete state.orders[val];
+      getChoiceOrder(val, rq.choices.length); render();
+    } else if (act === "jumpWrong") { var jp = val.split(":"); state.chapter = parseInt(jp[0], 10); state.tab = jp[1]; if (state.chapter === 10) state.finalFilter = "all"; render(); scrollToTop(); }
+    else if (act === "resetProgress") {
+      if (!resetArmed) { resetArmed = true; updateResetBtn(); return; }
+      safeStorage.remove(STORAGE_KEY); state = defaultState(); closeToc(); render(); scrollToTop();
+    } else if (act === "simU4Mode") { simState.u4_mode = val; render(); }
+    else if (act === "simU9") { var p9 = val.split(":"); simState.u9_ans[parseInt(p9[0], 10)] = p9[1] === "1"; render(); }
+  });
+
+  document.addEventListener("input", function (ev) {
+    var t = ev.target; if (!t || !t.getAttribute) return;
+    var sim = t.getAttribute("data-sim"); if (!sim) return;
+    var num = parseFloat(t.value); if (!isNaN(num)) { simState[sim] = num; render(); }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea") return;
+    if (ev.key === "Escape") { closeToc(); var sh = $id("appShell"); if (sh && sh.classList.contains("is-fullscreen")) { sh.classList.remove("is-fullscreen"); syncFsBtn(); } return; }
+    if (ev.key === "ArrowLeft") { ev.preventDefault(); if (ev.shiftKey) goChapter(state.chapter - 1); else moveTab(-1); }
+    else if (ev.key === "ArrowRight") { ev.preventDefault(); if (ev.shiftKey) goChapter(state.chapter + 1); else moveTab(1); }
+  });
+
+  var touchStartX = 0, touchStartY = 0, touchIgnore = false, scrollEl = $id("mainScroll");
+  if (scrollEl) {
+    scrollEl.addEventListener("touchstart", function (ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      touchIgnore = ev.target && ev.target.tagName && ev.target.tagName.toLowerCase() === "input";
+      touchStartX = ev.touches[0].clientX; touchStartY = ev.touches[0].clientY;
+    }, { passive: true });
+    scrollEl.addEventListener("touchend", function (ev) {
+      if (touchIgnore || !ev.changedTouches || ev.changedTouches.length !== 1) return;
+      var dx = ev.changedTouches[0].clientX - touchStartX, dy = ev.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.5) moveTab(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  var kTag = $id("katexJsTag");
+  if (kTag) kTag.addEventListener("load", function () { clearInterval(katexPoll); upgradeKaTeX($id("mainContent")); });
+  if (window.katex) { clearInterval(katexPoll); upgradeKaTeX($id("mainContent")); }
+
+  render();
+  syncFsBtn();
+})();
+</script>
+<script id="katexJsTag" defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+</body>
+</html>
