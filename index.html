@@ -32,9 +32,9 @@
       if (btn) {
         btn.addEventListener('click', function(){
           try {
-            window.localStorage.removeItem('study_library_repo_cache_v2');
+            window.localStorage.removeItem('study_library_repo_cache_v3');
             window.localStorage.removeItem('study_library_hidden_v1');
-            window.localStorage.removeItem('study_library_meta_cache_v1');
+            window.localStorage.removeItem('study_library_meta_cache_v2');
           } catch(e){}
           window.location.reload();
         });
@@ -63,6 +63,7 @@
     --border-hover: #CBD5E1;
 
     --indigo: #4F46E5; --indigo-soft: #EEF2FF; --indigo-border: #C7D2FE;
+    --violet: #7C3AED; --violet-soft: #F5F3FF; --violet-border: #DDD6FE;
     --emerald: #059669; --emerald-soft: #ECFDF5; --emerald-border: #A7F3D0;
     --amber: #D97706; --amber-soft: #FFFBEB; --amber-border: #FDE68A;
     --cyan: #0891B2; --cyan-soft: #ECFEFF; --cyan-border: #A5F3FC;
@@ -332,7 +333,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
   }
 
   .filter-scroll {
@@ -451,8 +452,69 @@
     color: var(--text);
   }
 
-  /* 학습북 카드 그리드 */
-  #book-grid {
+  /* 학습과정별 섹션 헤더 & 그리드 */
+  #book-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .course-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .course-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .course-hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .course-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--indigo);
+    flex-shrink: 0;
+  }
+
+  .course-dot.theme-indigo { background: var(--indigo); }
+  .course-dot.theme-violet { background: var(--violet); }
+  .course-dot.theme-amber { background: var(--amber); }
+  .course-dot.theme-rose { background: var(--rose); }
+  .course-dot.theme-cyan { background: var(--cyan); }
+  .course-dot.theme-emerald { background: var(--emerald); }
+  .course-dot.theme-slate { background: var(--slate); }
+
+  .course-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .course-count {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--subtle);
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .book-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 18px;
@@ -497,6 +559,7 @@
   }
 
   .book-card.theme-indigo { --c-accent: var(--indigo); --c-soft: var(--indigo-soft); --c-border: var(--indigo-border); }
+  .book-card.theme-violet { --c-accent: var(--violet); --c-soft: var(--violet-soft); --c-border: var(--violet-border); }
   .book-card.theme-emerald { --c-accent: var(--emerald); --c-soft: var(--emerald-soft); --c-border: var(--emerald-border); }
   .book-card.theme-amber { --c-accent: var(--amber); --c-soft: var(--amber-soft); --c-border: var(--amber-border); }
   .book-card.theme-cyan { --c-accent: var(--cyan); --c-soft: var(--cyan-soft); --c-border: var(--cyan-border); }
@@ -511,10 +574,28 @@
     margin-bottom: 10px;
   }
 
-  .card-top-right {
+  .card-top-left {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .card-num-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 8px;
+    background: var(--text);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
   }
 
   .subject-badge {
@@ -525,8 +606,9 @@
     color: var(--c-accent);
     background: var(--c-soft);
     border: 1px solid var(--c-border);
-    padding: 4px 10px;
+    padding: 3px 10px;
     border-radius: 999px;
+    white-space: nowrap;
   }
 
   .card-count-pill {
@@ -537,6 +619,7 @@
     border: 1px solid var(--border);
     padding: 3px 9px;
     border-radius: 999px;
+    white-space: nowrap;
   }
 
   .card-del-btn {
@@ -568,7 +651,7 @@
 
   .card-title {
     margin: 0 0 8px;
-    font-size: 1.18em;
+    font-size: 1.16em;
     font-weight: 800;
     color: var(--text);
     letter-spacing: -0.02em;
@@ -645,7 +728,6 @@
 
   /* 빈 상태 */
   .empty-state {
-    grid-column: 1 / -1;
     background: #FFFFFF;
     border: 1px dashed var(--border-hover);
     border-radius: var(--radius);
@@ -744,7 +826,7 @@
     .search-wrap {
       flex: 1 1 100%;
     }
-    #book-grid {
+    .book-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -784,7 +866,7 @@
       <div>
         <div class="summary-label">등록된 학습북</div>
         <div class="summary-val" id="sum-books">0권</div>
-        <div class="summary-sub" id="sum-subjects">자동 중복 제거 적용됨</div>
+        <div class="summary-sub" id="sum-subjects">학습과정별 자동 정렬</div>
       </div>
       <span class="summary-icon" aria-hidden="true">📖</span>
     </div>
@@ -805,13 +887,13 @@
     </div>
     <div class="search-wrap">
       <span class="search-icon" aria-hidden="true">🔍</span>
-      <input type="text" id="search-input" class="search-input" placeholder="제목, 설명, 과목 검색..." aria-label="학습북 검색">
+      <input type="text" id="search-input" class="search-input" placeholder="제목, 과정, 설명 검색..." aria-label="학습북 검색">
       <button type="button" id="search-clear" class="search-clear" data-act="clear-search" aria-label="검색어 지우기">✕</button>
     </div>
   </div>
 
-  <!-- 학습북 카드 그리드 -->
-  <section id="book-grid" aria-live="polite"></section>
+  <!-- 학습과정별 섹션 & 카드 그리드 -->
+  <section id="book-sections" aria-live="polite"></section>
 
   <!-- 삭제(숨김)된 학습북 복원 패널 (삭제 관리 모드에서만 표시) -->
   <section id="hidden-panel" aria-label="삭제된 학습북 목록">
@@ -825,7 +907,7 @@
 
 <!-- 하단 푸터 -->
 <footer id="footer">
-  <span>구글 드라이브 자동배포 폴더의 HTML 학습북을 자동 감지·중복 제거하여 표시합니다.</span>
+  <span>학습과정별 순서 정렬 · 자동 중복 제거 · 삭제 관리가 적용된 인터랙티브 학습북 서재입니다.</span>
   <span id="dedup-note">풀이 진도 및 삭제 설정은 현재 기기 브라우저에 저장됩니다.</span>
 </footer>
 
@@ -834,13 +916,12 @@
   'use strict';
 
   /* =========================================================
-     1. 저장 키 & 기본 내장 메타데이터 (구글 시트 의존성 완전 제거)
+     1. 저장 키 & 학습과정별 교육과정 순서 정의
      ========================================================= */
-  var CACHE_KEY = 'study_library_repo_cache_v2';
+  var CACHE_KEY = 'study_library_repo_cache_v3';
   var HIDDEN_KEY = 'study_library_hidden_v1';
-  var META_CACHE_KEY = 'study_library_meta_cache_v1';
+  var META_CACHE_KEY = 'study_library_meta_cache_v2';
 
-  // 자동 제외할 시스템/임시 파일명 (소문자·NFC 기준)
   var IGNORED_FILES = {
     'index.html': true,
     '404.html': true,
@@ -848,19 +929,28 @@
     'stat_estimation_masterbook_standalone.html': true
   };
 
-  // 알려진 학습북 메타데이터 (파일명 매칭 및 오프라인/로컬 폴백 목록)
+  // 2022 개정 교육과정 기반 학습과정 순서 및 테마
+  var COURSE_META = {
+    '공통수학1': { order: 1, label: '고1 공통수학1', theme: 'indigo' },
+    '공통수학2': { order: 2, label: '고1 공통수학2', theme: 'indigo' },
+    '대수': { order: 3, label: '고2 대수', theme: 'violet' },
+    '미적분Ⅰ': { order: 4, label: '고2 미적분Ⅰ', theme: 'violet' },
+    '확률과 통계': { order: 5, label: '확률과 통계', theme: 'amber' },
+    '미적분Ⅱ': { order: 6, label: '고3 미적분Ⅱ', theme: 'rose' },
+    '기하': { order: 7, label: '기하', theme: 'cyan' },
+    '영어': { order: 8, label: '고등영어', theme: 'emerald' },
+    '과학': { order: 9, label: '과학탐구', theme: 'cyan' },
+    '국어': { order: 10, label: '국어', theme: 'rose' },
+    '사회': { order: 11, label: '사회탐구', theme: 'amber' },
+    '기타': { order: 99, label: '기타 학습북', theme: 'slate' }
+  };
+
+  // 알려진 학습북 메타데이터 (학습과정·단원 순서 unitOrder 명시)
   var KNOWN_BOOKS = [
+    // 1. 고1 공통수학1
     {
-      subject: '수학',
-      title: '복소수 마스터북',
-      desc: '고1 공통수학1 핵심·킬러 11단계 (40문항)',
-      file: 'complex_numbers_book.html',
-      storageKey: 'complex_book_v3_state',
-      total: 40,
-      priority: 10
-    },
-    {
-      subject: '수학',
+      course: '공통수학1',
+      unitOrder: 101,
       title: '나머지 정리 마스터북',
       desc: '고1 공통수학1 12단계 마스터 에디션 (45문항)',
       file: '고1 나머지 정리 — 12단계 마스터 에디션 (완전판 · 45문항).html',
@@ -870,7 +960,18 @@
       priority: 10
     },
     {
-      subject: '수학',
+      course: '공통수학1',
+      unitOrder: 102,
+      title: '복소수 마스터북',
+      desc: '고1 공통수학1 핵심·킬러 11단계 (40문항)',
+      file: 'complex_numbers_book.html',
+      storageKey: 'complex_book_v3_state',
+      total: 40,
+      priority: 10
+    },
+    {
+      course: '공통수학1',
+      unitOrder: 103,
       title: '이차방정식과 이차함수 마스터북',
       desc: '고1 공통수학1 이차방정식·이차함수 핵심·킬러 11단계',
       file: 'secondary_function.html',
@@ -879,61 +980,8 @@
       priority: 10
     },
     {
-      subject: '수학',
-      title: '행렬 교환법칙(AB = BA) 8가지 핵심 정리',
-      desc: '공통수학1 행렬 교환법칙 8가지 정리 및 실전 O/X 퀴즈',
-      file: 'ab_ba_8.html',
-      storageKey: 'matrix_comm_book_v1',
-      total: 8,
-      priority: 10
-    },
-    {
-      subject: '수학',
-      title: '미적분Ⅰ 함수의 극한 마스터북',
-      desc: '고2 미적분Ⅰ 함수의 극한 핵심·킬러 11단계 (40문항)',
-      file: 'function_limit.html',
-      storageKey: 'math_book_calc1_limit_v1_state',
-      total: 40,
-      priority: 10
-    },
-    {
-      subject: '수학',
-      title: '미적분Ⅰ 함수의 연속 마스터북',
-      desc: '고2 미적분Ⅰ 함수의 연속 핵심·킬러 11단계 (40문항)',
-      file: '미적분Ⅰ_함수의_연속_마스터북.html',
-      storageKey: 'math_book_calc1_continuity_v1_state',
-      total: 40,
-      priority: 10
-    },
-    {
-      subject: '수학',
-      title: '미적분Ⅰ 미분과 도함수 활용 마스터북',
-      desc: '고2 미적분Ⅰ 미분계수·도함수 활용 핵심·킬러 마스터북',
-      file: 'differntial.html',
-      storageKey: 'math_book_calc1_diff_v1_state',
-      total: 40,
-      priority: 10
-    },
-    {
-      subject: '수학',
-      title: '미적분 초월함수 마스터북',
-      desc: '고등 미적분 7개 챕터 공식·유도과정 및 빈칸 퀴즈',
-      file: 'calculus.html',
-      storageKey: 'kr_calculus_masterbook_v4',
-      total: 12,
-      priority: 10
-    },
-    {
-      subject: '수학',
-      title: '중복조합 고난도 경우나누기 훈련북',
-      desc: '확률과 통계 MECE 분류·수식 빈칸 및 6단계 스피드 드릴',
-      file: 'duplicated_combination.html',
-      storageKey: 'comb_trainer_v7_pinned_top',
-      total: 5,
-      priority: 10
-    },
-    {
-      subject: '수학',
+      course: '공통수학1',
+      unitOrder: 104,
       title: '순열(nP3)과 조합(nC3) 원리 탐구',
       desc: '고등수학 순열(nP3)과 조합(nC3) 원리 3단계 인터랙티브 탐구 (n=5, n=6)',
       file: 'np3_nc3_n_5_vs_n_6.html',
@@ -942,7 +990,60 @@
       priority: 10
     },
     {
-      subject: '수학',
+      course: '공통수학1',
+      unitOrder: 105,
+      title: '행렬 교환법칙(AB = BA) 8가지 핵심 정리',
+      desc: '공통수학1 행렬 교환법칙 8가지 정리 및 실전 O/X 퀴즈',
+      file: 'ab_ba_8.html',
+      storageKey: 'matrix_comm_book_v1',
+      total: 8,
+      priority: 10
+    },
+    // 2. 고2 미적분Ⅰ
+    {
+      course: '미적분Ⅰ',
+      unitOrder: 401,
+      title: '미적분Ⅰ 함수의 극한 마스터북',
+      desc: '고2 미적분Ⅰ 함수의 극한 핵심·킬러 11단계 (40문항)',
+      file: 'function_limit.html',
+      storageKey: 'math_book_calc1_limit_v1_state',
+      total: 40,
+      priority: 10
+    },
+    {
+      course: '미적분Ⅰ',
+      unitOrder: 402,
+      title: '미적분Ⅰ 함수의 연속 마스터북',
+      desc: '고2 미적분Ⅰ 함수의 연속 핵심·킬러 11단계 (40문항)',
+      file: '미적분Ⅰ_함수의_연속_마스터북.html',
+      storageKey: 'math_book_calc1_continuity_v1_state',
+      total: 40,
+      priority: 10
+    },
+    {
+      course: '미적분Ⅰ',
+      unitOrder: 403,
+      title: '미적분Ⅰ 미분과 도함수 활용 마스터북',
+      desc: '고2 미적분Ⅰ 미분계수·도함수 활용 핵심·킬러 마스터북',
+      file: 'differntial.html',
+      storageKey: 'math_book_calc1_diff_v1_state',
+      total: 40,
+      priority: 10
+    },
+    // 3. 확률과 통계
+    {
+      course: '확률과 통계',
+      unitOrder: 501,
+      title: '중복조합 고난도 경우나누기 훈련북',
+      desc: '확률과 통계 MECE 분류·수식 빈칸 및 6단계 스피드 드릴',
+      file: 'duplicated_combination.html',
+      storageKey: 'comb_trainer_v7_pinned_top',
+      total: 5,
+      priority: 10
+    },
+    {
+      course: '확률과 통계',
+      unitOrder: 502,
       title: '모평균과 모비율의 추정 마스터북',
       desc: '확률과 통계 11단계 · 40문항 (10종 SVG 시뮬레이터)',
       file: '모평균과_모비율의_추정_인터랙티브_학습북.html',
@@ -951,8 +1052,21 @@
       total: 40,
       priority: 20
     },
+    // 4. 미적분Ⅱ
     {
-      subject: '수학',
+      course: '미적분Ⅱ',
+      unitOrder: 601,
+      title: '미적분 초월함수 마스터북',
+      desc: '고등 미적분 7개 챕터 공식·유도과정 및 빈칸 퀴즈',
+      file: 'calculus.html',
+      storageKey: 'kr_calculus_masterbook_v4',
+      total: 12,
+      priority: 10
+    },
+    // 5. 기하
+    {
+      course: '기하',
+      unitOrder: 701,
       title: '공간도형 · 평행과 수직·삼수선 워크북',
       desc: '기하 공간도형 평행·수직·삼수선 정리 단계별 증명 워크북',
       file: 'geometry_secondary_curve.html',
@@ -960,8 +1074,10 @@
       total: 0,
       priority: 10
     },
+    // 6. 고등영어
     {
-      subject: '영어',
+      course: '영어',
+      unitOrder: 801,
       title: '고등영어 내신 인터랙티브북',
       desc: '고등영어 내신 지문 분석·음성 학습·실전 훈련북',
       file: 'english.html',
@@ -990,7 +1106,7 @@
   };
 
   /* =========================================================
-     3. 문자열 정규화(NFC) & 자동 중복 제거 로직
+     3. 문자열 정규화 · 학습과정 추론 · 정렬 · 자동 중복 제거
      ========================================================= */
   function toNFC(str){
     var s = String(str == null ? '' : str);
@@ -1005,7 +1121,6 @@
 
   function normTitleKey(title){
     var s = toNFC(String(title || '').trim().toLowerCase());
-    // 괄호 부가설명, 구분 기호, 공백, 공통 접미어 정규화하여 동일 주제 중복 탐지
     s = s.replace(/\([^)]*\)/g, '');
     s = s.replace(/[—–\-·•_|:,./\\]/g, ' ');
     s = s.replace(/마스터북|인터랙티브|학습북|워크북|훈련북|완전판|에디션|고1|고2|고3|공통수학1|확률과\s*통계/g, '');
@@ -1031,13 +1146,24 @@
     return null;
   }
 
-  function inferSubjectFromText(text){
+  function inferCourseFromText(text){
     var s = toNFC(String(text || '')).toLowerCase();
     if (/영어|english|영문|독해|문법/.test(s)) return '영어';
     if (/물리|화학|생명|지구|과학|physics|chem|bio/.test(s)) return '과학';
     if (/국어|문학|독서|화법|언매/.test(s)) return '국어';
     if (/한국사|역사|사회|지리|윤리/.test(s)) return '사회';
-    return '수학';
+    if (/기하|이차곡선|벡터|공간도형|삼수선|geometry/.test(s)) return '기하';
+    if (/확률|통계|중복조합|이항정리|정규분포|모평균|모비율|추정|stat|prob/.test(s)) return '확률과 통계';
+    if (/미적분\s*ⅱ|미적분\s*2|초월함수|치환적분|부분적분|급수/.test(s)) return '미적분Ⅱ';
+    if (/미적분\s*ⅰ|미적분\s*1|함수의\s*극한|함수의\s*연속|미분|도함수|부정적분|정적분|limit|continuity|diff/.test(s)) return '미적분Ⅰ';
+    if (/대수|지수|로그|삼각함수|수열/.test(s)) return '대수';
+    if (/공통수학\s*2|도형의\s*방정식|원의\s*방정식|집합|명제/.test(s)) return '공통수학2';
+    if (/공통수학\s*1|다항식|나머지|인수분해|복소수|이차방정식|이차함수|순열|조합|행렬/.test(s)) return '공통수학1';
+    return '기타';
+  }
+
+  function getCourseInfo(course){
+    return COURSE_META[course] || COURSE_META['기타'];
   }
 
   function prettyTitleFromFile(fileName){
@@ -1046,8 +1172,20 @@
     return base || fileName;
   }
 
-  // 핵심: 파일명(NFC), 저장키(storageKey), 정규화 제목(normTitleKey) 3중 자동 중복 제거
-  function deduplicateBooks(rawBooks){
+  function sortBooksByCurriculum(books){
+    return books.slice().sort(function(a, b){
+      var ca = getCourseInfo(a.course).order;
+      var cb = getCourseInfo(b.course).order;
+      if (ca !== cb) return ca - cb;
+      var ua = typeof a.unitOrder === 'number' ? a.unitOrder : 9999;
+      var ub = typeof b.unitOrder === 'number' ? b.unitOrder : 9999;
+      if (ua !== ub) return ua - ub;
+      return toNFC(a.title).localeCompare(toNFC(b.title), 'ko');
+    });
+  }
+
+  // 파일명(NFC), 저장키(storageKey), 정규화 제목(normTitleKey) 3중 자동 중복 제거 + 학습과정별 정렬
+  function deduplicateAndSort(rawBooks){
     if (!Array.isArray(rawBooks)) return { books: [], removedCount: 0 };
 
     var byFile = {};
@@ -1062,7 +1200,6 @@
       if (b.total > 0) sc += 3;
       if (b.desc) sc += 2;
       if (b.size && b.size > 0) sc += Math.min(5, Math.floor(b.size / 40000));
-      // 한글 정식 파일명이나 최신본 우대, standalone/임시명 감점
       var fn = normFileKey(b.file);
       if (fn.indexOf('standalone') !== -1 || fn.indexOf('fixed') !== -1 || fn.indexOf('final') !== -1 || fn.indexOf('copy') !== -1) {
         sc -= 6;
@@ -1086,6 +1223,9 @@
         removedCount++;
         continue;
       }
+      if (!b.course) b.course = inferCourseFromText(b.title + ' ' + b.file);
+      if (typeof b.unitOrder !== 'number') b.unitOrder = getCourseInfo(b.course).order * 100 + 90;
+
       var sKey = String(b.storageKey || '').trim().toLowerCase();
       var tKey = normTitleKey(b.title);
 
@@ -1110,22 +1250,12 @@
       }
     }
 
-    return { books: kept, removedCount: removedCount };
+    return { books: sortBooksByCurriculum(kept), removedCount: removedCount };
   }
 
   /* =========================================================
-     4. 과목 테마 & 학습 진도율 읽기
+     4. 학습 진도율 읽기
      ========================================================= */
-  function getSubjectTheme(subject){
-    var s = String(subject || '');
-    if (s.indexOf('수학') !== -1 || s.indexOf('미적') !== -1 || s.indexOf('확률') !== -1 || s.indexOf('기하') !== -1) return 'indigo';
-    if (s.indexOf('영어') !== -1 || s.indexOf('영문') !== -1) return 'emerald';
-    if (s.indexOf('한국사') !== -1 || s.indexOf('역사') !== -1 || s.indexOf('사회') !== -1) return 'amber';
-    if (s.indexOf('과학') !== -1 || s.indexOf('물리') !== -1 || s.indexOf('화학') !== -1 || s.indexOf('생명') !== -1 || s.indexOf('지구') !== -1) return 'cyan';
-    if (s.indexOf('국어') !== -1 || s.indexOf('문학') !== -1 || s.indexOf('독서') !== -1) return 'rose';
-    return 'slate';
-  }
-
   function readBookProgress(book){
     if (!book || !book.storageKey || !book.total || book.total <= 0) return null;
     var raw = safeStorage.get(book.storageKey);
@@ -1209,7 +1339,7 @@
     editMode: false,
     filter: 'all',
     search: '',
-    syncMode: 'loading', // 'loading' | 'live' | 'cached'
+    syncMode: 'loading',
     syncTime: ''
   };
 
@@ -1217,6 +1347,10 @@
     var hh = String(date.getHours()).padStart(2, '0');
     var mm = String(date.getMinutes()).padStart(2, '0');
     return hh + ':' + mm;
+  }
+
+  function pad2(n){
+    return n < 10 ? ('0' + n) : String(n);
   }
 
   function loadHiddenIds(){
@@ -1259,7 +1393,7 @@
       try {
         var parsed = JSON.parse(cachedRaw);
         if (parsed && Array.isArray(parsed.books) && parsed.books.length > 0) {
-          var dedupC = deduplicateBooks(parsed.books);
+          var dedupC = deduplicateAndSort(parsed.books);
           state.allBooks = dedupC.books;
           state.removedDupCount = dedupC.removedCount;
           state.syncMode = 'cached';
@@ -1270,7 +1404,7 @@
         safeStorage.remove(CACHE_KEY);
       }
     }
-    var dedupD = deduplicateBooks(KNOWN_BOOKS.slice());
+    var dedupD = deduplicateAndSort(KNOWN_BOOKS.slice());
     state.allBooks = dedupD.books;
     state.removedDupCount = dedupD.removedCount;
     state.syncMode = 'cached';
@@ -1306,7 +1440,8 @@
       book.title = cache[key].title || book.title;
       book.storageKey = cache[key].storageKey || book.storageKey;
       book.total = cache[key].total || book.total;
-      book.subject = cache[key].subject || book.subject;
+      book.course = cache[key].course || book.course;
+      book.unitOrder = getCourseInfo(book.course).order * 100 + 90;
       return Promise.resolve();
     }
     return fetch(book.file, { cache: 'no-store' })
@@ -1319,15 +1454,16 @@
         var sk = skm ? skm[1] : '';
         var totm = html.match(/(?:TOTAL_QUESTIONS|totalQuestions)\s*[:=]\s*(\d+)/);
         var tot = totm ? parseInt(totm[1], 10) : 0;
-        var subj = inferSubjectFromText(title + ' ' + book.file);
+        var course = inferCourseFromText(title + ' ' + book.file);
 
         book.title = title || book.title;
         if (sk) book.storageKey = sk;
         if (tot > 0) book.total = tot;
-        book.subject = subj;
+        book.course = course;
+        book.unitOrder = getCourseInfo(course).order * 100 + 90;
 
         var c2 = loadMetaCache();
-        c2[key] = { title: book.title, storageKey: book.storageKey, total: book.total, subject: book.subject };
+        c2[key] = { title: book.title, storageKey: book.storageKey, total: book.total, course: book.course };
         saveMetaCache(c2);
       })
       .catch(function(){});
@@ -1342,8 +1478,7 @@
 
     var gh = detectGitHubRepo();
     if (!gh) {
-      // 로컬/비-GitHub 환경에서는 내장 목록 기준 자동 중복 제거
-      var dedupLocal = deduplicateBooks(KNOWN_BOOKS.slice());
+      var dedupLocal = deduplicateAndSort(KNOWN_BOOKS.slice());
       state.allBooks = dedupLocal.books;
       state.removedDupCount = dedupLocal.removedCount;
       state.syncMode = 'cached';
@@ -1376,7 +1511,8 @@
           var meta = findKnownMeta(it.name);
           if (meta) {
             discovered.push({
-              subject: meta.subject,
+              course: meta.course,
+              unitOrder: meta.unitOrder,
               title: meta.title,
               desc: meta.desc,
               file: it.name,
@@ -1386,8 +1522,10 @@
               size: it.size || 0
             });
           } else {
+            var infCourse = inferCourseFromText(it.name);
             var newBook = {
-              subject: inferSubjectFromText(it.name),
+              course: infCourse,
+              unitOrder: getCourseInfo(infCourse).order * 100 + 90,
               title: prettyTitleFromFile(it.name),
               desc: '자동 배포된 인터랙티브 학습북입니다.',
               file: it.name,
@@ -1402,7 +1540,7 @@
         }
 
         return Promise.all(unknownPromises).then(function(){
-          var resDedup = deduplicateBooks(discovered);
+          var resDedup = deduplicateAndSort(discovered);
           if (resDedup.books.length > 0) {
             state.allBooks = resDedup.books;
             state.removedDupCount = resDedup.removedCount;
@@ -1431,7 +1569,7 @@
   }
 
   /* =========================================================
-     6. 유틸리티 & 렌더링
+     6. 유틸리티 & 렌더링 (학습과정별 섹션 + 순차 번호 배지)
      ========================================================= */
   function esc(str){
     return String(str == null ? '' : str)
@@ -1485,7 +1623,7 @@
           out.push(
             '<div class="hidden-item">' +
               '<div class="hidden-item-info">' +
-                '<div class="hidden-item-title">' + esc(hb.title) + '</div>' +
+                '<div class="hidden-item-title">[' + esc(hb.course) + '] ' + esc(hb.title) + '</div>' +
                 '<div class="hidden-item-file">' + esc(hb.file) + '</div>' +
               '</div>' +
               '<button type="button" class="btn" data-act="restore-book" data-val="' + esc(hid) + '">↩ 복원</button>' +
@@ -1508,13 +1646,13 @@
     var elDedup = document.getElementById('dedup-note');
 
     var visible = getVisibleBooks();
-    var subjectsMap = {};
+    var coursesMap = {};
     var linkedCount = 0;
     var pctSum = 0;
 
     for (var i = 0; i < visible.length; i++) {
       var b = visible[i];
-      subjectsMap[b.subject] = true;
+      coursesMap[b.course || '기타'] = true;
       var prog = readBookProgress(b);
       if (prog) {
         linkedCount++;
@@ -1522,11 +1660,11 @@
       }
     }
 
-    var subjCount = Object.keys(subjectsMap).length;
+    var courseCount = Object.keys(coursesMap).length;
     if (elBooks) elBooks.textContent = visible.length + '권';
     if (elSubj) {
-      var subText = subjCount > 0 ? ('총 ' + subjCount + '개 과목') : '등록된 과목 없음';
-      if (state.removedDupCount > 0) subText += ' · 중복 ' + state.removedDupCount + '건 자동 정리됨';
+      var subText = courseCount > 0 ? ('총 ' + courseCount + '개 학습과정 정렬') : '등록된 과정 없음';
+      if (state.removedDupCount > 0) subText += ' · 중복 ' + state.removedDupCount + '건 정리됨';
       elSubj.textContent = subText;
     }
 
@@ -1552,16 +1690,20 @@
     if (!elPills) return;
 
     var visible = getVisibleBooks();
-    var subjects = [];
+    var courses = [];
     var counts = {};
     for (var i = 0; i < visible.length; i++) {
-      var s = visible[i].subject || '기타';
-      if (!counts[s]) {
-        counts[s] = 0;
-        subjects.push(s);
+      var c = visible[i].course || '기타';
+      if (!counts[c]) {
+        counts[c] = 0;
+        courses.push(c);
       }
-      counts[s]++;
+      counts[c]++;
     }
+
+    courses.sort(function(a, b){
+      return getCourseInfo(a).order - getCourseInfo(b).order;
+    });
 
     if (state.filter !== 'all' && !counts[state.filter]) {
       state.filter = 'all';
@@ -1573,11 +1715,11 @@
       '전체 <span class="pill-cnt">' + visible.length + '</span></button>'
     );
 
-    for (var j = 0; j < subjects.length; j++) {
-      var subj = subjects[j];
+    for (var j = 0; j < courses.length; j++) {
+      var crs = courses[j];
       out.push(
-        '<button type="button" class="pill-btn' + (state.filter === subj ? ' active' : '') + '" data-act="set-filter" data-val="' + esc(subj) + '">' +
-        esc(subj) + ' <span class="pill-cnt">' + counts[subj] + '</span></button>'
+        '<button type="button" class="pill-btn' + (state.filter === crs ? ' active' : '') + '" data-act="set-filter" data-val="' + esc(crs) + '">' +
+        esc(crs) + ' <span class="pill-cnt">' + counts[crs] + '</span></button>'
       );
     }
     elPills.innerHTML = out.join('');
@@ -1588,85 +1730,131 @@
     }
   }
 
-  function renderGrid(){
-    var grid = document.getElementById('book-grid');
-    if (!grid) return;
+  function buildBookCardHtml(book, seqNum){
+    var bid = getBookId(book);
+    var cInfo = getCourseInfo(book.course);
+    var theme = cInfo.theme || 'slate';
+    var prog = readBookProgress(book);
+
+    var progHtml = '';
+    if (prog) {
+      var rightTxt = prog.solved + ' / ' + prog.total + ' (' + prog.pct + '%)';
+      if (prog.correct !== null && prog.solved > 0) {
+        rightTxt += ' · 정답 ' + prog.correct;
+      }
+      progHtml =
+        '<div class="prog-box">' +
+          '<div class="prog-head"><span>학습 진행률</span><span>' + esc(rightTxt) + '</span></div>' +
+          '<div class="prog-track"><div class="prog-fill" style="width:' + prog.pct + '%;"></div></div>' +
+        '</div>';
+    }
+
+    var countPill = book.total > 0 ? ('<span class="card-count-pill">총 ' + book.total + '문항</span>') : '';
+    var isExt = /^https?:\/\//i.test(book.file);
+    var targetAttr = isExt ? ' target="_blank" rel="noopener"' : '';
+    var delBtnHtml = state.editMode
+      ? ('<button type="button" class="card-del-btn" data-act="delete-book" data-val="' + esc(bid) + '" aria-label="' + esc(book.title) + ' 삭제">🗑️ 삭제</button>')
+      : '';
+    var fileTagHtml = state.editMode
+      ? ('<div class="card-file-tag">' + esc(book.file) + '</div>')
+      : '';
+
+    return (
+      '<div class="book-card-wrap">' +
+        delBtnHtml +
+        '<a class="book-card theme-' + theme + (state.editMode ? ' edit-mode' : '') + '" href="' + esc(encodeURI(book.file)) + '"' + targetAttr + '>' +
+          '<div>' +
+            '<div class="card-top">' +
+              '<div class="card-top-left">' +
+                '<span class="card-num-badge">' + pad2(seqNum) + '</span>' +
+                '<span class="subject-badge">' + esc(book.course || '기타') + '</span>' +
+              '</div>' +
+              '<div>' + (state.editMode ? '' : countPill) + '</div>' +
+            '</div>' +
+            '<h2 class="card-title">' + esc(book.title) + '</h2>' +
+            '<p class="card-desc">' + esc(book.desc || '클릭하여 인터랙티브 학습을 시작하세요.') + '</p>' +
+            fileTagHtml +
+          '</div>' +
+          '<div class="card-bottom">' +
+            progHtml +
+            '<div class="card-cta"><span>학습 시작하기</span><span aria-hidden="true">' + (isExt ? '↗' : '▶') + '</span></div>' +
+          '</div>' +
+        '</a>' +
+      '</div>'
+    );
+  }
+
+  function renderSections(){
+    var container = document.getElementById('book-sections');
+    if (!container) return;
 
     var visible = getVisibleBooks();
     var q = state.search.trim().toLowerCase();
+
+    // 전체 공개 목록 기준 고유 교육과정 순번(01~N) 부여
+    var globalNumMap = {};
+    for (var g = 0; g < visible.length; g++) {
+      globalNumMap[getBookId(visible[g])] = g + 1;
+    }
+
     var filtered = [];
     for (var i = 0; i < visible.length; i++) {
       var b = visible[i];
-      if (state.filter !== 'all' && b.subject !== state.filter) continue;
+      if (state.filter !== 'all' && b.course !== state.filter) continue;
       if (q) {
-        var hay = (b.title + ' ' + b.desc + ' ' + b.subject + ' ' + b.file).toLowerCase();
+        var hay = (b.title + ' ' + b.desc + ' ' + b.course + ' ' + b.file).toLowerCase();
         if (hay.indexOf(q) === -1) continue;
       }
       filtered.push(b);
     }
 
     if (filtered.length === 0) {
-      grid.innerHTML =
+      container.innerHTML =
         '<div class="empty-state">' +
           '<div style="font-size:30px;margin-bottom:8px;">📭</div>' +
           '<div style="font-weight:800;color:#0F172A;margin-bottom:4px;">표시할 학습북이 없습니다</div>' +
-          '<div style="font-size:14px;">검색어나 과목 필터를 변경하거나 삭제된 항목을 복원해 보세요.</div>' +
+          '<div style="font-size:14px;">검색어나 학습과정 필터를 변경하거나 삭제된 항목을 복원해 보세요.</div>' +
         '</div>';
       return;
     }
 
-    var out = [];
+    // 학습과정별 그룹화 (정렬된 순서 유지)
+    var groups = [];
+    var groupMap = {};
     for (var k = 0; k < filtered.length; k++) {
-      var book = filtered[k];
-      var bid = getBookId(book);
-      var theme = getSubjectTheme(book.subject);
-      var prog = readBookProgress(book);
-
-      var progHtml = '';
-      if (prog) {
-        var rightTxt = prog.solved + ' / ' + prog.total + ' (' + prog.pct + '%)';
-        if (prog.correct !== null && prog.solved > 0) {
-          rightTxt += ' · 정답 ' + prog.correct;
-        }
-        progHtml =
-          '<div class="prog-box">' +
-            '<div class="prog-head"><span>학습 진행률</span><span>' + esc(rightTxt) + '</span></div>' +
-            '<div class="prog-track"><div class="prog-fill" style="width:' + prog.pct + '%;"></div></div>' +
-          '</div>';
+      var bk = filtered[k];
+      var crs = bk.course || '기타';
+      if (!groupMap[crs]) {
+        groupMap[crs] = { course: crs, items: [] };
+        groups.push(groupMap[crs]);
       }
+      groupMap[crs].items.push(bk);
+    }
 
-      var countPill = book.total > 0 ? ('<span class="card-count-pill">총 ' + book.total + '문항</span>') : '';
-      var isExt = /^https?:\/\//i.test(book.file);
-      var targetAttr = isExt ? ' target="_blank" rel="noopener"' : '';
-      var delBtnHtml = state.editMode
-        ? ('<button type="button" class="card-del-btn" data-act="delete-book" data-val="' + esc(bid) + '" aria-label="' + esc(book.title) + ' 삭제">🗑️ 삭제</button>')
-        : '';
-      var fileTagHtml = state.editMode
-        ? ('<div class="card-file-tag">' + esc(book.file) + '</div>')
-        : '';
-
+    var out = [];
+    for (var s = 0; s < groups.length; s++) {
+      var grp = groups[s];
+      var cInfo = getCourseInfo(grp.course);
+      var cards = [];
+      for (var m = 0; m < grp.items.length; m++) {
+        var item = grp.items[m];
+        var num = globalNumMap[getBookId(item)] || (m + 1);
+        cards.push(buildBookCardHtml(item, num));
+      }
       out.push(
-        '<div class="book-card-wrap">' +
-          delBtnHtml +
-          '<a class="book-card theme-' + theme + (state.editMode ? ' edit-mode' : '') + '" href="' + esc(encodeURI(book.file)) + '"' + targetAttr + '>' +
-            '<div>' +
-              '<div class="card-top">' +
-                '<span class="subject-badge">' + esc(book.subject) + '</span>' +
-                '<div class="card-top-right">' + (state.editMode ? '' : countPill) + '</div>' +
-              '</div>' +
-              '<h2 class="card-title">' + esc(book.title) + '</h2>' +
-              '<p class="card-desc">' + esc(book.desc || '클릭하여 인터랙티브 학습을 시작하세요.') + '</p>' +
-              fileTagHtml +
+        '<div class="course-section">' +
+          '<div class="course-hdr">' +
+            '<div class="course-hdr-left">' +
+              '<span class="course-dot theme-' + cInfo.theme + '" aria-hidden="true"></span>' +
+              '<h2 class="course-title">' + esc(cInfo.label) + '</h2>' +
             '</div>' +
-            '<div class="card-bottom">' +
-              progHtml +
-              '<div class="card-cta"><span>학습 시작하기</span><span aria-hidden="true">' + (isExt ? '↗' : '▶') + '</span></div>' +
-            '</div>' +
-          '</a>' +
+            '<span class="course-count">' + grp.items.length + '권</span>' +
+          '</div>' +
+          '<div class="book-grid">' + cards.join('') + '</div>' +
         '</div>'
       );
     }
-    grid.innerHTML = out.join('');
+    container.innerHTML = out.join('');
   }
 
   function renderAll(){
@@ -1674,7 +1862,7 @@
     renderEditUI();
     renderSummary();
     renderFilters();
-    renderGrid();
+    renderSections();
   }
 
   /* =========================================================
@@ -1727,7 +1915,7 @@
     if (act === 'set-filter') {
       state.filter = val;
       renderFilters();
-      renderGrid();
+      renderSections();
       return;
     }
 
@@ -1736,7 +1924,7 @@
       var inp = document.getElementById('search-input');
       if (inp) { inp.value = ''; inp.focus(); }
       renderFilters();
-      renderGrid();
+      renderSections();
       return;
     }
   });
@@ -1746,7 +1934,7 @@
     searchInput.addEventListener('input', function(e){
       state.search = e.target.value || '';
       renderFilters();
-      renderGrid();
+      renderSections();
     });
   }
 
@@ -1759,13 +1947,13 @@
 
   window.addEventListener('pageshow', function(){
     renderSummary();
-    renderGrid();
+    renderSections();
   });
 
   document.addEventListener('visibilitychange', function(){
     if (!document.hidden) {
       renderSummary();
-      renderGrid();
+      renderSections();
     }
   });
 
