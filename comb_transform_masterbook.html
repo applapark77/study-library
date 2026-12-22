@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="ko" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>중복조합 원리 · 변형 · 간격 심화 마스터북</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --indigo: #4F46E5;
+      --indigo-dark: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --indigo-border: #C7D2FE;
+
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --rose-border: #FECDD3;
+
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --slate: #334155;
+      --slate-soft: #F1F5F9;
+
+      --header-h: 58px;
+      --dock-h: 68px;
+      --radius: 16px;
+      --base-font: 17px;
+    }
+
+    html[data-font="sm"] { --base-font: 15px; }
+    html[data-font="md"] { --base-font: 17px; }
+    html[data-font="lg"] { --base-font: 19.5px; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-size: var(--base-font);
+      line-height: 1.75;
+      overflow-x: hidden;
+    }
+
+    /* 정적 셸 & 전체화면 폴백 */
+    #appShell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      width: 100%;
+      background: var(--bg);
+      position: relative;
+    }
+
+    #appShell.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      overflow-y: auto !important;
+      background: var(--bg) !important;
+    }
+
+    /* 상단 1줄 헤더 (58px, 데스크톱 3열 그리드 중앙 제목) */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 120;
+      height: var(--header-h);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr minmax(0, auto) 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+    }
+
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .hdr-unit-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .hdr-title {
+      margin: 0;
+      text-align: center;
+      font-size: clamp(16px, 2.2vw, 22px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .hdr-track {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--slate-soft);
+      color: var(--slate);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .hdr-track.killer {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: var(--rose-border);
+    }
+
+    .hdr-track.adv {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .hdr-prog-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--slate);
+      white-space: nowrap;
+    }
+
+    .hdr-btn {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--slate);
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .hdr-btn:hover {
+      background: var(--slate-soft);
+      border-color: var(--border-strong);
+    }
+
+    .hdr-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    /* 상단 4px 진행률 바 */
+    .hdr-prog-track {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 119;
+      width: 100%;
+      height: 4px;
+      background: #E2E8F0;
+    }
+
+    #hdrProgFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), #6366F1, var(--emerald));
+      transition: width 0.3s ease;
+    }
+
+    /* 메인 콘텐츠 영역 */
+    #mainContent {
+      flex: 1 0 auto;
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 18px calc(var(--dock-h) + 34px);
+    }
+
+    /* 카드 공통 (패딩 28px / 모바일 20px) */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78em;
+      font-weight: 800;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .badge.diff-core { background: var(--emerald-soft); color: var(--emerald); border-color: var(--emerald-border); }
+    .badge.diff-adv { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .badge.diff-killer { background: var(--rose-soft); color: var(--rose); border-color: var(--rose-border); }
+
+    .card-h2 {
+      margin: 0 0 14px;
+      font-size: 1.32em;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+
+    .lead-text {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 1.02em;
+      line-height: 1.82;
+    }
+
+    /* 공식 박스 & 주의 노트 */
+    .formula-box {
+      background: var(--indigo-soft);
+      border: 1.5px solid var(--indigo-border);
+      border-left: 5px solid var(--indigo);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin: 20px 0;
+    }
+
+    .formula-title {
+      font-size: 0.88em;
+      font-weight: 900;
+      color: var(--indigo-dark);
+      margin-bottom: 10px;
+    }
+
+    .formula-line {
+      font-size: 1.02em;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.85;
+      padding: 5px 0;
+    }
+
+    .formula-line + .formula-line {
+      border-top: 1px dashed rgba(79, 70, 229, 0.22);
+      margin-top: 6px;
+      padding-top: 10px;
+    }
+
+    .diagram-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      margin: 22px 0;
+      text-align: center;
+    }
+
+    .diagram-box svg {
+      width: 100%;
+      max-width: 660px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .note-box {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 5px solid var(--amber);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin: 20px 0 0;
+      color: #78350F;
+      font-size: 0.96em;
+      line-height: 1.8;
+    }
+
+    /* 문항 & 대표 예제 본문 (1.18em, line-height 1.98) */
+    .q-stem, .ex-stem {
+      font-size: 1.18em;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.98;
+      letter-spacing: -0.01em;
+      margin: 6px 0 0;
+      word-break: keep-all;
+    }
+
+    .q-cond-box {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-strong);
+      font-size: 1.04em;
+      line-height: 1.9;
+    }
+
+    .q-cond-line + .q-cond-line {
+      margin-top: 8px;
+    }
+
+    /* 대표 예제 3단계 독립 세로 아코디언 */
+    .ex-accordions {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .ex-acc-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ex-acc-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 0.98em;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: all 0.16s ease;
+    }
+
+    .ex-acc-btn.s1 { border-color: var(--indigo-border); background: #FAFaff; color: var(--indigo-dark); }
+    .ex-acc-btn.s2 { border-color: #CBD5E1; background: #F8FAFC; color: var(--text); }
+    .ex-acc-btn.s3 { border-color: var(--rose-border); background: #FFF8F9; color: #BE123C; }
+
+    .ex-acc-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    .ex-acc-btn .acc-state {
+      font-size: 0.84em;
+      font-weight: 800;
+      opacity: 0.85;
+      white-space: nowrap;
+    }
+
+    /* 문제-보기 구분 및 4단계 반응형 그리드 + 원형 배지 */
+    .choices-section {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .choices-label {
+      font-size: 0.84em;
+      font-weight: 800;
+      color: var(--subtle);
+      margin-bottom: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .choices-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choices-1row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .choices-fluid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .choices-2col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .choices-1col { grid-template-columns: 1fr; }
+
+    .choice-btn {
+      min-height: 54px;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.08em;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      text-align: left;
+      line-height: 1.55;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: #FAFaff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.11);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-num {
+      flex: 0 0 28px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      border: 1.5px solid var(--indigo-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.88em;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .choice-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 1.06em;
+      font-weight: 700;
+    }
+
+    .choice-btn.is-correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #065F46;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.16);
+    }
+
+    .choice-btn.is-correct .choice-num {
+      background: var(--emerald);
+      color: #FFFFFF;
+      border-color: var(--emerald);
+    }
+
+    /* 피드백 & 힌트 & 3단 수직 풀이 (22~26px 수직 리듬) */
+    .feedback-box {
+      margin-top: 22px;
+      padding: 15px 18px;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 0.98em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feedback-correct {
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald-border);
+      color: #065F46;
+    }
+
+    .feedback-wrong {
+      background: var(--rose-soft);
+      border: 1.5px solid var(--rose-border);
+      color: #9F1239;
+      animation: shakeX 0.36s ease;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-7px); }
+      45% { transform: translateX(7px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(4px); }
+    }
+
+    .hints-wrap {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hint-card {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+      border-radius: 12px;
+      padding: 14px 18px;
+      color: #78350F;
+      font-size: 0.95em;
+      line-height: 1.78;
+    }
+
+    .hint-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #B45309;
+    }
+
+    .sol-wrap {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sol-stage {
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+    }
+
+    .sol-stage.s1 {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-border);
+    }
+
+    .sol-stage.s2 {
+      background: #F8FAFC;
+      border-color: var(--border-strong);
+    }
+
+    .sol-stage.s3 {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+    }
+
+    .sol-head {
+      font-size: 0.92em;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .sol-stage.s1 .sol-head { color: var(--indigo-dark); }
+    .sol-stage.s2 .sol-head { color: var(--text); }
+    .sol-stage.s3 .sol-head { color: #BE123C; }
+
+    .sol-body {
+      font-size: 0.98em;
+      line-height: 1.85;
+      color: var(--text);
+    }
+
+    .v-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .v-step {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 15px;
+      line-height: 1.82;
+      font-size: 0.97em;
+    }
+
+    .v-step-num {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+      font-size: 0.8em;
+      font-weight: 900;
+    }
+
+    /* 카드 하단 툴바 & 우측 하단 다음 이동 버튼 */
+    .card-toolbar {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9em;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--slate-soft);
+      border-color: var(--slate);
+    }
+
+    .btn-primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--indigo-dark);
+      border-color: var(--indigo-dark);
+    }
+
+    .btn-hint {
+      background: var(--amber-soft);
+      color: #B45309;
+      border-color: var(--amber-border);
+    }
+
+    .btn-hint:hover:not(:disabled) {
+      background: #FEF3C7;
+      border-color: var(--amber);
+    }
+
+    .btn-next-right {
+      margin-left: auto;
+    }
+
+    /* 단원 전용 시뮬레이터 */
+    .sim-panel {
+      margin-top: 18px;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .sim-ctrl {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .sim-ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88em;
+      font-weight: 800;
+      color: var(--slate);
+      margin-bottom: 8px;
+    }
+
+    .sim-ctrl input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .sim-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .sim-pill {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--slate);
+      font-family: inherit;
+      font-size: 0.86em;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sim-pill.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+
+    .sim-result {
+      background: #FFFFFF;
+      border: 1.5px solid var(--indigo-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 16px;
+      line-height: 1.82;
+    }
+
+    .sim-svg-wrap {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .sim-svg-wrap svg {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* 성취도 리포트 */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 24px;
+    }
+
+    .kpi-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .kpi-label {
+      font-size: 0.84em;
+      font-weight: 800;
+      color: var(--subtle);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-size: 1.7em;
+      font-weight: 900;
+      color: var(--indigo);
+    }
+
+    .kpi-card.ok .kpi-val { color: var(--emerald); }
+    .kpi-card.no .kpi-val { color: var(--rose); }
+
+    .unit-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .unit-bar-row {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .unit-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92em;
+      font-weight: 800;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--indigo);
+      transition: width 0.35s ease;
+    }
+
+    .jump-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* 하단 고정 통합 조작 독 (46px / 14.5px / radius 12px) */
+    .bottom-dock-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 140;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .dock-nav-btn {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dock-nav-btn:hover:not(:disabled) {
+      background: var(--slate-soft);
+      border-color: var(--slate);
+    }
+
+    .dock-nav-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .dock-center-scroll {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      display: flex;
+    }
+
+    .dock-center-scroll::-webkit-scrollbar { display: none; }
+
+    .dock-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 7px;
+      margin: 0 auto;
+    }
+
+    .dock-tab-btn {
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .dock-tab-btn:hover {
+      background: var(--slate-soft);
+      color: var(--text);
+    }
+
+    .dock-tab-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+    }
+
+    .dock-tab-btn.toc-btn {
+      background: var(--slate-soft);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #CBD5E1;
+      display: inline-block;
+    }
+
+    .tab-dot.ok { background: var(--emerald); }
+    .tab-dot.no { background: var(--rose); }
+    .dock-tab-btn.active .tab-dot.ok { background: #6EE7B7; }
+    .dock-tab-btn.active .tab-dot.no { background: #FDA4AF; }
+
+    /* 목차 바텀 시트 */
+    #tocBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    #tocBackdrop.open {
+      display: flex;
+    }
+
+    #tocSheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 82dvh;
+      background: #FFFFFF;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.22);
+    }
+
+    .toc-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toc-header h3 {
+      margin: 0;
+      font-size: 1.08em;
+      font-weight: 900;
+    }
+
+    .toc-body {
+      padding: 16px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toc-part {
+      font-size: 0.78em;
+      font-weight: 900;
+      color: var(--indigo);
+      margin-top: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .toc-item {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94em;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .toc-item.active {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo-dark);
+    }
+
+    .toc-footer {
+      padding: 14px 22px calc(14px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      background: #F8FAFC;
+    }
+
+    /* 하이브리드 CSS 수학 폴백 & KaTeX 보정 */
+    .math-inline {
+      display: inline-block;
+      font-family: 'KaTeX_Main', 'Times New Roman', 'STIX Two Math', Georgia, serif;
+      font-size: 1.04em;
+      line-height: 1.25;
+      vertical-align: baseline;
+      padding: 0 1px;
+    }
+
+    .math-inline var {
+      font-style: italic;
+      font-family: 'KaTeX_Math', 'Times New Roman', Georgia, serif;
+    }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.88em;
+      line-height: 1.15;
+    }
+
+    .math-frac .num {
+      padding: 0 4px 2px;
+      border-bottom: 1.2px solid currentColor;
+    }
+
+    .math-frac .den {
+      padding: 2px 4px 0;
+    }
+
+    .katex { font-size: 1.06em !important; }
+    .katex-display { margin: 0.7em 0 !important; overflow-x: auto; }
+
+    /* 부트 에러 가드 */
+    #bootErrorGuard {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(248, 250, 252, 0.96);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #bootErrorGuard.show { display: flex; }
+
+    .boot-err-card {
+      max-width: 480px;
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid var(--rose);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    /* 반응형 (모바일 <= 680px) */
+    @media (max-width: 680px) {
+      .top-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+        gap: 6px;
+      }
+      .hdr-title {
+        flex: 1 1 auto;
+        font-size: 15.5px;
+      }
+      .hdr-track { display: none; }
+      .hdr-unit-badge { padding: 4px 9px; font-size: 12px; }
+      .hdr-prog-pill { display: none; }
+      .card { padding: 20px; }
+      .choices-1row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .choices-fluid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .choices-2col { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .dock-nav-btn { padding: 0 11px; font-size: 13.5px; }
+      .dock-tab-btn { padding: 0 11px; font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 최상단 독립 부트 에러 가드 & 1.8초 워치독 -->
+  <script>
+    (function () {
+      window.__BOOK_BOOTED__ = false;
+      function showBootError(msg) {
+        try {
+          var g = document.getElementById("bootErrorGuard");
+          var m = document.getElementById("bootErrorMsg");
+          if (m) m.textContent = String(msg || "알 수 없는 초기화 오류");
+          if (g) g.className = "show";
+        } catch (e) {}
+      }
+      window.onerror = function (msg, url, line, col) {
+        showBootError(msg + " (" + line + ":" + col + ")");
+        return false;
+      };
+      window.onunhandledrejection = function (ev) {
+        var r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Unhandled Promise Rejection";
+        showBootError(r);
+      };
+      setTimeout(function () {
+        if (!window.__BOOK_BOOTED__) {
+          showBootError("학습북 초기화가 1.8초 내에 완료되지 않았습니다. 아래 복구 버튼을 눌러 다시 시작해 주세요.");
+        }
+      }, 1800);
+    })();
+  </script>
+
+  <!-- 부트 에러 복구 UI -->
+  <div id="bootErrorGuard" role="alert">
+    <div class="boot-err-card">
+      <h2 style="margin:0 0 10px;color:#E11D48;font-size:18px;">학습북 실행 중 오류가 감지되었습니다</h2>
+      <p style="margin:0 0 12px;font-size:14px;color:#475569;">저장 데이터 충돌이나 일시적 렌더링 오류일 수 있습니다.</p>
+      <pre id="bootErrorMsg" style="background:#F1F5F9;padding:12px;border-radius:10px;font-size:12px;overflow:auto;max-height:120px;white-space:pre-wrap;margin:0 0 16px;"></pre>
+      <button type="button" id="bootHardResetBtn" data-boot-act="hardReset" style="width:100%;min-height:44px;border:none;border-radius:10px;background:#E11D48;color:#fff;font-size:15px;font-weight:800;cursor:pointer;">진도 초기화 및 복구</button>
+    </div>
+  </div>
+
+  <!-- 정적 HTML 셸 -->
+  <div id="appShell">
+    <header class="top-header">
+      <div class="hdr-left">
+        <span class="hdr-unit-badge" id="hdrUnitBadge">제 01 단원 / 05</span>
+      </div>
+      <h1 class="hdr-title" id="hdrTitle">중복조합 원리 · 변형 · 간격 심화 마스터북</h1>
+      <div class="hdr-right">
+        <span class="hdr-track" id="hdrTrack">핵심</span>
+        <span class="hdr-prog-pill" id="hdrProgText">0 / 12</span>
+        <button type="button" class="hdr-btn" id="btnFontToggle" data-act="cycle-font" aria-label="글자 크기 변경">가·중</button>
+        <button type="button" class="hdr-btn" id="btnFullToggle" data-act="toggle-fs" aria-label="전체화면 전환">⛶</button>
+      </div>
+    </header>
+    <div class="hdr-prog-track"><div id="hdrProgFill"></div></div>
+
+    <main id="mainContent">
+      <div class="card"><p style="margin:0;color:#64748B;font-weight:700;">학습북을 불러오는 중입니다...</p></div>
+    </main>
+
+    <nav class="bottom-dock-bar" aria-label="단원 및 탭 탐색">
+      <button type="button" class="dock-nav-btn" id="btnPrevUnit" data-act="prev-unit">◀ 이전단원</button>
+      <div class="dock-center-scroll">
+        <div class="dock-tabs" id="dockTabs"></div>
+      </div>
+      <button type="button" class="dock-nav-btn" id="btnNextUnit" data-act="next-unit">다음단원 ▶</button>
+    </nav>
+
+    <div id="tocBackdrop" data-act="close-toc-bg">
+      <div id="tocSheet" role="dialog" aria-modal="true" aria-label="학습북 목차">
+        <div class="toc-header">
+          <h3>📋 학습북 목차 & 진도</h3>
+          <button type="button" class="hdr-btn" data-act="close-toc">닫기 ✕</button>
+        </div>
+        <div class="toc-body" id="tocBody"></div>
+        <div class="toc-footer">
+          <button type="button" class="btn" style="color:#E11D48;border-color:#FECDD3;background:#FFF1F2;" data-act="reset-all">🗑️ 진도 초기화</button>
+          <button type="button" class="btn btn-primary" data-act="close-toc">학습으로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전체 데이터 + SVG/시뮬레이터 + 구동 엔진 -->
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "math_book_comb_transform_v1_state";
+      var TOTAL_QUESTIONS = 12;
+      var BOOK_DATA = {
+  "bookTitle": "중복조합 원리 · 변형 · 간격 심화 마스터북",
+  "storageKey": "math_book_comb_transform_v1_state",
+  "totalQuestions": 12,
+  "units": [
+    {
+      "id": "u1",
+      "num": 1,
+      "part": "PART 1 · 원리 및 판별",
+      "track": "핵심",
+      "title": "함수 다이어그램과 중복조합 원리",
+      "concept": {
+        "lead": "방정식 $x + y + z = 10$의 음이 아닌 정수해의 개수가 왜 ${}_3\\mathrm{H}_{10} = 66$인지 <strong>함수 다이어그램의 정의역·공역 배치 관점</strong>으로 완전히 이해합니다.",
+        "formulaTitle": "중복조합과 함수의 대응 원리",
+        "formulaLines": [
+          "방정식 $x + y + z = 10$ ($x, y, z \\ge 0$)의 해의 개수 $= {}_3\\mathrm{H}_{10} = {}_{12}\\mathrm{C}_2 = 66$",
+          "정의역 $X=\\{1, 2, \\dots, r\\}$에서 공역 $Y=\\{1, 2, \\dots, n\\}$으로의 함수 중 $x_1 < x_2$이면 $f(x_1) \\le f(x_2)$인 함수의 개수 $= {}_n\\mathrm{H}_r$"
+        ],
+        "diagramId": "func_compare",
+        "noteTitle": "주의 노트",
+        "noteText": "변수 $x, y, z$를 왼쪽(정의역)에 두고 공역을 $\\{0, 1, \\dots, 10\\}$으로 잡으면 함숫값의 합 조건 $f(x) + f(y) + f(z) = 10$ 때문에 서로 종속적이 되어 일반 공식으로 한 번에 풀 수 없습니다. 반대로 <strong>10번의 선택 기회 $\\{1, 2, \\dots, 10\\}$을 왼쪽(정의역)</strong>에, <strong>선택받는 대상 $\\{x, y, z\\}$를 오른쪽(공역)</strong>에 두면 합이 $10$이라는 조건이 자연스럽게 흡수됩니다."
+      },
+      "example": {
+        "badge": "대표 예제 01",
+        "stem": "두 집합 $X = \\{1, 2, 3, 4\\}$, $Y = \\{1, 2, 3, 4, 5\\}$에 대하여 $X$에서 $Y$로의 함수 $f$ 중 $x_1 < x_2$이면 $f(x_1) \\le f(x_2)$를 만족시키는 함수 $f$의 개수를 구하시오.",
+        "solution": {
+          "s1": "정의역의 원소 $4$개가 공역의 원소 $5$개 중에서 중복을 허락하여 값을 선택하면, 크기 순서($\\le$)가 자동으로 결정되므로 순서 없는 중복조합 ${}_5\\mathrm{H}_4$로 바로 연결됩니다.",
+          "s2": [
+            "조건에 따라 네 함숫값은 $1 \\le f(1) \\le f(2) \\le f(3) \\le f(4) \\le 5$를 만족시켜야 합니다.",
+            "공역 $Y$의 $5$개 원소 $1, 2, 3, 4, 5$가 각각 선택되는 횟수를 $a_1, a_2, a_3, a_4, a_5$라 하면, $a_1 + a_2 + a_3 + a_4 + a_5 = 4$ ($a_i \\ge 0$)인 음이 아닌 정수해의 개수와 일대일 대응됩니다.",
+            "예를 들어 $(a_1, a_2, a_3, a_4, a_5) = (1, 0, 2, 0, 1)$이면 크기순 배치는 $f(1)=1, f(2)=3, f(3)=3, f(4)=5$로 유일하게 정해집니다.",
+            "따라서 구하는 함수의 개수는 ${}_5\\mathrm{H}_4 = {}_{5+4-1}\\mathrm{C}_4 = {}_8\\mathrm{C}_4 = \\dfrac{8 \\times 7 \\times 6 \\times 5}{4 \\times 3 \\times 2 \\times 1} = 70$입니다."
+          ],
+          "s3": "정의역 원소 수($4$)와 공역 원소 수($5$)를 뒤바꿔 ${}_4\\mathrm{H}_5 = 56$으로 계산하는 실수가 가장 많습니다. 화살표를 <strong>맞는 쪽(공역, 선택되지 않아 0번 나올 수 있는 쪽)</strong>이 앞자리 $n=5$임을 항상 검산하세요."
+        }
+      },
+      "simId": "sim_u1",
+      "questions": [
+        {
+          "id": "q1",
+          "diff": "내신핵심",
+          "stem": "방정식 $x + y + z = 10$을 만족시키는 음이 아닌 정수 $x, y, z$의 모든 순서쌍 $(x, y, z)$의 개수는?",
+          "choices": [
+            "$55$",
+            "$60$",
+            "$66$",
+            "$72$",
+            "$78$"
+          ],
+          "ans": 2,
+          "hints": [
+            "선택받는 변수 $\\{x, y, z\\}$ $3$개를 공역($n=3$)에, 합 $10$을 정의역의 선택 횟수($r=10$)에 대응시켜 보세요.",
+            "음이 아닌 정수해는 $0$이 될 수 있으므로 치환 없이 바로 ${}_3\\mathrm{H}_{10} = {}_{3+10-1}\\mathrm{C}_{10}$을 계산합니다."
+          ],
+          "solution": {
+            "s1": "변수 $x, y, z$가 각각 $0$ 이상이므로 서로 다른 $3$개의 문자에서 중복을 허락하여 총 $10$번을 뽑는 중복조합 ${}_3\\mathrm{H}_{10}$입니다.",
+            "s2": [
+              "$10$개의 선택 기회 $\\{1, 2, \\dots, 10\\}$이 $\\{x, y, z\\}$로 화살표를 쏘면 각 문자가 맞은 화살표 개수가 곧 $(x, y, z)$가 됩니다.",
+              "구하는 순서쌍의 개수는 ${}_3\\mathrm{H}_{10} = {}_{3+10-1}\\mathrm{C}_{10} = {}_{12}\\mathrm{C}_2$입니다.",
+              "${}_{12}\\mathrm{C}_2 = \\dfrac{12 \\times 11}{2} = 66$입니다."
+            ],
+            "s3": "양의 정수해($x, y, z \\ge 1$)와 혼동해 ${}_3\\mathrm{H}_7 = 36$으로 풀지 않도록 조건의 '음이 아닌 정수' 문구를 반드시 밑줄 쳐 확인하세요."
+          }
+        },
+        {
+          "id": "q2",
+          "diff": "심화",
+          "stem": "두 집합 $X = \\{1, 2, 3, 4\\}$, $Y = \\{1, 2, 3, 4, 5, 6\\}$에 대하여 $X$에서 $Y$로의 함수 $f$가 다음 조건을 모두 만족시킬 때, 함수 $f$의 개수는?",
+          "conds": [
+            "(가) $X$의 임의의 두 원소 $x_1, x_2$에 대하여 $x_1 < x_2$이면 $f(x_1) \\le f(x_2)$이다.",
+            "(나) $f(2) = 3$"
+          ],
+          "choices": [
+            "$18$",
+            "$24$",
+            "$30$",
+            "$36$",
+            "$45$"
+          ],
+          "ans": 2,
+          "hints": [
+            "$f(2) = 3$이 고정되었으므로, $f(1)$이 갈 수 있는 후보와 $f(3), f(4)$가 갈 수 있는 후보를 나누어 생각하세요.",
+            "$f(1) \\in \\{1, 2, 3\\}$이고, $3 \\le f(3) \\le f(4) \\le 6$이므로 두 경우의 수를 곱의 법칙으로 연결합니다."
+          ],
+          "solution": {
+            "s1": "고정된 함숫값 $f(2) = 3$을 경계로 정의역을 $\\{1\\}$과 $\\{3, 4\\}$로 분할하면 두 구간이 서로 독립이 되어 곱의 법칙과 중복조합을 적용할 수 있습니다.",
+            "s2": [
+              "$f(1) \\le f(2) = 3$이므로 $f(1)$은 $\\{1, 2, 3\\}$ 중 하나를 선택합니다. 경우의 수는 ${}_3\\mathrm{H}_1 = 3$입니다.",
+              "$3 = f(2) \\le f(3) \\le f(4) \\le 6$이므로 $f(3), f(4)$는 공역 $\\{3, 4, 5, 6\\}$의 $4$개 원소에서 중복을 허락해 $2$개를 선택합니다.",
+              "그 경우의 수는 ${}_4\\mathrm{H}_2 = {}_{4+2-1}\\mathrm{C}_2 = {}_5\\mathrm{C}_2 = 10$입니다.",
+              "두 선택은 독립이므로 전체 함수의 개수는 $3 \\times 10 = 30$입니다."
+            ],
+            "s3": "등호가 포함된 부등호($\\le$)이므로 경계값 $3$이 양쪽 구간 $\\{1,2,3\\}$과 $\\{3,4,5,6\\}$에 모두 포함된다는 점을 놓치기 쉽습니다. $3$을 빼서 $2 \\times 6 = 12$로 계산하지 않도록 주의하세요."
+          }
+        },
+        {
+          "id": "q3",
+          "diff": "킬러",
+          "stem": "두 집합 $X = \\{1, 2, 3, 4, 5\\}$, $Y = \\{1, 2, 3, 4\\}$에 대하여 $X$에서 $Y$로의 함수 $f$ 중 $x_1 < x_2$이면 $f(x_1) \\le f(x_2)$를 만족시키고 치역의 원소의 개수가 $3$ 이상인 함수 $f$의 개수는?",
+          "choices": [
+            "$20$",
+            "$24$",
+            "$28$",
+            "$32$",
+            "$36$"
+          ],
+          "ans": 2,
+          "hints": [
+            "치역의 원소의 개수가 $3$ 이상($3$개 또는 $4$개)이므로, 전체 경우에서 치역이 $1$개인 경우와 $2$개인 경우를 빼는 여사건 전략이 빠릅니다.",
+            "전체는 ${}_4\\mathrm{H}_5 = 56$입니다. 치역이 특정 $2$개 원소 $\\{a, b\\}$가 되려면 $a, b$가 각각 최소 $1$번씩 선택되어야 합니다."
+          ],
+          "solution": {
+            "s1": "치역의 원소의 개수가 $3$ 이상인 사건의 여사건은 치역의 원소의 개수가 $1$개 또는 $2$개인 경우입니다. 여사건으로 빼면 중복 없이 깔끔하게 계산됩니다.",
+            "s2": [
+              "전체 조건 ($x_1 < x_2 \\Rightarrow f(x_1) \\le f(x_2)$)을 만족시키는 함수의 총 개수는 ${}_4\\mathrm{H}_5 = {}_8\\mathrm{C}_3 = 56$입니다.",
+              "① 치역의 원소가 $1$개인 경우: $4$개 원소 중 $1$개를 고르는 상수함수이므로 ${}_4\\mathrm{C}_1 = 4$가지입니다.",
+              "② 치역의 원소가 $2$개인 경우: 먼저 치역이 될 $2$개 원소를 고르는 방법이 ${}_4\\mathrm{C}_2 = 6$가지입니다. 고른 두 원소 $a < b$가 모두 최소 $1$번씩 선택되어야 하므로 $a$의 횟수 $p$, $b$의 횟수 $q$에 대해 $p + q = 5$ ($p, q \\ge 1$)의 해의 개수는 ${}_2\\mathrm{H}_3 = 4$가지입니다. 따라서 $6 \\times 4 = 24$가지입니다.",
+              "여사건을 제외하면 구하는 함수의 개수는 $56 - 4 - 24 = 28$입니다."
+            ],
+            "s3": "직접 풀이로 검산해 봅시다. 치역 $3$개: ${}_4\\mathrm{C}_3 \\times {}_3\\mathrm{H}_2 = 4 \\times 6 = 24$, 치역 $4$개: ${}_4\\mathrm{C}_4 \\times {}_4\\mathrm{H}_1 = 1 \\times 4 = 4$. 합 $24 + 4 = 28$로 완벽히 일치합니다!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "num": 2,
+      "part": "PART 1 · 원리 및 판별",
+      "track": "핵심",
+      "title": "중복 대상(n)과 횟수(r) 3초 구별법",
+      "concept": {
+        "lead": "문제마다 ${}_n\\mathrm{H}_r$과 ${}_r\\mathrm{H}_n$이 헷갈리는 이유는 두 숫자의 역할을 문장 그대로 외우려 하기 때문입니다. <strong>키오스크 비유와 '0개 가능 판별법'</strong>으로 3초 안에 정확히 구별합니다.",
+        "formulaTitle": "n과 r의 3초 구별 공식",
+        "formulaLines": [
+          "${}_n\\mathrm{H}_r = {}_{n+r-1}\\mathrm{C}_r$",
+          "메뉴판 버튼 개수 (0개 가능 · 중복 가능 · 화살표 맞는 쪽) = $n$ / 총 결제·선택 횟수 (화살표 쏘는 쪽) = $r$"
+        ],
+        "diagramId": "nr_distinguish",
+        "noteTitle": "핵심 판별 팁",
+        "noteText": "문제를 읽고 스스로에게 딱 한 번만 물어보세요: <strong>\"선택받지 못해서 0개가 되어도 되는 쪽이 누구인가?\"</strong> 사탕 $10$개를 학생 $3$명에게 줄 때 사탕은 남김없이 다 나눠 주지만(0개 불가), 학생은 $0$개를 받을 수 있습니다. 따라서 학생 수 $3$이 무조건 앞자리 $n$이 되어 ${}_3\\mathrm{H}_{10}$입니다."
+      },
+      "example": {
+        "badge": "대표 예제 02",
+        "stem": "서로 다른 종류의 과일 $4$개 중에서 중복을 허락하여 총 $6$개를 고르는 경우의 수 $A$와, 같은 종류의 사탕 $6$개를 서로 다른 $4$명의 학생에게 남김없이 나누어 주는 경우의 수 $B$를 각각 구하고 비교하시오.",
+        "solution": {
+          "s1": "두 상황은 표현만 다를 뿐 모두 '0개가 될 수 있는 서로 다른 $4$개의 대상'에 총 $6$의 횟수를 분배하는 동일한 중복조합 모델입니다.",
+          "s2": [
+            "상황 $A$ (과일 고르기): 안 골라서 $0$개가 되어도 되는 쪽은 '과일 종류 $4$개'이므로 $n = 4$, 총 고르는 개수 $r = 6$입니다. 따라서 $A = {}_4\\mathrm{H}_6$입니다.",
+            "상황 $B$ (사탕 나누기): 못 받아서 $0$개가 되어도 되는 쪽은 '학생 $4$명'이므로 $n = 4$, 나누어 주는 사탕 수 $r = 6$입니다. 따라서 $B = {}_4\\mathrm{H}_6$입니다.",
+            "계산하면 $A = B = {}_4\\mathrm{H}_6 = {}_{4+6-1}\\mathrm{C}_6 = {}_9\\mathrm{C}_3 = \\dfrac{9 \\times 8 \\times 7}{3 \\times 2 \\times 1} = 84$입니다."
+          ],
+          "s3": "'서로 다른 것'과 '같은 것'이 섞여 나올 때 <strong>서로 다른 대상(구별되는 상자·사람·종류)</strong>이 앞자리 $n$, <strong>구별되지 않는 개수(같은 사탕·총 횟수)</strong>가 뒷자리 $r$이 됩니다. 단, 편지·공이 서로 다르다면 중복순열(${}_n\\Pi_r$)이므로 '같은/서로 다른' 조건을 꼭 확인하세요."
+        }
+      },
+      "simId": "sim_u2",
+      "questions": [
+        {
+          "id": "q4",
+          "diff": "내신핵심",
+          "stem": "다항식 $(a + b + c + d)^5$을 전개할 때 생기는 서로 다른 항의 개수는?",
+          "choices": [
+            "$35$",
+            "$45$",
+            "$56$",
+            "$70$",
+            "$84$"
+          ],
+          "ans": 2,
+          "hints": [
+            "전개식의 각 항은 $a^x b^y c^z d^w$ 꼴이며, 지수의 합은 $x + y + z + w = 5$입니다.",
+            "한 번도 뽑히지 않아 지수가 $0$이 될 수 있는 문자는 $a, b, c, d$ 총 $4$개($n=4$)이고, 총 차수는 $5$($r=5$)입니다."
+          ],
+          "solution": {
+            "s1": "전개식의 서로 다른 항은 $a^x b^y c^z d^w$의 지수 순서쌍 $(x, y, z, w)$의 개수와 같으므로 $x + y + z + w = 5$의 음이 아닌 정수해 개수입니다.",
+            "s2": [
+              "중복 선택될 수 있는 문자(버튼)는 $a, b, c, d$의 $4$개이므로 $n = 4$입니다.",
+              "괄호 $5$개에서 문자를 하나씩 총 $5$번 선택하므로 $r = 5$입니다.",
+              "따라서 구하는 서로 다른 항의 개수는 ${}_4\\mathrm{H}_5 = {}_{4+5-1}\\mathrm{C}_5 = {}_8\\mathrm{C}_3 = \\dfrac{8 \\times 7 \\times 6}{3 \\times 2 \\times 1} = 56$입니다."
+            ],
+            "s3": "${}_5\\mathrm{H}_4 = {}_8\\mathrm{C}_4 = 70$으로 앞뒤를 뒤바꿔 계산하는 실수가 잦습니다. '0제곱이 될 수 있는 문자 개수 = 4'가 앞자리 $n$입니다."
+          }
+        },
+        {
+          "id": "q5",
+          "diff": "심화",
+          "stem": "다음 중 그 경우의 수가 중복조합 ${}_3\\mathrm{H}_7$과 <strong>다른</strong> 하나는?",
+          "choices": [
+            "같은 종류의 사탕 $7$개를 서로 다른 $3$명의 학생에게 남김없이 나누어 주는 경우의 수",
+            "서로 다른 $3$종류의 과일 중에서 중복을 허락하여 $7$개를 고르는 경우의 수",
+            "방정식 $x + y + z = 7$을 만족시키는 음이 아닌 정수해 $(x, y, z)$의 순서쌍의 개수",
+            "다항식 $(a + b + c)^7$의 전개식에서 생기는 서로 다른 항의 개수",
+            "서로 다른 $7$개의 우체통에 같은 종류의 편지 $3$통을 나누어 넣는 경우의 수"
+          ],
+          "ans": 4,
+          "hints": [
+            "각 보기에서 '0개가 되어도 되는 쪽(앞자리 $n$)'이 $3$인지 $7$인지 하나씩 체크해 보세요.",
+            "우체통과 편지 상황에서 빈 우체통($0$통)이 생길 수 있으므로 우체통의 개수가 앞자리 $n$이 됩니다."
+          ],
+          "solution": {
+            "s1": "다섯 상황에서 모두 '0개가 될 수 있는 대상의 개수($n$)'와 '총 분배·선택 횟수($r$)'를 판별해 ${}_3\\mathrm{H}_7$인지 확인합니다.",
+            "s2": [
+              "사탕 나누기(학생 $3$명, $0$개 가능) → ${}_3\\mathrm{H}_7 = 36$",
+              "과일 고르기(과일 $3$종류, $0$개 가능) → ${}_3\\mathrm{H}_7 = 36$",
+              "방정식 $x+y+z=7$의 음이 아닌 정수해(문자 $3$개) → ${}_3\\mathrm{H}_7 = 36$",
+              "$(a+b+c)^7$의 서로 다른 항의 개수(문자 $3$개) → ${}_3\\mathrm{H}_7 = 36$",
+              "우체통 $7$개에 같은 편지 $3$통 넣기(빈 우체통 가능하므로 $n=7, r=3$) → ${}_7\\mathrm{H}_3 = {}_9\\mathrm{C}_3 = 84 \\ne 36$"
+            ],
+            "s3": "우체통에 편지를 넣는 문제는 늘 헷갈리는 대표 함정입니다. '편지가 비는 것'이 아니라 '우체통이 비어 $0$통이 되는 것'이 가능하므로 우체통 수 $7$이 반드시 앞자리 $n$입니다."
+          }
+        },
+        {
+          "id": "q6",
+          "diff": "킬러",
+          "stem": "같은 종류의 공 $8$개를 서로 다른 $4$개의 상자 $\\mathrm{A, B, C, D}$에 남김없이 나누어 넣을 때, 빈 상자의 개수가 정확히 $1$개가 되도록 나누어 넣는 경우의 수는?",
+          "choices": [
+            "$60$",
+            "$72$",
+            "$84$",
+            "$96$",
+            "$108$"
+          ],
+          "ans": 2,
+          "hints": [
+            "먼저 $4$개의 상자 중 비어 있을 상자 $1$개를 고르는 경우의 수(${}_4\\mathrm{C}_1$)를 구합니다.",
+            "남은 $3$개의 상자에는 빈 상자가 더 생기면 안 되므로 각각 공을 최소 $1$개씩 미리 넣어 둔 뒤 나머지 공을 분배하세요."
+          ],
+          "solution": {
+            "s1": "빈 상자를 먼저 고정하고, 나머지 $3$개 상자에는 각각 $1$개 이상의 공이 들어가도록 양의 정수해 조건으로 변환합니다.",
+            "s2": [
+              "빈 상자 $1$개를 선택하는 경우의 수는 ${}_4\\mathrm{C}_1 = 4$입니다.",
+              "나머지 $3$개의 상자에 들어가는 공의 개수를 $x, y, z$라 하면, 빈 상자가 더 없어야 하므로 $x + y + z = 8$ ($x, y, z \\ge 1$)입니다.",
+              "각 상자에 공을 $1$개씩 미리 넣으면($x = x'+1, y = y'+1, z = z'+1$), $x' + y' + z' = 5$ ($x', y', z' \\ge 0$)이 됩니다.",
+              "이 음이 아닌 정수해의 개수는 ${}_3\\mathrm{H}_5 = {}_7\\mathrm{C}_2 = 21$입니다.",
+              "따라서 구하는 전체 경우의 수는 $4 \\times 21 = 84$입니다."
+            ],
+            "s3": "남은 $3$개 상자에 공 $8$개를 그냥 분배해 ${}_3\\mathrm{H}_8 = 45$를 곱하면, 그 안에 빈 상자가 $2$개 또는 $3$개인 경우까지 포함되어 오답이 됩니다. '정확히 1개' 조건은 남은 상자 $\\ge 1$을 뜻합니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "u3",
+      "num": 3,
+      "part": "PART 2 · 변형 및 간격 심화",
+      "track": "심화",
+      "title": "식을 변형하는 중복조합 6대 유형",
+      "concept": {
+        "lead": "실전 내신과 모의고사에서는 기본형 $x + y + z = n$ ($x, y, z \\ge 0$)을 그대로 주지 않습니다. <strong>걸림돌 조건을 치환·잉여 변수·보정으로 표준형에 맞추는 6가지 변형 공식</strong>을 완벽히 익힙니다.",
+        "formulaTitle": "변형 6대 유형 핵심 요약",
+        "formulaLines": [
+          "① 하한선 $x \\ge k$ → $x = x' + k$ ($x' \\ge 0$) 치환 / ② 부등식 $\\dots \\le n$ → 잉여 변수 $w \\ge 0$ 추가",
+          "③ 홀수·짝수 → $2a+1$ 또는 $2a$ 치환 / ④ 다른 계수 $ax+by=n$ → 큰 계수 기준 케이스 분류",
+          "⑤ 이웃하지 않기 → 빈 공간 변수화 / ⑥ $\\le$와 $<$ 혼용 → $<$ 뒤쪽 함숫값에서 $1$씩 빼서 $\\le$로 통일"
+        ],
+        "diagramId": "transform_6types",
+        "noteTitle": "변형 전략의 대원칙",
+        "noteText": "중복조합 ${}_n\\mathrm{H}_r$은 오직 <strong>① 모든 변수의 계수가 $1$이고, ② 우변이 등호($=$)이며, ③ 모든 변수가 $0$ 이상의 정수($\\ge 0$)일 때</strong>만 바로 쓸 수 있습니다. 이 세 조건 중 어긋나는 지점을 찾아 표준형으로 바꾸는 것이 변형의 전부입니다."
+      },
+      "example": {
+        "badge": "대표 예제 03",
+        "stem": "두 집합 $X = \\{1, 2, 3, 4\\}$, $Y = \\{1, 2, 3, 4, 5\\}$에 대하여 $X$에서 $Y$로의 함수 $f$ 중 $f(1) \\le f(2) < f(3) \\le f(4)$를 만족시키는 함수 $f$의 개수를 구하시오.",
+        "solution": {
+          "s1": "부등호 중 등호가 빠진 $<$가 $1$개 섞여 있으므로, $<$ 뒤쪽의 함숫값에서 모두 $1$씩 빼는 보정 치환을 쓰면 모든 부등호가 $\\le$로 통일됩니다.",
+          "s2": [
+            "정수 조건에서 $f(2) < f(3)$은 $f(2) \\le f(3) - 1$과 동치입니다.",
+            "새로운 함수 $g$를 $g(1) = f(1)$, $g(2) = f(2)$, $g(3) = f(3) - 1$, $g(4) = f(4) - 1$로 정의합니다.",
+            "원래 $f(4) \\le 5$였으므로 $g(4) = f(4) - 1 \\le 4$가 되어, 조건은 $1 \\le g(1) \\le g(2) \\le g(3) \\le g(4) \\le 4$와 일대일 대응됩니다.",
+            "공역 $\\{1, 2, 3, 4\\}$의 $4$개 원소에서 중복을 허락해 $4$개를 고르는 중복조합이므로 ${}_4\\mathrm{H}_4 = {}_{4+4-1}\\mathrm{C}_4 = {}_7\\mathrm{C}_3 = 35$입니다."
+          ],
+          "s3": "$f(3)$에서만 $1$을 빼고 $f(4)$에서 빼는 것을 잊으면 $f(3) \\le f(4)$ 관계가 깨져 오답이 됩니다. 등호 없는 $<$ 기호 <strong>뒤에 있는 모든 항</strong>에서 똑같이 $1$씩 빼야 순서가 보존됩니다."
+        }
+      },
+      "simId": "sim_u3",
+      "questions": [
+        {
+          "id": "q7",
+          "diff": "내신핵심",
+          "stem": "방정식 $x + y + z = 10$을 만족시키는 정수 $x, y, z$ 중 $x \\ge 1$, $y \\ge 2$, $z \\ge -1$인 순서쌍 $(x, y, z)$의 개수는?",
+          "choices": [
+            "$36$",
+            "$45$",
+            "$55$",
+            "$66$",
+            "$78$"
+          ],
+          "ans": 1,
+          "hints": [
+            "모든 변수가 $0$ 이상이 되도록 $x = x'+1$, $y = y'+2$, $z = z'-1$로 치환해 보세요.",
+            "치환한 식을 $x+y+z=10$에 대입하면 $x'+y'+z' = 10 - 1 - 2 + 1 = 8$이 됩니다."
+          ],
+          "solution": {
+            "s1": "하한선이 $0$이 아닌 변수(음수 하한선 $z \\ge -1$ 포함)는 모두 하한선만큼 이동시켜 $0$ 이상의 새 변수로 치환합니다.",
+            "s2": [
+              "$x' = x - 1$, $y' = y - 2$, $z' = z + 1$로 놓으면 $x', y', z'$는 모두 음이 아닌 정수($\\ge 0$)입니다.",
+              "$x = x'+1$, $y = y'+2$, $z = z'-1$을 원래 방정식에 대입하면 $(x'+1) + (y'+2) + (z'-1) = 10$입니다.",
+              "정리하면 $x' + y' + z' = 8$ ($x', y', z' \\ge 0$)이 됩니다.",
+              "따라서 구하는 순서쌍의 개수는 ${}_3\\mathrm{H}_8 = {}_{10}\\mathrm{C}_2 = \\dfrac{10 \\times 9}{2} = 45$입니다."
+            ],
+            "s3": "음수 하한선 $z \\ge -1$을 치환할 때 부호를 헷갈려 우변에서 $1$을 더 빼는($10-1-2-1=6$) 실수가 매우 잦습니다. $z = -1$일 때 $z' = 0$이 되려면 $z' = z + 1$, 즉 $z = z' - 1$임을 대입 검산하세요."
+          }
+        },
+        {
+          "id": "q8",
+          "diff": "심화",
+          "stem": "부등식 $x + y + z \\le 11$을 만족시키는 양의 홀수 $x, y, z$의 모든 순서쌍 $(x, y, z)$의 개수는?",
+          "choices": [
+            "$20$",
+            "$28$",
+            "$35$",
+            "$45$",
+            "$56$"
+          ],
+          "ans": 2,
+          "hints": [
+            "양의 홀수 조건은 $x = 2a+1$, $y = 2b+1$, $z = 2c+1$ ($a, b, c \\ge 0$)로 치환해 간격을 $1$로 줄입니다.",
+            "부등식 $a + b + c \\le 4$가 나오면 잉여 변수 $w \\ge 0$을 추가해 $a + b + c + w = 4$로 바꾸세요."
+          ],
+          "solution": {
+            "s1": "유형 3(홀수 치환)과 유형 2(부등식 잉여 변수)가 결합된 문제입니다. 먼저 홀수 치환으로 계수를 정리한 뒤 잉여 변수 $w$로 등식을 만듭니다.",
+            "s2": [
+              "$x = 2a+1$, $y = 2b+1$, $z = 2c+1$ ($a, b, c$는 음이 아닌 정수)로 치환합니다.",
+              "부등식에 대입하면 $2(a + b + c) + 3 \\le 11 \\implies 2(a + b + c) \\le 8 \\implies a + b + c \\le 4$입니다.",
+              "부등식을 등식으로 바꾸기 위해 음이 아닌 정수 $w = 4 - (a + b + c)$를 추가하면 $a + b + c + w = 4$ ($a, b, c, w \\ge 0$)입니다.",
+              "따라서 구하는 순서쌍의 개수는 ${}_4\\mathrm{H}_4 = {}_7\\mathrm{C}_3 = \\dfrac{7 \\times 6 \\times 5}{3 \\times 2 \\times 1} = 35$입니다."
+            ],
+            "s3": "합을 직접 분류해 검산하면 $a+b+c = 0, 1, 2, 3, 4$일 때 각각 ${}_3\\mathrm{H}_0 + {}_3\\mathrm{H}_1 + {}_3\\mathrm{H}_2 + {}_3\\mathrm{H}_3 + {}_3\\mathrm{H}_4 = 1 + 3 + 6 + 10 + 15 = 35$로 정확히 일치합니다."
+          }
+        },
+        {
+          "id": "q9",
+          "diff": "킬러",
+          "stem": "두 집합 $X = \\{1, 2, 3, 4, 5\\}$, $Y = \\{1, 2, 3, 4, 5, 6\\}$에 대하여 $X$에서 $Y$로의 함수 $f$ 중 $f(1) \\le f(2) < f(3) \\le f(4) < f(5)$를 만족시키는 함수 $f$의 개수는?",
+          "choices": [
+            "$35$",
+            "$45$",
+            "$56$",
+            "$70$",
+            "$84$"
+          ],
+          "ans": 2,
+          "hints": [
+            "등호가 없는 부등호 $<$가 총 $2$곳($f(2) < f(3)$과 $f(4) < f(5)$) 있습니다.",
+            "$f(3), f(4)$에서는 $1$씩 빼고, 두 번째 $<$ 뒤에 있는 $f(5)$에서는 누적해서 $2$를 빼 보세요."
+          ],
+          "solution": {
+            "s1": "등호 없는 부등호 $<$가 $m$개 섞여 있으면 각 $<$를 지날 때마다 뒤쪽 함숫값에서 $1$씩 누적 차감하여 공역의 크기를 $m$만큼 줄인 중복조합으로 변환합니다.",
+            "s2": [
+              "첫 번째 $<$ 보정: $f(3), f(4), f(5)$에서 $1$씩 뺍니다.",
+              "두 번째 $<$ 보정: 그중 $f(5)$에서 다시 $1$을 더 뺍니다. 즉 $g(1)=f(1)$, $g(2)=f(2)$, $g(3)=f(3)-1$, $g(4)=f(4)-1$, $g(5)=f(5)-2$로 둡니다.",
+              "그러면 조건은 $1 \\le g(1) \\le g(2) \\le g(3) \\le g(4) \\le g(5) \\le 4$와 완벽히 일대일 대응됩니다.",
+              "공역이 $\\{1, 2, 3, 4\\}$($4$개), 정의역이 $5$개이므로 구하는 함수의 개수는 ${}_4\\mathrm{H}_5 = {}_8\\mathrm{C}_3 = 56$입니다."
+            ],
+            "s3": "공식처럼 기억하면 편합니다: 공역 크기 $N=6$, 정의역 크기 $R=5$, 등호 없는 $<$의 개수 $m=2$일 때 답은 ${}_{N-m}\\mathrm{H}_R = {}_{6-2}\\mathrm{H}_5 = {}_4\\mathrm{H}_5 = 56$입니다."
+          }
+        }
+      ]
+    },
+    {
+      "id": "u4",
+      "num": 4,
+      "part": "PART 2 · 변형 및 간격 심화",
+      "track": "🔥 킬러",
+      "title": "간격(k) 심화 공식과 원형(정십각형) 2분류",
+      "concept": {
+        "lead": "이웃하지 않게 뽑거나 사이에 최소 $k$개의 빈 칸을 두는 문제는 <strong>뽑힌 원소 $r$개($\\circ$)를 칸막이로 고정하고 양끝 포함 $r+1$개의 빈 공간 구역을 변수화</strong>하면 일렬·원형 모두 하나의 원리로 풀립니다.",
+        "formulaTitle": "일렬 간격(k) 공식 & 원형 2분류 전략",
+        "formulaLines": [
+          "일렬 $n$개 중 사이마다 최소 $k$개 띄우고 $r$개 선택 $= {}_{r+1}\\mathrm{H}_{\\,n - r - k(r-1)}$",
+          "원형(정$n$각형) 비이웃 선택 = 특정 꼭짓점 $A$ 포함 경우 + 특정 꼭짓점 $A$ 미포함 경우 (고리 끊기)"
+        ],
+        "diagramId": "gap_formula",
+        "noteTitle": "원형(정다각형) 문제의 필승 포인트",
+        "noteText": "원형에서는 첫 번째와 마지막 꼭짓점이 다시 이어져 있어 일렬 공식을 바로 쓸 수 없습니다. 이때 <strong>기준 꼭짓점 $A$를 하나 찍어 ① $A$를 뽑는 경우(양옆 2개 자동 제거)와 ② $A$를 안 뽑는 경우($n-1$개 일렬 변환)</strong>로 나누면 원형 고리가 끊어져 일렬 공식으로 즉시 해결됩니다."
+      },
+      "example": {
+        "badge": "대표 예제 04",
+        "stem": "정십각형의 $10$개의 꼭짓점 중에서 어느 두 점도 이웃하지 않도록 $3$개의 꼭짓점을 선택하여 만들 수 있는 삼각형의 개수를 구하시오.",
+        "solution": {
+          "s1": "정십각형은 원형 배열이므로 특정 꼭짓점 $A$의 포함 여부로 $2$분류하여 고리를 끊은 뒤, 각각의 일렬 비이웃 선택을 빈 공간 변수화 공식으로 계산합니다.",
+          "s2": [
+            "① 꼭짓점 $A$를 포함하는 경우: $A$와 양옆의 두 꼭짓점을 제외한 나머지 $7$개의 일렬 꼭짓점 중에서 서로 이웃하지 않게 $2$개를 뽑아야 합니다. 뽑힌 $2$개($\\circ$)의 양끝과 사이 $3$개 구역의 빈 점 개수 $a, b, c$에 대해 $a + b + c = 7 - 2 = 5$ ($a, c \\ge 0, b \\ge 1$)이므로 ${}_3\\mathrm{H}_4 = {}_6\\mathrm{C}_2 = 15$가지입니다.",
+            "② 꼭짓점 $A$를 포함하지 않는 경우: $A$를 제외한 나머지 $9$개의 일렬 꼭짓점 중에서 서로 이웃하지 않게 $3$개를 뽑아야 합니다. $4$개 빈 공간 구역에 대해 $a + b + c + d = 9 - 3 = 6$ ($b, c \\ge 1$)이므로 ${}_4\\mathrm{H}_4 = {}_7\\mathrm{C}_3 = 35$가지입니다.",
+            "①과 ②는 서로 배반이므로 구하는 삼각형의 개수는 $15 + 35 = 50$입니다."
+          ],
+          "s3": "전체 삼각형 ${}_{10}\\mathrm{C}_3 = 120$에서 '한 변 공유($10 \\times 6 = 60$)'와 '두 변 공유($10$)'를 빼는 여사건으로 검산하면 $120 - 60 - 10 = 50$으로 정확히 일치합니다!"
+        }
+      },
+      "simId": "sim_u4",
+      "questions": [
+        {
+          "id": "q10",
+          "diff": "내신핵심",
+          "stem": "$1$부터 $12$까지의 자연수 중에서 어느 두 수의 차도 $3$ 이상이 되도록 서로 다른 $3$개의 수를 택하는 경우의 수는?",
+          "choices": [
+            "$35$",
+            "$45$",
+            "$56$",
+            "$70$",
+            "$84$"
+          ],
+          "ans": 2,
+          "hints": [
+            "두 수의 차가 $3$ 이상이라는 것은 두 수 사이에 최소 $k = 2$개의 선택되지 않은 수가 끼어 있다는 뜻입니다.",
+            "뽑힌 $3$개 수의 양끝과 사이 $4$개 빈 공간 $a, b, c, d$에 대해 $a+b+c+d = 12 - 3 = 9$ ($b, c \\ge 2$)를 푸세요."
+          ],
+          "solution": {
+            "s1": "두 수의 차가 $3$ 이상이면 사이에 최소 $2$개의 숫자가 비어 있어야 하므로 $n = 12, r = 3, k = 2$인 일렬 간격 공식에 대입합니다.",
+            "s2": [
+              "선택된 $3$개의 수를 $\\circ$라 하면 선택되지 않은 수는 총 $12 - 3 = 9$개입니다.",
+              "양끝과 사이의 $4$개 구역에 들어갈 빈 숫자의 개수를 $a, b, c, d$라 하면 $a + b + c + d = 9$이고, 차가 $3$ 이상이므로 $b \\ge 2, c \\ge 2$ ($a, d \\ge 0$)입니다.",
+              "$b = b'+2$, $c = c'+2$로 치환하면 $a + b' + c' + d = 5$ ($a, b', c', d \\ge 0$)입니다.",
+              "따라서 구하는 경우의 수는 ${}_4\\mathrm{H}_5 = {}_8\\mathrm{C}_3 = 56$입니다."
+            ],
+            "s3": "'차가 $3$ 이상'을 보고 사이에 빈 칸이 $3$개($k=3$)라고 착각해 ${}_4\\mathrm{H}_3 = 20$으로 푸는 실수가 가장 많습니다. $1$과 $4$의 차는 $3$이고 사이에 있는 수는 $2, 3$ 딱 <strong>2개</strong>($k = d - 1$)임을 반드시 확인하세요!"
+          }
+        },
+        {
+          "id": "q11",
+          "diff": "심화",
+          "stem": "같은 종류의 흰 공 $4$개와 같은 종류의 검은 공 $8$개를 일렬로 나열할 때, 흰 공끼리 이웃하지 않고 양 끝에는 모두 검은 공이 오도록 나열하는 경우의 수는?",
+          "choices": [
+            "$20$",
+            "$28$",
+            "$35$",
+            "$45$",
+            "$56$"
+          ],
+          "ans": 2,
+          "hints": [
+            "흰 공 $4$개를 칸막이로 고정하면 양끝과 사이를 합쳐 총 $5$개의 검은 공 구역($a, b, c, d, e$)이 생깁니다.",
+            "흰 공이 이웃하지 않으려면 $b, c, d \\ge 1$이고, 양 끝에도 검은 공이 와야 하므로 $a, e \\ge 1$입니다."
+          ],
+          "solution": {
+            "s1": "흰 공 $4$개를 먼저 세우고 그 사이와 양끝의 $5$개 구역에 검은 공 $8$개를 분배하는 방정식으로 바꿉니다.",
+            "s2": [
+              "흰 공 $4$개($\\circ$)의 왼쪽·사이·오른쪽 $5$개 구역에 들어가는 검은 공의 개수를 $a, b, c, d, e$라 하면 $a + b + c + d + e = 8$입니다.",
+              "흰 공끼리 이웃하지 않으므로 $b, c, d \\ge 1$이고, 양 끝에 검은 공이 와야 하므로 $a, e \\ge 1$입니다.",
+              "모든 $5$개 구역에 검은 공을 $1$개씩 미리 넣으면 $a' + b' + c' + d' + e' = 8 - 5 = 3$ ($a', b', c', d', e' \\ge 0$)입니다.",
+              "따라서 구하는 경우의 수는 ${}_5\\mathrm{H}_3 = {}_7\\mathrm{C}_3 = 35$입니다."
+            ],
+            "s3": "양 끝 조건을 빼먹어 $a, e \\ge 0$으로 풀면 ${}_5\\mathrm{H}_5 = 126$이 나옵니다. 문제 끝의 '양 끝에는 모두 검은 공' 조건이 양끝 구역 하한선을 $0$에서 $1$로 바꾼다는 점을 체크하세요."
+          }
+        },
+        {
+          "id": "q12",
+          "diff": "킬러",
+          "stem": "정십이각형의 $12$개의 꼭짓점 중에서 어느 두 점도 이웃하지 않도록 $4$개의 꼭짓점을 선택하여 만들 수 있는 사각형의 개수는?",
+          "choices": [
+            "$70$",
+            "$84$",
+            "$95$",
+            "$105$",
+            "$120$"
+          ],
+          "ans": 3,
+          "hints": [
+            "특정 꼭짓점 $A$를 기준으로 ① $A$를 포함하는 경우와 ② $A$를 포함하지 않는 경우로 고리를 끊어 나누세요.",
+            "$A$ 포함 시 남은 $9$개 일렬 중 $3$개 비이웃(${}_4\\mathrm{H}_4$), $A$ 미포함 시 남은 $11$개 일렬 중 $4$개 비이웃(${}_5\\mathrm{H}_4$)입니다."
+          ],
+          "solution": {
+            "s1": "원형 $12$개 꼭짓점에서 기준점 $A$의 포함 여부로 $2$분류하면 각각 일렬 비이웃 공식($k=1$)으로 환원됩니다.",
+            "s2": [
+              "① 꼭짓점 $A$를 포함하는 경우: $A$와 양옆 $2$개를 제외한 $9$개 일렬 꼭짓점 중 $3$개를 비이웃($k=1$)으로 선택합니다. ${}_{3+1}\\mathrm{H}_{9-3-1(2)} = {}_4\\mathrm{H}_4 = {}_7\\mathrm{C}_3 = 35$가지입니다.",
+              "② 꼭짓점 $A$를 포함하지 않는 경우: $A$를 제외한 $11$개 일렬 꼭짓점 중 $4$개를 비이웃($k=1$)으로 선택합니다. ${}_{4+1}\\mathrm{H}_{11-4-1(3)} = {}_5\\mathrm{H}_4 = {}_8\\mathrm{C}_4 = 70$가지입니다.",
+              "두 경우는 서로 배반이므로 전체 사각형의 개수는 $35 + 70 = 105$입니다."
+            ],
+            "s3": "원형 비이웃 검산 공식 $\\dfrac{n}{n-r}{}_{n-r}\\mathrm{C}_r$에 $n=12, r=4$를 대입하면 $\\dfrac{12}{8} \\times {}_8\\mathrm{C}_4 = \\dfrac{3}{2} \\times 70 = 105$로 완벽하게 검산됩니다!"
+          }
+        }
+      ]
+    }
+  ]
+};
+
+      /* =======================================================
+         1. Safe Storage & State Separation (state vs uiSession)
+         ======================================================= */
+      var memStore = {};
+      var safeStorage = {
+        get: function (k) {
+          try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+        },
+        set: function (k, v) {
+          memStore[k] = v;
+          try { window.localStorage.setItem(k, v); } catch (e) {}
+        },
+        remove: function (k) {
+          delete memStore[k];
+          try { window.localStorage.removeItem(k); } catch (e) {}
+        }
+      };
+
+      var state = {
+        unitIdx: 0,       // 0..3 = units 1..4, 4 = report
+        tabIdx: 0,        // 0:개념, 1:예제, 2:훈련, 3:연습1, 4:연습2, 5:연습3
+        font: "md",
+        answers: {},      // { qid: { selectedOrigIdx, correct } }
+        solved: {},       // { qid: true/false }
+        totalQuestions: TOTAL_QUESTIONS
+      };
+
+      var uiSession = {
+        orderMap: {},     // { qid: [origIdx0..4] }
+        status: null,     // null | "correct" | "wrong"
+        selectedOrig: null,
+        hintLevel: 0,     // 0, 1, 2
+        wrongCount: 0,
+        exOpen: { s1: false, s2: false, s3: false }
+      };
+
+      var simState = {
+        u1: { x: 3, y: 4, z: 3 },
+        u2: { preset: 0 },
+        u3: { typeIdx: 0, nVal: 10 },
+        u4: { mode: "line", n: 10, r: 3, k: 1 }
+      };
+
+      function $id(id) { return document.getElementById(id); }
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function comb(n, r) {
+        if (r < 0 || n < 0 || r > n) return 0;
+        if (r > n - r) r = n - r;
+        var res = 1;
+        for (var i = 1; i <= r; i++) {
+          res = (res * (n - r + i)) / i;
+        }
+        return Math.round(res);
+      }
+
+      function hom(n, r) {
+        if (n <= 0 || r < 0) return 0;
+        return comb(n + r - 1, r);
+      }
+
+      function loadState() {
+        var raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          var p = JSON.parse(raw);
+          if (!p || typeof p !== "object") return;
+          if (typeof p.unitIdx === "number" && p.unitIdx >= 0 && p.unitIdx <= 4) state.unitIdx = p.unitIdx;
+          if (typeof p.tabIdx === "number" && p.tabIdx >= 0 && p.tabIdx <= 5) state.tabIdx = p.tabIdx;
+          if (p.font === "sm" || p.font === "md" || p.font === "lg") state.font = p.font;
+          if (p.answers && typeof p.answers === "object") state.answers = p.answers;
+          if (p.solved && typeof p.solved === "object") state.solved = p.solved;
+        } catch (e) {
+          safeStorage.remove(STORAGE_KEY);
+        }
+      }
+
+      function saveState() {
+        state.totalQuestions = TOTAL_QUESTIONS;
+        safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      /* =======================================================
+         2. Hybrid Math Renderer (CSS Fallback + KaTeX Upgrade)
+         ======================================================= */
+      function texToFallback(tex, depth) {
+        if (depth > 8) return esc(tex);
+        var s = String(tex || "").trim();
+        s = s.replace(/\\,/g, " ").replace(/\\;/g, " ").replace(/\\quad/g, "  ").replace(/\\qquad/g, "   ");
+        s = s.replace(/\\left\(/g, "(").replace(/\\right\)/g, ")");
+        s = s.replace(/\\left\{/g, "{").replace(/\\right\}/g, "}");
+        s = s.replace(/\\\{/g, "{").replace(/\\\}/g, "}");
+        s = s.replace(/\\mathrm\{([^}]*)\}/g, "$1");
+        s = s.replace(/\\text\{([^}]*)\}/g, "$1");
+        s = s.replace(/\\textbf\{([^}]*)\}/g, "<strong>$1</strong>");
+        s = s.replace(/\\implies/g, " ⇒ ").replace(/\\Rightarrow/g, " ⇒ ").replace(/\\to/g, " → ").replace(/\\rightarrow/g, " → ");
+        s = s.replace(/\\le/g, " ≤ ").replace(/\\ge/g, " ≥ ").replace(/\\ne/g, " ≠ ");
+        s = s.replace(/\\times/g, " × ").replace(/\\cdot/g, " · ").replace(/\\pm/g, " ± ");
+        s = s.replace(/\\dots/g, "…").replace(/\\cdots/g, "⋯").replace(/\\circ/g, "○").replace(/\\in/g, " ∈ ").replace(/\\Pi/g, "Π");
+
+        var guard = 0;
+        while (/\\d?frac\{/.test(s) && guard < 40) {
+          guard++;
+          var m = /\\d?frac\{([^{}]*)\}\{([^{}]*)\}/.exec(s);
+          if (!m) break;
+          var fracHtml = '<span class="math-frac"><span class="num">' + texToFallback(m[1], depth + 1) + '</span><span class="den">' + texToFallback(m[2], depth + 1) + '</span></span>';
+          s = s.slice(0, m.index) + fracHtml + s.slice(m.index + m[0].length);
+        }
+
+        s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([a-zA-Z0-9])/g, "<sup>$1</sup>");
+        s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([a-zA-Z0-9])/g, "<sub>$1</sub>");
+        s = s.replace(/\{\}/g, "");
+        return s;
+      }
+
+      function renderMathText(str) {
+        var text = String(str == null ? "" : str);
+        var out = [];
+        var i = 0;
+        var n = text.length;
+        var guard = 0;
+        while (i < n && guard < 400) {
+          guard++;
+          var idx = text.indexOf("$", i);
+          if (idx === -1) {
+            out.push(text.slice(i));
+            break;
+          }
+          if (idx > i) out.push(text.slice(i, idx));
+          var isDisp = text.charAt(idx + 1) === "$";
+          var start = isDisp ? idx + 2 : idx + 1;
+          var end = isDisp ? text.indexOf("$$", start) : text.indexOf("$", start);
+          if (end === -1) {
+            out.push(text.slice(idx));
+            break;
+          }
+          var tex = text.slice(start, end);
+          out.push('<span class="math-inline" data-tex="' + esc(tex) + '" data-disp="' + (isDisp ? "1" : "0") + '">' + texToFallback(tex, 0) + "</span>");
+          i = isDisp ? end + 2 : end + 1;
+        }
+        return out.join("");
+      }
+
+      function upgradeKaTeX(root) {
+        if (!window.katex || typeof window.katex.render !== "function") return false;
+        var container = root || document;
+        var nodes = container.querySelectorAll("[data-tex]");
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if (el.getAttribute("data-katex-done") === "1") continue;
+          var tex = el.getAttribute("data-tex") || "";
+          var disp = el.getAttribute("data-disp") === "1";
+          try {
+            window.katex.render(tex, el, { displayMode: disp, throwOnError: false, strict: false });
+            el.setAttribute("data-katex-done", "1");
+          } catch (e) {}
+        }
+        return true;
+      }
+
+      /* =======================================================
+         3. Inline SVG Visual Diagram Engine (max-width 660px)
+         ======================================================= */
+      function renderDiagram(id) {
+        if (id === "func_compare") {
+          return (
+            '<svg viewBox="0 0 660 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="함수 다이어그램 두 관점 비교">' +
+              '<defs>' +
+                '<marker id="arrRose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/></marker>' +
+                '<marker id="arrIndigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/></marker>' +
+              '</defs>' +
+              /* Left card: 관점 1 */
+              '<rect x="10" y="10" width="310" height="295" rx="16" fill="#FFF1F2" stroke="#F43F5E" stroke-width="2"/>' +
+              '<text x="165" y="38" text-anchor="middle" font-size="15.5" font-weight="900" fill="#BE123C">관점 ① · x, y, z가 왼쪽 (공식 적용 불가)</text>' +
+              '<ellipse cx="78" cy="145" rx="40" ry="74" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>' +
+              '<ellipse cx="242" cy="145" rx="54" ry="74" fill="#FFFFFF" stroke="#E11D48" stroke-width="1.8"/>' +
+              '<text x="78" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9F1239">정의역</text>' +
+              '<text x="242" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9F1239">공역 {0~10}</text>' +
+              '<text x="78" y="108" text-anchor="middle" font-size="16" font-weight="900" fill="#0F172A">x</text>' +
+              '<text x="78" y="150" text-anchor="middle" font-size="16" font-weight="900" fill="#0F172A">y</text>' +
+              '<text x="78" y="192" text-anchor="middle" font-size="16" font-weight="900" fill="#0F172A">z</text>' +
+              '<text x="242" y="106" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">0, 1, 2</text>' +
+              '<text x="242" y="136" text-anchor="middle" font-size="15" font-weight="900" fill="#BE123C">3</text>' +
+              '<text x="242" y="164" text-anchor="middle" font-size="15" font-weight="900" fill="#BE123C">4</text>' +
+              '<text x="242" y="194" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">5, …, 10</text>' +
+              '<path d="M 96 105 Q 155 110 218 131" fill="none" stroke="#E11D48" stroke-width="2.2" marker-end="url(#arrRose)"/>' +
+              '<path d="M 96 146 Q 156 154 218 159" fill="none" stroke="#E11D48" stroke-width="2.2" marker-end="url(#arrRose)"/>' +
+              '<path d="M 96 188 Q 165 178 218 138" fill="none" stroke="#E11D48" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrRose)"/>' +
+              '<rect x="26" y="236" width="278" height="54" rx="10" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>' +
+              '<text x="165" y="258" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9F1239">예: f(x)=3, f(y)=4, f(z)=3 → 합 10</text>' +
+              '<text x="165" y="279" text-anchor="middle" font-size="13" font-weight="700" fill="#475569">합 조건에 묶여 서로 독립이 아님</text>' +
+
+              /* Right card: 관점 2 */
+              '<rect x="340" y="10" width="310" height="295" rx="16" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2"/>' +
+              '<text x="495" y="38" text-anchor="middle" font-size="15.5" font-weight="900" fill="#3730A3">관점 ② · 10개 선택이 왼쪽 (₃H₁₀ = 66)</text>' +
+              '<ellipse cx="422" cy="145" rx="62" ry="74" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>' +
+              '<ellipse cx="586" cy="145" rx="42" ry="74" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8"/>' +
+              '<text x="422" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#3730A3">정의역 (r=10)</text>' +
+              '<text x="586" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#3730A3">공역 (n=3)</text>' +
+              '<text x="422" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">1, 2, 3 (3개)</text>' +
+              '<text x="422" y="150" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">4, 5, 6, 7 (4개)</text>' +
+              '<text x="422" y="192" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">8, 9, 10 (3개)</text>' +
+              '<text x="586" y="108" text-anchor="middle" font-size="16" font-weight="900" fill="#4338CA">x</text>' +
+              '<text x="586" y="150" text-anchor="middle" font-size="16" font-weight="900" fill="#4338CA">y</text>' +
+              '<text x="586" y="192" text-anchor="middle" font-size="16" font-weight="900" fill="#4338CA">z</text>' +
+              '<line x1="482" y1="104" x2="554" y2="104" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#arrIndigo)"/>' +
+              '<line x1="484" y1="146" x2="554" y2="146" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#arrIndigo)"/>' +
+              '<line x1="482" y1="188" x2="554" y2="188" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#arrIndigo)"/>' +
+              '<rect x="356" y="236" width="278" height="54" rx="10" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>' +
+              '<text x="495" y="258" text-anchor="middle" font-size="13.5" font-weight="800" fill="#3730A3">x=3, y=4, z=3 (3 + 4 + 3 = 10)</text>' +
+              '<text x="495" y="279" text-anchor="middle" font-size="13" font-weight="700" fill="#059669">x₁ &lt; x₂ ⇒ f(x₁) ≤ f(x₂) 함수로 즉시 해결!</text>' +
+            '</svg>'
+          );
+        }
+
+        if (id === "nr_distinguish") {
+          return (
+            '<svg viewBox="0 0 660 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="n과 r 3초 구별 다이어그램">' +
+              '<defs>' +
+                '<marker id="arrBig" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/></marker>' +
+              '</defs>' +
+              '<rect x="20" y="24" width="248" height="148" rx="16" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2"/>' +
+              '<text x="144" y="58" text-anchor="middle" font-size="16" font-weight="900" fill="#3730A3">왼쪽 · 정의역 (횟수 r)</text>' +
+              '<text x="144" y="92" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">화살표를 쏘는 쪽</text>' +
+              '<text x="144" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">총 결제 횟수 · 사탕 총개수</text>' +
+              '<text x="144" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#475569">방정식 우변의 합 · 다항식 차수</text>' +
+
+              '<line x1="278" y1="98" x2="372" y2="98" stroke="#4F46E5" stroke-width="4" marker-end="url(#arrBig)"/>' +
+              '<text x="328" y="84" text-anchor="middle" font-size="14" font-weight="900" fill="#4F46E5">중복 선택</text>' +
+
+              '<rect x="388" y="24" width="252" height="148" rx="16" fill="#ECFDF5" stroke="#059669" stroke-width="2.2"/>' +
+              '<text x="514" y="58" text-anchor="middle" font-size="16" font-weight="900" fill="#047857">오른쪽 · 공역 (대상 n)</text>' +
+              '<text x="514" y="92" text-anchor="middle" font-size="15" font-weight="800" fill="#0F172A">화살표를 맞는 쪽</text>' +
+              '<text x="514" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#065F46">메뉴판 버튼 · 학생 · 상자 · 문자</text>' +
+              '<text x="514" y="148" text-anchor="middle" font-size="14.5" font-weight="900" fill="#059669">★ 0개가 되어도 됨 (중복 가능)</text>' +
+
+              '<rect x="65" y="196" width="530" height="52" rx="12" fill="#0F172A"/>' +
+              '<text x="330" y="228" text-anchor="middle" font-size="16" font-weight="900" fill="#FFFFFF">필승 공식:  "안 뽑혀서 0개가 될 수 있는 쪽"  =  무조건 앞자리 n</text>' +
+            '</svg>'
+          );
+        }
+
+        if (id === "transform_6types") {
+          var cards = [
+            { x: 16, y: 16, bg: "#EEF2FF", bd: "#4F46E5", c: "#3730A3", t: "① 하한선 치환", d1: "x ≥ k (k ≠ 0)", d2: "x = x' + k 대입" },
+            { x: 230, y: 16, bg: "#ECFDF5", bd: "#059669", c: "#047857", t: "② 부등식 (≤)", d1: "x + y + z ≤ n", d2: "잉여 변수 w(≥0) 추가" },
+            { x: 444, y: 16, bg: "#FFFBEB", bd: "#D97706", c: "#B45309", t: "③ 홀수 · 짝수", d1: "간격이 2인 정수", d2: "2a+1 또는 2a 치환" },
+            { x: 16, y: 146, bg: "#FFF1F2", bd: "#E11D48", c: "#BE123C", t: "④ 계수 다름", d1: "x + y + 2z = n", d2: "큰 계수 문자 케이스 분류" },
+            { x: 230, y: 146, bg: "#EEF2FF", bd: "#4F46E5", c: "#3730A3", t: "⑤ 이웃하지 않기", d1: "간격 k 조건", d2: "빈 공간 구역을 변수화" },
+            { x: 444, y: 146, bg: "#F1F5F9", bd: "#334155", c: "#1E293B", t: "⑥ ≤ 와 < 혼용", d1: "f(2) < f(3) 포함", d2: "< 뒤쪽에서 1씩 차감" }
+          ];
+          var parts = ['<svg viewBox="0 0 660 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="중복조합 변형 6대 유형">'];
+          for (var i = 0; i < cards.length; i++) {
+            var it = cards[i];
+            parts.push(
+              '<rect x="' + it.x + '" y="' + it.y + '" width="200" height="110" rx="14" fill="' + it.bg + '" stroke="' + it.bd + '" stroke-width="2"/>' +
+              '<text x="' + (it.x + 100) + '" y="' + (it.y + 34) + '" text-anchor="middle" font-size="15.5" font-weight="900" fill="' + it.c + '">' + it.t + '</text>' +
+              '<text x="' + (it.x + 100) + '" y="' + (it.y + 64) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">' + esc(it.d1) + '</text>' +
+              '<text x="' + (it.x + 100) + '" y="' + (it.y + 92) + '" text-anchor="middle" font-size="14.5" font-weight="900" fill="#0F172A">' + esc(it.d2) + '</text>'
+            );
+          }
+          parts.push('</svg>');
+          return parts.join("");
+        }
+
+        if (id === "gap_formula") {
+          return (
+            '<svg viewBox="0 0 660 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="칸막이 빈 공간 변수화 공식">' +
+              '<text x="330" y="34" text-anchor="middle" font-size="16" font-weight="900" fill="#0F172A">뽑힌 원소 r개(○) 고정 → 빈 공간 구역은 양끝 포함 r+1개</text>' +
+              '<rect x="24" y="64" width="90" height="60" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>' +
+              '<text x="69" y="90" text-anchor="middle" font-size="15" font-weight="900" fill="#334155">a ≥ 0</text>' +
+              '<text x="69" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748B">왼쪽 끝</text>' +
+
+              '<circle cx="152" cy="94" r="24" fill="#4F46E5"/>' +
+              '<text x="152" y="101" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">○</text>' +
+
+              '<rect x="190" y="64" width="96" height="60" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2"/>' +
+              '<text x="238" y="90" text-anchor="middle" font-size="15" font-weight="900" fill="#3730A3">b ≥ k</text>' +
+              '<text x="238" y="112" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">사이 공간 1</text>' +
+
+              '<circle cx="324" cy="94" r="24" fill="#4F46E5"/>' +
+              '<text x="324" y="101" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">○</text>' +
+
+              '<rect x="362" y="64" width="96" height="60" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2"/>' +
+              '<text x="410" y="90" text-anchor="middle" font-size="15" font-weight="900" fill="#3730A3">c ≥ k</text>' +
+              '<text x="410" y="112" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">사이 공간 2</text>' +
+
+              '<circle cx="496" cy="94" r="24" fill="#4F46E5"/>' +
+              '<text x="496" y="101" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">○</text>' +
+
+              '<rect x="534" y="64" width="96" height="60" rx="12" fill="#F1F5F9" stroke="#64748B" stroke-width="2"/>' +
+              '<text x="582" y="90" text-anchor="middle" font-size="15" font-weight="900" fill="#334155">d ≥ 0</text>' +
+              '<text x="582" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#64748B">오른쪽 끝</text>' +
+
+              '<rect x="56" y="156" width="548" height="80" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>' +
+              '<text x="330" y="188" text-anchor="middle" font-size="16" font-weight="900" fill="#047857">일렬 간격 공식:  r+1 H n - r - k(r - 1)</text>' +
+              '<text x="330" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#065F46">※ 이웃 금지면 k=1 · 숫자 차가 d 이상이면 k = d - 1 · 원형이면 기준점 A 포함/미포함 2분류</text>' +
+            '</svg>'
+          );
+        }
+        return "";
+      }
+
+      /* =======================================================
+         4. Interactive Simulators (4 Unit-Specific Simulators)
+         ======================================================= */
+      function renderSimulator(simId) {
+        if (simId === "sim_u1") {
+          var s1 = simState.u1;
+          var r = s1.x + s1.y + s1.z;
+          var totalH = hom(3, r);
+          var xRange = s1.x > 0 ? ("1~" + s1.x) : "없음 (0개)";
+          var yRange = s1.y > 0 ? ((s1.x + 1) + "~" + (s1.x + s1.y)) : "없음 (0개)";
+          var zRange = s1.z > 0 ? ((s1.x + s1.y + 1) + "~" + r) : "없음 (0개)";
+
+          var svg =
+            '<svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg">' +
+              '<defs><marker id="simArr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/></marker></defs>' +
+              '<rect x="24" y="18" width="230" height="184" rx="14" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>' +
+              '<text x="139" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#3730A3">정의역 선택 기회 (총 ' + r + '개)</text>' +
+              '<rect x="44" y="64" width="190" height="36" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>' +
+              '<text x="139" y="87" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">' + xRange + ' (' + s1.x + '개)</text>' +
+              '<rect x="44" y="108" width="190" height="36" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>' +
+              '<text x="139" y="131" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">' + yRange + ' (' + s1.y + '개)</text>' +
+              '<rect x="44" y="152" width="190" height="36" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>' +
+              '<text x="139" y="175" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">' + zRange + ' (' + s1.z + '개)</text>' +
+              (s1.x > 0 ? '<line x1="256" y1="82" x2="386" y2="82" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#simArr1)"/>' : '<line x1="256" y1="82" x2="386" y2="82" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="5,5"/>') +
+              (s1.y > 0 ? '<line x1="256" y1="126" x2="386" y2="126" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#simArr1)"/>' : '<line x1="256" y1="126" x2="386" y2="126" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="5,5"/>') +
+              (s1.z > 0 ? '<line x1="256" y1="170" x2="386" y2="170" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#simArr1)"/>' : '<line x1="256" y1="170" x2="386" y2="170" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="5,5"/>') +
+              '<rect x="396" y="18" width="180" height="184" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>' +
+              '<text x="486" y="46" text-anchor="middle" font-size="15" font-weight="900" fill="#047857">공역 변수 (n = 3)</text>' +
+              '<circle cx="486" cy="82" r="18" fill="' + (s1.x > 0 ? "#059669" : "#94A3B8") + '"/><text x="486" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="#FFF">x=' + s1.x + '</text>' +
+              '<circle cx="486" cy="126" r="18" fill="' + (s1.y > 0 ? "#059669" : "#94A3B8") + '"/><text x="486" y="132" text-anchor="middle" font-size="15" font-weight="900" fill="#FFF">y=' + s1.y + '</text>' +
+              '<circle cx="486" cy="170" r="18" fill="' + (s1.z > 0 ? "#059669" : "#94A3B8") + '"/><text x="486" y="176" text-anchor="middle" font-size="15" font-weight="900" fill="#FFF">z=' + s1.z + '</text>' +
+            '</svg>';
+
+          return (
+            '<div class="sim-panel">' +
+              '<div class="sim-pills">' +
+                '<button type="button" class="sim-pill" data-sim="u1-preset" data-val="3,4,3">예시 (3, 4, 3)</button>' +
+                '<button type="button" class="sim-pill" data-sim="u1-preset" data-val="0,6,4">0 포함 (0, 6, 4)</button>' +
+                '<button type="button" class="sim-pill" data-sim="u1-preset" data-val="5,0,0">한 곳에 몰기 (5, 0, 0)</button>' +
+              '</div>' +
+              '<div class="sim-controls">' +
+                '<div class="sim-ctrl"><label><span>x의 화살표 수</span><span>' + s1.x + '개</span></label><input type="range" min="0" max="6" value="' + s1.x + '" data-sim="u1-x"/></div>' +
+                '<div class="sim-ctrl"><label><span>y의 화살표 수</span><span>' + s1.y + '개</span></label><input type="range" min="0" max="6" value="' + s1.y + '" data-sim="u1-y"/></div>' +
+                '<div class="sim-ctrl"><label><span>z의 화살표 수</span><span>' + s1.z + '개</span></label><input type="range" min="0" max="6" value="' + s1.z + '" data-sim="u1-z"/></div>' +
+              '</div>' +
+              '<div class="sim-svg-wrap">' + svg + '</div>' +
+              '<div class="sim-result">' +
+                renderMathText('<strong>현재 대응 해:</strong> $(x, y, z) = (' + s1.x + ', ' + s1.y + ', ' + s1.z + ')$ → 합 $r = ' + r + '$<br><strong>같은 합 $r=' + r + '$을 만드는 전체 함수(해)의 개수:</strong> ${}_3\\mathrm{H}_{' + r + '} = {}_{' + (r + 2) + '}\\mathrm{C}_{' + r + '} = ' + totalH + '$가지') +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (simId === "sim_u2") {
+          var presets = [
+            { label: "사탕 10개 → 학생 3명", n: 3, r: 10, zero: "학생 3명 (못 받아 0개 가능)", fixed: "사탕 10개 (남김없이 분배)" },
+            { label: "과일 4종 중 6개 선택", n: 4, r: 6, zero: "과일 4종류 (안 골라 0개 가능)", fixed: "총 선택 횟수 6번" },
+            { label: "(a+b+c+d)⁵ 항의 개수", n: 4, r: 5, zero: "문자 a,b,c,d (0제곱 가능)", fixed: "괄호 선택 횟수 5번" },
+            { label: "우체통 7개 ← 같은 편지 3통", n: 7, r: 3, zero: "우체통 7개 (빈 통 0통 가능)", fixed: "편지 3통 (모두 투함)" }
+          ];
+          var idx = simState.u2.preset;
+          var p = presets[idx] || presets[0];
+          var pills = [];
+          for (var i = 0; i < presets.length; i++) {
+            pills.push('<button type="button" class="sim-pill' + (i === idx ? ' active' : '') + '" data-sim="u2-preset" data-val="' + i + '">' + esc(presets[i].label) + '</button>');
+          }
+          var correctVal = hom(p.n, p.r);
+          var wrongVal = hom(p.r, p.n);
+          return (
+            '<div class="sim-panel">' +
+              '<div class="sim-pills">' + pills.join("") + '</div>' +
+              '<div class="sim-result">' +
+                '<div style="font-size:1.05em;font-weight:900;color:#4338CA;margin-bottom:8px;">상황: ' + esc(p.label) + '</div>' +
+                renderMathText('• <strong>0개가 될 수 있는 쪽 (앞자리 $n$):</strong> ' + esc(p.zero) + ' → <strong>$n = ' + p.n + '$</strong><br>' +
+                '• <strong>총 선택·분배 횟수 (뒷자리 $r$):</strong> ' + esc(p.fixed) + ' → <strong>$r = ' + p.r + '$</strong><br>' +
+                '• <strong style="color:#059669;">정확한 계산:</strong> ${}_{' + p.n + '}\\mathrm{H}_{' + p.r + '} = {}_{' + (p.n + p.r - 1) + '}\\mathrm{C}_{' + p.r + '} = ' + correctVal + '$<br>' +
+                '• <span style="color:#E11D48;">흔한 오답(앞뒤 혼동):</span> ${}_{' + p.r + '}\\mathrm{H}_{' + p.n + '} = ' + wrongVal + '$') +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (simId === "sim_u3") {
+          var tIdx = simState.u3.typeIdx;
+          var nVal = simState.u3.nVal;
+          var types = [
+            { name: "① 하한선 치환", desc: "$x+y+z=" + nVal + "$ ($x\\ge 1, y\\ge 2, z\\ge 0$)", sub: "$x'=x-1, y'=y-2$ 대입 → $x'+y'+z'=" + (nVal - 3) + "$", res: "${}_3\\mathrm{H}_{" + (nVal - 3) + "} = " + hom(3, nVal - 3) + "$" },
+            { name: "② 부등식 (≤)", desc: "$x+y+z \\le " + nVal + "$ ($x,y,z \\ge 0$)", sub: "잉여 변수 $w \\ge 0$ 추가 → $x+y+z+w=" + nVal + "$", res: "${}_4\\mathrm{H}_{" + nVal + "} = " + hom(4, nVal) + "$" },
+            { name: "③ 양의 홀수", desc: "양의 홀수 $x+y+z=" + (2 * nVal - 5) + "$", sub: "$x=2a+1, y=2b+1, z=2c+1$ → $a+b+c=" + (nVal - 4) + "$", res: "${}_3\\mathrm{H}_{" + (nVal - 4) + "} = " + hom(3, nVal - 4) + "$" },
+            { name: "⑥ ≤ 와 < 혼용", desc: "공역 $Y=\\{1,\\dots," + nVal + "\\}$, $f(1)\\le f(2) < f(3) \\le f(4)$", sub: "$g(3)=f(3)-1, g(4)=f(4)-1$ → 공역 크기 $" + (nVal - 1) + "$", res: "${}_{" + (nVal - 1) + "}\\mathrm{H}_4 = " + hom(nVal - 1, 4) + "$" }
+          ];
+          var cur = types[tIdx] || types[0];
+          var pills3 = [];
+          for (var j = 0; j < types.length; j++) {
+            pills3.push('<button type="button" class="sim-pill' + (j === tIdx ? ' active' : '') + '" data-sim="u3-type" data-val="' + j + '">' + types[j].name + '</button>');
+          }
+          return (
+            '<div class="sim-panel">' +
+              '<div class="sim-pills">' + pills3.join("") + '</div>' +
+              '<div class="sim-controls">' +
+                '<div class="sim-ctrl"><label><span>매개변수 N 조정</span><span>N = ' + nVal + '</span></label><input type="range" min="5" max="12" value="' + nVal + '" data-sim="u3-n"/></div>' +
+              '</div>' +
+              '<div class="sim-result">' +
+                renderMathText('<strong>1) 원래 조건:</strong> ' + cur.desc + '<br><strong>2) 표준형 치환:</strong> ' + cur.sub + '<br><strong>3) 중복조합 계산:</strong> ' + cur.res) +
+              '</div>' +
+            '</div>'
+          );
+        }
+
+        if (simId === "sim_u4") {
+          var s4 = simState.u4;
+          var n4 = s4.n, r4 = s4.r, k4 = s4.k;
+          var rem = n4 - r4 - k4 * (r4 - 1);
+          var ansLine = rem >= 0 ? hom(r4 + 1, rem) : 0;
+
+          var remA = (n4 - 3) - (r4 - 1) - (r4 - 2);
+          var caseA = (r4 >= 1 && remA >= 0) ? hom(r4, remA) : 0;
+          var remNoA = (n4 - 1) - r4 - (r4 - 1);
+          var caseNoA = remNoA >= 0 ? hom(r4 + 1, remNoA) : 0;
+          var ansCirc = caseA + caseNoA;
+
+          var svgParts = ['<svg viewBox="0 0 600 185" xmlns="http://www.w3.org/2000/svg">'];
+          if (s4.mode === "line") {
+            var stepX = Math.min(44, Math.floor(520 / n4));
+            var startX = Math.floor((600 - stepX * (n4 - 1)) / 2);
+            var picked = {};
+            for (var pIdx = 0; pIdx < r4; pIdx++) {
+              var pos = pIdx * (k4 + 1);
+              if (pos < n4) picked[pos] = true;
+            }
+            for (var c = 0; c < n4; c++) {
+              var cx = startX + c * stepX;
+              var isP = !!picked[c];
+              svgParts.push(
+                '<circle cx="' + cx + '" cy="85" r="15" fill="' + (isP ? "#4F46E5" : "#F1F5F9") + '" stroke="' + (isP ? "#3730A3" : "#94A3B8") + '" stroke-width="2"/>' +
+                '<text x="' + cx + '" y="90" text-anchor="middle" font-size="12.5" font-weight="800" fill="' + (isP ? "#FFFFFF" : "#334155") + '">' + (c + 1) + '</text>'
+              );
+            }
+            svgParts.push('<text x="300" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="#4338CA">파란 원(○) ' + r4 + '개 사이마다 최소 ' + k4 + '개의 빈 칸 확보 (예시 배치)</text>');
+          } else {
+            var R = 68;
+            var cx0 = 300, cy0 = 94;
+            svgParts.push('<circle cx="' + cx0 + '" cy="' + cy0 + '" r="' + R + '" fill="none" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4,4"/>');
+            for (var v = 0; v < n4; v++) {
+              var ang = -Math.PI / 2 + (2 * Math.PI * v) / n4;
+              var vx = Math.round(cx0 + R * Math.cos(ang));
+              var vy = Math.round(cy0 + R * Math.sin(ang));
+              var fill = v === 0 ? "#E11D48" : ((v === 1 || v === n4 - 1) ? "#FECDD3" : "#EEF2FF");
+              var stroke = v === 0 ? "#BE123C" : "#4F46E5";
+              var tcol = v === 0 ? "#FFFFFF" : "#0F172A";
+              svgParts.push(
+                '<circle cx="' + vx + '" cy="' + vy + '" r="12" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.8"/>' +
+                '<text x="' + vx + '" y="' + (vy + 4) + '" text-anchor="middle" font-size="11" font-weight="900" fill="' + tcol + '">' + (v === 0 ? "A" : (v + 1)) + '</text>'
+              );
+            }
+            svgParts.push('<text x="485" y="84" text-anchor="middle" font-size="13.5" font-weight="900" fill="#BE123C">기준점 A (빨강)</text>');
+            svgParts.push('<text x="485" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">포함 시 양옆 분홍 2점 제외</text>');
+          }
+          svgParts.push("</svg>");
+
+          return (
+            '<div class="sim-panel">' +
+              '<div class="sim-pills">' +
+                '<button type="button" class="sim-pill' + (s4.mode === "line" ? " active" : "") + '" data-sim="u4-mode" data-val="line">일렬 간격(k) 모드</button>' +
+                '<button type="button" class="sim-pill' + (s4.mode === "circle" ? " active" : "") + '" data-sim="u4-mode" data-val="circle">정n각형 원형(k=1) 모드</button>' +
+              '</div>' +
+              '<div class="sim-controls">' +
+                '<div class="sim-ctrl"><label><span>전체 개수 n</span><span>' + n4 + '</span></label><input type="range" min="6" max="14" value="' + n4 + '" data-sim="u4-n"/></div>' +
+                '<div class="sim-ctrl"><label><span>뽑는 개수 r</span><span>' + r4 + '</span></label><input type="range" min="2" max="5" value="' + r4 + '" data-sim="u4-r"/></div>' +
+                (s4.mode === "line" ? '<div class="sim-ctrl"><label><span>최소 빈 칸 k</span><span>' + k4 + '</span></label><input type="range" min="1" max="3" value="' + k4 + '" data-sim="u4-k"/></div>' : '') +
+              '</div>' +
+              '<div class="sim-svg-wrap">' + svgParts.join("") + '</div>' +
+              '<div class="sim-result">' +
+                (s4.mode === "line"
+                  ? renderMathText('<strong>일렬 공식:</strong> ${}_{' + (r4 + 1) + '}\\mathrm{H}_{' + n4 + ' - ' + r4 + ' - ' + k4 + '(' + (r4 - 1) + ')} = ' + (rem >= 0 ? ('{}_{' + (r4 + 1) + '}\\mathrm{H}_{' + rem + '} = ' + ansLine + '$가지') : '$0$가지 (공간 부족)'))
+                  : renderMathText('<strong>정' + n4 + '각형 비이웃 ' + r4 + '개 선택 (2분류):</strong><br>• A 포함: ${}_{' + r4 + '}\\mathrm{H}_{' + Math.max(0, remA) + '} = ' + caseA + '$<br>• A 미포함: ${}_{' + (r4 + 1) + '}\\mathrm{H}_{' + Math.max(0, remNoA) + '} = ' + caseNoA + '$<br><strong>총합:</strong> $' + caseA + ' + ' + caseNoA + ' = ' + ansCirc + '$가지')
+                ) +
+              '</div>' +
+            '</div>'
+          );
+        }
+        return "";
+      }
+
+      /* =======================================================
+         5. Shuffle, Reset & Grid Helpers
+         ======================================================= */
+      function shuffleArray(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      function ensureOrder(qid) {
+        if (!uiSession.orderMap[qid]) {
+          uiSession.orderMap[qid] = shuffleArray([0, 1, 2, 3, 4]);
+        }
+        return uiSession.orderMap[qid];
+      }
+
+      function reshuffleDifferent(qid) {
+        var prev = (uiSession.orderMap[qid] || [0, 1, 2, 3, 4]).join(",");
+        var next = shuffleArray([0, 1, 2, 3, 4]);
+        var tries = 0;
+        while (next.join(",") === prev && tries < 8) {
+          next = shuffleArray([0, 1, 2, 3, 4]);
+          tries++;
+        }
+        uiSession.orderMap[qid] = next;
+      }
+
+      function resetQuestionView() {
+        uiSession.status = null;
+        uiSession.selectedOrig = null;
+        uiSession.hintLevel = 0;
+        uiSession.wrongCount = 0;
+        uiSession.exOpen = { s1: false, s2: false, s3: false };
+        uiSession.orderMap = {};
+      }
+
+      function calcChoiceVisualLen(str) {
+        var plain = String(str || "")
+          .replace(/\$+/g, "")
+          .replace(/\\[a-zA-Z]+/g, "")
+          .replace(/[{}]/g, "")
+          .trim();
+        return plain.length;
+      }
+
+      function getChoicesGridClass(choices) {
+        var maxLen = 0;
+        for (var i = 0; i < choices.length; i++) {
+          var len = calcChoiceVisualLen(choices[i]);
+          if (len > maxLen) maxLen = len;
+        }
+        if (maxLen <= 6) return "choices-1row";
+        if (maxLen <= 14) return "choices-fluid";
+        if (maxLen <= 24) return "choices-2col";
+        return "choices-1col";
+      }
+
+      /* =======================================================
+         6. Rendering Engine
+         ======================================================= */
+      function getStats() {
+        var attempted = 0, correct = 0, wrong = 0;
+        var qList = [];
+        for (var u = 0; u < BOOK_DATA.units.length; u++) {
+          var unit = BOOK_DATA.units[u];
+          for (var qi = 0; qi < unit.questions.length; qi++) {
+            var q = unit.questions[qi];
+            var ans = state.answers[q.id];
+            var st = ans ? (ans.correct ? "ok" : "no") : "none";
+            if (st !== "none") attempted++;
+            if (st === "ok") correct++;
+            if (st === "no") wrong++;
+            qList.push({ unitIdx: u, qIdx: qi, q: q, status: st });
+          }
+        }
+        return { attempted: attempted, correct: correct, wrong: wrong, qList: qList };
+      }
+
+      function renderHeader() {
+        var stats = getStats();
+        var isRep = state.unitIdx === 4;
+        var unit = !isRep ? BOOK_DATA.units[state.unitIdx] : null;
+        var unitBadge = $id("hdrUnitBadge");
+        var titleEl = $id("hdrTitle");
+        var trackEl = $id("hdrTrack");
+        var progText = $id("hdrProgText");
+        var progFill = $id("hdrProgFill");
+        var fontBtn = $id("btnFontToggle");
+
+        var numStr = "0" + (state.unitIdx + 1);
+        if (unitBadge) unitBadge.textContent = "제 " + numStr + " 단원 / 05";
+        if (titleEl) titleEl.textContent = isRep ? "종합 성취도 리포트 & 취약 단원 진단" : unit.title;
+        if (trackEl) {
+          var tr = isRep ? "리포트" : unit.track;
+          trackEl.textContent = tr;
+          trackEl.className = "hdr-track" + (tr.indexOf("킬러") !== -1 ? " killer" : (tr.indexOf("심화") !== -1 ? " adv" : ""));
+        }
+        if (progText) progText.textContent = stats.correct + " / " + TOTAL_QUESTIONS;
+        if (progFill) progFill.style.width = Math.round((stats.correct / TOTAL_QUESTIONS) * 100) + "%";
+        if (fontBtn) fontBtn.textContent = state.font === "sm" ? "가·소" : (state.font === "lg" ? "가·대" : "가·중");
+        document.documentElement.setAttribute("data-font", state.font);
+      }
+
+      function renderDock() {
+        var tabsEl = $id("dockTabs");
+        var prevBtn = $id("btnPrevUnit");
+        var nextBtn = $id("btnNextUnit");
+        if (prevBtn) prevBtn.disabled = state.unitIdx <= 0;
+        if (nextBtn) nextBtn.disabled = state.unitIdx >= 4;
+        if (!tabsEl) return;
+
+        var out = [];
+        if (state.unitIdx < 4) {
+          var unit = BOOK_DATA.units[state.unitIdx];
+          var labels = ["개념", "예제", "훈련", "연습1", "연습2", "연습3"];
+          for (var i = 0; i < labels.length; i++) {
+            var dotHtml = "";
+            if (i >= 3) {
+              var q = unit.questions[i - 3];
+              var rec = state.answers[q.id];
+              var cls = rec ? (rec.correct ? " ok" : " no") : "";
+              dotHtml = '<span class="tab-dot' + cls + '"></span>';
+            }
+            out.push(
+              '<button type="button" class="dock-tab-btn' + (state.tabIdx === i ? " active" : "") + '" data-act="set-tab" data-val="' + i + '">' +
+                labels[i] + dotHtml +
+              "</button>"
+            );
+          }
+        } else {
+          out.push('<button type="button" class="dock-tab-btn active" data-act="set-tab" data-val="0">📊 성취도 리포트</button>');
+        }
+        out.push('<button type="button" class="dock-tab-btn toc-btn" data-act="open-toc">📋 목차</button>');
+        tabsEl.innerHTML = out.join("");
+      }
+
+      function renderSolutionBlock(sol) {
+        var steps = [];
+        for (var i = 0; i < sol.s2.length; i++) {
+          steps.push('<div class="v-step"><span class="v-step-num">STEP ' + (i + 1) + '</span>' + renderMathText(sol.s2[i]) + "</div>");
+        }
+        return (
+          '<div class="sol-wrap">' +
+            '<div class="sol-stage s1"><div class="sol-head">① 접근 전략 &amp; 핵심 발상</div><div class="sol-body">' + renderMathText(sol.s1) + "</div></div>" +
+            '<div class="sol-stage s2"><div class="sol-head">② 단계별 수직 수식 풀이</div><div class="v-steps">' + steps.join("") + "</div></div>" +
+            '<div class="sol-stage s3"><div class="sol-head">③ 함정 포인트 &amp; 검산/서술형 체크</div><div class="sol-body">' + renderMathText(sol.s3) + "</div></div>" +
+          "</div>"
+        );
+      }
+
+      function renderMain() {
+        var mainEl = $id("mainContent");
+        if (!mainEl) return;
+
+        var out = [];
+        if (state.unitIdx === 4) {
+          var stats = getStats();
+          var acc = stats.attempted > 0 ? Math.round((stats.correct / stats.attempted) * 100) : 0;
+          out.push('<div class="card">');
+          out.push('<div class="card-kicker"><span class="badge">📊 PART 3 · 성취도 리포트</span></div>');
+          out.push('<h2 class="card-h2">중복조합 마스터북 학습 진단</h2>');
+          out.push('<div class="kpi-grid">');
+          out.push('<div class="kpi-card"><div class="kpi-label">누적 풀이 문항</div><div class="kpi-val">' + stats.attempted + ' / ' + TOTAL_QUESTIONS + '</div></div>');
+          out.push('<div class="kpi-card ok"><div class="kpi-label">정답률 (정답 ' + stats.correct + ')</div><div class="kpi-val">' + acc + '%</div></div>');
+          out.push('<div class="kpi-card no"><div class="kpi-label">복습 필요 오답</div><div class="kpi-val">' + stats.wrong + '문항</div></div>');
+          out.push('</div>');
+
+          out.push('<div class="unit-bars">');
+          var weakest = null;
+          for (var u = 0; u < BOOK_DATA.units.length; u++) {
+            var unit = BOOK_DATA.units[u];
+            var uOk = 0;
+            for (var qi = 0; qi < unit.questions.length; qi++) {
+              var r = state.answers[unit.questions[qi].id];
+              if (r && r.correct) uOk++;
+            }
+            var pct = Math.round((uOk / unit.questions.length) * 100);
+            if (!weakest || pct < weakest.pct) weakest = { title: unit.title, pct: pct, idx: u };
+            out.push(
+              '<div class="unit-bar-row">' +
+                '<div class="unit-bar-head"><span>' + (u + 1) + '단원 · ' + esc(unit.title) + '</span><span>' + uOk + ' / ' + unit.questions.length + ' (' + pct + '%)</span></div>' +
+                '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;"></div></div>' +
+              '</div>'
+            );
+          }
+          out.push('</div>');
+
+          if (weakest) {
+            out.push('<div class="note-box"><strong>자동 학습 진단:</strong> 현재 가장 보완이 필요한 단원은 <strong>' + (weakest.idx + 1) + '단원 (' + esc(weakest.title) + ', 정답률 ' + weakest.pct + '%)</strong>입니다. 아래 버튼으로 오답이나 미풀이 문항에 바로 이동해 복습해 보세요.</div>');
+          }
+
+          var wrongBtns = [], todoBtns = [];
+          for (var k = 0; k < stats.qList.length; k++) {
+            var item = stats.qList[k];
+            var lbl = (item.unitIdx + 1) + "단원 연습" + (item.qIdx + 1);
+            var val = item.unitIdx + ":" + (item.qIdx + 3);
+            if (item.status === "no") {
+              wrongBtns.push('<button type="button" class="btn" style="border-color:#FECDD3;background:#FFF1F2;color:#BE123C;" data-act="jump-q" data-val="' + val + '">❌ ' + lbl + '</button>');
+            } else if (item.status === "none") {
+              todoBtns.push('<button type="button" class="btn" data-act="jump-q" data-val="' + val + '">⬜ ' + lbl + '</button>');
+            }
+          }
+
+          out.push('<div style="margin-top:24px;"><div style="font-weight:900;margin-bottom:6px;">복습 필요 오답 바로가기</div>');
+          out.push(wrongBtns.length ? ('<div class="jump-list">' + wrongBtns.join("") + '</div>') : '<p style="margin:6px 0;color:#059669;font-weight:700;">현재 오답 문항이 없습니다!</p>');
+          out.push('</div>');
+
+          out.push('<div style="margin-top:20px;"><div style="font-weight:900;margin-bottom:6px;">미풀이 문항 바로가기</div>');
+          out.push(todoBtns.length ? ('<div class="jump-list">' + todoBtns.join("") + '</div>') : '<p style="margin:6px 0;color:#059669;font-weight:700;">모든 12문항을 풀이했습니다!</p>');
+          out.push('</div>');
+
+          out.push('<div class="card-toolbar"><button type="button" class="btn" data-act="jump-q" data-val="0:0">1단원 개념으로 돌아가기</button><button type="button" class="btn btn-next-right" style="color:#E11D48;border-color:#FECDD3;background:#FFF1F2;" data-act="reset-all">🗑️ 전체 진도 초기화</button></div>');
+          out.push('</div>');
+          mainEl.innerHTML = out.join("");
+          upgradeKaTeX(mainEl);
+          return;
+        }
+
+        var curUnit = BOOK_DATA.units[state.unitIdx];
+
+        /* [개념] 탭 */
+        if (state.tabIdx === 0) {
+          var c = curUnit.concept;
+          out.push('<div class="card">');
+          out.push('<div class="card-kicker"><span class="badge">' + esc(curUnit.part) + ' · 핵심 개념</span></div>');
+          out.push('<h2 class="card-h2">' + esc(curUnit.title) + '</h2>');
+          out.push('<p class="lead-text">' + renderMathText(c.lead) + '</p>');
+
+          out.push('<div class="formula-box"><div class="formula-title">📌 ' + esc(c.formulaTitle) + '</div>');
+          for (var fl = 0; fl < c.formulaLines.length; fl++) {
+            out.push('<div class="formula-line">' + renderMathText(c.formulaLines[fl]) + '</div>');
+          }
+          out.push('</div>');
+
+          out.push('<div class="diagram-box">' + renderDiagram(c.diagramId) + '</div>');
+          out.push('<div class="note-box"><strong>' + esc(c.noteTitle) + ':</strong> ' + renderMathText(c.noteText) + '</div>');
+          out.push('<div class="card-toolbar"><button type="button" class="btn btn-primary btn-next-right" data-act="set-tab" data-val="1">대표 예제로 이동 →</button></div>');
+          out.push('</div>');
+        }
+        /* [예제] 탭 — 3단계 독립 세로 아코디언 */
+        else if (state.tabIdx === 1) {
+          var ex = curUnit.example;
+          var stepsHtml = [];
+          for (var si = 0; si < ex.solution.s2.length; si++) {
+            stepsHtml.push('<div class="v-step"><span class="v-step-num">STEP ' + (si + 1) + '</span>' + renderMathText(ex.solution.s2[si]) + '</div>');
+          }
+          out.push('<div class="card">');
+          out.push('<div class="card-kicker"><span class="badge">' + esc(ex.badge) + '</span></div>');
+          out.push('<div class="ex-stem">' + renderMathText(ex.stem) + '</div>');
+
+          out.push('<div class="ex-accordions">');
+          /* ① 접근 전략 */
+          out.push('<div class="ex-acc-item">');
+          out.push('<button type="button" class="ex-acc-btn s1" data-act="toggle-ex" data-val="s1"><span>① 접근 전략 &amp; 핵심 발상</span><span class="acc-state">' + (uiSession.exOpen.s1 ? "숨기기 ▲" : "보기 ▼") + '</span></button>');
+          if (uiSession.exOpen.s1) {
+            out.push('<div class="sol-stage s1"><div class="sol-body">' + renderMathText(ex.solution.s1) + '</div></div>');
+          }
+          out.push('</div>');
+
+          /* ② 단계별 풀이 */
+          out.push('<div class="ex-acc-item">');
+          out.push('<button type="button" class="ex-acc-btn s2" data-act="toggle-ex" data-val="s2"><span>② 단계별 수직 수식 풀이</span><span class="acc-state">' + (uiSession.exOpen.s2 ? "숨기기 ▲" : "보기 ▼") + '</span></button>');
+          if (uiSession.exOpen.s2) {
+            out.push('<div class="sol-stage s2"><div class="v-steps">' + stepsHtml.join("") + '</div></div>');
+          }
+          out.push('</div>');
+
+          /* ③ 함정 체크 */
+          out.push('<div class="ex-acc-item">');
+          out.push('<button type="button" class="ex-acc-btn s3" data-act="toggle-ex" data-val="s3"><span>③ 함정 포인트 &amp; 검산/서술형 체크</span><span class="acc-state">' + (uiSession.exOpen.s3 ? "숨기기 ▲" : "보기 ▼") + '</span></button>');
+          if (uiSession.exOpen.s3) {
+            out.push('<div class="sol-stage s3"><div class="sol-body">' + renderMathText(ex.solution.s3) + '</div></div>');
+          }
+          out.push('</div>');
+          out.push('</div>');
+
+          out.push('<div class="card-toolbar"><button type="button" class="btn btn-primary btn-next-right" data-act="set-tab" data-val="2">훈련 시뮬레이터로 이동 →</button></div>');
+          out.push('</div>');
+        }
+        /* [훈련] 탭 */
+        else if (state.tabIdx === 2) {
+          out.push('<div class="card">');
+          out.push('<div class="card-kicker"><span class="badge">🛠️ 단원 전용 인터랙티브 시뮬레이터</span></div>');
+          out.push('<h2 class="card-h2">' + esc(curUnit.title) + ' — 직접 조작 훈련</h2>');
+          out.push('<p class="lead-text" style="margin-bottom:10px;">슬라이더와 프리셋을 직접 조작해 수식 변화와 시각 구조를 체득한 뒤 실전 연습 문제로 넘어가세요.</p>');
+          out.push(renderSimulator(curUnit.simId));
+          out.push('<div class="card-toolbar"><button type="button" class="btn btn-primary btn-next-right" data-act="set-tab" data-val="3">연습1로 이동 →</button></div>');
+          out.push('</div>');
+        }
+        /* [연습1~3] 탭 */
+        else {
+          var qIdx = state.tabIdx - 3;
+          var q = curUnit.questions[qIdx];
+          var order = ensureOrder(q.id);
+          var diffCls = q.diff === "내신핵심" ? "diff-core" : (q.diff === "심화" ? "diff-adv" : "diff-killer");
+          var gridCls = getChoicesGridClass(q.choices);
+
+          out.push('<div class="card">');
+          out.push('<div class="card-kicker"><span class="badge ' + diffCls + '">' + esc(q.diff) + ' · 연습' + (qIdx + 1) + '</span></div>');
+          out.push('<div class="q-stem">' + renderMathText(q.stem) + '</div>');
+
+          if (q.conds && q.conds.length) {
+            out.push('<div class="q-cond-box">');
+            for (var ci = 0; ci < q.conds.length; ci++) {
+              out.push('<div class="q-cond-line">' + renderMathText(q.conds[ci]) + '</div>');
+            }
+            out.push('</div>');
+          }
+
+          out.push('<div class="choices-section">');
+          out.push('<div class="choices-label">보기 선택 (오답 시 보기가 즉시 재셔플됩니다)</div>');
+          out.push('<div class="choices-grid ' + gridCls + '">');
+          for (var oi = 0; oi < order.length; oi++) {
+            var origIdx = order[oi];
+            var isCorrBtn = uiSession.status === "correct" && origIdx === q.ans;
+            var disabledAttr = uiSession.status === "correct" ? " disabled" : "";
+            out.push(
+              '<button type="button" class="choice-btn' + (isCorrBtn ? " is-correct" : "") + '" data-act="pick-choice" data-val="' + origIdx + '"' + disabledAttr + '>' +
+                '<span class="choice-num">' + (oi + 1) + '</span>' +
+                '<span class="choice-text">' + renderMathText(q.choices[origIdx]) + '</span>' +
+              '</button>'
+            );
+          }
+          out.push('</div></div>');
+
+          if (uiSession.status === "wrong") {
+            out.push('<div class="feedback-box feedback-wrong">❌ 아쉽습니다! 오답입니다. 보기가 새로 섞였으니 힌트를 참고해 다시 도전해 보세요. (오답 ' + uiSession.wrongCount + '회)</div>');
+          } else if (uiSession.status === "correct") {
+            out.push('<div class="feedback-box feedback-correct">✅ 정답입니다! 아래 3단 수직 풀이로 핵심 발상과 함정 포인트까지 완벽히 점검하세요.</div>');
+          }
+
+          if (uiSession.hintLevel > 0) {
+            out.push('<div class="hints-wrap">');
+            out.push('<div class="hint-card"><strong>💡 힌트 1 (핵심 발상)</strong>' + renderMathText(q.hints[0]) + '</div>');
+            if (uiSession.hintLevel >= 2 && q.hints[1]) {
+              out.push('<div class="hint-card"><strong>🔑 힌트 2 (첫 식 세팅)</strong>' + renderMathText(q.hints[1]) + '</div>');
+            }
+            out.push('</div>');
+          }
+
+          if (uiSession.status === "correct") {
+            out.push(renderSolutionBlock(q.solution));
+          }
+
+          var nextLabel = "";
+          var nextAct = "";
+          var nextVal = "";
+          if (state.tabIdx < 5) {
+            nextLabel = "연습" + (qIdx + 2) + "로 이동 →";
+            nextAct = "set-tab";
+            nextVal = String(state.tabIdx + 1);
+          } else if (state.unitIdx < 3) {
+            nextLabel = "다음 단원(" + (state.unitIdx + 2) + "단원)으로 이동 →";
+            nextAct = "next-unit";
+            nextVal = "";
+          } else {
+            nextLabel = "성취도 리포트 보기 →";
+            nextAct = "next-unit";
+            nextVal = "";
+          }
+
+          out.push('<div class="card-toolbar">');
+          if (uiSession.status !== "correct") {
+            if (uiSession.hintLevel === 0) {
+              out.push('<button type="button" class="btn btn-hint" data-act="next-hint">💡 힌트 1 보기</button>');
+            } else if (uiSession.hintLevel === 1) {
+              out.push('<button type="button" class="btn btn-hint" data-act="next-hint">🔑 힌트 2 보기</button>');
+            }
+          } else {
+            out.push('<button type="button" class="btn" data-act="retry-q">🔄 다시 풀기</button>');
+          }
+          out.push('<button type="button" class="btn btn-primary btn-next-right" data-act="' + nextAct + '" data-val="' + nextVal + '">' + nextLabel + '</button>');
+          out.push('</div>');
+          out.push('</div>');
+        }
+
+        mainEl.innerHTML = out.join("");
+        upgradeKaTeX(mainEl);
+      }
+
+      function renderToc() {
+        var body = $id("tocBody");
+        if (!body) return;
+        var out = [];
+        var lastPart = "";
+        for (var u = 0; u < BOOK_DATA.units.length; u++) {
+          var unit = BOOK_DATA.units[u];
+          if (unit.part !== lastPart) {
+            lastPart = unit.part;
+            out.push('<div class="toc-part">' + esc(lastPart) + '</div>');
+          }
+          var uOk = 0;
+          for (var qi = 0; qi < unit.questions.length; qi++) {
+            var r = state.answers[unit.questions[qi].id];
+            if (r && r.correct) uOk++;
+          }
+          out.push(
+            '<button type="button" class="toc-item' + (state.unitIdx === u ? " active" : "") + '" data-act="toc-go" data-val="' + u + '">' +
+              '<span>0' + (u + 1) + '단원 · ' + esc(unit.title) + '</span>' +
+              '<span style="color:#4F46E5;">' + uOk + ' / ' + unit.questions.length + '</span>' +
+            '</button>'
+          );
+        }
+        out.push('<div class="toc-part">PART 3 · 종합 진단</div>');
+        out.push(
+          '<button type="button" class="toc-item' + (state.unitIdx === 4 ? " active" : "") + '" data-act="toc-go" data-val="4">' +
+            '<span>05 · 종합 성취도 리포트 &amp; 취약 단원 진단</span>' +
+            '<span>📊</span>' +
+          '</button>'
+        );
+        body.innerHTML = out.join("");
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderDock();
+        renderMain();
+      }
+
+      /* =======================================================
+         7. Navigation, Fullscreen & Event Delegation
+         ======================================================= */
+      function goUnit(uIdx, tIdx) {
+        if (uIdx < 0 || uIdx > 4) return;
+        state.unitIdx = uIdx;
+        state.tabIdx = uIdx === 4 ? 0 : (typeof tIdx === "number" ? tIdx : 0);
+        resetQuestionView();
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function goTab(tIdx) {
+        if (state.unitIdx === 4) return;
+        if (tIdx < 0 || tIdx > 5) return;
+        state.tabIdx = tIdx;
+        resetQuestionView();
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function syncFsButton() {
+        var btn = $id("btnFullToggle");
+        var shell = $id("appShell");
+        var nativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        var cssFs = shell ? shell.classList.contains("is-fullscreen") : false;
+        var active = nativeFs || cssFs;
+        if (btn) {
+          btn.textContent = active ? "🗗" : "⛶";
+          btn.classList.toggle("active", active);
+        }
+      }
+
+      function toggleFullscreen() {
+        var shell = $id("appShell");
+        if (!shell) return;
+        var nativeFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+        var cssFs = shell.classList.contains("is-fullscreen");
+        if (nativeFs) {
+          try {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (e) {}
+          shell.classList.remove("is-fullscreen");
+          syncFsButton();
+          return;
+        }
+        if (cssFs) {
+          shell.classList.remove("is-fullscreen");
+          syncFsButton();
+          return;
+        }
+        var req = shell.requestFullscreen || shell.webkitRequestFullscreen;
+        if (req) {
+          try {
+            var p = req.call(shell);
+            if (p && typeof p.catch === "function") {
+              p.catch(function () {
+                shell.classList.add("is-fullscreen");
+                syncFsButton();
+              });
+            }
+          } catch (e) {
+            shell.classList.add("is-fullscreen");
+            syncFsButton();
+          }
+        } else {
+          shell.classList.add("is-fullscreen");
+          syncFsButton();
+        }
+      }
+
+      document.addEventListener("fullscreenchange", syncFsButton);
+      document.addEventListener("webkitfullscreenchange", syncFsButton);
+
+      document.addEventListener("click", function (e) {
+        var bootBtn = e.target.closest ? e.target.closest("[data-boot-act]") : null;
+        if (bootBtn && bootBtn.getAttribute("data-boot-act") === "hardReset") {
+          safeStorage.remove(STORAGE_KEY);
+          window.location.reload();
+          return;
+        }
+
+        var simEl = e.target.closest ? e.target.closest("[data-sim]") : null;
+        if (simEl && simEl.tagName === "BUTTON") {
+          var sAct = simEl.getAttribute("data-sim");
+          var sVal = simEl.getAttribute("data-val") || "";
+          if (sAct === "u1-preset") {
+            var parts = sVal.split(",");
+            simState.u1.x = parseInt(parts[0], 10) || 0;
+            simState.u1.y = parseInt(parts[1], 10) || 0;
+            simState.u1.z = parseInt(parts[2], 10) || 0;
+            renderMain();
+          } else if (sAct === "u2-preset") {
+            simState.u2.preset = parseInt(sVal, 10) || 0;
+            renderMain();
+          } else if (sAct === "u3-type") {
+            simState.u3.typeIdx = parseInt(sVal, 10) || 0;
+            renderMain();
+          } else if (sAct === "u4-mode") {
+            simState.u4.mode = sVal === "circle" ? "circle" : "line";
+            renderMain();
+          }
+          return;
+        }
+
+        var el = e.target.closest ? e.target.closest("[data-act]") : null;
+        if (!el) return;
+        var act = el.getAttribute("data-act");
+        var val = el.getAttribute("data-val") || "";
+
+        if (act === "cycle-font") {
+          state.font = state.font === "sm" ? "md" : (state.font === "md" ? "lg" : "sm");
+          saveState();
+          renderHeader();
+        } else if (act === "toggle-fs") {
+          toggleFullscreen();
+        } else if (act === "prev-unit") {
+          goUnit(state.unitIdx - 1, 0);
+        } else if (act === "next-unit") {
+          goUnit(state.unitIdx + 1, 0);
+        } else if (act === "set-tab") {
+          goTab(parseInt(val, 10) || 0);
+        } else if (act === "toggle-ex") {
+          if (val === "s1" || val === "s2" || val === "s3") {
+            uiSession.exOpen[val] = !uiSession.exOpen[val];
+            renderMain();
+          }
+        } else if (act === "pick-choice") {
+          if (uiSession.status === "correct" || state.unitIdx >= 4 || state.tabIdx < 3) return;
+          var q = BOOK_DATA.units[state.unitIdx].questions[state.tabIdx - 3];
+          var origIdx = parseInt(val, 10);
+          var isOk = origIdx === q.ans;
+          state.answers[q.id] = { selectedOrigIdx: origIdx, correct: isOk };
+          state.solved[q.id] = isOk;
+          saveState();
+          if (isOk) {
+            uiSession.status = "correct";
+            uiSession.selectedOrig = origIdx;
+          } else {
+            uiSession.status = "wrong";
+            uiSession.wrongCount++;
+            reshuffleDifferent(q.id);
+          }
+          renderHeader();
+          renderDock();
+          renderMain();
+        } else if (act === "next-hint") {
+          uiSession.hintLevel = Math.min(2, uiSession.hintLevel + 1);
+          renderMain();
+        } else if (act === "retry-q") {
+          if (state.unitIdx < 4 && state.tabIdx >= 3) {
+            var q2 = BOOK_DATA.units[state.unitIdx].questions[state.tabIdx - 3];
+            resetQuestionView();
+            reshuffleDifferent(q2.id);
+            renderMain();
+          }
+        } else if (act === "jump-q") {
+          var jp = val.split(":");
+          goUnit(parseInt(jp[0], 10) || 0, parseInt(jp[1], 10) || 0);
+        } else if (act === "open-toc") {
+          renderToc();
+          var bd = $id("tocBackdrop");
+          if (bd) bd.classList.add("open");
+        } else if (act === "close-toc") {
+          var bd2 = $id("tocBackdrop");
+          if (bd2) bd2.classList.remove("open");
+        } else if (act === "close-toc-bg") {
+          if (e.target && e.target.id === "tocBackdrop") {
+            e.target.classList.remove("open");
+          }
+        } else if (act === "toc-go") {
+          var bd3 = $id("tocBackdrop");
+          if (bd3) bd3.classList.remove("open");
+          goUnit(parseInt(val, 10) || 0, 0);
+        } else if (act === "reset-all") {
+          state.answers = {};
+          state.solved = {};
+          resetQuestionView();
+          saveState();
+          var bd4 = $id("tocBackdrop");
+          if (bd4) bd4.classList.remove("open");
+          renderAll();
+        }
+      });
+
+      document.addEventListener("input", function (e) {
+        var el = e.target;
+        if (!el || !el.getAttribute) return;
+        var sAct = el.getAttribute("data-sim");
+        if (!sAct) return;
+        var v = parseInt(el.value, 10) || 0;
+        if (sAct === "u1-x") simState.u1.x = v;
+        else if (sAct === "u1-y") simState.u1.y = v;
+        else if (sAct === "u1-z") simState.u1.z = v;
+        else if (sAct === "u3-n") simState.u3.nVal = v;
+        else if (sAct === "u4-n") simState.u4.n = v;
+        else if (sAct === "u4-r") simState.u4.r = v;
+        else if (sAct === "u4-k") simState.u4.k = v;
+        renderMain();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (e.key === "Escape") {
+          var bd = $id("tocBackdrop");
+          if (bd && bd.classList.contains("open")) {
+            bd.classList.remove("open");
+            return;
+          }
+          var shell = $id("appShell");
+          if (shell && shell.classList.contains("is-fullscreen")) {
+            shell.classList.remove("is-fullscreen");
+            syncFsButton();
+          }
+          return;
+        }
+        if (e.shiftKey && e.key === "ArrowLeft") {
+          e.preventDefault();
+          goUnit(state.unitIdx - 1, 0);
+        } else if (e.shiftKey && e.key === "ArrowRight") {
+          e.preventDefault();
+          goUnit(state.unitIdx + 1, 0);
+        } else if (!e.shiftKey && e.key === "ArrowLeft" && state.unitIdx < 4) {
+          e.preventDefault();
+          goTab(state.tabIdx - 1);
+        } else if (!e.shiftKey && e.key === "ArrowRight" && state.unitIdx < 4) {
+          e.preventDefault();
+          goTab(state.tabIdx + 1);
+        }
+      });
+
+      function setupKaTeXListener() {
+        var tag = $id("katexJsTag");
+        if (tag) {
+          tag.addEventListener("load", function () {
+            upgradeKaTeX($id("mainContent"));
+          });
+        }
+        var polls = 0;
+        var timer = setInterval(function () {
+          polls++;
+          if (upgradeKaTeX($id("mainContent")) || polls >= 50) {
+            clearInterval(timer);
+          }
+        }, 100);
+      }
+
+      function bootApp() {
+        loadState();
+        resetQuestionView();
+        renderAll();
+        setupKaTeXListener();
+        window.__BOOK_BOOTED__ = true;
+      }
+
+      bootApp();
+    })();
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" id="katexJsTag"></script>
+</body>
+</html>
