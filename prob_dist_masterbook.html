@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="ko" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>확률과 통계 · 확률변수와 확률분포 마스터북</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+      --primary: #4F46E5;
+      --primary-dark: #3730A3;
+      --primary-soft: #EEF2FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --radius: 16px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --hdr-h: 58px;
+      --dock-h: 64px;
+      --base-fs: 17px;
+    }
+    html[data-font="sm"] { --base-fs: 15px; }
+    html[data-font="md"] { --base-fs: 17px; }
+    html[data-font="lg"] { --base-fs: 19px; }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: var(--base-fs);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* 부트 에러 가드 */
+    #bootErrorGuard {
+      display: none;
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(15, 23, 42, 0.72);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    #bootErrorGuard.show { display: flex; }
+    .boot-guard-card {
+      background: #FFF; border-radius: 18px; padding: 26px; max-width: 440px; width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25); text-align: center;
+    }
+    .boot-guard-card h2 { margin: 0 0 10px; font-size: 1.15em; color: var(--rose); }
+    .boot-guard-card p { margin: 0 0 18px; font-size: 0.92em; color: var(--muted); }
+
+    /* 앱 셸 & 전체화면 폴백 */
+    #appShell {
+      display: flex; flex-direction: column;
+      height: 100%; width: 100%;
+      background: var(--bg);
+    }
+    #appShell.is-fullscreen {
+      position: fixed; inset: 0; z-index: 5000;
+      width: 100vw; height: 100vh;
+    }
+
+    /* 상단 1줄 헤더 */
+    .app-header {
+      position: relative;
+      height: var(--hdr-h);
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 16px;
+      gap: 10px;
+      z-index: 40;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hdr-center {
+      text-align: center; font-weight: 800; font-size: 1.05em;
+      color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .hdr-right { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+    #hdrUnitBadge, .hdr-track, .hdr-prog-pill, #btnFontToggle, #btnFullToggle {
+      white-space: nowrap; flex-shrink: 0;
+    }
+    #hdrUnitBadge {
+      background: var(--primary-soft); color: var(--primary-dark);
+      font-weight: 800; font-size: 0.78em; padding: 4px 10px; border-radius: 999px;
+    }
+    .hdr-track {
+      font-weight: 700; font-size: 0.75em; padding: 3px 9px; border-radius: 999px;
+      background: var(--emerald-soft); color: var(--emerald);
+    }
+    .hdr-track.killer { background: var(--rose-soft); color: var(--rose); }
+    .hdr-track.report { background: var(--amber-soft); color: var(--amber); }
+
+    .hdr-prog-pill {
+      font-size: 0.78em; font-weight: 800; color: var(--primary-dark);
+      background: var(--surface-soft); padding: 5px 10px; border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+    .hdr-icon-btn {
+      border: 1px solid var(--border); background: #FFF; color: var(--ink);
+      font-weight: 700; font-size: 0.78em; padding: 5px 10px; border-radius: 10px;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .hdr-icon-btn:hover { background: var(--surface-soft); }
+
+    .hdr-prog-bar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+      background: #E2E8F0; overflow: hidden;
+    }
+    #hdrProgFill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #10B981);
+      transition: width 0.3s ease;
+    }
+
+    /* 메인 스크롤 영역 */
+    #mainScroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 16px calc(var(--dock-h) + 32px + env(safe-area-inset-bottom, 0px));
+    }
+    #mainScroll.is-split-mode {
+      padding-bottom: 16px;
+    }
+    #mainContent {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* 공통 카드 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      margin: 0 0 14px; font-size: 1.22em; font-weight: 800; color: var(--ink);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* 3단계 직관 개념 블록 */
+    .concept-block {
+      background: #FFF; border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 24px; margin-bottom: 22px;
+    }
+    .cb-head {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .cb-num {
+      background: var(--primary); color: #FFF; font-weight: 800; font-size: 0.8em;
+      padding: 4px 11px; border-radius: 999px;
+    }
+    .cb-title { font-size: 1.15em; font-weight: 800; margin: 0; color: var(--ink); }
+
+    .cb-step {
+      border-radius: 14px; padding: 16px 18px; margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .cb-step.cb-ex { background: #F5F7FF; border-color: #C7D2FE; }
+    .cb-step.cb-gen { background: #F8FAFC; border-color: #CBD5E1; margin-bottom: 0; }
+    .cb-badge {
+      display: inline-block; font-size: 0.78em; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .cb-ex .cb-badge { background: #E0E7FF; color: #3730A3; }
+    .cb-gen .cb-badge { background: #E2E8F0; color: #1E293B; }
+
+    .concept-block-diagram {
+      border: 1.5px solid #A7F3D0; background: #F0FDF9;
+      border-radius: 14px; padding: 16px; margin-bottom: 14px; text-align: center;
+    }
+    .concept-block-diagram .cb-badge { background: #D1FAE5; color: #065F46; display: inline-block; margin-bottom: 10px; }
+    .concept-block-diagram svg {
+      width: 100%; max-width: 660px; height: auto; display: block; margin: 0 auto;
+    }
+    .cb-step p { margin: 6px 0; }
+    .formula-box {
+      background: #FFF; border: 1px solid #CBD5E1; border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 12px 15px; margin: 10px 0; overflow-x: auto;
+    }
+
+    /* 단원별 핵심 용어 직관 정리표 */
+    .glossary-card {
+      background: #FFFFFF;
+      border: 1.5px solid #C7D2FE;
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      margin-bottom: 22px;
+    }
+    .glossary-head {
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .glossary-badge {
+      background: var(--primary-soft); color: var(--primary-dark);
+      font-size: 0.78em; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    }
+    .glossary-title {
+      margin: 0; font-size: 1.08em; font-weight: 800; color: var(--ink);
+    }
+    .glossary-table-wrap {
+      width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      border-radius: 12px; border: 1px solid var(--border);
+    }
+    .glossary-table {
+      width: 100%; min-width: 520px; border-collapse: collapse;
+      font-size: 0.92em; line-height: 1.55; text-align: left;
+    }
+    .glossary-table th {
+      background: #EEF2FF; color: #3730A3; font-weight: 800;
+      padding: 10px 12px; border-bottom: 1.5px solid #C7D2FE; white-space: nowrap;
+    }
+    .glossary-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--border);
+      vertical-align: top; color: var(--ink);
+    }
+    .glossary-table tbody tr:last-child td { border-bottom: none; }
+    .glossary-table tbody tr:nth-child(even) { background: #F8FAFC; }
+    .glossary-term { font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+
+    /* v2.2 도입 탭 & 전체 지도 가독성 리뉴얼 스타일 */
+    .intro-hero {
+      background: linear-gradient(135deg, #EEF2FF 0%, #F8FAFC 55%, #ECFDF5 100%);
+      border: 1.5px solid #C7D2FE;
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 26px 28px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .intro-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 0.78em;
+      font-weight: 800;
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    .intro-hero h2 {
+      margin: 0 0 12px;
+      font-size: 1.32em;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.45;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+    .intro-lead {
+      margin: 0 0 16px;
+      color: #334155;
+      font-size: 0.98em;
+      line-height: 1.82;
+      word-break: keep-all;
+    }
+    .intro-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .intro-chip {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #C7D2FE;
+      color: var(--primary-dark);
+      font-size: 0.82em;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .intro-card {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .intro-card.problem { border-top: 4px solid var(--rose); background: linear-gradient(180deg, #FFF5F6 0%, #FFFFFF 42%); }
+    .intro-card.solution { border-top: 4px solid var(--emerald); background: linear-gradient(180deg, #F0FDF9 0%, #FFFFFF 42%); }
+    .intro-card-kicker {
+      font-size: 0.76em;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .intro-card.problem .intro-card-kicker { color: var(--rose); }
+    .intro-card.solution .intro-card-kicker { color: var(--emerald); }
+    .intro-card h3 {
+      margin: 0;
+      font-size: 1.06em;
+      font-weight: 900;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .intro-card.problem h3 { color: #881337; }
+    .intro-card.solution h3 { color: #065F46; }
+    .intro-bullet-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .intro-bullet-list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.93em;
+      line-height: 1.65;
+      color: #334155;
+      word-break: keep-all;
+    }
+    .intro-bullet-list li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      top: 0;
+      font-weight: 900;
+    }
+    .intro-card.problem .intro-bullet-list li::before { color: var(--rose); }
+    .intro-card.solution .intro-bullet-list li::before { color: var(--emerald); }
+
+    /* 단원별 4단계 인터랙티브 학습 흐름 */
+    .intro-roadmap {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .intro-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .intro-sec-head h3 {
+      margin: 0;
+      font-size: 1.06em;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .intro-sec-sub {
+      font-size: 0.82em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .roadmap-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .roadmap-step {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .roadmap-step:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+    .roadmap-step-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .roadmap-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFF;
+      font-size: 0.74em;
+      font-weight: 900;
+    }
+    .roadmap-step strong {
+      font-size: 0.9em;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    .roadmap-step span {
+      font-size: 0.84em;
+      color: #475569;
+      line-height: 1.48;
+      word-break: keep-all;
+    }
+
+    /* 확률변수와 확률분포 전체 지도 (Big Picture Map) */
+    .full-map-card {
+      background: #FFFFFF;
+      border: 1.5px solid #C7D2FE;
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .map-svg-box {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 13px;
+      padding: 12px 10px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .map-svg-box svg {
+      width: 100%;
+      min-width: 540px;
+      max-width: 780px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .map-context-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .map-context-pill {
+      background: #F8FAFC;
+      border: 1px dashed #94A3B8;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 0.87em;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .map-context-pill strong {
+      display: block;
+      font-size: 0.86em;
+      color: var(--primary-dark);
+      margin-bottom: 3px;
+    }
+    .map-nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .map-node-btn {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--ink);
+    }
+    .map-node-btn:hover {
+      border-color: var(--primary);
+      background: #F5F7FF;
+    }
+    .map-node-btn.is-current {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 75%);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+    }
+    .map-node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .map-node-code {
+      font-size: 0.76em;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--primary-dark);
+    }
+    .map-node-btn.is-current .map-node-code {
+      background: var(--primary);
+      color: #FFF;
+    }
+    .map-node-status {
+      font-size: 0.76em;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+    .map-node-btn.is-current .map-node-status {
+      color: var(--primary);
+    }
+    .map-node-title {
+      font-size: 0.96em;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.38;
+    }
+    .map-node-formula {
+      font-size: 0.84em;
+      color: #475569;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 5px 9px;
+    }
+    .map-node-bridge {
+      font-size: 0.8em;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .intro-cta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+    .intro-cta-note {
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* v2.2 원리 이해 기본 접힘 아코디언 */
+    .deep-accordion {
+      margin-top: 14px;
+      border: 1.5px solid #C7D2FE;
+      border-radius: 14px;
+      background: #FAFBFF;
+      overflow: hidden;
+    }
+    .deep-accordion summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      font-weight: 800;
+      font-size: 0.95em;
+      color: #312E81;
+      background: #EEF2FF;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    .deep-accordion summary::-webkit-details-marker { display: none; }
+    .deep-accordion summary::after {
+      content: "펼치기 ▼";
+      font-size: 0.8em;
+      font-weight: 800;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .deep-accordion[open] summary::after { content: "접기 ▲"; }
+    .deep-body {
+      padding: 16px 18px;
+      border-top: 1px solid #C7D2FE;
+      font-size: 0.94em;
+    }
+    .deep-step {
+      background: #FFF;
+      border: 1px solid #E2E8F0;
+      border-left: 4px solid #6366F1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .deep-conclusion {
+      background: #ECFDF5;
+      border: 1px solid #6EE7B7;
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 10px;
+      color: #065F46;
+      font-weight: 700;
+    }
+    .deep-reallife {
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      border-radius: 10px;
+      padding: 11px 14px;
+      color: #78350F;
+    }
+
+    /* 상·하단 분리 문제 레이아웃 */
+    .split-wrap {
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .q-problem-pane {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+    }
+    .q-meta-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .q-badge {
+      background: var(--primary-soft); color: var(--primary-dark);
+      font-weight: 800; font-size: 0.8em; padding: 4px 11px; border-radius: 999px;
+    }
+    .q-badge.ex { background: var(--amber-soft); color: #92400E; }
+    .q-stem {
+      font-size: 1.15em; line-height: 1.72; color: var(--ink); font-weight: 500;
+    }
+    .q-table {
+      width: 100%; max-width: 480px; border-collapse: collapse; margin: 14px auto 4px;
+      font-size: 0.92em; text-align: center;
+    }
+    .q-table th, .q-table td {
+      border: 1px solid #CBD5E1; padding: 8px 10px;
+    }
+    .q-table th { background: #F1F5F9; font-weight: 700; }
+
+    .q-work-pane {
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 24px calc(var(--dock-h) + 40px + env(safe-area-inset-bottom, 0px));
+      max-height: 58vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* 5지선다 그리드 */
+    .choices-label {
+      font-size: 0.82em; font-weight: 800; color: var(--muted);
+      margin-bottom: 10px; display: block;
+    }
+    .choices-grid { display: grid; gap: 10px; margin-bottom: 16px; }
+    .choices-1row { grid-template-columns: repeat(5, 1fr); }
+    .choices-fluid { grid-template-columns: repeat(3, 1fr); }
+    .choices-2col { grid-template-columns: repeat(2, 1fr); }
+    .choices-1col { grid-template-columns: 1fr; }
+
+    .choice-btn {
+      display: flex; align-items: center; gap: 10px;
+      min-height: 52px; padding: 12px 14px;
+      border: 1.5px solid #CBD5E1; border-radius: 13px;
+      background: #FFFFFF; color: var(--ink);
+      font-size: 0.98em; font-weight: 600; text-align: left;
+      cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .choices-1row .choice-btn { justify-content: center; }
+    .choice-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--surface-soft); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.82em; font-weight: 800; flex-shrink: 0;
+    }
+    .choice-btn.is-correct {
+      border-color: var(--emerald); background: var(--emerald-soft); color: #065F46;
+    }
+    .choice-btn.is-correct .choice-num { background: var(--emerald); color: #FFF; }
+    .choice-btn:disabled { cursor: default; opacity: 0.85; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .choice-btn:not(:disabled):hover {
+        border-color: var(--primary); background: var(--primary-soft);
+      }
+    }
+
+    /* 피드백 배너 */
+    .feedback-banner {
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;
+      font-weight: 700; font-size: 0.94em;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .feedback-ok { background: var(--emerald-soft); color: #065F46; border: 1px solid #6EE7B7; }
+    .feedback-wrong {
+      background: var(--rose-soft); color: #9F1239; border: 1px solid #FDA4AF;
+      animation: shakeWrong 0.35s ease;
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 열리는 창 영역 */
+    .pure-diagram-wrap {
+      border: 1.5px dashed #818CF8; background: #F8FAFC;
+      border-radius: 14px; padding: 14px; margin-bottom: 14px;
+      text-align: center; cursor: pointer;
+    }
+    .pure-diagram-wrap svg { width: 100%; max-width: 560px; max-height: 220px; height: auto; display: block; margin: 0 auto; }
+    .diagram-cap { font-size: 0.78em; color: var(--muted); margin-top: 6px; font-weight: 700; }
+
+    .strategy-card {
+      border: 1px solid #C7D2FE; background: #EEF2FF;
+      border-radius: 14px; margin-bottom: 12px; overflow: hidden;
+    }
+    .strategy-head {
+      padding: 11px 16px; font-weight: 800; color: var(--primary-dark);
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; user-select: none;
+    }
+    .strategy-body { padding: 0 16px 14px; font-size: 0.95em; color: #1E1B4B; }
+
+    .hint-card {
+      border: 1px solid #FDE68A; background: #FFFBEB;
+      border-radius: 14px; padding: 13px 16px; margin-bottom: 12px;
+      font-size: 0.95em; color: #78350F;
+    }
+    .hint-card strong { color: #92400E; }
+
+    /* 조작 버튼 툴바 */
+    .action-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 12px 0; border-top: 1px dashed var(--border); margin-top: 6px;
+    }
+    .btn {
+      border: 1px solid var(--border); background: #FFF; color: var(--ink);
+      font-weight: 700; font-size: 0.88em; padding: 10px 15px; border-radius: 11px;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn-primary { background: var(--primary); color: #FFF; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); border-color: #C7D2FE; }
+    .btn-amber { background: var(--amber-soft); color: #92400E; border-color: #FCD34D; }
+    .btn-rose { background: var(--rose-soft); color: #9F1239; border-color: #FDA4AF; }
+
+    /* 풀이 및 함정 박스 */
+    .solution-box {
+      border: 1px solid #A7F3D0; background: #F0FDF9;
+      border-radius: 14px; padding: 16px 18px; margin-top: 12px;
+    }
+    .solution-box h4 { margin: 0 0 10px; color: #065F46; font-size: 1em; }
+    .sol-step { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #34D399; }
+    .trap-box {
+      border: 1px solid #FECDD3; background: #FFF1F2;
+      border-radius: 14px; padding: 14px 18px; margin-top: 12px;
+      color: #881337; font-size: 0.94em;
+    }
+    .trap-box h4 { margin: 0 0 6px; color: #9F1239; font-size: 0.96em; }
+
+    .card-next-row {
+      display: flex; justify-content: flex-end; margin-top: 16px;
+    }
+
+    /* 시뮬레이터 */
+    .sim-preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .sim-ctrl {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .sim-ctrl label {
+      display: flex; justify-content: space-between; font-size: 0.86em; font-weight: 700; margin-bottom: 6px;
+    }
+    .sim-ctrl input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .sim-stage {
+      background: #FFF; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: center; margin-bottom: 14px;
+    }
+    .sim-stage svg { width: 100%; max-width: 640px; height: auto; display: block; margin: 0 auto; }
+    .sim-metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+    }
+    .sim-metric-box {
+      background: var(--primary-soft); border: 1px solid #C7D2FE; border-radius: 12px;
+      padding: 12px; text-align: center;
+    }
+    .sim-metric-label { font-size: 0.78em; font-weight: 700; color: var(--primary-dark); }
+    .sim-metric-val { font-size: 1.15em; font-weight: 800; color: var(--ink); margin-top: 4px; }
+
+    /* 리포트 */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi-card {
+      background: #FFF; border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; text-align: center; box-shadow: var(--shadow);
+    }
+    .kpi-val { font-size: 1.6em; font-weight: 900; color: var(--primary); }
+    .kpi-lbl { font-size: 0.82em; font-weight: 700; color: var(--muted); margin-top: 4px; }
+    .bar-row { margin-bottom: 12px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.88em; font-weight: 700; margin-bottom: 4px; }
+    .bar-track { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #10B981); border-radius: 999px; }
+    .jump-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* 하단 고정 통합 독 */
+    .bottom-dock-bar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      z-index: 60;
+    }
+    .dock-nav-btn, .dock-tab-btn {
+      min-height: 46px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--ink);
+      padding: 0 13px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .dock-nav-btn:disabled { opacity: 0.4; cursor: default; }
+    .dock-tabs-scroll {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none;
+      padding: 0 2px;
+    }
+    .dock-tabs-scroll::-webkit-scrollbar { display: none; }
+    .dock-tab-btn.active {
+      background: var(--primary); color: #FFF; border-color: var(--primary);
+    }
+    .dock-tab-btn.done::after {
+      content: " ✓"; color: var(--emerald); font-weight: 900;
+    }
+    .dock-tab-btn.active.done::after { color: #A7F3D0; }
+
+    /* 목차 바텀 시트 */
+    #tocOverlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(15, 23, 42, 0.52);
+      align-items: flex-end; justify-content: center;
+    }
+    #tocOverlay.open { display: flex; }
+    #tocSheet {
+      background: #FFF; width: 100%; max-width: 640px; max-height: 80vh;
+      border-radius: 22px 22px 0 0; padding: 22px; overflow-y: auto;
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.2);
+    }
+    .toc-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .toc-item {
+      width: 100%; text-align: left; padding: 13px 15px; margin-bottom: 8px;
+      border: 1px solid var(--border); border-radius: 13px; background: #FFF;
+      display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; font-weight: 700; font-size: 0.95em;
+    }
+    .toc-item.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+
+    /* 수학 폴백 CSS */
+    .m-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 2px; font-size: 0.9em; line-height: 1.1; }
+    .m-num { border-bottom: 1.2px solid currentColor; padding: 0 3px 1px; }
+    .m-den { padding: 1px 3px 0; }
+
+    /* 모바일 반응형 */
+    @media (max-width: 680px) {
+      .app-header {
+        display: flex; flex-wrap: nowrap; justify-content: space-between; padding: 0 10px; gap: 6px;
+      }
+      .hdr-track { display: none; }
+      .hdr-center { font-size: 0.92em; flex: 1 1 auto; }
+      .card, .concept-block, .q-problem-pane { padding: 18px 16px; }
+      .q-work-pane {
+        padding: 16px 16px calc(var(--dock-h) + 44px + env(safe-area-inset-bottom, 0px));
+        max-height: 56vh;
+      }
+      .choices-1row { grid-template-columns: repeat(3, 1fr); }
+      .choices-fluid { grid-template-columns: repeat(2, 1fr); }
+      .dock-nav-btn { padding: 0 9px; font-size: 13px; }
+      .intro-hero { padding: 20px 18px; }
+      .intro-grid, .map-context-strip, .map-nodes-grid { grid-template-columns: 1fr; }
+      .roadmap-steps { grid-template-columns: repeat(2, 1fr); }
+      .full-map-card { padding: 18px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 독립 부트 에러 가드 -->
+  <div id="bootErrorGuard" role="alert">
+    <div class="boot-guard-card">
+      <h2>⚠️ 학습북 로딩 지연 또는 오류</h2>
+      <p>브라우저 저장 데이터 충돌이나 스크립트 로딩 지연이 감지되었습니다. 아래 버튼으로 저장 데이터를 초기화한 뒤 다시 시작해 보세요.</p>
+      <pre id="bootErrorDetail" style="display:none;text-align:left;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px;font-size:0.78em;color:#9F1239;overflow-x:auto;margin:0 0 14px;white-space:pre-wrap;"></pre>
+      <button type="button" class="btn btn-rose" id="btnBootReset">🗑️ 저장 데이터 초기화 및 새로고침</button>
+    </div>
+  </div>
+
+  <!-- 메인 앱 셸 -->
+  <div id="appShell">
+    <header class="app-header">
+      <div class="hdr-left">
+        <span id="hdrUnitBadge">01단원</span>
+        <span id="hdrTrackBadge" class="hdr-track">핵심</span>
+      </div>
+      <div class="hdr-center" id="hdrTitle">확률변수와 확률분포</div>
+      <div class="hdr-right">
+        <span class="hdr-prog-pill" id="hdrProgText">0 / 12</span>
+        <button type="button" class="hdr-icon-btn" id="btnFontToggle" data-act="cycleFont" title="글자 크기 변경">가·중</button>
+        <button type="button" class="hdr-icon-btn" id="btnFullToggle" data-act="toggleFull" title="전체화면 전환">⛶</button>
+      </div>
+      <div class="hdr-prog-bar"><div id="hdrProgFill"></div></div>
+    </header>
+
+    <main id="mainScroll">
+      <div id="mainContent">
+        <div class="card" style="text-align:center;color:#64748B;">학습북을 불러오는 중입니다...</div>
+      </div>
+    </main>
+
+    <nav class="bottom-dock-bar" aria-label="단원 및 탭 이동">
+      <button type="button" class="dock-nav-btn" id="btnPrevUnit" data-act="prevUnit">◀ 이전단원</button>
+      <div class="dock-tabs-scroll" id="dockTabs"></div>
+      <button type="button" class="dock-nav-btn" id="btnNextUnit" data-act="nextUnit">다음단원 ▶</button>
+    </nav>
+  </div>
+
+  <!-- 목차 바텀 시트 -->
+  <div id="tocOverlay" data-act="closeTocBg">
+    <div id="tocSheet">
+      <div class="toc-head">
+        <strong>📋 전체 단원 목차</strong>
+        <button type="button" class="btn" data-act="closeToc">✕ 닫기</button>
+      </div>
+      <div id="tocList"></div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-rose" data-act="resetProgress">🗑️ 진도 초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 독립 부트 워치독 스크립트 -->
+  <script>
+    (function () {
+      window.__BOOK_BOOTED__ = false;
+      function showBootErr(msg) {
+        var g = document.getElementById("bootErrorGuard");
+        var d = document.getElementById("bootErrorDetail");
+        if (d && msg) {
+          d.style.display = "block";
+          d.textContent = String(msg);
+        }
+        if (g) g.classList.add("show");
+      }
+      window.addEventListener("error", function (e) {
+        if (!window.__BOOK_BOOTED__) {
+          showBootErr("Error: " + (e && e.message ? e.message : "스크립트 실행 오류"));
+        }
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        if (!window.__BOOK_BOOTED__) {
+          showBootErr("Rejection: " + (e && e.reason ? String(e.reason) : "비동기 오류"));
+        }
+      });
+      var btnReset = document.getElementById("btnBootReset");
+      if (btnReset) {
+        btnReset.addEventListener("click", function () {
+          try { localStorage.removeItem("math_book_prob_dist_v1_state"); } catch (e) {}
+          location.reload();
+        });
+      }
+      setTimeout(function () {
+        if (!window.__BOOK_BOOTED__) {
+          showBootErr("부팅 시간 초과 (2.5초)");
+        }
+      }, 2500);
+    })();
+  </script>
+
+  <!-- 학습북 데이터 및 구동 엔진 -->
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "math_book_prob_dist_v1_state";
+      var TOTAL_QUESTIONS = 12;
+
+      /* 메모리 폴백 포함 안전 스토리지 */
+      var memStore = {};
+      var safeStorage = {
+        get: function (k) {
+          try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+        },
+        set: function (k, v) {
+          try { window.localStorage.setItem(k, v); } catch (e) { memStore[k] = String(v); }
+        },
+        remove: function (k) {
+          try { window.localStorage.removeItem(k); } catch (e) { delete memStore[k]; }
+        }
+      };
+
+      /* 단원 및 문항 데이터 */
+      var BOOK_DATA = {
+        bookTitle: "확률변수와 확률분포",
+        curriculumMap: [
+          {
+            unitIdx: 0, code: "01단원", shortTitle: "이산확률변수",
+            title: "이산확률변수와 확률질량함수",
+            formula: "$P(X=x_i)=p_i,\\ \\sum p_i = 1$",
+            bridge: "우연한 사건을 숫자와 확률표로 번역"
+          },
+          {
+            unitIdx: 1, code: "02단원", shortTitle: "평균·분산·aX+b",
+            title: "기댓값·분산·표준편차와 $aX+b$",
+            formula: "$E(X),\\ V(X)=E(X^2)-\\{E(X)\\}^2$",
+            bridge: "확률분포표의 중심·퍼짐·일차변환 요약"
+          },
+          {
+            unitIdx: 2, code: "03단원", shortTitle: "이항분포 B(n,p)",
+            title: "이항분포 $B(n, p)$",
+            formula: "$E(X)=np,\\ V(X)=npq$",
+            bridge: "독립시행 $n$회의 성공 횟수를 공식화"
+          },
+          {
+            unitIdx: 3, code: "04단원", shortTitle: "정규분포 N(m,σ²)",
+            title: "연속확률변수와 정규분포 $N(m, \\sigma^2)$",
+            formula: "$Z=\\dfrac{X-m}{\\sigma},\\ B(n,p)\\approx N(np,npq)$",
+            bridge: "연속 넓이와 표준화로 모평균·모비율 추정의 토대 완성"
+          }
+        ],
+        units: [
+          {
+            id: 1, code: "01단원", track: "핵심", trackClass: "",
+            title: "이산확률변수와 확률질량함수",
+            intro: {
+              question: "“전설 아이템 확률 0.5%, 불량품 2개 이상이면 전량 리콜!” — 세상의 모든 우연은 어떻게 ‘숫자 지도’가 될까?",
+              story: "게임 속 뽑기 화면을 열 때마다, 혹은 공장에서 갓 나온 반도체를 검사할 때마다 우리는 <strong>‘다음엔 뭐가 나올까?’</strong>라는 불확실성과 마주합니다. 그런데 컴퓨터와 데이터 과학자는 ‘꽝·일반·희귀·전설’이라는 글자를 그대로 두지 않습니다. 모든 우연한 결과에 <strong>숫자 이름표($X=0, 1, 2, \\dots$)</strong>를 붙이고, 각 숫자가 나올 확률을 저울의 무게처럼 올려두는 순간 — 막막하던 우연은 <strong>계산하고, 예측하고, 설계할 수 있는 ‘확률분포’</strong>로 변신합니다. 이번 단원에서 우연을 수학의 언어로 번역하는 첫 번째 마법을 배워 봅시다.",
+              chips: ["#확률변수 X", "#확률질량함수", "#확률총합=1", "#여사건·부분분수"],
+              problemTitle: "결과가 글자로 흩어져 계산이 막힘",
+              problemPoints: [
+                "'앞면·뒷면', '일반·희귀·전설' 같은 문자 결과는 사칙연산을 할 수 없습니다.",
+                "가능한 경우가 많아질수록 구간 확률($X \\ge 1$)을 일일이 세기 번거롭습니다."
+              ],
+              solutionTitle: "숫자 이름표 $X$와 확률질량함수 도입",
+              solutionPoints: [
+                "각 결과에 숫자 $x_i$와 확률 $p_i$를 짝지어 **확률분포표·식**으로 구조화합니다.",
+                "**총합 $= 1$**로 미정계수 $k$를 구하고, **여사건·부분분수**로 빠르게 계산합니다."
+              ],
+              roadmap: [
+                { step: "개념", tab: 1, desc: "확률변수·질량함수·총합=1" },
+                { step: "예제", tab: 2, desc: "미정계수 $k$와 구간 확률" },
+                { step: "훈련", tab: 3, desc: "확률분포표 정규화 실험" },
+                { step: "연습", tab: 4, desc: "여사건·부분분수 3문항" }
+              ],
+              prevLink: "「조건부확률·독립시행」에서 배운 경우의 수와 확률 계산이 표의 각 칸 $p_i$를 채우는 재료가 됩니다.",
+              nextLink: "다음 **02단원**에서는 이 확률분포표를 바탕으로 중심(기댓값)과 퍼짐(분산·표준편차)을 계산합니다."
+            },
+            glossary: [
+              { term: "**확률변수 ($X$)**", meaning: "우연한 결과를 **숫자 이름표**로 바꾼 것", example: "동전 2개를 던져 나온 **앞면의 개수** ($0, 1, 2$)" },
+              { term: "**이산확률변수**", meaning: "값이 **똑똑 떨어져 셀 수 있는** 확률변수", example: "주사위 눈($1,2,3,4,5,6$), 불량품 개수($0,1,2,\\dots$)" },
+              { term: "**확률분포**", meaning: "가능한 숫자와 각 확률을 **짝지어 정리한 표**", example: "앞면 $0$개($\\dfrac{1}{4}$), $1$개($\\dfrac{1}{2}$), $2$개($\\dfrac{1}{4}$)" },
+              { term: "**확률질량함수**", meaning: "숫자 $x$를 넣으면 그 확률을 알려주는 **계산 식**", example: "$P(X=x) = \\dfrac{{}_2\\mathrm{C}_x}{4}$ ($x=0,1,2$)" }
+            ],
+            concepts: [
+              {
+                title: "확률변수와 확률질량함수 $P(X=x_i)$",
+                example: "동전 $2$개를 던지면 결과는 `(뒤,뒤), (앞,뒤), (뒤,앞), (앞,앞)` $4$가지입니다. 이를 **'앞면 개수'**라는 숫자 $X \\in \\{0, 1, 2\\}$로 바꾸면 $P(X=0)=\\dfrac{1}{4}$, $P(X=1)=\\dfrac{2}{4}$, $P(X=2)=\\dfrac{1}{4}$가 됩니다. 일어날 수 있는 모든 경우를 모았으므로 **확률의 합은 항상 $100\\%(=1)$**이며, 수직선 위의 점 $0, 1, 2$에 각각 $\\dfrac{1}{4}, \\dfrac{2}{4}, \\dfrac{1}{4}$만큼의 **무게(질량) 덩어리**가 놓여 있다고 상상하면 '질량함수'라는 이름이 직관적으로 이해됩니다.",
+                diagramId: "c1_pmf",
+                general: "표본공간의 각 원소에 단 하나의 실수를 대응시키는 함수를 **확률변수**라 하며, 값이 유한개이거나 셀 수 있을 때 **이산확률변수**라 합니다. 이산확률변수 $X$가 값 $x_i$를 가질 확률 $P(X=x_i)=p_i$를 **확률질량함수**라 하며 다음 성질을 만족합니다.<div class=\"formula-box\">① $0 \\le p_i \\le 1$ &nbsp;&nbsp; ② $\\displaystyle\\sum_{i=1}^{n} p_i = 1$ &nbsp;&nbsp; ③ $P(a \\le X \\le b) = \\displaystyle\\sum_{a \\le x_i \\le b} p_i$</div>",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] 확률변수가 '함수'인 이유와 확률 총합 = 1의 원리",
+                    steps: [
+                      "<strong>1단계 (표본공간 → 실수 대응):</strong> 동전 $2$개의 표본공간 $S=\\{\\text{HH, HT, TH, TT}\\}$의 각 원소에 '앞면 개수'라는 숫자를 하나씩 대응시키면 $X(\\text{HH})=2, X(\\text{HT})=1, X(\\text{TH})=1, X(\\text{TT})=0$이 됩니다. 즉, 입력이 사건이고 출력이 실수인 **함수**입니다.",
+                      "<strong>2단계 (배반 분할):</strong> 서로 다른 값 $X=0, X=1, X=2$는 동시에 일어날 수 없는 배반사건이며, 모두 합치면 전체 표본공간 $S$를 빈틈없이 채웁니다.",
+                      "<strong>3단계 (확률의 덧셈정리):</strong> 따라서 $P(X=0)+P(X=1)+P(X=2)=P(S)=1$이 필연적으로 성립합니다."
+                    ],
+                    conclusion: "결론: 확률변수는 사건을 숫자로 번역하는 함수이며, 가능한 모든 숫자에 대응하는 확률의 합은 예외 없이 $1$입니다.",
+                    realLife: "<strong>실생활 비유:</strong> 게임 뽑기에서 일반($70\\%$), 희귀($25\\%$), 전설($5\\%$)을 숫자 $1, 2, 3$으로 매겼을 때, 꽝 없이 무조건 셋 중 하나가 나온다면 확률의 합은 반드시 $100\\%(=1)$가 됩니다."
+                  }
+                ]
+              },
+              {
+                title: "여사건과 부분분수를 활용한 확률 계산",
+                example: "흰 공 $3$개, 검은 공 $2$개가 든 주머니에서 $2$개를 꺼낼 때 흰 공의 개수 $X$에 대해 $P(X \\ge 1)$을 구할 때, $X=1, 2$를 따로 더하기보다 $1 - P(X=0) = 1 - \\dfrac{1}{10} = \\dfrac{9}{10}$로 구하는 것이 훨씬 빠릅니다.",
+                diagramId: "c1_comp",
+                general: "확률질량함수의 미정계수 $k$는 항상 **확률의 총합이 $1$**임을 이용해 결정합니다. 또한 $P(X \\ge 1) = 1 - P(X=0)$ 같은 **여사건**이나, $\\dfrac{1}{x(x+1)} = \\dfrac{1}{x} - \\dfrac{1}{x+1}$ 같은 **부분분수 소거**가 실전 핵심 도구입니다.",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] 이산 구간 확률 $P(a \\le X \\le b)$ 경계 처리와 품질 등급 예시",
+                    steps: [
+                      "<strong>1단계 (등호 유무의 결정적 차이):</strong> 이산확률변수는 점마다 양수(+) 확률이 덩어리로 놓여 있으므로 $P(X > 2)$와 $P(X \\ge 2)$는 $P(X=2)$만큼 정확히 다릅니다.",
+                      "<strong>2단계 (여사건 변환):</strong> $X \\in \\{0, 1, 2, 3, 4\\}$에서 $P(X \\ge 1)$을 구할 때, 4개를 더하는 대신 여사건 $X < 1$, 즉 $X=0$ 하나만 $1$에서 빼면 계산 실수가 줄어듭니다."
+                    ],
+                    conclusion: "결론: 이산확률변수에서는 부등호의 등호($\\le$ vs $<$)를 먼저 체크하고, 항이 많으면 여사건으로 뒤집어 계산하세요.",
+                    realLife: "<strong>실생활 사례:</strong> 반도체 웨이퍼 검사에서 불량 개수 $X$가 '$2$개 이하($X \\le 2$)'이면 합격, '$2$개 미만($X < 2$, 즉 $0$개 또는 $1$개)'이면 특등급으로 분류할 때, $X=2$ 포함 여부가 등급 비율을 크게 바꿉니다."
+                  }
+                ]
+              }
+            ],
+            example: {
+              id: "ex1", isExample: true, label: "대표 예제",
+              stem: "이산확률변수 $X$의 확률질량함수가 $P(X=x) = kx$ ($x = 1, 2, 3, 4$)일 때, $P(X \\ge 3)$의 값은?",
+              choices: ["$\\dfrac{3}{10}$", "$\\dfrac{1}{2}$", "$\\dfrac{3}{5}$", "$\\dfrac{7}{10}$", "$\\dfrac{4}{5}$"],
+              ans: 3,
+              diagramId: "p_ex1",
+              strategy: "미정계수 $k$를 먼저 구한 뒤, $X \\ge 3$에 해당하는 값 $x=3, 4$의 확률만 골라 더합니다.",
+              h1: "확률의 총합 $\\sum_{x=1}^{4} P(X=x) = k(1+2+3+4) = 1$을 이용해 $k$를 구하세요.",
+              h2: "$10k = 1 \\implies k = \\dfrac{1}{10}$입니다. 이제 $P(X=3) + P(X=4)$를 계산하세요.",
+              sol: [
+                "확률의 총합은 $1$이므로 $k + 2k + 3k + 4k = 10k = 1 \\implies k = \\dfrac{1}{10}$입니다.",
+                "$P(X \\ge 3) = P(X=3) + P(X=4) = 3k + 4k = 7k$입니다.",
+                "따라서 $P(X \\ge 3) = 7 \\times \\dfrac{1}{10} = \\dfrac{7}{10}$입니다."
+              ],
+              trap: "구하는 값이 $P(X > 3)$인지 $P(X \\ge 3)$인지 등호 포함 여부를 반드시 확인하세요. 이산확률변수에서는 등호 하나로 답이 달라집니다."
+            },
+            questions: [
+              {
+                id: "q1_1", label: "연습 1",
+                stem: "이산확률변수 $X$의 확률질량함수가 $P(X=x) = \\dfrac{x+a}{10}$ ($x = 0, 1, 2, 3$)일 때, $P(X=2)$의 값은? (단, $a$는 상수)",
+                choices: ["$\\dfrac{1}{5}$", "$\\dfrac{3}{10}$", "$\\dfrac{2}{5}$", "$\\dfrac{1}{2}$", "$\\dfrac{3}{5}$"],
+                ans: 1,
+                diagramId: "p_q1_1",
+                strategy: "$x=0, 1, 2, 3$의 네 확률을 모두 더해 $1$이 되도록 $a$를 결정합니다.",
+                h1: "분자들의 합 $(0+a)+(1+a)+(2+a)+(3+a) = 6 + 4a$가 분모 $10$과 같아야 합니다.",
+                h2: "$6 + 4a = 10 \\implies a = 1$입니다. 이제 $x=2$를 대입하세요.",
+                sol: [
+                  "$\\sum_{x=0}^{3} P(X=x) = \\dfrac{a + (1+a) + (2+a) + (3+a)}{10} = \\dfrac{6+4a}{10} = 1$입니다.",
+                  "$6+4a = 10$에서 $a = 1$을 얻습니다.",
+                  "따라서 $P(X=2) = \\dfrac{2+1}{10} = \\dfrac{3}{10}$입니다."
+                ],
+                trap: "$x$가 $1$부터가 아니라 $0$부터 시작하므로 항의 개수가 $4$개($4a$)임을 놓치지 마세요."
+              },
+              {
+                id: "q1_2", label: "연습 2",
+                stem: "흰 공 $3$개와 검은 공 $2$개가 들어 있는 주머니에서 임의로 $2$개의 공을 동시에 꺼낼 때, 나오는 흰 공의 개수를 확률변수 $X$라 하자. $P(X \\ge 1)$의 값은?",
+                choices: ["$\\dfrac{3}{5}$", "$\\dfrac{7}{10}$", "$\\dfrac{4}{5}$", "$\\dfrac{9}{10}$", "$\\dfrac{19}{20}$"],
+                ans: 3,
+                diagramId: "p_q1_2",
+                strategy: "$X \\ge 1$의 여사건인 $X = 0$(검은 공만 $2$개 뽑는 사건)을 이용해 계산합니다.",
+                h1: "전체 경우의 수는 ${}_5\\mathrm{C}_2 = 10$입니다. $X=0$인 경우의 수는 ${}_2\\mathrm{C}_2 = 1$입니다.",
+                h2: "$P(X \\ge 1) = 1 - P(X=0) = 1 - \\dfrac{1}{10}$을 계산하세요.",
+                sol: [
+                  "전체 $5$개 중 $2$개를 뽑는 경우의 수는 ${}_5\\mathrm{C}_2 = 10$입니다.",
+                  "흰 공이 $0$개 나오는 사건은 검은 공 $2$개 중 $2$개를 뽑는 것이므로 $P(X=0) = \\dfrac{{}_2\\mathrm{C}_2}{{}_5\\mathrm{C}_2} = \\dfrac{1}{10}$입니다.",
+                  "여사건의 확률에 의해 $P(X \\ge 1) = 1 - \\dfrac{1}{10} = \\dfrac{9}{10}$입니다."
+                ],
+                trap: "직접 $P(X=1)+P(X=2) = \\dfrac{6}{10}+\\dfrac{3}{10} = \\dfrac{9}{10}$로 검산하면 실수를 완전히 막을 수 있습니다."
+              },
+              {
+                id: "q1_3", label: "연습 3",
+                stem: "이산확률변수 $X$의 확률질량함수가 $P(X=x) = \\dfrac{k}{x(x+1)}$ ($x = 1, 2, 3, 4$)일 때, $P(X=2)$의 값은?",
+                choices: ["$\\dfrac{1}{6}$", "$\\dfrac{5}{24}$", "$\\dfrac{1}{4}$", "$\\dfrac{7}{24}$", "$\\dfrac{1}{3}$"],
+                ans: 1,
+                diagramId: "p_q1_3",
+                strategy: "부분분수 분해 $\\dfrac{1}{x(x+1)} = \\dfrac{1}{x} - \\dfrac{1}{x+1}$로 확률의 총합을 단번에 구합니다.",
+                h1: "$\\sum_{x=1}^{4} \\left(\\dfrac{1}{x} - \\dfrac{1}{x+1}\\right) = 1 - \\dfrac{1}{5} = \\dfrac{4}{5}$입니다.",
+                h2: "$\\dfrac{4}{5}k = 1 \\implies k = \\dfrac{5}{4}$입니다. 이를 $P(X=2) = \\dfrac{k}{2 \\times 3}$에 대입하세요.",
+                sol: [
+                  "$\\sum_{x=1}^{4} \\dfrac{k}{x(x+1)} = k\\left\\{\\left(1-\\dfrac{1}{2}\\right)+\\left(\\dfrac{1}{2}-\\dfrac{1}{3}\\right)+\\left(\\dfrac{1}{3}-\\dfrac{1}{4}\\right)+\\left(\\dfrac{1}{4}-\\dfrac{1}{5}\\right)\\right\\} = \\dfrac{4}{5}k = 1$입니다.",
+                  "따라서 $k = \\dfrac{5}{4}$입니다.",
+                  "구하는 값은 $P(X=2) = \\dfrac{k}{2 \\times 3} = \\dfrac{5}{4} \\times \\dfrac{1}{6} = \\dfrac{5}{24}$입니다."
+                ],
+                trap: "$k$ 값을 구하고 멈추지 말고, 문제에서 요구한 $P(X=2)$까지 끝까지 대입해야 합니다."
+              }
+            ]
+          },
+          {
+            id: 2, code: "02단원", track: "핵심", trackClass: "",
+            title: "기댓값·분산·표준편차와 $aX+b$",
+            intro: {
+              question: "평균 수익률이 똑같이 10%인 두 투자 상품 — 왜 하나는 ‘안전자산’이고 하나는 ‘롤러코스터’일까?",
+              story: "1,000원짜리 뽑기를 1판 할 때 기대되는 평균 당첨금($E(X)$)이 1,100원이라면, 장기적으로 무조건 이득일까요? <strong>천만의 말씀입니다!</strong> 평균만 보면 매번 안정적으로 9점을 쏘는 양궁 선수와, 5점과 10점을 오가는 선수가 완전히 똑같아 보입니다. 진짜 실력과 위험도는 평균 주변에 얼마나 흩어져 있는지, 즉 <strong>분산($V(X)$)과 표준편차($\\sigma(X)$)</strong>에 숨어 있습니다. 여기에 시험 점수 보정($Y=aX+b$)처럼 <strong>다 같이 +10점 올려도 등수 간격은 변하지 않는다</strong>는 명쾌한 원리까지, 데이터를 읽는 가장 강력한 두 눈을 손에 넣어 봅시다.",
+              chips: ["#기댓값 E(X)", "#제평평제 V(X)", "#표준편차 σ(X)", "#일차변환 aX+b"],
+              problemTitle: "표만 보고는 중심·위험도·단위 변환 파악 불가",
+              problemPoints: [
+                "평균만 비교하면 기복(위험도)이 큰 분포와 안정적인 분포를 구별할 수 없습니다.",
+                "점수를 $2$배 하고 $+10$점 보정할 때마다 표를 다시 만들기는 비효율적입니다."
+              ],
+              solutionTitle: "요약 지표 $E(X), V(X)$와 $aX+b$ 변환 공식",
+              solutionPoints: [
+                "**$V(X)=E(X^2)-\\{E(X)\\}^2$**로 편차 계산 없이 분산을 즉시 구합니다.",
+                "**$V(aX+b)=a^2V(X)$, $\\sigma(aX+b)=|a|\\sigma(X)$**로 평행이동($+b$)의 무관함을 활용합니다."
+              ],
+              roadmap: [
+                { step: "개념", tab: 1, desc: "기댓값·제평평제·$aX+b$" },
+                { step: "예제", tab: 2, desc: "음수 배율 $|a|$ 표준편차" },
+                { step: "훈련", tab: 3, desc: "$Y=aX+b$ 실시간 변환" },
+                { step: "연습", tab: 4, desc: "대칭 평균·역추론 3문항" }
+              ],
+              prevLink: "**01단원**에서 만든 확률분포표 $(x_i, p_i)$를 그대로 가져와 가중평균과 산포도를 계산합니다.",
+              nextLink: "다음 **03단원**에서는 표를 만들지 않고도 이항분포 $B(n,p)$의 평균 $np$와 분산 $npq$를 바로 구합니다."
+            },
+            glossary: [
+              { term: "**기댓값 $E(X)$**", meaning: "여러 번 반복했을 때 **1판당 기대되는 평균치** (무게중심)", example: "뽑기 1판당 평균 당첨금 $1,100$원" },
+              { term: "**편차**", meaning: "각 값이 **평균에서 얼마나 떨어졌는지** ($X - m$)", example: "평균 $9$점일 때 $10$점은 $+1$, $7$점은 $-2$" },
+              { term: "**분산 $V(X)$**", meaning: "평균에서 **얼마나 들쑥날쑥 퍼져 있는지** (편차 제곱의 평균)", example: "기복이 심할수록 크고, 일정할수록 $0$에 가까움" },
+              { term: "**표준편차 $\\sigma(X)$**", meaning: "분산에 루트를 씌워 **원래 단위로 되돌린 퍼짐 정도**", example: "분산이 $4\\text{점}^2$이면 표준편차는 $2\\text{점}$" }
+            ],
+            concepts: [
+              {
+                title: "기댓값(평균) $E(X)$와 분산 $V(X)$의 빠른 계산",
+                example: "**① 기댓값:** 꽝($0$원) $50\\%$, $1,000$원 $30\\%$, $4,000$원 $20\\%$인 $1,000$원짜리 뽑기를 $10$번 하면 총 $11,000$원, 즉 **1판당 평균 $1,100$원**($E(X)=0\\cdot 0.5 + 1000\\cdot 0.3 + 4000\\cdot 0.2$)을 기대할 수 있습니다.<br>**② 분산·표준편차:** 평균이 $9$점으로 같은 **A 선수($8, 9, 10$점, 안정적)**와 **B 선수($5$점/$10$점, 기복 큼)**를 구별하려면 퍼진 정도가 필요합니다. 편차($X-m$)를 그냥 더하면 $+$와 $-$가 상쇄되어 항상 $0$이 되므로 **제곱해서 평균낸 것이 분산 $V(X)$**이며, 실전에서는 **「제곱의 평균 $-$ 평균의 제곱」**으로 빠르게 구합니다.",
+                diagramId: "c2_ev",
+                general: "기댓값 $E(X)$는 확률분포의 **무게중심**이고, 분산 $V(X)$는 평균으로부터 흩어진 정도(편차 제곱의 평균)입니다. 실전에서는 정의보다 아래 **제평평제** 공식을 주로 사용합니다.<div class=\"formula-box\">$E(X) = \\displaystyle\\sum x_i p_i$, &nbsp; $V(X) = E(X^2) - \\{E(X)\\}^2$, &nbsp; $\\sigma(X) = \\sqrt{V(X)}$</div>",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] $V(X) = E(X^2) - \\{E(X)\\}^2$ 생략 없는 전개 유도 + 뽑기 검산",
+                    steps: [
+                      "<strong>1단계 (분산의 정의):</strong> $m = E(X)$라 하면 분산은 편차 제곱의 평균이므로 $V(X) = E((X - m)^2) = \\displaystyle\\sum (x_i - m)^2 p_i$입니다.",
+                      "<strong>2단계 (완전제곱식 전개):</strong> $\\displaystyle\\sum (x_i^2 - 2mx_i + m^2)p_i = \\sum x_i^2 p_i - 2m\\sum x_i p_i + m^2\\sum p_i$로 항을 나눕니다.",
+                      "<strong>3단계 (기댓값과 총합=1 대입):</strong> $\\sum x_i^2 p_i = E(X^2)$, $\\sum x_i p_i = m$, $\\sum p_i = 1$이므로 $E(X^2) - 2m^2 + m^2 = E(X^2) - m^2$이 됩니다."
+                    ],
+                    conclusion: "결론: $V(X) = E(X^2) - \\{E(X)\\}^2$ (제곱의 평균 $-$ 평균의 제곱)는 정의식에서 항등적으로 유도된 공식입니다.",
+                    realLife: "<strong>1,000원 뽑기 검산:</strong> $X \\in \\{0, 1000, 4000\\}$(확률 $0.5, 0.3, 0.2$)에서 $E(X)=1100$, $E(X^2)=0 + 300{,}000 + 3{,}200{,}000 = 3{,}500{,}000$이므로 $V(X) = 3{,}500{,}000 - 1100^2 = 2{,}290{,}000$으로 편차를 일일이 빼지 않고도 바로 구할 수 있습니다."
+                  }
+                ]
+              },
+              {
+                title: "일차변환 $Y = aX + b$의 평균·분산·표준편차",
+                example: "시험 점수 $X$를 **$2$배 하고 기본점수 $+10$점을 더하는 변환($Y = 2X + 10$)**을 생각해 봅시다. 모든 학생 점수가 $2$배 되고 $10$점 올라가므로 평균은 $2E(X)+10$이 됩니다. 하지만 다 같이 $+10$점 **평행이동**해도 1등과 꼴등 사이의 간격(퍼짐 정도)은 전혀 변하지 않습니다! 오직 **$2$배로 늘린 것($\\times 2$)**만 표준편차를 $2$배, 분산을 $2^2=4$배로 키웁니다.",
+                diagramId: "c2_lin",
+                general: "확률변수 $X$와 임의의 상수 $a, b$에 대하여 $Y = aX + b$일 때, 평행이동 $+b$는 평균에만 영향을 주고 산포도(분산·표준편차)에는 전혀 영향을 주지 않습니다.<div class=\"formula-box\">$E(aX+b) = aE(X)+b$, &nbsp; $V(aX+b) = a^2 V(X)$, &nbsp; $\\sigma(aX+b) = |a|\\sigma(X)$</div>",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] $Y=aX+b$에서 $+b$가 사라지고 $a^2$이 나오는 대수적 증명",
+                    steps: [
+                      "<strong>1단계 (평균 구하기):</strong> $E(Y) = \\sum (ax_i + b)p_i = a\\sum x_i p_i + b\\sum p_i = aE(X) + b$입니다.",
+                      "<strong>2단계 (편차에서 $+b$ 소거):</strong> $Y$의 편차는 $Y - E(Y) = (aX + b) - (aE(X) + b) = a(X - E(X))$로, 상수 $+b$가 정확히 상쇄되어 사라집니다.",
+                      "<strong>3단계 (제곱 평균과 제곱근):</strong> $V(Y) = E(\\{a(X-E(X))\\}^2) = a^2 E((X-E(X))^2) = a^2 V(X)$이며, 루트를 씌우면 $\\sqrt{a^2} = |a|$이므로 $\\sigma(Y) = |a|\\sigma(X)$가 됩니다."
+                    ],
+                    conclusion: "결론: 평행이동 $+b$는 편차에서 소거되고, 배율 $a$는 분산에서 $a^2$, 표준편차에서 $|a|$로 나타납니다.",
+                    realLife: "<strong>온도 변환 사례:</strong> 섭씨온도 $C$를 화씨온도 $F = 1.8C + 32$로 바꿀 때, 일교차의 표준편차는 $+32$와 무관하게 정확히 $1.8$배가 됩니다."
+                  }
+                ]
+              }
+            ],
+            example: {
+              id: "ex2", isExample: true, label: "대표 예제",
+              stem: "확률변수 $X$에 대하여 $E(X) = 4$, $V(X) = 9$일 때, 확률변수 $Y = -2X + 5$에 대하여 $E(Y) + \\sigma(Y)$의 값은?",
+              choices: ["$-9$", "$-3$", "$3$", "$6$", "$9$"],
+              ans: 2,
+              diagramId: "p_ex2",
+              strategy: "$E(aX+b)$는 부호를 그대로 따르지만, 표준편차 $\\sigma(aX+b)$는 반드시 $|a|$를 곱해 항상 $0$ 이상이 되도록 합니다.",
+              h1: "$E(Y) = -2E(X) + 5 = -2(4) + 5 = -3$입니다.",
+              h2: "$\\sigma(X) = \\sqrt{9} = 3$이므로 $\\sigma(Y) = |-2|\\sigma(X) = 2 \\times 3 = 6$입니다.",
+              sol: [
+                "$E(Y) = E(-2X+5) = -2E(X) + 5 = -2(4) + 5 = -3$입니다.",
+                "$V(X) = 9$이므로 $\\sigma(X) = \\sqrt{9} = 3$입니다.",
+                "$\\sigma(Y) = |-2|\\sigma(X) = 2 \\times 3 = 6$이므로 $E(Y) + \\sigma(Y) = -3 + 6 = 3$입니다."
+              ],
+              trap: "$a = -2$가 음수일 때 $\\sigma(-2X+5) = -2\\sigma(X) = -6$으로 쓰는 실수가 가장 많습니다. 표준편차에는 항상 **절댓값 $|a|$**를 붙이세요!"
+            },
+            questions: [
+              {
+                id: "q2_1", label: "연습 1",
+                stem: "이산확률변수 $X$의 확률분포가 $P(X=0)=\\dfrac{1}{4}$, $P(X=2)=\\dfrac{1}{2}$, $P(X=4)=\\dfrac{1}{4}$일 때, 분산 $V(X)$의 값은?",
+                choices: ["$1$", "$\\dfrac{3}{2}$", "$2$", "$\\dfrac{5}{2}$", "$4$"],
+                ans: 2,
+                diagramId: "p_q2_1",
+                strategy: "$X=2$를 중심으로 좌우 대칭이므로 $E(X)=2$를 바로 읽고, $E(X^2) - \\{E(X)\\}^2$을 계산합니다.",
+                h1: "대칭성에 의해 $E(X) = 2$입니다. 이제 $E(X^2) = 0^2\\cdot\\dfrac{1}{4} + 2^2\\cdot\\dfrac{1}{2} + 4^2\\cdot\\dfrac{1}{4}$을 구하세요.",
+                h2: "$E(X^2) = 0 + 2 + 4 = 6$입니다. $V(X) = 6 - 2^2$을 계산하세요.",
+                sol: [
+                  "$E(X) = 0\\cdot\\dfrac{1}{4} + 2\\cdot\\dfrac{1}{2} + 4\\cdot\\dfrac{1}{4} = 2$입니다.",
+                  "$E(X^2) = 0\\cdot\\dfrac{1}{4} + 4\\cdot\\dfrac{1}{2} + 16\\cdot\\dfrac{1}{4} = 6$입니다.",
+                  "따라서 $V(X) = E(X^2) - \\{E(X)\\}^2 = 6 - 2^2 = 2$입니다."
+                ],
+                trap: "확률분포가 대칭이면 평균이 바로 대칭축이 되어 계산 시간을 크게 줄일 수 있습니다."
+              },
+              {
+                id: "q2_2", label: "연습 2",
+                stem: "확률변수 $X$에 대하여 $E(X) = 3$, $E(X^2) = 13$일 때, $V(3X - 1)$의 값은?",
+                choices: ["$12$", "$24$", "$35$", "$36$", "$48$"],
+                ans: 3,
+                diagramId: "p_q2_2",
+                strategy: "먼저 $V(X) = E(X^2) - \\{E(X)\\}^2$을 구한 뒤, $V(3X-1) = 3^2 V(X)$를 적용합니다.",
+                h1: "$V(X) = 13 - 3^2 = 4$입니다.",
+                h2: "상수항 $-1$은 분산에 영향을 주지 않으므로 $V(3X-1) = 9V(X)$를 계산하세요.",
+                sol: [
+                  "$V(X) = E(X^2) - \\{E(X)\\}^2 = 13 - 9 = 4$입니다.",
+                  "분산의 성질에 의해 $V(3X - 1) = 3^2 V(X) = 9 \\times 4 = 36$입니다."
+                ],
+                trap: "분산에 $3$만 곱해 $12$를 고르거나, 상수 $-1$을 빼서 $35$를 고르지 않도록 주의하세요."
+              },
+              {
+                id: "q2_3", label: "연습 3",
+                stem: "확률변수 $X$에 대하여 $E(X) = 5$, $\\sigma(X) = 2$이다. 확률변수 $Y = aX + b$ ($a > 0$)가 $E(Y) = 12$, $\\sigma(Y) = 6$을 만족시킬 때, $a + b$의 값은?",
+                choices: ["$-2$", "$-1$", "$0$", "$1$", "$2$"],
+                ans: 2,
+                diagramId: "p_q2_3",
+                strategy: "표준편차 조건에서 $a$를 먼저 결정한 뒤, 기댓값 조건에 대입해 $b$를 구합니다.",
+                h1: "$a > 0$이므로 $\\sigma(Y) = a\\sigma(X) \\implies 6 = 2a \\implies a = 3$입니다.",
+                h2: "$E(Y) = 3E(X) + b = 15 + b = 12$에서 $b$를 구하세요.",
+                sol: [
+                  "$\\sigma(Y) = |a|\\sigma(X) = 2a = 6$ ($a>0$)이므로 $a = 3$입니다.",
+                  "$E(Y) = 3E(X) + b = 3(5) + b = 12$이므로 $b = -3$입니다.",
+                  "따라서 $a + b = 3 + (-3) = 0$입니다."
+                ],
+                trap: "$b$는 음수가 될 수 있습니다. 부호를 꼼꼼히 확인하세요."
+              }
+            ]
+          },
+          {
+            id: 3, code: "03단원", track: "핵심", trackClass: "",
+            title: "이항분포 $B(n, p)$",
+            intro: {
+              question: "자유투 100번, 신약 임상시험 1,000명 — 101칸짜리 확률표 없이도 미래를 정확히 읽는 비결은?",
+              story: "‘성공 아니면 실패’ 딱 두 가지 결과만 있는 시행을 $100$번 반복한다면? 02단원 방식대로 표를 그리면 $X=0$부터 $100$까지 $101$칸을 채워 제곱하고 곱해야 합니다. <strong>하지만 수학은 게으른 천재들을 위해 놀라운 지름길을 숨겨두었습니다.</strong> 시행 횟수 $n$과 성공 확률 $p$, 단 두 숫자만 알면 <strong>평균은 $np$, 분산은 $npq$</strong> — 단 1초 만에 계산이 끝납니다! 게다가 평균과 분산의 비율만으로 숨겨진 성공 확률을 역추적하는 탐정 같은 기술까지, <strong>이항분포 $B(n, p)$</strong>의 압축 마법을 만나 봅시다.",
+              chips: ["#독립시행", "#이항분포 B(n,p)", "#E(X)=np", "#V(X)=npq"],
+              problemTitle: "시행 횟수 $n$이 커지면 확률표 작성이 불가능",
+              problemPoints: [
+                "$n=100$번만 되어도 $X=0$부터 $100$까지 $101$칸짜리 표를 그려 평균·분산을 구할 수 없습니다.",
+                "평균과 분산만 주어졌을 때 원래 횟수 $n$과 확률 $p$를 역추론하기 까다롭습니다."
+              ],
+              solutionTitle: "이항분포 전용 공식 $np, npq$와 비율 $q$",
+              solutionPoints: [
+                "표 없이도 **$E(X)=np$, $V(X)=npq$** 두 줄로 중심과 퍼짐을 즉시 계산합니다.",
+                "**$\\dfrac{V(X)}{E(X)}=q$** 관계로 모수 $n, p$를 단번에 역추론합니다."
+              ],
+              roadmap: [
+                { step: "개념", tab: 1, desc: "독립시행·$B(n,p)$·$np, npq$" },
+                { step: "예제", tab: 2, desc: "$V(X)/E(X)=q$ 역추론" },
+                { step: "훈련", tab: 3, desc: "이항분포 막대 시뮬레이터" },
+                { step: "연습", tab: 4, desc: "$E(X^2)$·확률비 3문항" }
+              ],
+              prevLink: "**02단원**의 $V(X)=E(X^2)-\\{E(X)\\}^2$ 공식이 이항분포에서 $E(X^2)$을 역산하는 핵심 열쇠입니다.",
+              nextLink: "다음 **04단원**에서는 $n$이 커질 때 이항분포가 정규분포 종 모양으로 수렴하는 정규근사를 배웁니다."
+            },
+            glossary: [
+              { term: "**독립시행**", meaning: "앞의 결과가 **다음 결과에 전혀 영향을 주지 않는** 반복", example: "동전 던지기, 주사위 굴리기, 복원 추출" },
+              { term: "**이항분포 $B(n, p)$**", meaning: "성공/실패 **2가지 결과(이항)**만 있는 시행을 $n$번 할 때의 **성공 횟수** 분포", example: "자유투 성공률 $0.7$인 선수가 $10$번 던져 넣은 개수 $\\to B(10, 0.7)$" }
+            ],
+            concepts: [
+              {
+                title: "독립시행과 이항분포 $B(n, p)$의 뜻",
+                example: "성공 확률이 $\\dfrac{1}{3}$인 자유투를 $5$번 던질 때 성공 횟수 $X$는 $B\\left(5, \\dfrac{1}{3}\\right)$을 따릅니다. 정확히 $2$번 성공할 확률은 $P(X=2) = {}_5\\mathrm{C}_2 \\left(\\dfrac{1}{3}\\right)^2 \\left(\\dfrac{2}{3}\\right)^3$입니다.",
+                diagramId: "c3_binom",
+                general: "한 번의 시행에서 사건 $A$가 일어날 확률이 $p$로 일정할 때, $n$번의 독립시행에서 사건 $A$가 일어나는 횟수 $X$의 확률분포를 **이항분포**라 하고 $B(n, p)$로 나타냅니다.<div class=\"formula-box\">$P(X=r) = {}_n\\mathrm{C}_r\\, p^r q^{n-r}$ &nbsp; ($r=0, 1, \\dots, n$, 단 $q = 1-p$)</div>",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] 이항분포 확률식 앞에 조합 ${}_n\\mathrm{C}_r$이 붙는 이유",
+                    steps: [
+                      "<strong>1단계 (한 가지 순서의 확률):</strong> $5$번 중 $2$번 성공하는 특정 순서 `OOXXX`가 나올 확률은 각 시행이 독립이므로 $p \\cdot p \\cdot q \\cdot q \\cdot q = p^2 q^3$입니다.",
+                      "<strong>2단계 (성공 위치 선택):</strong> $5$번의 시행 중 성공이 일어날 $2$곳의 순서를 고르는 방법의 수는 ${}_5\\mathrm{C}_2 = 10$가지이며, 모든 경우의 확률이 $p^2 q^3$으로 같습니다.",
+                      "<strong>3단계 (배반사건의 합):</strong> 서로 다른 $10$가지 순서는 동시에 일어날 수 없으므로 모두 더해 ${}_5\\mathrm{C}_2 p^2 q^3$이 됩니다."
+                    ],
+                    conclusion: "결론: $n$회 독립시행에서 $r$회 성공 확률은 (성공 자리 선택 ${}_n\\mathrm{C}_r$) $\\times$ (성공 $r$번 $p^r$) $\\times$ (실패 $n-r$번 $q^{n-r}$)입니다.",
+                    realLife: "<strong>이항정리 연결:</strong> 이 확률들을 $r=0$부터 $n$까지 모두 더하면 이항정리에 의해 $(p+q)^n = 1^n = 1$이 되어 확률의 총합 $=1$을 완벽히 만족합니다."
+                  }
+                ]
+              },
+              {
+                title: "이항분포 $B(n, p)$의 평균·분산·표준편차",
+                example: "자유투 성공률이 $p=0.6$인 선수가 $n=100$번 던질 때, 성공 횟수 $X \\sim B(100, 0.6)$의 평균은 직관적으로 **$100 \\times 0.6 = 60$번**입니다. 또한 성공률이 $p=0$이나 $p=1$이면 결과가 항상 같아 기복(분산)이 $0$이고, $p=0.5$일 때 가장 넓게 퍼집니다. $p(1-p)$가 바로 $0$과 $1$에서 $0$이 되고 $0.5$에서 최대가 되는 구조입니다.",
+                diagramId: "c3_moments",
+                general: "확률변수 $X$가 이항분포 $B(n, p)$를 따를 때(단, $q = 1-p$), 확률분포표를 그리지 않고도 평균·분산·표준편차를 즉시 구할 수 있습니다.<div class=\"formula-box\">$E(X) = np$, &nbsp; $V(X) = npq$, &nbsp; $\\sigma(X) = \\sqrt{npq}$, &nbsp; $\\dfrac{V(X)}{E(X)} = q$</div>",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] $B(n, p)$에서 $E(X)=np$, $V(X)=npq$가 나오는 원리 (베르누이 합 분해)",
+                    steps: [
+                      "<strong>1단계 (1회 시행 변수 $X_i$):</strong> $i$번째 시행이 성공이면 $1$, 실패면 $0$인 확률변수 $X_i$를 잡으면 $E(X_i) = 1\\cdot p + 0\\cdot q = p$입니다.",
+                      "<strong>2단계 (1회 시행의 분산):</strong> $X_i^2 = X_i$이므로 $E(X_i^2) = p$이고, $V(X_i) = E(X_i^2) - \\{E(X_i)\\}^2 = p - p^2 = p(1-p) = pq$입니다.",
+                      "<strong>3단계 ($n$회 독립시행 합산):</strong> 전체 성공 횟수는 $X = X_1 + X_2 + \\dots + X_n$이므로 기댓값은 $np$, 서로 독립인 변수의 분산은 그대로 더해져 $V(X) = npq$가 됩니다."
+                    ],
+                    conclusion: "결론: 이항분포는 $n$개의 독립적인 $0/1$ 시행을 더한 것이므로 평균 $np$, 분산 $npq$가 깔끔하게 성립합니다.",
+                    realLife: "<strong>불량률 품질관리:</strong> 불량률 $p=0.02$인 부품 $1,000$개 검사 시 평균 불량 개수는 $E(X)=20$개, 표준편차는 $\\sqrt{1000\\times 0.02\\times 0.98}\\approx 4.43$개로 허용 범위를 바로 산출합니다."
+                  }
+                ]
+              }
+            ],
+            example: {
+              id: "ex3", isExample: true, label: "대표 예제",
+              stem: "확률변수 $X$가 이항분포 $B(n, p)$를 따르고 $E(X) = 12$, $V(X) = 8$일 때, 자연수 $n$의 값은?",
+              choices: ["$18$", "$24$", "$30$", "$36$", "$42$"],
+              ans: 3,
+              diagramId: "p_ex3",
+              strategy: "분산을 평균으로 나누면 $n$과 $p$가 한 번에 약분되어 실패 확률 $q = 1-p$가 즉시 나옵니다.",
+              h1: "$\\dfrac{V(X)}{E(X)} = \\dfrac{npq}{np} = q = \\dfrac{8}{12} = \\dfrac{2}{3}$입니다.",
+              h2: "$p = 1 - q = \\dfrac{1}{3}$을 $E(X) = np = 12$에 대입해 $n$을 구하세요.",
+              sol: [
+                "$E(X) = np = 12$, $V(X) = npq = 8$이므로 두 식을 나누면 $q = \\dfrac{8}{12} = \\dfrac{2}{3}$입니다.",
+                "$p = 1 - q = 1 - \\dfrac{2}{3} = \\dfrac{1}{3}$입니다.",
+                "$np = n \\times \\dfrac{1}{3} = 12$이므로 $n = 36$입니다."
+              ],
+              trap: "$\\dfrac{V(X)}{E(X)}$는 성공 확률 $p$가 아니라 **실패 확률 $q = 1-p$**입니다. $p = \\dfrac{2}{3}$로 착각해 $n = 18$을 고르지 않도록 주의하세요!"
+            },
+            questions: [
+              {
+                id: "q3_1", label: "연습 1",
+                stem: "확률변수 $X$가 이항분포 $B\\left(16, \\dfrac{1}{4}\\right)$을 따를 때, $E(X^2)$의 값은?",
+                choices: ["$15$", "$17$", "$19$", "$21$", "$23$"],
+                ans: 2,
+                diagramId: "p_q3_1",
+                strategy: "이항분포 공식으로 $E(X)$와 $V(X)$를 먼저 구한 뒤, $E(X^2) = V(X) + \\{E(X)\\}^2$으로 역산합니다.",
+                h1: "$E(X) = 16 \\times \\dfrac{1}{4} = 4$, $V(X) = 16 \\times \\dfrac{1}{4} \\times \\dfrac{3}{4} = 3$입니다.",
+                h2: "$V(X) = E(X^2) - \\{E(X)\\}^2$에서 $E(X^2) = 3 + 4^2$을 계산하세요.",
+                sol: [
+                  "$E(X) = 16 \\times \\dfrac{1}{4} = 4$, $V(X) = 4 \\times \\dfrac{3}{4} = 3$입니다.",
+                  "$V(X) = E(X^2) - \\{E(X)\\}^2$이므로 $E(X^2) = V(X) + \\{E(X)\\}^2 = 3 + 16 = 19$입니다."
+                ],
+                trap: "$E(X^2)$은 $\\{E(X)\\}^2 = 16$과 다릅니다. 반드시 분산 $V(X)$를 더해 주어야 합니다."
+              },
+              {
+                id: "q3_2", label: "연습 2",
+                stem: "확률변수 $X$가 이항분포 $B(4, p)$ ($0 < p < 1$)를 따르고 $P(X=2) = 6P(X=4)$를 만족시킬 때, $E(X)$의 값은?",
+                choices: ["$1$", "$\\dfrac{3}{2}$", "$2$", "$\\dfrac{5}{2}$", "$3$"],
+                ans: 2,
+                diagramId: "p_q3_2",
+                strategy: "확률질량함수 식을 세운 뒤 공통인수 $6p^2$을 약분하면 $p$에 대한 간단한 식이 남습니다.",
+                h1: "${}_4\\mathrm{C}_2 p^2 (1-p)^2 = 6 \\cdot {}_4\\mathrm{C}_4 p^4$에서 양변의 $6p^2$을 나누세요.",
+                h2: "$(1-p)^2 = p^2$이고 $0 < p < 1$이므로 $1-p = p \\implies p = \\dfrac{1}{2}$입니다.",
+                sol: [
+                  "$P(X=2) = {}_4\\mathrm{C}_2 p^2(1-p)^2 = 6p^2(1-p)^2$, $P(X=4) = p^4$입니다.",
+                  "$6p^2(1-p)^2 = 6p^4$에서 $p > 0$이므로 $(1-p)^2 = p^2 \\implies 1-p = p \\implies p = \\dfrac{1}{2}$입니다.",
+                  "따라서 $E(X) = 4 \\times \\dfrac{1}{2} = 2$입니다."
+                ],
+                trap: "$p$ 값을 구한 뒤 문제에서 묻는 $E(X) = 4p$까지 마무리하세요."
+              },
+              {
+                id: "q3_3", label: "연습 3",
+                stem: "확률변수 $X$가 이항분포 $B\\left(n, \\dfrac{1}{3}\\right)$을 따르고 $V(2X - 1) = 32$일 때, $E(X)$의 값은?",
+                choices: ["$8$", "$10$", "$12$", "$14$", "$16$"],
+                ans: 2,
+                diagramId: "p_q3_3",
+                strategy: "$V(2X-1) = 4V(X)$로 $V(X)$를 먼저 구한 뒤, $V(X) = npq$에서 $n$을 구합니다.",
+                h1: "$4V(X) = 32 \\implies V(X) = 8$입니다.",
+                h2: "$V(X) = n \\cdot \\dfrac{1}{3} \\cdot \\dfrac{2}{3} = 8$에서 $n = 36$을 구한 뒤 $E(X) = \\dfrac{n}{3}$을 계산하세요.",
+                sol: [
+                  "$V(2X - 1) = 2^2 V(X) = 4V(X) = 32$이므로 $V(X) = 8$입니다.",
+                  "$V(X) = n \\times \\dfrac{1}{3} \\times \\dfrac{2}{3} = \\dfrac{2}{9}n = 8$에서 $n = 36$입니다.",
+                  "따라서 $E(X) = 36 \\times \\dfrac{1}{3} = 12$입니다."
+                ],
+                trap: "분산에 $2$만 곱하지 말고 $2^2 = 4$로 나누어야 합니다. 또는 $V(X) = E(X) \\cdot q = \\dfrac{2}{3}E(X) = 8$에서 $n$을 거치지 않고 바로 $E(X)=12$를 구할 수도 있습니다."
+              }
+            ]
+          },
+          {
+            id: 4, code: "04단원", track: "킬러", trackClass: "killer",
+            title: "연속확률변수와 정규분포 $N(m, \\sigma^2)$",
+            intro: {
+              question: "수학 80점 vs 영어 85점 — 과목이 달라도 ‘진짜 실력’을 공정하게 비교하는 마법의 잣대는?",
+              story: "내 키가 정확히 `175.000000...cm`일 확률은 수학적으로 <strong>$0$</strong>입니다. 키·수명·대기 시간처럼 끊기지 않고 이어지는 세계에서는 ‘한 점’ 대신 <strong>‘곡선 아래 넓이’</strong>로 확률을 읽어야 하기 때문이죠. 그리고 놀랍게도, 수능 점수·성인 키·동전 $400$번의 결과까지 전혀 달라 보이는 데이터들이 모두 하나의 <strong>우아한 좌우 대칭 종 모양(정규분포)</strong>을 그립니다. 모든 서로 다른 세계를 <strong>표준정규분포 $N(0,1)$ 단 하나의 자</strong>로 옮기는 <strong>표준화($Z$)</strong>를 정복하면, 다음 대단원 「모평균과 모비율의 추정」까지 문이 활짝 열립니다!",
+              chips: ["#확률밀도함수", "#정규분포 N(m,σ²)", "#표준화 Z", "#이항분포 정규근사"],
+              problemTitle: "연속 데이터는 셀 수 없고, 서로 다른 시험은 비교가 안 됨",
+              problemPoints: [
+                "연속 변수는 한 점의 확률이 $0$이라 이산확률분포표로 나타낼 수 없습니다.",
+                "평균과 표준편차가 다른 수학·영어 점수는 원점수만으로 공정한 비교가 어렵습니다."
+              ],
+              solutionTitle: "넓이 기반 확률밀도함수와 표준정규분포 $N(0,1)$",
+              solutionPoints: [
+                "구간 확률을 **곡선 아래 넓이(전체 $=1$)**로 정의해 연속 현상을 다룹니다.",
+                "**$Z=\\dfrac{X-m}{\\sigma}$**로 표준화해 하나의 표로 확률을 읽고, 큰 $n$의 이항분포도 근사합니다."
+              ],
+              roadmap: [
+                { step: "개념", tab: 1, desc: "확률밀도함수·정규분포·표준화" },
+                { step: "예제", tab: 2, desc: "표준화 $Z$ 구간 넓이 합산" },
+                { step: "훈련", tab: 3, desc: "정규곡선 · 표준화 시뮬레이터" },
+                { step: "연습", tab: 4, desc: "넓이·대칭·정규근사 3문항" }
+              ],
+              prevLink: "**03단원**의 이항분포 $B(n, p)$가 시행 횟수 $n$이 커질 때 정규분포 $N(np, npq)$로 매끄럽게 연결됩니다.",
+              nextLink: "이 단원의 정규분포·표준화 원리는 다음 대단원 **「통계적 추정(모평균·모비율)」**의 직접적인 토대가 됩니다."
+            },
+            glossary: [
+              { term: "**연속확률변수**", meaning: "끊기지 않고 **구간 안의 모든 실수 값**을 가질 수 있는 변수", example: "키, 몸무게, 버스 대기 시간, 배터리 수명" },
+              { term: "**확률밀도함수 $f(x)$**", meaning: "특정 구간에 **확률이 얼마나 빽빽하게 몰려 있는지** 보여주는 곡선", example: "그래프 아래 **넓이 = 구간 확률** (전체 넓이 $= 1$)" },
+              { term: "**정규분포 $N(m, \\sigma^2)$**", meaning: "평균 $m$ 근처에 가장 많이 몰린 **좌우 대칭 종 모양 분포**", example: "전국 모의고사 점수, 성인 남성 키 분포" },
+              { term: "**표준화 ($Z$)**", meaning: "서로 다른 분포를 **평균 $0$, 표준편차 $1$인 공통 자**로 환산하는 작업", example: "$Z = \\dfrac{X - m}{\\sigma}$" }
+            ],
+            concepts: [
+              {
+                title: "연속확률변수와 확률밀도함수 $f(x)$",
+                example: "배차 간격이 $10$분인 버스를 기다리는 시간 $X$($0 \\le X \\le 10$)에서, 버스가 소수점 오차 없이 **딱 정확히 `3.000000...`분**에 올 확률은 $0$입니다. 대신 **'$2$분에서 $5$분 사이'**처럼 **구간**으로 물어야 의미가 있으며, 이 확률은 전체 $10$분 중 $3$분, 즉 그래프 아래 **도형의 넓이($\\dfrac{3}{10}$)**가 됩니다.",
+                diagramId: "c4_pdf",
+                general: "구간 $[\\alpha, \\beta]$에서 정의된 연속확률변수 $X$의 확률밀도함수 $f(x)$는 다음 성질을 만족합니다.<div class=\"formula-box\">① $f(x) \\ge 0$ &nbsp;&nbsp; ② 전체 넓이 $= 1$ &nbsp;&nbsp; ③ $P(a \\le X \\le b) = $ 구간 $[a, b]$ 아래 넓이</div>",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] 연속확률변수에서 $P(X=a)=0$이고 등호 유무가 상관없는 이유",
+                    steps: [
+                      "<strong>1단계 (선분의 넓이는 0):</strong> 확률이 그래프 아래 넓이로 정의되므로, 폭이 $0$인 한 점 $x=a$ 위의 세로 선분 넓이는 항상 $0$입니다.",
+                      "<strong>2단계 (등호 유무 일치):</strong> 따라서 $P(a \\le X \\le b) = P(a < X < b) = P(a \\le X < b)$가 모두 같습니다. (이산확률변수와의 가장 큰 차이점!)"
+                    ],
+                    conclusion: "결론: 연속확률변수에서는 경계 한 점의 확률이 $0$이므로 부등호의 등호 유무와 무관하게 구간 넓이로 계산합니다.",
+                    realLife: "<strong>버스 대기 시간 예시:</strong> $0 \\sim 10$분 균등 분포에서 높이는 $f(x)=\\dfrac{1}{10}$이며, $2$분 이상 $5$분 이하 대기 확률은 밑변 $3 \\times$ 높이 $\\dfrac{1}{10} = 0.3$입니다."
+                  }
+                ]
+              },
+              {
+                title: "정규분포 $N(m, \\sigma^2)$의 표준화와 이항분포의 근사",
+                example: "**① 표준화 $Z$:** 수학 $80$점(평균 $70$, 표준편차 $5$)과 영어 $85$점(평균 $75$, 표준편차 $10$) 중 누가 더 잘 봤을까요? **'평균보다 표준편차 몇 칸 위인가?'**로 환산하면 수학은 $Z=\\dfrac{80-70}{5}=+2$, 영어는 $Z=\\dfrac{85-75}{10}=+1$이므로 수학이 훨씬 상위권입니다.<br>**② 이항분포의 정규근사:** 동전을 $400$번 던져 앞면이 $210$번 이상 나올 확률을 조합으로 직접 더하는 것은 불가능에 가깝지만, $n$이 크면 종 모양과 겹치므로 **$N(np, npq)$로 근사해 표준화 한 번**으로 구합니다.",
+                diagramId: "c4_norm",
+                general: "모든 정규분포 $N(m, \\sigma^2)$은 **표준화 $Z = \\dfrac{X - m}{\\sigma}$**를 통해 표준정규분포 $N(0, 1)$로 변환해 확률을 구합니다. 또한 $X \\sim B(n, p)$에서 $n$이 충분히 크면 근사적으로 $N(np, npq)$를 따릅니다.<div class=\"formula-box\">$Z = \\dfrac{X - m}{\\sigma} \\sim N(0, 1)$, &nbsp;&nbsp; $B(n, p) \\approx N(np, npq)$</div>",
+                deepDive: [
+                  {
+                    title: "🔍 [원리 이해] 표준화 $Z = \\dfrac{X-m}{\\sigma}$가 항상 $N(0, 1)$이 되는 생략 없는 증명",
+                    steps: [
+                      "<strong>1단계 (일차변환으로 쓰기):</strong> $Z = \\dfrac{1}{\\sigma}X - \\dfrac{m}{\\sigma}$이므로 $a = \\dfrac{1}{\\sigma}$, $b = -\\dfrac{m}{\\sigma}$인 일차변환입니다.",
+                      "<strong>2단계 (평균 계산):</strong> $E(Z) = \\dfrac{1}{\\sigma}E(X) - \\dfrac{m}{\\sigma} = \\dfrac{m}{\\sigma} - \\dfrac{m}{\\sigma} = 0$입니다.",
+                      "<strong>3단계 (분산 계산):</strong> $V(Z) = \\left(\\dfrac{1}{\\sigma}\\right)^2 V(X) = \\dfrac{1}{\\sigma^2} \\cdot \\sigma^2 = 1$입니다."
+                    ],
+                    conclusion: "결론: 어떤 정규분포 $N(m, \\sigma^2)$이든 $Z = \\dfrac{X-m}{\\sigma}$로 변환하면 반드시 평균 $0$, 분산 $1$인 표준정규분포 $N(0, 1)$이 됩니다.",
+                    realLife: "<strong>수능 표준점수 비교:</strong> 수학 $80$점($m=70, \\sigma=5$)은 $Z=+2.0$(상위 약 $2.3\\%$), 영어 $85$점($m=75, \\sigma=10$)은 $Z=+1.0$(상위 약 $15.9\\%$)으로, 원점수는 낮아도 수학의 상대적 위치가 훨씬 높습니다."
+                  },
+                  {
+                    title: "🔍 [원리 이해] 이항분포 $B(n, p)$의 정규근사 원리와 동전 400회/여론조사 사례",
+                    steps: [
+                      "<strong>1단계 (막대그래프의 매끄러운 수렴):</strong> 이항분포 $B(n, p)$에서 시행 횟수 $n$이 커질수록(보통 $np \\ge 5, nq \\ge 5$) 막대 간격이 촘촘해지며 평균 $np$, 분산 $npq$를 갖는 좌우 대칭 종 모양 곡선에 가까워집니다.",
+                      "<strong>2단계 (근사 후 표준화):</strong> $X \\sim B(n, p)$를 $N(np, npq)$로 근사한 뒤 $Z = \\dfrac{X - np}{\\sqrt{npq}}$로 표준화하면 표준정규분포표에서 확률을 바로 읽을 수 있습니다."
+                    ],
+                    conclusion: "결론: 큰 $n$의 이항분포는 $N(np, npq)$로 근사해 복잡한 조합 합산을 표준화 1회로 해결합니다.",
+                    realLife: "<strong>동전 400회 & 여론조사:</strong> 동전 $400$회 던지기는 $B(400, 0.5) \\approx N(200, 10^2)$이므로 앞면 $210$회 이상 확률은 $P(Z \\ge 1) \\approx 0.1587$로 즉시 구할 수 있으며, 수천 명 대상 여론조사 오차범위 계산에도 같은 원리가 쓰입니다."
+                  }
+                ]
+              }
+            ],
+            example: {
+              id: "ex4", isExample: true, label: "대표 예제",
+              stem: "확률변수 $X$가 정규분포 $N(60, 5^2)$을 따를 때, $P(55 \\le X \\le 70)$의 값은? (단, $P(0 \\le Z \\le 1) = 0.3413$, $P(0 \\le Z \\le 2) = 0.4772$)",
+              choices: ["$0.1359$", "$0.6826$", "$0.8185$", "$0.8413$", "$0.9544$"],
+              ans: 2,
+              diagramId: "p_ex4",
+              strategy: "양 끝값 $55, 70$을 $Z = \\dfrac{X-60}{5}$로 표준화한 뒤, $Z=0$을 기준으로 좌우 넓이를 더합니다.",
+              h1: "$55 \\to \\dfrac{55-60}{5} = -1$, $70 \\to \\dfrac{70-60}{5} = 2$입니다.",
+              h2: "$P(-1 \\le Z \\le 2) = P(0 \\le Z \\le 1) + P(0 \\le Z \\le 2)$를 계산하세요.",
+              sol: [
+                "$Z = \\dfrac{X-60}{5}$로 표준화하면 $P(55 \\le X \\le 70) = P(-1 \\le Z \\le 2)$입니다.",
+                "표준정규분포 곡선의 대칭성에 의해 $P(-1 \\le Z \\le 0) = P(0 \\le Z \\le 1) = 0.3413$입니다.",
+                "따라서 $0.3413 + 0.4772 = 0.8185$입니다."
+              ],
+              trap: "$z_1 = -1, z_2 = 2$가 $0$을 사이에 두고 반대편에 있으므로 두 확률을 **더해야** 합니다. 같은 편에 있을 때만 뺍니다!"
+            },
+            questions: [
+              {
+                id: "q4_1", label: "연습 1",
+                stem: "$0 \\le x \\le 4$에서 정의된 연속확률변수 $X$의 확률밀도함수가 $f(x) = kx$일 때, $P(2 \\le X \\le 4)$의 값은? (단, $k$는 상수)",
+                choices: ["$\\dfrac{1}{4}$", "$\\dfrac{1}{2}$", "$\\dfrac{5}{8}$", "$\\dfrac{3}{4}$", "$\\dfrac{7}{8}$"],
+                ans: 3,
+                diagramId: "p_q4_1",
+                strategy: "닮음비 $1 : 2$인 두 직각삼각형의 넓이비가 $1 : 4$임을 이용하면 $k$를 구하지 않고도 $1 - \\dfrac{1}{4} = \\dfrac{3}{4}$로 즉시 풀립니다.",
+                h1: "전체 삼각형의 넓이 $\\dfrac{1}{2} \\times 4 \\times 4k = 8k = 1 \\implies k = \\dfrac{1}{8}$입니다.",
+                h2: "$P(0 \\le X \\le 2) = \\dfrac{1}{2} \\times 2 \\times \\dfrac{2}{8} = \\dfrac{1}{4}$이므로 $P(2 \\le X \\le 4) = 1 - \\dfrac{1}{4}$입니다.",
+                sol: [
+                  "전체 넓이가 $1$이므로 $\\dfrac{1}{2} \\times 4 \\times 4k = 8k = 1 \\implies k = \\dfrac{1}{8}$입니다.",
+                  "$P(0 \\le X \\le 2) = \\dfrac{1}{2} \\times 2 \\times \\dfrac{1}{4} = \\dfrac{1}{4}$입니다.",
+                  "따라서 $P(2 \\le X \\le 4) = 1 - \\dfrac{1}{4} = \\dfrac{3}{4}$입니다."
+                ],
+                trap: "삼각형 넓이에서 $\\dfrac{1}{2}$을 곱하는 것을 빠뜨리지 마세요."
+              },
+              {
+                id: "q4_2", label: "연습 2",
+                stem: "정규분포 $N(m, 4^2)$을 따르는 확률변수 $X$가 $P(X \\le 20) = P(X \\ge 36)$을 만족시킬 때, $P(X \\ge 32)$의 값은? (단, $P(0 \\le Z \\le 1) = 0.3413$)",
+                choices: ["$0.0228$", "$0.1587$", "$0.3413$", "$0.6587$", "$0.8413$"],
+                ans: 1,
+                diagramId: "p_q4_2",
+                strategy: "정규분포 곡선은 직선 $x=m$에 대칭이므로, $20$과 $36$의 중점이 곧 평균 $m$입니다.",
+                h1: "$m = \\dfrac{20 + 36}{2} = 28$입니다. 이제 $X=32$를 표준화하세요.",
+                h2: "$Z = \\dfrac{32 - 28}{4} = 1$이므로 $P(Z \\ge 1) = 0.5 - P(0 \\le Z \\le 1)$을 계산하세요.",
+                sol: [
+                  "대칭성에 의해 평균 $m = \\dfrac{20+36}{2} = 28$입니다.",
+                  "$Z = \\dfrac{X-28}{4}$로 표준화하면 $P(X \\ge 32) = P(Z \\ge 1)$입니다.",
+                  "따라서 $0.5 - 0.3413 = 0.1587$입니다."
+                ],
+                trap: "$P(Z \\ge 1)$은 오른쪽 꼬리 넓이이므로 $0.5$에서 $0.3413$을 **빼야** 합니다."
+              },
+              {
+                id: "q4_3", label: "연습 3",
+                stem: "확률변수 $X$가 이항분포 $B\\left(400, \\dfrac{1}{5}\\right)$을 따를 때, 정규분포를 이용하여 구한 $P(X \\ge 96)$의 근삿값은? (단, $P(0 \\le Z \\le 2) = 0.4772$)",
+                choices: ["$0.0228$", "$0.0456$", "$0.1587$", "$0.4772$", "$0.9772$"],
+                ans: 0,
+                diagramId: "p_q4_3",
+                strategy: "먼저 $E(X)=np, V(X)=npq$를 구해 $N(m, \\sigma^2)$으로 근사한 뒤 표준화합니다.",
+                h1: "$E(X) = 400 \\times \\dfrac{1}{5} = 80$, $V(X) = 80 \\times \\dfrac{4}{5} = 64 = 8^2$입니다.",
+                h2: "$X \\approx N(80, 8^2)$이므로 $Z = \\dfrac{96-80}{8} = 2$입니다. $P(Z \\ge 2)$를 구하세요.",
+                sol: [
+                  "$E(X) = 80$, $V(X) = 64 = 8^2$이므로 $n=400$이 충분히 커서 $X$는 근사적으로 $N(80, 8^2)$을 따릅니다.",
+                  "$P(X \\ge 96) \\approx P\\left(Z \\ge \\dfrac{96-80}{8}\\right) = P(Z \\ge 2)$입니다.",
+                  "따라서 $0.5 - 0.4772 = 0.0228$입니다."
+                ],
+                trap: "분산 $64$를 그대로 표준편차로 나누지 말고 반드시 $\\sigma = \\sqrt{64} = 8$로 나누세요!"
+              }
+            ]
+          },
+          {
+            id: 5, code: "05단원", track: "리포트", trackClass: "report",
+            title: "종합 성취도 리포트",
+            isReport: true
+          }
+        ]
+      };
+
+      /* 전역 상태 */
+      var state = {
+        unitIdx: 0,
+        tabIdx: 0, // 0:도입, 1:개념, 2:예제, 3:훈련, 4:연습1, 5:연습2, 6:연습3
+        font: "md",
+        answers: {}, // 연습문제 영구 기록 { [qid]: { correct: bool, wrongCount: num } }
+        solved: {},  // { [qid]: true }
+        totalQuestions: TOTAL_QUESTIONS
+      };
+
+      /* 현재 화면 임시 세션 (탭/문항 이동 시 초기화) */
+      var uiSession = {
+        qid: null,
+        order: [],
+        correct: false,
+        wrongCount: 0,
+        lastWrong: false,
+        showDiagram: false,
+        hintLevel: 0, // 0:초기, 1:전략, 2:힌트1, 3:힌트2
+        strategyOpen: true,
+        showStepSol: false,
+        showHintAfterCorrect: false
+      };
+
+      /* 시뮬레이터 상태 */
+      var simState = {
+        u1: { w1: 1, w2: 2, w3: 3, w4: 4, minX: 2, maxX: 4 },
+        u2: { a: 2, b: 3 },
+        u3: { n: 10, p: 40, r: 4 },
+        u4: { m: 50, s: 10, a: 40, b: 70 }
+      };
+
+      function $id(id) { return document.getElementById(id); }
+
+      function escHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      /* 수식 회귀 방지 가드 */
+      function normalizeTex(tex) {
+        return String(tex == null ? "" : tex)
+          .replace(/&lt;/g, "\\lt ")
+          .replace(/&gt;/g, "\\gt ")
+          .replace(/\\le\s+ft\b/g, "\\left")
+          .replace(/\\(le|ge|neq|to|lt|gt)(?=[0-9\\({])/g, "\\$1 ");
+      }
+
+      function fallbackTexToHtml(tex, depth) {
+        var d = depth || 0;
+        if (d > 8) return escHtml(tex);
+        var s = d === 0 ? escHtml(normalizeTex(tex)) : String(tex);
+        s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, function (_, a, b) {
+          return '<span class="m-frac"><span class="m-num">' + fallbackTexToHtml(a, d + 1) +
+            '</span><span class="m-den">' + fallbackTexToHtml(b, d + 1) + '</span></span>';
+        });
+        s = s.replace(/\{\}_\{?([^{}\s]+)\}?\s*\\mathrm\{([CH])\}\s*_\{?([^{}\s]+)\}?/g, '<sub>$1</sub>$2<sub>$3</sub>');
+        s = s.replace(/\\left|\\right/g, "")
+          .replace(/\\displaystyle/g, "")
+          .replace(/\\text\{([^{}]+)\}/g, "$1")
+          .replace(/\\sqrt\{([^{}]+)\}/g, "√($1)")
+          .replace(/\\sum_\{([^{}]+)\}\^\{([^{}]+)\}/g, "∑<sub>$1</sub><sup>$2</sup>")
+          .replace(/\\sum/g, "∑")
+          .replace(/\\sigma\b/g, "σ").replace(/\\sim\b/g, "~").replace(/\\approx\b/g, "≈")
+          .replace(/\\times\b/g, "×").replace(/\\cdot\b/g, "·")
+          .replace(/\\le\b/g, "≤").replace(/\\ge\b/g, "≥").replace(/\\neq\b/g, "≠")
+          .replace(/\\lt\b/g, "&lt;").replace(/\\gt\b/g, "&gt;")
+          .replace(/\\implies\b/g, "⇒").replace(/\\to\b/g, "→").replace(/\\dots\b/g, "…")
+          .replace(/\\,|\\;|\\ /g, " ")
+          .replace(/\\\{/g, "{").replace(/\\\}/g, "}").replace(/\\%/g, "%");
+        s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>").replace(/\^([A-Za-z0-9])/g, "<sup>$1</sup>");
+        s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>").replace(/_([A-Za-z0-9])/g, "<sub>$1</sub>");
+        return s;
+      }
+
+      function renderMathText(raw) {
+        var str = String(raw == null ? "" : raw);
+        var out = [];
+        var i = 0, n = str.length, guard = 0;
+        while (i < n && guard < 2000) {
+          guard++;
+          var pos = str.indexOf("$", i);
+          if (pos === -1) {
+            out.push(formatPlain(str.slice(i)));
+            break;
+          }
+          if (pos > i) out.push(formatPlain(str.slice(i, pos)));
+          var isDisp = (pos + 1 < n && str.charAt(pos + 1) === "$");
+          var start = pos + (isDisp ? 2 : 1);
+          var end = str.indexOf(isDisp ? "$$" : "$", start);
+          if (end === -1) {
+            out.push(formatPlain(str.slice(pos)));
+            break;
+          }
+          var tex = normalizeTex(str.slice(start, end));
+          out.push('<span class="math-node" data-disp="' + (isDisp ? "1" : "0") + '" data-tex="' + escHtml(tex) + '">' + fallbackTexToHtml(tex, 0) + '</span>');
+          i = end + (isDisp ? 2 : 1);
+        }
+        return out.join("");
+      }
+
+      function formatPlain(s) {
+        return s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      }
+
+      function upgradeKaTeX(root) {
+        if (!window.katex || !root) return false;
+        var nodes = root.querySelectorAll(".math-node:not([data-katex='1'])");
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          var tex = el.getAttribute("data-tex") || "";
+          var disp = el.getAttribute("data-disp") === "1";
+          try {
+            window.katex.render(tex, el, { displayMode: disp, throwOnError: false });
+            el.setAttribute("data-katex", "1");
+          } catch (e) {}
+        }
+        return true;
+      }
+
+      /* 저장/불러오기 */
+      function loadState() {
+        var raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+            if (parsed.solved && typeof parsed.solved === "object") state.solved = parsed.solved;
+            if (parsed.font === "sm" || parsed.font === "md" || parsed.font === "lg") state.font = parsed.font;
+          }
+        } catch (e) {}
+        state.unitIdx = Math.max(0, Math.min(BOOK_DATA.units.length - 1, state.unitIdx));
+        state.tabIdx = Math.max(0, Math.min(6, state.tabIdx));
+      }
+
+      function saveState() {
+        var payload = {
+          answers: state.answers,
+          solved: state.solved,
+          totalQuestions: TOTAL_QUESTIONS,
+          font: state.font
+        };
+        safeStorage.set(STORAGE_KEY, JSON.stringify(payload));
+      }
+
+      function applyFont() {
+        document.documentElement.setAttribute("data-font", state.font);
+        var btn = $id("btnFontToggle");
+        if (btn) btn.textContent = state.font === "sm" ? "가·소" : (state.font === "lg" ? "가·대" : "가·중");
+      }
+
+      function countSolved() {
+        var c = 0;
+        for (var k in state.solved) {
+          if (state.solved[k]) c++;
+        }
+        return c;
+      }
+
+      /* 셔플 유틸 */
+      function shuffleArray(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function reshuffleDifferent(prev) {
+        var next = shuffleArray(prev);
+        var same = true;
+        for (var i = 0; i < prev.length; i++) {
+          if (prev[i] !== next[i]) { same = false; break; }
+        }
+        if (same && next.length > 1) {
+          var tmp = next[0]; next[0] = next[1]; next[1] = tmp;
+        }
+        return next;
+      }
+
+      function resetQuestionView(qid) {
+        uiSession = {
+          qid: qid || null,
+          order: shuffleArray([0, 1, 2, 3, 4]),
+          correct: false,
+          wrongCount: 0,
+          lastWrong: false,
+          showDiagram: false,
+          hintLevel: 0,
+          strategyOpen: true,
+          showStepSol: false,
+          showHintAfterCorrect: false
+        };
+      }
+
+      /* 고대비 인라인 SVG 다이어그램 */
+      function getSvgDiagram(id) {
+        var arrowDef = '<defs><marker id="arrI" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4F46E5"/></marker><marker id="arrE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#059669"/></marker></defs>';
+        if (id === "c1_pmf") {
+          return '<svg viewBox="0 0 540 190" role="img" aria-label="동전 2개 확률분포 막대그래프">' + arrowDef +
+            '<rect x="12" y="12" width="516" height="166" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<line x1="60" y1="145" x2="480" y2="145" stroke="#334155" stroke-width="2" marker-end="url(#arrI)"/>' +
+            '<line x1="60" y1="145" x2="60" y2="30" stroke="#334155" stroke-width="2" marker-end="url(#arrI)"/>' +
+            '<rect x="115" y="95" width="56" height="50" rx="6" fill="#818CF8"/><text x="143" y="87" text-anchor="middle" font-size="13" font-weight="800" fill="#3730A3">1/4</text><text x="143" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">X=0</text>' +
+            '<rect x="235" y="45" width="56" height="100" rx="6" fill="#4F46E5"/><text x="263" y="37" text-anchor="middle" font-size="13" font-weight="800" fill="#3730A3">1/2</text><text x="263" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">X=1</text>' +
+            '<rect x="355" y="95" width="56" height="50" rx="6" fill="#818CF8"/><text x="383" y="87" text-anchor="middle" font-size="13" font-weight="800" fill="#3730A3">1/4</text><text x="383" y="164" text-anchor="middle" font-size="13" font-weight="700" fill="#0F172A">X=2</text>' +
+            '<rect x="390" y="24" width="124" height="32" rx="8" fill="#ECFDF5" stroke="#34D399"/><text x="452" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">총합 = 1</text></svg>';
+        }
+        if (id === "c1_comp") {
+          return '<svg viewBox="0 0 540 160" role="img" aria-label="여사건 확률 바">' +
+            '<rect x="12" y="12" width="516" height="136" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<rect x="44" y="54" width="45" height="48" rx="8" fill="#FFE4E6" stroke="#E11D48" stroke-width="2"/><text x="66" y="83" text-anchor="middle" font-size="12" font-weight="800" fill="#9F1239">X=0</text>' +
+            '<rect x="94" y="54" width="402" height="48" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="2"/><text x="295" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#065F46">X ≥ 1 (여사건: 1 - P(X=0) = 9/10)</text>' +
+            '<text x="66" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#E11D48">1/10</text>' +
+            '<text x="295" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#059669">전체 확률 1에서 X=0만 제거!</text></svg>';
+        }
+        if (id === "c2_ev") {
+          return '<svg viewBox="0 0 540 180" role="img" aria-label="기댓값 무게중심 지렛대">' +
+            '<rect x="12" y="12" width="516" height="156" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<line x1="80" y1="104" x2="460" y2="104" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>' +
+            '<polygon points="270,106 250,145 290,145" fill="#4F46E5"/>' +
+            '<text x="270" y="162" text-anchor="middle" font-size="13" font-weight="800" fill="#3730A3">무게중심 E(X) = 2</text>' +
+            '<circle cx="120" cy="84" r="18" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2"/><text x="120" y="89" text-anchor="middle" font-size="12" font-weight="800" fill="#3730A3">1/4</text><text x="120" y="56" text-anchor="middle" font-size="13" font-weight="700">X=0</text>' +
+            '<circle cx="270" cy="76" r="26" fill="#4F46E5"/><text x="270" y="81" text-anchor="middle" font-size="13" font-weight="800" fill="#FFF">1/2</text><text x="270" y="42" text-anchor="middle" font-size="13" font-weight="700">X=2</text>' +
+            '<circle cx="420" cy="84" r="18" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2"/><text x="420" y="89" text-anchor="middle" font-size="12" font-weight="800" fill="#3730A3">1/4</text><text x="420" y="56" text-anchor="middle" font-size="13" font-weight="700">X=4</text></svg>';
+        }
+        if (id === "c2_lin") {
+          return '<svg viewBox="0 0 540 170" role="img" aria-label="aX+b 변환 비교">' + arrowDef +
+            '<rect x="12" y="12" width="516" height="146" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<rect x="34" y="42" width="160" height="86" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="2"/>' +
+            '<text x="114" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#3730A3">원래 변수 X</text>' +
+            '<text x="114" y="96" text-anchor="middle" font-size="12" fill="#1E293B">E(X), V(X), σ(X)</text>' +
+            '<line x1="204" y1="85" x2="294" y2="85" stroke="#059669" stroke-width="3" marker-end="url(#arrE)"/>' +
+            '<text x="249" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#059669">Y = aX + b</text>' +
+            '<rect x="306" y="34" width="202" height="102" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>' +
+            '<text x="407" y="62" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">E(Y) = aE(X) + b</text>' +
+            '<text x="407" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">V(Y) = a² V(X)</text>' +
+            '<text x="407" y="114" text-anchor="middle" font-size="13" font-weight="800" fill="#E11D48">σ(Y) = |a| σ(X)</text></svg>';
+        }
+        if (id === "c3_binom") {
+          return '<svg viewBox="0 0 540 185" role="img" aria-label="이항분포 히스토그램">' +
+            '<rect x="12" y="12" width="516" height="161" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<line x1="50" y1="145" x2="490" y2="145" stroke="#334155" stroke-width="2"/>' +
+            '<rect x="75" y="118" width="44" height="27" rx="5" fill="#C7D2FE"/><text x="97" y="162" text-anchor="middle" font-size="12">r=0</text>' +
+            '<rect x="145" y="78" width="44" height="67" rx="5" fill="#818CF8"/><text x="167" y="162" text-anchor="middle" font-size="12">r=1</text>' +
+            '<rect x="215" y="52" width="44" height="93" rx="5" fill="#4F46E5"/><text x="237" y="44" text-anchor="middle" font-size="12" font-weight="800" fill="#3730A3">최대</text><text x="237" y="162" text-anchor="middle" font-size="12">r=2</text>' +
+            '<rect x="285" y="88" width="44" height="57" rx="5" fill="#818CF8"/><text x="307" y="162" text-anchor="middle" font-size="12">r=3</text>' +
+            '<rect x="355" y="124" width="44" height="21" rx="5" fill="#C7D2FE"/><text x="377" y="162" text-anchor="middle" font-size="12">r=4</text>' +
+            '<rect x="425" y="138" width="44" height="7" rx="3" fill="#E0E7FF"/><text x="447" y="162" text-anchor="middle" font-size="12">r=5</text>' +
+            '<text x="380" y="46" font-size="13" font-weight="800" fill="#059669">B(5, 1/3) 분포</text></svg>';
+        }
+        if (id === "c3_moments") {
+          return '<svg viewBox="0 0 540 155" role="img" aria-label="이항분포 평균과 분산 공식">' +
+            '<rect x="12" y="12" width="516" height="131" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<rect x="34" y="38" width="142" height="78" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>' +
+            '<text x="105" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#3730A3">기댓값 E(X)</text>' +
+            '<text x="105" y="96" text-anchor="middle" font-size="18" font-weight="900" fill="#4F46E5">np</text>' +
+            '<rect x="199" y="38" width="142" height="78" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>' +
+            '<text x="270" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">분산 V(X)</text>' +
+            '<text x="270" y="96" text-anchor="middle" font-size="18" font-weight="900" fill="#059669">npq</text>' +
+            '<rect x="364" y="38" width="142" height="78" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>' +
+            '<text x="435" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#92400E">비율 관계</text>' +
+            '<text x="435" y="96" text-anchor="middle" font-size="15" font-weight="900" fill="#D97706">V(X)/E(X) = q</text></svg>';
+        }
+        if (id === "c4_pdf") {
+          return '<svg viewBox="0 0 540 185" role="img" aria-label="확률밀도함수 넓이">' + arrowDef +
+            '<rect x="12" y="12" width="516" height="161" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<line x1="70" y1="145" x2="470" y2="145" stroke="#334155" stroke-width="2" marker-end="url(#arrI)"/>' +
+            '<line x1="70" y1="145" x2="70" y2="30" stroke="#334155" stroke-width="2" marker-end="url(#arrI)"/>' +
+            '<polygon points="70,145 230,95 230,145" fill="#E0E7FF"/>' +
+            '<polygon points="230,95 390,45 390,145 230,145" fill="#6EE7B7" opacity="0.75"/>' +
+            '<line x1="70" y1="145" x2="390" y2="45" stroke="#4F46E5" stroke-width="3"/>' +
+            '<text x="70" y="162" text-anchor="middle" font-size="12" font-weight="700">0</text>' +
+            '<text x="230" y="162" text-anchor="middle" font-size="12" font-weight="700">2</text>' +
+            '<text x="390" y="162" text-anchor="middle" font-size="12" font-weight="700">4</text>' +
+            '<text x="310" y="115" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">넓이 = P(2≤X≤4)</text></svg>';
+        }
+        if (id === "c4_norm") {
+          return '<svg viewBox="0 0 540 190" role="img" aria-label="정규분포 표준화">' + arrowDef +
+            '<rect x="12" y="12" width="516" height="166" rx="14" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+            '<path d="M50,145 C120,145 150,42 270,42 C390,42 420,145 490,145" fill="none" stroke="#4F46E5" stroke-width="3"/>' +
+            '<path d="M210,145 L210,66 C230,48 250,42 270,42 C310,42 335,66 360,104 L360,145 Z" fill="#818CF8" opacity="0.45"/>' +
+            '<line x1="40" y1="145" x2="500" y2="145" stroke="#334155" stroke-width="2"/>' +
+            '<line x1="270" y1="42" x2="270" y2="145" stroke="#E11D48" stroke-dasharray="4 4" stroke-width="2"/>' +
+            '<text x="270" y="163" text-anchor="middle" font-size="12" font-weight="800" fill="#E11D48">m (Z=0)</text>' +
+            '<text x="210" y="163" text-anchor="middle" font-size="12" font-weight="700">m-σ (Z=-1)</text>' +
+            '<text x="360" y="163" text-anchor="middle" font-size="12" font-weight="700">m+2σ (Z=2)</text></svg>';
+        }
+        /* 순수 문제 도식화 (풀이 스포일러 없이 조건과 ?만 표기) */
+        return '<svg viewBox="0 0 520 155" role="img" aria-label="문제 조건 도식화">' +
+          '<rect x="10" y="10" width="500" height="135" rx="14" fill="#FFFFFF" stroke="#818CF8" stroke-width="1.5"/>' +
+          '<text x="260" y="42" text-anchor="middle" font-size="14" font-weight="800" fill="#3730A3">문제 조건 구조화</text>' +
+          '<rect x="34" y="62" width="195" height="60" rx="10" fill="#EEF2FF" stroke="#818CF8"/>' +
+          '<text x="131" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#3730A3">주어진 조건</text>' +
+          '<text x="131" y="108" text-anchor="middle" font-size="12" fill="#475569">확률분포 · 모수 정보</text>' +
+          '<text x="260" y="98" text-anchor="middle" font-size="22" font-weight="900" fill="#4F46E5">→</text>' +
+          '<rect x="291" y="62" width="195" height="60" rx="10" fill="#ECFDF5" stroke="#059669"/>' +
+          '<text x="388" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">구할 대상 (?)</text>' +
+          '<text x="388" y="108" text-anchor="middle" font-size="12" fill="#065F46">확률 또는 기댓값·분산</text></svg>';
+      }
+
+      /* 시뮬레이터 렌더링 */
+      function renderSimulator(unitId) {
+        var out = [];
+        out.push('<div class="card">');
+        if (unitId === 1) {
+          var s1 = simState.u1;
+          var sumW = s1.w1 + s1.w2 + s1.w3 + s1.w4;
+          var ps = [s1.w1 / sumW, s1.w2 / sumW, s1.w3 / sumW, s1.w4 / sumW];
+          var rangeP = 0;
+          for (var i = 0; i < 4; i++) {
+            var xv = i + 1;
+            if (xv >= s1.minX && xv <= s1.maxX) rangeP += ps[i];
+          }
+          out.push('<h3 class="section-title">🧪 1단원 훈련 · 이산확률분포표 정규화 시뮬레이터</h3>');
+          out.push('<p style="color:var(--muted);margin:0 0 12px;">' + renderMathText('각 값 $X=1,2,3,4$의 가중치를 조절하면 자동으로 확률의 총합이 $1$이 되도록 정규화됩니다.') + '</p>');
+          out.push('<div class="sim-preset-row">' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u1_eq">균등분포 (1:1:1:1)</button>' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u1_lin">비례분포 (1:2:3:4)</button></div>');
+          out.push('<div class="sim-grid">' +
+            '<div class="sim-ctrl"><label><span>X=1 가중치</span><span>' + s1.w1 + '</span></label><input type="range" min="1" max="10" value="' + s1.w1 + '" data-sim="u1.w1" /></div>' +
+            '<div class="sim-ctrl"><label><span>X=2 가중치</span><span>' + s1.w2 + '</span></label><input type="range" min="1" max="10" value="' + s1.w2 + '" data-sim="u1.w2" /></div>' +
+            '<div class="sim-ctrl"><label><span>X=3 가중치</span><span>' + s1.w3 + '</span></label><input type="range" min="1" max="10" value="' + s1.w3 + '" data-sim="u1.w3" /></div>' +
+            '<div class="sim-ctrl"><label><span>X=4 가중치</span><span>' + s1.w4 + '</span></label><input type="range" min="1" max="10" value="' + s1.w4 + '" data-sim="u1.w4" /></div></div>');
+          var bars = '';
+          for (var b = 0; b < 4; b++) {
+            var h = Math.round(ps[b] * 130);
+            var bx = 85 + b * 110;
+            var col = (b + 1 >= s1.minX && b + 1 <= s1.maxX) ? '#4F46E5' : '#CBD5E1';
+            bars += '<rect x="' + bx + '" y="' + (150 - h) + '" width="52" height="' + h + '" rx="6" fill="' + col + '"/>' +
+              '<text x="' + (bx + 26) + '" y="' + (142 - h) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">' + (ps[b] * 100).toFixed(1) + '%</text>' +
+              '<text x="' + (bx + 26) + '" y="168" text-anchor="middle" font-size="13" font-weight="700">X=' + (b + 1) + '</text>';
+          }
+          var ex1 = ps[0] * 1 + ps[1] * 2 + ps[2] * 3 + ps[3] * 4;
+          out.push('<div class="sim-stage"><svg viewBox="0 0 540 185" role="img" aria-label="1단원 확률분포 시뮬레이터">' +
+            '<line x1="50" y1="150" x2="495" y2="150" stroke="#334155" stroke-width="2"/>' + bars + '</svg></div>');
+          out.push('<div class="sim-metrics">' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">정규화 상수 k = 1/합</div><div class="sim-metric-val">1 / ' + sumW + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">확률 총합 ∑p_i</div><div class="sim-metric-val">1.000</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">P(2 ≤ X ≤ 4)</div><div class="sim-metric-val">' + rangeP.toFixed(3) + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">기댓값 E(X)</div><div class="sim-metric-val">' + ex1.toFixed(2) + '</div></div></div>');
+        } else if (unitId === 2) {
+          var s2 = simState.u2;
+          var baseE = 4, baseV = 9, baseS = 3;
+          var ey = s2.a * baseE + s2.b;
+          var vy = s2.a * s2.a * baseV;
+          var sy = Math.abs(s2.a) * baseS;
+          out.push('<h3 class="section-title">🧪 2단원 훈련 · 일차변환 Y = aX + b 실시간 시뮬레이터</h3>');
+          out.push('<p style="color:var(--muted);margin:0 0 12px;">' + renderMathText('기준 변수 $X$ ($E(X)=4, V(X)=9, \\sigma(X)=3$)에 대해 $a, b$를 바꾸며 평행이동($+b$)이 분산·표준편차에 무관함을 확인하세요.') + '</p>');
+          out.push('<div class="sim-preset-row">' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u2_neg">음수 배율 (Y = -2X + 5)</button>' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u2_shift">순수 평행이동 (Y = X + 6)</button></div>');
+          out.push('<div class="sim-grid">' +
+            '<div class="sim-ctrl"><label><span>배율 a</span><span>' + s2.a + '</span></label><input type="range" min="-4" max="4" value="' + s2.a + '" data-sim="u2.a" /></div>' +
+            '<div class="sim-ctrl"><label><span>평행이동 b</span><span>' + s2.b + '</span></label><input type="range" min="-10" max="10" value="' + s2.b + '" data-sim="u2.b" /></div></div>');
+          var wOrig = 90;
+          var wNew = Math.max(18, Math.min(220, Math.abs(s2.a) * 55));
+          out.push('<div class="sim-stage"><svg viewBox="0 0 540 165" role="img" aria-label="aX+b 변환 비교">' +
+            '<rect x="30" y="24" width="210" height="116" rx="12" fill="#EEF2FF" stroke="#818CF8"/>' +
+            '<text x="135" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#3730A3">원래 X (평균 4, σ=3)</text>' +
+            '<line x1="' + (135 - wOrig / 2) + '" y1="95" x2="' + (135 + wOrig / 2) + '" y2="95" stroke="#4F46E5" stroke-width="8" stroke-linecap="round"/>' +
+            '<circle cx="135" cy="95" r="7" fill="#1E1B4B"/>' +
+            '<text x="135" y="124" text-anchor="middle" font-size="11.5" fill="#475569">퍼짐 폭: σ(X) = 3</text>' +
+            '<rect x="280" y="24" width="230" height="116" rx="12" fill="#ECFDF5" stroke="#059669"/>' +
+            '<text x="395" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">Y = ' + s2.a + 'X ' + (s2.b >= 0 ? '+ ' + s2.b : '- ' + Math.abs(s2.b)) + '</text>' +
+            '<line x1="' + (395 - wNew / 2) + '" y1="95" x2="' + (395 + wNew / 2) + '" y2="95" stroke="#059669" stroke-width="8" stroke-linecap="round"/>' +
+            '<circle cx="395" cy="95" r="7" fill="#064E3B"/>' +
+            '<text x="395" y="124" text-anchor="middle" font-size="11.5" fill="#065F46">퍼짐 폭: |a|σ(X) = ' + sy + '</text></svg></div>');
+          out.push('<div class="sim-metrics">' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">E(Y) = aE(X)+b</div><div class="sim-metric-val">' + ey + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">V(Y) = a²V(X)</div><div class="sim-metric-val">' + vy + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">σ(Y) = |a|σ(X)</div><div class="sim-metric-val">' + sy + '</div></div></div>');
+        } else if (unitId === 3) {
+          var s3 = simState.u3;
+          var n3 = s3.n, p3 = s3.p / 100, q3 = 1 - p3;
+          var r3 = Math.min(n3, s3.r);
+          function nCr(n, r) {
+            if (r < 0 || r > n) return 0;
+            var res = 1;
+            for (var k = 1; k <= Math.min(r, n - r); k++) res = res * (n - k + 1) / k;
+            return res;
+          }
+          var probs3 = [], maxP3 = 0.001;
+          for (var k3 = 0; k3 <= n3; k3++) {
+            var pk = nCr(n3, k3) * Math.pow(p3, k3) * Math.pow(q3, n3 - k3);
+            probs3.push(pk);
+            if (pk > maxP3) maxP3 = pk;
+          }
+          var bw = Math.max(12, Math.floor(440 / (n3 + 1)) - 4);
+          var stepX = 450 / (n3 + 1);
+          var bSvg = '';
+          for (var m3 = 0; m3 <= n3; m3++) {
+            var bh = Math.round((probs3[m3] / maxP3) * 115);
+            var bx3 = Math.round(48 + m3 * stepX);
+            var fill3 = (m3 === r3) ? '#E11D48' : '#4F46E5';
+            bSvg += '<rect x="' + bx3 + '" y="' + (145 - bh) + '" width="' + bw + '" height="' + bh + '" rx="4" fill="' + fill3 + '"/>';
+            if (n3 <= 12 || m3 % 2 === 0 || m3 === r3) {
+              bSvg += '<text x="' + (bx3 + bw / 2) + '" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="' + (m3 === r3 ? '#E11D48' : '#334155') + '">' + m3 + '</text>';
+            }
+          }
+          out.push('<h3 class="section-title">🧪 3단원 훈련 · 이항분포 B(n, p) 막대그래프 시뮬레이터</h3>');
+          out.push('<p style="color:var(--muted);margin:0 0 12px;">' + renderMathText('시행 횟수 $n$과 성공 확률 $p$를 조절하며 평균 $np$, 분산 $npq$와 특정 횟수 $P(X=r)$을 실시간 확인하세요.') + '</p>');
+          out.push('<div class="sim-preset-row">' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u3_coin">동전 10회 (n=10, p=0.5)</button>' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u3_skew">치우친 분포 (n=12, p=0.2)</button></div>');
+          out.push('<div class="sim-grid">' +
+            '<div class="sim-ctrl"><label><span>시행 횟수 n</span><span>' + n3 + '</span></label><input type="range" min="4" max="20" value="' + n3 + '" data-sim="u3.n" /></div>' +
+            '<div class="sim-ctrl"><label><span>성공 확률 p</span><span>' + p3.toFixed(2) + '</span></label><input type="range" min="10" max="90" step="5" value="' + s3.p + '" data-sim="u3.p" /></div>' +
+            '<div class="sim-ctrl"><label><span>강조 횟수 r (빨강)</span><span>' + r3 + '</span></label><input type="range" min="0" max="' + n3 + '" value="' + r3 + '" data-sim="u3.r" /></div></div>');
+          out.push('<div class="sim-stage"><svg viewBox="0 0 540 180" role="img" aria-label="이항분포 시뮬레이터">' +
+            '<line x1="40" y1="145" x2="505" y2="145" stroke="#334155" stroke-width="2"/>' + bSvg + '</svg></div>');
+          out.push('<div class="sim-metrics">' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">평균 E(X) = np</div><div class="sim-metric-val">' + (n3 * p3).toFixed(2) + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">분산 V(X) = npq</div><div class="sim-metric-val">' + (n3 * p3 * q3).toFixed(2) + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">표준편차 σ(X)</div><div class="sim-metric-val">' + Math.sqrt(n3 * p3 * q3).toFixed(2) + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">P(X = ' + r3 + ')</div><div class="sim-metric-val">' + probs3[r3].toFixed(4) + '</div></div></div>');
+        } else {
+          var s4 = simState.u4;
+          var lo = Math.min(s4.a, s4.b), hi = Math.max(s4.a, s4.b);
+          var z1 = (lo - s4.m) / s4.s;
+          var z2 = (hi - s4.m) / s4.s;
+          function normCdf(z) {
+            var sign = z < 0 ? -1 : 1;
+            var x = Math.abs(z) / Math.SQRT2;
+            var t = 1 / (1 + 0.3275911 * x);
+            var erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+            return 0.5 * (1 + sign * erf);
+          }
+          var prob4 = Math.max(0, normCdf(z2) - normCdf(z1));
+          function zToX(z) { return 270 + Math.max(-3.5, Math.min(3.5, z)) * 60; }
+          function zToY(z) { return 145 - 105 * Math.exp(-0.5 * z * z); }
+          var curvePts = [], shadePts = [];
+          for (var zi = -3.5; zi <= 3.51; zi += 0.1) {
+            curvePts.push(zToX(zi).toFixed(1) + ',' + zToY(zi).toFixed(1));
+          }
+          var cZ1 = Math.max(-3.5, Math.min(3.5, z1));
+          var cZ2 = Math.max(-3.5, Math.min(3.5, z2));
+          shadePts.push(zToX(cZ1).toFixed(1) + ',145');
+          for (var zj = cZ1; zj <= cZ2 + 0.001; zj += 0.08) {
+            var cz = Math.min(zj, cZ2);
+            shadePts.push(zToX(cz).toFixed(1) + ',' + zToY(cz).toFixed(1));
+          }
+          shadePts.push(zToX(cZ2).toFixed(1) + ',145');
+          out.push('<h3 class="section-title">🧪 4단원 훈련 · 정규분포 N(m, σ²) 표준화 시뮬레이터</h3>');
+          out.push('<p style="color:var(--muted);margin:0 0 12px;">' + renderMathText('평균 $m$, 표준편차 $\\sigma$, 구간 $[a, b]$를 조절하며 표준화 $Z=\\dfrac{X-m}{\\sigma}$와 곡선 아래 넓이를 확인하세요.') + '</p>');
+          out.push('<div class="sim-preset-row">' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u4_std">m ± σ 구간 (약 68.3%)</button>' +
+            '<button type="button" class="btn btn-soft" data-act="simBtn" data-val="u4_2s">m ± 2σ 구간 (약 95.4%)</button></div>');
+          out.push('<div class="sim-grid">' +
+            '<div class="sim-ctrl"><label><span>평균 m</span><span>' + s4.m + '</span></label><input type="range" min="30" max="70" value="' + s4.m + '" data-sim="u4.m" /></div>' +
+            '<div class="sim-ctrl"><label><span>표준편차 σ</span><span>' + s4.s + '</span></label><input type="range" min="5" max="20" value="' + s4.s + '" data-sim="u4.s" /></div>' +
+            '<div class="sim-ctrl"><label><span>구간 시작 a</span><span>' + s4.a + '</span></label><input type="range" min="10" max="90" value="' + s4.a + '" data-sim="u4.a" /></div>' +
+            '<div class="sim-ctrl"><label><span>구간 끝 b</span><span>' + s4.b + '</span></label><input type="range" min="10" max="90" value="' + s4.b + '" data-sim="u4.b" /></div></div>');
+          out.push('<div class="sim-stage"><svg viewBox="0 0 540 180" role="img" aria-label="정규분포 표준화 곡선">' +
+            '<polygon points="' + shadePts.join(' ') + '" fill="#818CF8" opacity="0.5"/>' +
+            '<polyline points="' + curvePts.join(' ') + '" fill="none" stroke="#4F46E5" stroke-width="3"/>' +
+            '<line x1="45" y1="145" x2="495" y2="145" stroke="#334155" stroke-width="2"/>' +
+            '<line x1="270" y1="40" x2="270" y2="145" stroke="#E11D48" stroke-dasharray="4 4" stroke-width="1.8"/>' +
+            '<text x="270" y="164" text-anchor="middle" font-size="12" font-weight="800" fill="#E11D48">m=' + s4.m + ' (Z=0)</text>' +
+            '<text x="' + zToX(cZ1).toFixed(1) + '" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#3730A3">z₁=' + z1.toFixed(1) + '</text>' +
+            '<text x="' + zToX(cZ2).toFixed(1) + '" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#3730A3">z₂=' + z2.toFixed(1) + '</text></svg></div>');
+          out.push('<div class="sim-metrics">' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">표준화 z₁</div><div class="sim-metric-val">' + z1.toFixed(2) + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">표준화 z₂</div><div class="sim-metric-val">' + z2.toFixed(2) + '</div></div>' +
+            '<div class="sim-metric-box"><div class="sim-metric-label">P(' + lo + ' ≤ X ≤ ' + hi + ')</div><div class="sim-metric-val">' + prob4.toFixed(4) + '</div></div></div>');
+        }
+        out.push('<div class="card-next-row"><button type="button" class="btn btn-primary" data-act="setTab" data-val="4">연습 1 풀러 가기 ▶</button></div>');
+        out.push('</div>');
+        return out.join("");
+      }
+
+      /* v2.2 전체 지도 (Big Picture Map) 렌더링 */
+      function renderFullMap(currentUnitIdx) {
+        var mapItems = BOOK_DATA.curriculumMap || [];
+        var out = [];
+        var arrowDef = '<defs><marker id="mapArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#6366F1"/></marker></defs>';
+
+        var svgNodes = [];
+        var boxW = 148, gap = 26, startX = 24;
+        for (var i = 0; i < mapItems.length; i++) {
+          var item = mapItems[i];
+          var x = startX + i * (boxW + gap);
+          var isCur = (i === currentUnitIdx);
+          var fillBg = isCur ? "#4F46E5" : "#FFFFFF";
+          var strokeCol = isCur ? "#3730A3" : "#CBD5E1";
+          var titleCol = isCur ? "#FFFFFF" : "#0F172A";
+          var subCol = isCur ? "#E0E7FF" : "#4F46E5";
+          var badgeCol = isCur ? "#FEF08A" : "#64748B";
+
+          svgNodes.push(
+            '<rect x="' + x + '" y="24" width="' + boxW + '" height="78" rx="12" fill="' + fillBg + '" stroke="' + strokeCol + '" stroke-width="' + (isCur ? '2.5' : '1.5') + '"/>' +
+            '<text x="' + (x + boxW / 2) + '" y="46" text-anchor="middle" font-size="11" font-weight="800" fill="' + badgeCol + '">' + (isCur ? '📍 현재 단원' : item.code) + '</text>' +
+            '<text x="' + (x + boxW / 2) + '" y="68" text-anchor="middle" font-size="13.5" font-weight="900" fill="' + titleCol + '">' + escHtml(item.shortTitle) + '</text>' +
+            '<text x="' + (x + boxW / 2) + '" y="88" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + subCol + '">' + (i < 3 ? '이산 확률' : '연속 · 정규') + '</text>'
+          );
+          if (i < mapItems.length - 1) {
+            var ax1 = x + boxW + 3;
+            var ax2 = x + boxW + gap - 4;
+            svgNodes.push('<line x1="' + ax1 + '" y1="63" x2="' + ax2 + '" y2="63" stroke="#6366F1" stroke-width="2.2" marker-end="url(#mapArr)"/>');
+          }
+        }
+
+        out.push('<section class="full-map-card">');
+        out.push('<div class="intro-sec-head">' +
+          '<h3>🧭 확률변수와 확률분포 전체 지도 (Big Picture)</h3>' +
+          '<span class="intro-sec-sub">원하는 단원 카드를 눌러 바로 이동할 수 있습니다</span></div>');
+
+        out.push('<div class="map-svg-box"><svg viewBox="0 0 720 124" role="img" aria-label="확률변수와 확률분포 4단원 전체 흐름 지도">' +
+          arrowDef +
+          '<rect x="10" y="10" width="538" height="104" rx="16" fill="#EEF2FF" opacity="0.45" stroke="#C7D2FE" stroke-dasharray="5 4"/>' +
+          '<rect x="556" y="10" width="154" height="104" rx="16" fill="#ECFDF5" opacity="0.6" stroke="#6EE7B7" stroke-dasharray="5 4"/>' +
+          svgNodes.join("") +
+          '</svg></div>');
+
+        var curUnit = BOOK_DATA.units[currentUnitIdx];
+        if (curUnit && curUnit.intro) {
+          out.push('<div class="map-context-strip">' +
+            '<div class="map-context-pill"><strong>◀ 이전 연결 (출발점)</strong>' + renderMathText(curUnit.intro.prevLink) + '</div>' +
+            '<div class="map-context-pill"><strong>다음 연결 (확장 방향) ▶</strong>' + renderMathText(curUnit.intro.nextLink) + '</div></div>');
+        }
+
+        out.push('<div class="map-nodes-grid">');
+        for (var j = 0; j < mapItems.length; j++) {
+          var m = mapItems[j];
+          var uObj = BOOK_DATA.units[m.unitIdx];
+          var sc = 0;
+          if (uObj && uObj.questions) {
+            for (var q = 0; q < uObj.questions.length; q++) {
+              if (state.solved[uObj.questions[q].id]) sc++;
+            }
+          }
+          var totalQ = (uObj && uObj.questions) ? uObj.questions.length : 3;
+          var curCls = (j === currentUnitIdx) ? ' is-current' : '';
+          var statusTxt = (j === currentUnitIdx)
+            ? ('📍 현재 위치 · ' + sc + '/' + totalQ)
+            : (sc === totalQ ? '✓ 완료 (' + sc + '/' + totalQ + ')' : (sc + '/' + totalQ + ' 완료'));
+
+          out.push('<button type="button" class="map-node-btn' + curCls + '" data-act="goUnit" data-val="' + m.unitIdx + '">' +
+            '<div class="map-node-head"><span class="map-node-code">' + escHtml(m.code) + '</span><span class="map-node-status">' + statusTxt + '</span></div>' +
+            '<div class="map-node-title">' + renderMathText(m.title) + '</div>' +
+            '<div class="map-node-formula">' + renderMathText(m.formula) + '</div>' +
+            '<div class="map-node-bridge">→ ' + renderMathText(m.bridge) + '</div>' +
+            '</button>');
+        }
+        out.push('</div>');
+
+        out.push('<div class="intro-cta-bar">' +
+          '<span class="intro-cta-note">전체 흐름을 확인했다면, 이제 핵심 개념으로 들어가 볼까요?</span>' +
+          '<button type="button" class="btn btn-primary" data-act="setTab" data-val="1">개념 학습 시작하기 →</button></div>');
+        out.push('</section>');
+        return out.join("");
+      }
+
+      /* v2.2 도입 탭 렌더링 */
+      function renderIntro(unit, unitIdx) {
+        var intro = unit.intro;
+        if (!intro) return "";
+        var out = [];
+
+        out.push('<section class="intro-hero">');
+        out.push('<span class="intro-tag">🌟 ' + escHtml(unit.code) + ' 학습 도입 · 왜 배울까?</span>');
+        out.push('<h2>' + renderMathText(intro.question) + '</h2>');
+        out.push('<p class="intro-lead">' + renderMathText(intro.story) + '</p>');
+        if (intro.chips && intro.chips.length > 0) {
+          out.push('<div class="intro-chips">');
+          for (var ch = 0; ch < intro.chips.length; ch++) {
+            out.push('<span class="intro-chip">' + escHtml(intro.chips[ch]) + '</span>');
+          }
+          out.push('</div>');
+        }
+        out.push('</section>');
+
+        out.push('<section class="intro-grid">');
+        out.push('<div class="intro-card problem">' +
+          '<span class="intro-card-kicker">BEFORE · 현실의 한계</span>' +
+          '<h3>❓ ' + renderMathText(intro.problemTitle || '현실의 문제') + '</h3>' +
+          '<ul class="intro-bullet-list">');
+        var pList = intro.problemPoints || [];
+        for (var p = 0; p < pList.length; p++) {
+          out.push('<li>' + renderMathText(pList[p]) + '</li>');
+        }
+        out.push('</ul></div>');
+
+        out.push('<div class="intro-card solution">' +
+          '<span class="intro-card-kicker">AFTER · 수학적 해법</span>' +
+          '<h3>💡 ' + renderMathText(intro.solutionTitle || '수학적 해결 원리') + '</h3>' +
+          '<ul class="intro-bullet-list">');
+        var sList = intro.solutionPoints || [];
+        for (var s = 0; s < sList.length; s++) {
+          out.push('<li>' + renderMathText(sList[s]) + '</li>');
+        }
+        out.push('</ul></div>');
+        out.push('</section>');
+
+        out.push('<section class="intro-roadmap">');
+        out.push('<div class="intro-sec-head">' +
+          '<h3>🗺️ ' + escHtml(unit.code) + ' 4단계 학습 흐름</h3>' +
+          '<span class="intro-sec-sub">단계를 클릭하면 해당 탭으로 바로 이동합니다</span></div>');
+        out.push('<div class="roadmap-steps">');
+        for (var i = 0; i < intro.roadmap.length; i++) {
+          var rm = intro.roadmap[i];
+          var targetTab = typeof rm.tab === "number" ? rm.tab : (i + 1);
+          out.push('<button type="button" class="roadmap-step" data-act="setTab" data-val="' + targetTab + '">' +
+            '<div class="roadmap-step-top"><span class="roadmap-step-num">' + (i + 1) + '</span><strong>[' + escHtml(rm.step) + ']</strong></div>' +
+            '<span>' + renderMathText(rm.desc) + '</span></button>');
+        }
+        out.push('</div></section>');
+
+        out.push(renderFullMap(unitIdx));
+        return out.join("");
+      }
+
+      /* 예제 & 연습 100% 동일 상·하단 분리 레이아웃 */
+      function renderInteractiveProblemCard(item, unitIdx, tabIdx) {
+        if (uiSession.qid !== item.id) resetQuestionView(item.id);
+        var out = [];
+        out.push('<div class="split-wrap">');
+
+        /* 상단 문제창 */
+        out.push('<section class="q-problem-pane">');
+        out.push('<div class="q-meta-row">' +
+          '<span class="q-badge ' + (item.isExample ? 'ex' : '') + '">' + escHtml(item.label) + '</span>' +
+          '<span style="font-size:0.82em;color:var(--muted);font-weight:700;">' + (item.isExample ? '대표 예제 (진도 미합산)' : '실전 연습문항') + '</span></div>');
+        out.push('<div class="q-stem">' + renderMathText(item.stem) + '</div>');
+        out.push('</section>');
+
+        /* 하단 작업창 */
+        out.push('<section class="q-work-pane" id="workPane">');
+        out.push('<span class="choices-label">보기 선택 (5지선다)</span>');
+
+        var maxLen = 0;
+        for (var i = 0; i < item.choices.length; i++) {
+          if (item.choices[i].length > maxLen) maxLen = item.choices[i].length;
+        }
+        var gridCls = maxLen <= 14 ? "choices-1row" : (maxLen <= 24 ? "choices-fluid" : (maxLen <= 40 ? "choices-2col" : "choices-1col"));
+        var nums = ["①", "②", "③", "④", "⑤"];
+
+        out.push('<div class="choices-grid ' + gridCls + '">');
+        for (var c = 0; c < uiSession.order.length; c++) {
+          var origIdx = uiSession.order[c];
+          var isCorrBtn = uiSession.correct && origIdx === item.ans;
+          out.push('<button type="button" class="choice-btn ' + (isCorrBtn ? 'is-correct' : '') + '" data-act="pickChoice" data-val="' + origIdx + '"' + (uiSession.correct ? ' disabled' : '') + '>' +
+            '<span class="choice-num">' + nums[c] + '</span>' +
+            '<span>' + renderMathText(item.choices[origIdx]) + '</span></button>');
+        }
+        out.push('</div>');
+
+        /* 피드백 배너 */
+        if (uiSession.correct) {
+          out.push('<div class="feedback-banner feedback-ok"><span>🎉 정답입니다! 아래 단계적 풀이와 함정 포인트를 확인하세요.</span>' +
+            '<button type="button" class="btn" data-act="retryQ">🔄 다시 풀기</button></div>');
+        } else if (uiSession.lastWrong) {
+          out.push('<div class="feedback-banner feedback-wrong"><span>❌ 오답입니다. (' + uiSession.wrongCount + '회) 보기 순서가 재배치되었습니다. 다시 선택해 보세요.</span></div>');
+        }
+
+        /* 열리는 창 영역 (조작 버튼 위쪽) */
+        if (uiSession.showDiagram) {
+          out.push('<div class="pure-diagram-wrap" data-act="toggleDiagram">' + getSvgDiagram(item.diagramId) +
+            '<div class="diagram-cap">▲ 그림을 누르면 접힙니다</div></div>');
+        }
+
+        var showHintsArea = (!uiSession.correct && uiSession.hintLevel >= 1) || (uiSession.correct && uiSession.showHintAfterCorrect);
+        if (showHintsArea) {
+          out.push('<div class="strategy-card">' +
+            '<div class="strategy-head" data-act="toggleStrategy"><span>🧭 접근 전략 & 핵심 발상</span><span>' + (uiSession.strategyOpen ? '접기 ▲' : '펼치기 ▼') + '</span></div>' +
+            (uiSession.strategyOpen ? '<div class="strategy-body">' + renderMathText(item.strategy) + '</div>' : '') + '</div>');
+          if (uiSession.hintLevel >= 2 || uiSession.correct) {
+            out.push('<div class="hint-card"><strong>💡 힌트 1:</strong> ' + renderMathText(item.h1) + '</div>');
+          }
+          if (uiSession.hintLevel >= 3 || uiSession.correct) {
+            out.push('<div class="hint-card"><strong>🔑 힌트 2:</strong> ' + renderMathText(item.h2) + '</div>');
+          }
+        }
+
+        /* 조작 버튼 툴바 */
+        out.push('<div class="action-toolbar">');
+        out.push('<button type="button" class="btn btn-soft" data-act="toggleDiagram">🖼️ 문제 도식화 ' + (uiSession.showDiagram ? '접기' : '보기') + '</button>');
+        if (!uiSession.correct) {
+          if (uiSession.hintLevel === 0) {
+            out.push('<button type="button" class="btn btn-amber" data-act="nextHint">🧭 접근 전략 & 핵심 발상 보기</button>');
+          } else if (uiSession.hintLevel === 1) {
+            out.push('<button type="button" class="btn btn-amber" data-act="nextHint">💡 힌트 1 보기</button>');
+          } else if (uiSession.hintLevel === 2) {
+            out.push('<button type="button" class="btn btn-amber" data-act="nextHint">🔑 힌트 2 보기</button>');
+          } else {
+            out.push('<button type="button" class="btn btn-amber" data-act="toggleStepSol">📝 단계적 풀이 ' + (uiSession.showStepSol ? '숨기기' : '보기') + '</button>');
+          }
+        } else {
+          out.push('<button type="button" class="btn" data-act="toggleHintAfter">💡 힌트 다시 보기 ' + (uiSession.showHintAfterCorrect ? '▲' : '▼') + '</button>');
+        }
+        out.push('</div>');
+
+        /* 단계적 풀이 + 함정 포인트 동시 공개 */
+        if (uiSession.correct || (uiSession.hintLevel >= 3 && uiSession.showStepSol)) {
+          out.push('<div class="solution-box"><h4>📝 단계적 풀이</h4>');
+          for (var s = 0; s < item.sol.length; s++) {
+            out.push('<div class="sol-step">' + renderMathText((s + 1) + '단계. ' + item.sol[s]) + '</div>');
+          }
+          out.push('</div>');
+          out.push('<div class="trap-box"><h4>⚠️ 함정 포인트 & 검산 체크</h4><div>' + renderMathText(item.trap) + '</div></div>');
+        }
+
+        /* 다음 이동 버튼 */
+        out.push('<div class="card-next-row">');
+        if (item.isExample) {
+          out.push('<button type="button" class="btn btn-primary" data-act="setTab" data-val="3">훈련 시뮬레이터로 이동 ▶</button>');
+        } else if (tabIdx < 6) {
+          out.push('<button type="button" class="btn btn-primary" data-act="setTab" data-val="' + (tabIdx + 1) + '">다음 연습문항 ▶</button>');
+        } else {
+          out.push('<button type="button" class="btn btn-primary" data-act="nextUnit">다음 단원으로 이동 ▶</button>');
+        }
+        out.push('</div>');
+
+        out.push('</section></div>');
+        return out.join("");
+      }
+
+      /* 5단원 종합 성취도 리포트 */
+      function renderReport() {
+        var out = [];
+        var solvedCnt = countSolved();
+        var pct = Math.round((solvedCnt / TOTAL_QUESTIONS) * 100);
+        var totalWrong = 0;
+        var weakUnit = null, minRate = 2;
+        var pendingBtns = [];
+
+        for (var u = 0; u < 4; u++) {
+          var unit = BOOK_DATA.units[u];
+          var uSolved = 0;
+          for (var q = 0; q < unit.questions.length; q++) {
+            var qObj = unit.questions[q];
+            var rec = state.answers[qObj.id];
+            if (rec && rec.wrongCount) totalWrong += rec.wrongCount;
+            if (state.solved[qObj.id]) {
+              uSolved++;
+            } else {
+              pendingBtns.push('<button type="button" class="btn btn-soft" data-act="jumpQ" data-val="' + u + ':' + (4 + q) + '">' + unit.code + ' ' + qObj.label + (rec && rec.wrongCount ? ' (오답 ' + rec.wrongCount + '회)' : ' (미완료)') + '</button>');
+            }
+          }
+          var rate = uSolved / unit.questions.length;
+          if (rate < minRate) { minRate = rate; weakUnit = unit; }
+        }
+
+        out.push('<div class="card">');
+        out.push('<h2 class="section-title">📊 종합 성취도 리포트</h2>');
+        out.push('<div class="kpi-grid">' +
+          '<div class="kpi-card"><div class="kpi-val">' + solvedCnt + ' / ' + TOTAL_QUESTIONS + '</div><div class="kpi-lbl">완료 연습문항</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + pct + '%</div><div class="kpi-lbl">전체 달성률</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + totalWrong + '회</div><div class="kpi-lbl">누적 오답 시도</div></div>' +
+          '<div class="kpi-card"><div class="kpi-val">' + (pct === 100 ? '마스터' : (weakUnit ? weakUnit.code : '-')) + '</div><div class="kpi-lbl">집중 보완 추천</div></div></div>');
+
+        out.push('<h3 style="margin:0 0 12px;font-size:1.05em;">단원별 성취도</h3>');
+        for (var j = 0; j < 4; j++) {
+          var un = BOOK_DATA.units[j];
+          var us = 0;
+          for (var k = 0; k < un.questions.length; k++) if (state.solved[un.questions[k].id]) us++;
+          var up = Math.round((us / un.questions.length) * 100);
+          out.push('<div class="bar-row"><div class="bar-meta"><span>' + un.code + ' · ' + renderMathText(un.title) + '</span><span>' + us + '/' + un.questions.length + ' (' + up + '%)</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + up + '%"></div></div></div>');
+        }
+
+        out.push('<div class="formula-box" style="margin-top:18px;"><strong>🧭 자동 진단:</strong> ' +
+          (pct === 100 ? '모든 단원의 12문항을 완벽하게 정복했습니다! 최상위권 실전 감각을 유지하세요.' :
+            '현재 가장 보완이 필요한 단원은 <strong>' + weakUnit.code + ' (' + renderMathText(weakUnit.title) + ')</strong>입니다. 아래 바로가기 버튼으로 미완료 문항을 마무리해 보세요.') + '</div>');
+
+        if (pendingBtns.length > 0) {
+          out.push('<h3 style="margin:18px 0 8px;font-size:1em;">🎯 미완료 · 오답 문항 바로가기</h3>');
+          out.push('<div class="jump-list">' + pendingBtns.join("") + '</div>');
+        }
+        out.push('</div>');
+        return out.join("");
+      }
+
+      /* 전체 화면 렌더링 */
+      function renderAll(preserveScroll) {
+        var mainScroll = $id("mainScroll");
+        var oldOuter = preserveScroll && mainScroll ? mainScroll.scrollTop : 0;
+        var oldWorkEl = $id("workPane");
+        var oldInner = preserveScroll && oldWorkEl ? oldWorkEl.scrollTop : 0;
+
+        var unit = BOOK_DATA.units[state.unitIdx];
+        var solvedCnt = countSolved();
+
+        /* 헤더 갱신 */
+        $id("hdrUnitBadge").textContent = unit.code;
+        var tr = $id("hdrTrackBadge");
+        tr.textContent = unit.track;
+        tr.className = "hdr-track " + (unit.trackClass || "");
+        $id("hdrTitle").innerHTML = renderMathText(unit.title);
+        $id("hdrProgText").textContent = solvedCnt + " / " + TOTAL_QUESTIONS;
+        $id("hdrProgFill").style.width = Math.round((solvedCnt / TOTAL_QUESTIONS) * 100) + "%";
+
+        /* 본문 렌더링 */
+        var isSplit = !unit.isReport && (state.tabIdx === 2 || state.tabIdx >= 4);
+        if (mainScroll) mainScroll.classList.toggle("is-split-mode", isSplit);
+
+        var html = "";
+        if (unit.isReport) {
+          html = renderReport();
+        } else if (state.tabIdx === 0) {
+          html = renderIntro(unit, state.unitIdx);
+        } else if (state.tabIdx === 1) {
+          var out = [];
+          if (unit.glossary && unit.glossary.length > 0) {
+            out.push('<section class="glossary-card">');
+            out.push('<div class="glossary-head"><span class="glossary-badge">용어 사전</span><h3 class="glossary-title">📖 ' + escHtml(unit.code) + ' 핵심 용어 직관 정리표</h3></div>');
+            out.push('<div class="glossary-table-wrap"><table class="glossary-table"><thead><tr><th>용어</th><th>직관적 의미 (한 줄 비유)</th><th>구체적 예시</th></tr></thead><tbody>');
+            for (var g = 0; g < unit.glossary.length; g++) {
+              var gi = unit.glossary[g];
+              out.push('<tr><td class="glossary-term">' + renderMathText(gi.term) + '</td><td>' + renderMathText(gi.meaning) + '</td><td>' + renderMathText(gi.example) + '</td></tr>');
+            }
+            out.push('</tbody></table></div></section>');
+          }
+          for (var c = 0; c < unit.concepts.length; c++) {
+            var cb = unit.concepts[c];
+            out.push('<article class="concept-block">');
+            out.push('<div class="cb-head"><span class="cb-num">핵심 개념 ' + (c + 1) + '</span><h3 class="cb-title">' + renderMathText(cb.title) + '</h3></div>');
+            out.push('<div class="cb-step cb-ex"><span class="cb-badge">① 구체적 예시로 먼저 보기</span><p>' + renderMathText(cb.example) + '</p></div>');
+            out.push('<div class="concept-block-diagram"><span class="cb-badge">② 다이어그램으로 직관 이해</span>' + getSvgDiagram(cb.diagramId) + '</div>');
+            out.push('<div class="cb-step cb-gen"><span class="cb-badge">③ 일반화 · 문자로 정리</span><p>' + renderMathText(cb.general) + '</p></div>');
+            if (cb.deepDive && cb.deepDive.length > 0) {
+              for (var d = 0; d < cb.deepDive.length; d++) {
+                var dd = cb.deepDive[d];
+                out.push('<details class="deep-accordion"><summary>' + renderMathText(dd.title) + '</summary><div class="deep-body">');
+                for (var ds = 0; ds < dd.steps.length; ds++) {
+                  out.push('<div class="deep-step">' + renderMathText(dd.steps[ds]) + '</div>');
+                }
+                out.push('<div class="deep-conclusion">' + renderMathText(dd.conclusion) + '</div>');
+                out.push('<div class="deep-reallife">' + renderMathText(dd.realLife) + '</div>');
+                out.push('</div></details>');
+              }
+            }
+            out.push('</article>');
+          }
+          out.push('<div class="card-next-row"><button type="button" class="btn btn-primary" data-act="setTab" data-val="2">대표 예제 풀러 가기 ▶</button></div>');
+          html = out.join("");
+        } else if (state.tabIdx === 2) {
+          html = renderInteractiveProblemCard(unit.example, state.unitIdx, 2);
+        } else if (state.tabIdx === 3) {
+          html = renderSimulator(unit.id);
+        } else {
+          var qIdx = state.tabIdx - 4;
+          html = renderInteractiveProblemCard(unit.questions[qIdx], state.unitIdx, state.tabIdx);
+        }
+
+        var mc = $id("mainContent");
+        mc.innerHTML = html;
+        upgradeKaTeX(mc);
+
+        /* 하단 독 갱신 */
+        $id("btnPrevUnit").disabled = state.unitIdx === 0;
+        $id("btnNextUnit").disabled = state.unitIdx === BOOK_DATA.units.length - 1;
+
+        var tabOut = [];
+        if (!unit.isReport) {
+          var labels = ["도입", "개념", "예제", "훈련", "연습1", "연습2", "연습3"];
+          for (var t = 0; t < labels.length; t++) {
+            var doneCls = "";
+            if (t >= 4 && state.solved[unit.questions[t - 4].id]) doneCls = " done";
+            tabOut.push('<button type="button" class="dock-tab-btn' + (state.tabIdx === t ? ' active' : '') + doneCls + '" data-act="setTab" data-val="' + t + '">' + labels[t] + '</button>');
+          }
+        }
+        tabOut.push('<button type="button" class="dock-tab-btn" data-act="openToc">📋 목차</button>');
+        $id("dockTabs").innerHTML = tabOut.join("");
+
+        /* 스크롤 보존 */
+        if (preserveScroll) {
+          if (mainScroll) mainScroll.scrollTop = oldOuter;
+          var newWorkEl = $id("workPane");
+          if (newWorkEl) newWorkEl.scrollTop = oldInner;
+        } else {
+          if (mainScroll) mainScroll.scrollTop = 0;
+        }
+      }
+
+      /* 목차 시트 렌더링 */
+      function renderToc() {
+        var out = [];
+        for (var i = 0; i < BOOK_DATA.units.length; i++) {
+          var u = BOOK_DATA.units[i];
+          var meta = "리포트";
+          if (!u.isReport) {
+            var sc = 0;
+            for (var q = 0; q < u.questions.length; q++) if (state.solved[u.questions[q].id]) sc++;
+            meta = sc + " / " + u.questions.length + " 완료";
+          }
+          out.push('<button type="button" class="toc-item' + (state.unitIdx === i ? ' active' : '') + '" data-act="goUnit" data-val="' + i + '">' +
+            '<span>' + u.code + ' · ' + renderMathText(u.title) + '</span><span style="font-size:0.85em;color:var(--muted);">' + meta + '</span></button>');
+        }
+        $id("tocList").innerHTML = out.join("");
+        upgradeKaTeX($id("tocList"));
+      }
+
+      function getCurrentProblem() {
+        var unit = BOOK_DATA.units[state.unitIdx];
+        if (unit.isReport) return null;
+        if (state.tabIdx === 2) return unit.example;
+        if (state.tabIdx >= 4) return unit.questions[state.tabIdx - 4];
+        return null;
+      }
+
+      /* 전역 클릭 이벤트 위임 */
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest("[data-act]");
+        if (!el) return;
+        var act = el.getAttribute("data-act");
+        var val = el.getAttribute("data-val");
+
+        if (act === "cycleFont") {
+          state.font = state.font === "sm" ? "md" : (state.font === "md" ? "lg" : "sm");
+          applyFont(); saveState();
+        } else if (act === "toggleFull") {
+          var shell = $id("appShell");
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(function () {});
+            shell.classList.remove("is-fullscreen");
+          } else if (shell.classList.contains("is-fullscreen")) {
+            shell.classList.remove("is-fullscreen");
+          } else {
+            shell.classList.add("is-fullscreen");
+            if (shell.requestFullscreen) shell.requestFullscreen().catch(function () {});
+          }
+          $id("btnFullToggle").textContent = shell.classList.contains("is-fullscreen") ? "🗗" : "⛶";
+        } else if (act === "prevUnit" && state.unitIdx > 0) {
+          state.unitIdx--; state.tabIdx = 0; resetQuestionView(null); renderAll(false);
+        } else if (act === "nextUnit" && state.unitIdx < BOOK_DATA.units.length - 1) {
+          state.unitIdx++; state.tabIdx = 0; resetQuestionView(null); renderAll(false);
+        } else if (act === "setTab") {
+          state.tabIdx = parseInt(val, 10) || 0; resetQuestionView(null); renderAll(false);
+        } else if (act === "openToc") {
+          renderToc(); $id("tocOverlay").classList.add("open");
+        } else if (act === "closeToc" || (act === "closeTocBg" && e.target === $id("tocOverlay"))) {
+          $id("tocOverlay").classList.remove("open");
+        } else if (act === "goUnit") {
+          state.unitIdx = parseInt(val, 10) || 0; state.tabIdx = 0; resetQuestionView(null);
+          $id("tocOverlay").classList.remove("open"); renderAll(false);
+        } else if (act === "jumpQ") {
+          var parts = String(val).split(":");
+          state.unitIdx = parseInt(parts[0], 10) || 0;
+          state.tabIdx = parseInt(parts[1], 10) || 4;
+          resetQuestionView(null); renderAll(false);
+        } else if (act === "resetProgress") {
+          state.answers = {}; state.solved = {}; saveState();
+          resetQuestionView(null); $id("tocOverlay").classList.remove("open"); renderAll(false);
+        } else if (act === "pickChoice") {
+          var prob = getCurrentProblem();
+          if (!prob || uiSession.correct) return;
+          var picked = parseInt(val, 10);
+          if (picked === prob.ans) {
+            uiSession.correct = true;
+            uiSession.lastWrong = false;
+            if (!prob.isExample) {
+              state.solved[prob.id] = true;
+              state.answers[prob.id] = { correct: true, wrongCount: uiSession.wrongCount };
+              saveState();
+            }
+          } else {
+            uiSession.wrongCount++;
+            uiSession.lastWrong = true;
+            uiSession.order = reshuffleDifferent(uiSession.order);
+            if (!prob.isExample) {
+              var prevW = (state.answers[prob.id] && state.answers[prob.id].wrongCount) || 0;
+              state.answers[prob.id] = { correct: false, wrongCount: prevW + 1 };
+              saveState();
+            }
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          }
+          renderAll(true);
+        } else if (act === "retryQ") {
+          var pr = getCurrentProblem();
+          resetQuestionView(pr ? pr.id : null);
+          renderAll(true);
+        } else if (act === "toggleDiagram") {
+          uiSession.showDiagram = !uiSession.showDiagram; renderAll(true);
+        } else if (act === "toggleStrategy") {
+          uiSession.strategyOpen = !uiSession.strategyOpen; renderAll(true);
+        } else if (act === "nextHint") {
+          if (uiSession.hintLevel < 3) uiSession.hintLevel++;
+          uiSession.strategyOpen = true;
+          renderAll(true);
+        } else if (act === "toggleStepSol") {
+          uiSession.showStepSol = !uiSession.showStepSol;
+          renderAll(true);
+        } else if (act === "toggleHintAfter") {
+          uiSession.showHintAfterCorrect = !uiSession.showHintAfterCorrect;
+          renderAll(true);
+        } else if (act === "simBtn") {
+          if (val === "u1_eq") { simState.u1.w1 = 1; simState.u1.w2 = 1; simState.u1.w3 = 1; simState.u1.w4 = 1; }
+          else if (val === "u1_lin") { simState.u1.w1 = 1; simState.u1.w2 = 2; simState.u1.w3 = 3; simState.u1.w4 = 4; }
+          else if (val === "u2_neg") { simState.u2.a = -2; simState.u2.b = 5; }
+          else if (val === "u2_shift") { simState.u2.a = 1; simState.u2.b = 6; }
+          else if (val === "u3_coin") { simState.u3.n = 10; simState.u3.p = 50; simState.u3.r = 5; }
+          else if (val === "u3_skew") { simState.u3.n = 12; simState.u3.p = 20; simState.u3.r = 3; }
+          else if (val === "u4_std") { simState.u4.m = 50; simState.u4.s = 10; simState.u4.a = 40; simState.u4.b = 60; }
+          else if (val === "u4_2s") { simState.u4.m = 50; simState.u4.s = 10; simState.u4.a = 30; simState.u4.b = 70; }
+          renderAll(true);
+        }
+      });
+
+      /* ESC 전체화면·목차 종료 및 Shift+←/→ 단원 이동 */
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          var toc = $id("tocOverlay");
+          if (toc && toc.classList.contains("open")) toc.classList.remove("open");
+          var shell = $id("appShell");
+          if (shell && shell.classList.contains("is-fullscreen")) {
+            shell.classList.remove("is-fullscreen");
+            $id("btnFullToggle").textContent = "⛶";
+          }
+        } else if (e.shiftKey && e.key === "ArrowLeft" && state.unitIdx > 0) {
+          state.unitIdx--; state.tabIdx = 0; resetQuestionView(null); renderAll(false);
+        } else if (e.shiftKey && e.key === "ArrowRight" && state.unitIdx < BOOK_DATA.units.length - 1) {
+          state.unitIdx++; state.tabIdx = 0; resetQuestionView(null); renderAll(false);
+        }
+      });
+
+      /* 시뮬레이터 슬라이더 이벤트 위임 */
+      document.addEventListener("input", function (e) {
+        var key = e.target && e.target.getAttribute("data-sim");
+        if (!key) return;
+        var parts = key.split(".");
+        if (simState[parts[0]]) {
+          simState[parts[0]][parts[1]] = parseInt(e.target.value, 10);
+          renderAll(true);
+        }
+      });
+
+      /* 즉시 실행 부트 */
+      function bootApp() {
+        if (window.__BOOK_BOOTED__) return;
+        loadState();
+        applyFont();
+        renderAll(false);
+        window.__BOOK_BOOTED__ = true;
+
+        var kTag = $id("katexJsTag");
+        if (kTag) {
+          kTag.addEventListener("load", function () { upgradeKaTeX($id("mainContent")); });
+        }
+        var pollCount = 0;
+        var pollTimer = setInterval(function () {
+          pollCount++;
+          if (upgradeKaTeX($id("mainContent")) || pollCount > 66) {
+            clearInterval(pollTimer);
+          }
+        }, 120);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootApp);
+      } else {
+        bootApp();
+      }
+    })();
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" id="katexJsTag"></script>
+</body>
+</html>
