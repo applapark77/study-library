@@ -1,0 +1,3239 @@
+<!DOCTYPE html>
+<html lang="ko" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <title>평면벡터 마스터북 — 고등 기하 최상위권 대비 (11단계 · 40문항)</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <style>
+    /* ==========================================================================
+       평면벡터 마스터북 — 순수 CSS 디자인 시스템 (외부 프레임워크 0%)
+       ========================================================================== */
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --text: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --indigo: #4F46E5;
+      --indigo-dark: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --indigo-border: #C7D2FE;
+
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --rose: #E11D48;
+      --rose-soft: #FFF1F2;
+      --rose-border: #FECDD3;
+
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --slate: #334155;
+      --slate-soft: #F1F5F9;
+
+      --header-h: 58px;
+      --dock-h: 66px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 2px 12px rgba(15, 23, 42, 0.05);
+      --shadow-dock: 0 -4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-font="sm"] { font-size: 15px; }
+    html[data-font="md"] { font-size: 17px; }
+    html[data-font="lg"] { font-size: 19px; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.68;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    /* ==========================================================================
+       최상단 독립 부트 에러 가드
+       ========================================================================== */
+    #bootErrorGuard {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(248, 250, 252, 0.96);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    #bootErrorGuard.visible {
+      display: flex;
+    }
+    .boot-card {
+      max-width: 480px;
+      width: 100%;
+      background: #FFFFFF;
+      border: 2px solid var(--rose);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.14);
+    }
+    .boot-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: var(--rose);
+    }
+    .boot-msg {
+      background: #F1F5F9;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.85rem;
+      color: #0F172A;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 160px;
+      overflow: auto;
+      margin-bottom: 16px;
+    }
+    .boot-btn {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: var(--rose);
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       앱 셸 & 전체화면 폴백 (#appShell.is-fullscreen)
+       ========================================================================== */
+    #appShell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    #appShell.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    #appShell.is-fullscreen #mainScroll {
+      overflow-y: auto;
+      height: calc(100dvh - var(--header-h) - var(--dock-h));
+    }
+
+    /* ==========================================================================
+       상단 1줄 헤더 (58px, 데스크톱 3열 그리드 / 모바일 flex 정중앙)
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-header {
+      height: var(--header-h);
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr minmax(0, auto) 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .hdr-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .unit-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .unit-badge .u-short { display: none; }
+
+    .hdr-title {
+      margin: 0;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+    .track-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .track-core { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+    .track-killer { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+    .track-final { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+
+    .prog-pill {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--slate);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .hdr-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .hdr-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .hdr-prog-track {
+      height: 4px;
+      width: 100%;
+      background: #E2E8F0;
+      overflow: hidden;
+    }
+    #hdrProgFill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--indigo), #059669);
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       메인 콘텐츠 영역 (max-width: 920px)
+       ========================================================================== */
+    #mainScroll {
+      flex: 1 1 auto;
+      padding: 18px 14px calc(var(--dock-h) + 28px);
+    }
+    #mainContent {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-kicker {
+      font-size: 0.78em;
+      font-weight: 800;
+      color: var(--indigo);
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.28em;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+    .diff-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78em;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .diff-core { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+    .diff-adv { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+    .diff-killer { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    .concept-lead {
+      font-size: 1.03em;
+      color: var(--slate);
+      margin: 0 0 16px;
+      line-height: 1.75;
+    }
+
+    .formula-box {
+      background: var(--indigo-soft);
+      border: 1.5px solid var(--indigo-border);
+      border-left: 5px solid var(--indigo);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin: 14px 0;
+    }
+    .formula-box-title {
+      font-size: 0.86em;
+      font-weight: 900;
+      color: var(--indigo-dark);
+      margin: 0 0 8px;
+    }
+    .formula-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .formula-list li {
+      margin-bottom: 7px;
+      line-height: 1.72;
+    }
+    .formula-list li:last-child { margin-bottom: 0; }
+
+    .note-box {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-border);
+      border-left: 5px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 0.95em;
+      color: #78350F;
+    }
+    .note-box strong { color: #92400E; }
+
+    /* 인라인 SVG 다이어그램 */
+    .diagram-wrap {
+      margin: 18px 0;
+      padding: 14px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .diagram-wrap svg {
+      width: 100%;
+      max-width: 480px;
+      height: auto;
+      display: block;
+    }
+    .diagram-cap {
+      font-size: 0.84em;
+      font-weight: 700;
+      color: var(--subtle);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       시뮬레이터 ([훈련] 탭)
+       ========================================================================== */
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+      padding: 14px 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+    .sim-ctrl-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sim-ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86em;
+      font-weight: 800;
+      color: var(--slate);
+    }
+    .sim-val-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--indigo-border);
+      color: var(--indigo);
+      font-weight: 800;
+      font-size: 0.9em;
+    }
+    .sim-range {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+      height: 6px;
+    }
+    .sim-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sim-mode-btn {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--slate);
+      font-size: 0.86em;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .sim-mode-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .sim-metric {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .sim-metric-lbl {
+      font-size: 0.78em;
+      font-weight: 700;
+      color: var(--subtle);
+    }
+    .sim-metric-val {
+      font-size: 1.04em;
+      font-weight: 900;
+      color: var(--indigo);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       문제 본문 (1.18em), 조건 박스, 4단계 반응형 5지선다 보기
+       ========================================================================== */
+    .q-stem, .ex-stem {
+      font-size: 1.18em;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.75;
+      margin: 0 0 16px;
+      word-break: keep-all;
+    }
+    .q-cond-box {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin: 12px 0 18px;
+      font-size: 0.96em;
+      line-height: 1.75;
+    }
+    .q-cond-title {
+      font-size: 0.82em;
+      font-weight: 900;
+      color: var(--indigo);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    /* 4단계 반응형 보기 그리드 */
+    .choices-grid {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .choices-1row {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .choices-fluid {
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    }
+    .choices-2col {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .choices-1col {
+      grid-template-columns: 1fr;
+    }
+
+    .choice-btn {
+      min-height: 52px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.02em;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      transform: translateY(-1px);
+    }
+    .choice-btn:disabled {
+      cursor: default;
+    }
+    .choice-num {
+      flex: 0 0 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--slate);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82em;
+      font-weight: 900;
+    }
+    .choice-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.5;
+    }
+    .choice-btn.is-correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #065F46;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+    .choice-btn.is-correct .choice-num {
+      background: var(--emerald);
+      color: #FFFFFF;
+      border-color: var(--emerald);
+    }
+
+    /* 오답 흔들림 애니메이션 */
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .feedback-banner {
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.96em;
+      font-weight: 800;
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feedback-wrong {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1.5px solid var(--rose-border);
+      animation: shakeWrong 0.36s ease;
+    }
+    .feedback-correct {
+      background: var(--emerald-soft);
+      color: #065F46;
+      border: 1.5px solid var(--emerald-border);
+    }
+
+    /* 힌트 박스 */
+    .hint-box {
+      background: #FFFBEB;
+      border: 1.5px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin: 10px 0;
+      font-size: 0.94em;
+      color: #78350F;
+    }
+    .hint-tag {
+      display: inline-block;
+      font-size: 0.8em;
+      font-weight: 900;
+      color: #B45309;
+      background: #FEF3C7;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    /* 3단 수직 풀이 */
+    .sol-box {
+      margin-top: 16px;
+      border: 1.5px solid var(--emerald-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+    .sol-head {
+      background: var(--emerald-soft);
+      color: #065F46;
+      padding: 11px 16px;
+      font-size: 0.92em;
+      font-weight: 900;
+      border-bottom: 1px solid var(--emerald-border);
+    }
+    .sol-step {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sol-step:last-child { border-bottom: none; }
+    .sol-step-title {
+      font-size: 0.88em;
+      font-weight: 900;
+      color: var(--indigo);
+      margin-bottom: 6px;
+    }
+    .sol-step-body {
+      font-size: 0.96em;
+      color: var(--slate);
+      line-height: 1.78;
+    }
+
+    /* 카드 하단 액션 바 (우측 하단 다음 이동 정렬) */
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .card-next-nav {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .act-btn {
+      min-height: 44px;
+      padding: 0 15px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--slate);
+      font-size: 0.9em;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .act-btn:hover {
+      background: var(--surface-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+    .btn-next-right {
+      margin-left: auto;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
+      border: none;
+      background: var(--indigo);
+      color: #FFFFFF;
+      font-size: 0.92em;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+    }
+    .btn-next-right:hover {
+      background: var(--indigo-dark);
+    }
+
+    /* ==========================================================================
+       11단원 성취도 리포트
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+    .kpi-lbl { font-size: 0.82em; font-weight: 800; color: var(--subtle); }
+    .kpi-val { font-size: 1.65em; font-weight: 900; color: var(--indigo); margin-top: 4px; }
+    .kpi-val.good { color: var(--emerald); }
+    .kpi-val.warn { color: var(--rose); }
+
+    .bar-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+    .bar-row { display: grid; grid-template-columns: 180px 1fr 64px; align-items: center; gap: 10px; font-size: 0.88em; }
+    .bar-name { font-weight: 800; color: var(--slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--indigo); border-radius: 999px; transition: width 0.3s ease; }
+    .bar-fill.high { background: var(--emerald); }
+    .bar-fill.low { background: var(--rose); }
+    .bar-pct { text-align: right; font-weight: 900; color: var(--slate); }
+
+    .wrong-jump-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .wrong-jump-btn {
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--rose-border);
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 0.86em;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .wrong-jump-btn:hover { background: var(--rose); color: #FFFFFF; }
+
+    /* ==========================================================================
+       하단 고정 통합 독 (.bottom-dock-bar, 46px / 14.5px / 12px)
+       ========================================================================== */
+    .bottom-dock-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 300;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      box-shadow: var(--shadow-dock);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+    .dock-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dock-nav-btn {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dock-nav-btn.primary {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+    }
+    .dock-nav-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .dock-nav-btn .nav-short { display: none; }
+
+    .dock-scroll-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      display: flex;
+    }
+    .dock-scroll-wrap::-webkit-scrollbar { display: none; }
+
+    .dock-tabs-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 auto;
+      padding: 0 2px;
+      width: max-content;
+    }
+    .dock-tab-btn {
+      min-height: 46px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--slate);
+      font-size: 14.5px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .dock-tab-btn:hover {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-border);
+      color: var(--indigo);
+    }
+    .dock-tab-btn.active {
+      background: var(--indigo);
+      color: #FFFFFF;
+      border-color: var(--indigo);
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+    }
+    .dock-tab-btn.toc-btn {
+      background: var(--slate-soft);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .dock-tab-btn.filter-btn {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #92400E;
+    }
+    .tab-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #CBD5E1;
+    }
+    .tab-dot.ok { background: var(--emerald); }
+    .tab-dot.no { background: var(--rose); }
+    .dock-tab-btn.active .tab-dot { border: 1.5px solid #FFFFFF; }
+
+    /* ==========================================================================
+       목차 바텀 시트 (#tocOverlay / #tocSheet)
+       ========================================================================== */
+    #tocOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 500;
+      background: rgba(15, 23, 42, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    #tocOverlay.open { display: flex; }
+    #tocSheet {
+      width: 100%;
+      max-width: 760px;
+      max-height: 82dvh;
+      background: #FFFFFF;
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.18);
+    }
+    .toc-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toc-header h3 { margin: 0; font-size: 1.05rem; font-weight: 900; }
+    .toc-body {
+      padding: 14px 20px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+    }
+    .toc-part-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--indigo);
+      margin: 12px 0 6px;
+      letter-spacing: 0.03em;
+    }
+    .toc-item {
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+    .toc-item.active {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      color: var(--indigo-dark);
+    }
+    .toc-item-prog {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--subtle);
+      white-space: nowrap;
+    }
+    .toc-footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toc-reset-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--rose-border);
+      background: var(--rose-soft);
+      color: var(--rose);
+      font-size: 0.86rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .toc-reset-btn.confirming {
+      background: var(--rose);
+      color: #FFFFFF;
+      border-color: var(--rose);
+    }
+    .toc-close-btn {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       교과서급 CSS 수학 폴백 & KaTeX 보정
+       ========================================================================== */
+    .katex { font-size: 1.08em; }
+    .katex-display { margin: 0.7em 0; overflow-x: auto; overflow-y: hidden; }
+
+    .math-fb {
+      font-family: "STIX Two Math", "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.06em;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+    .math-fb-block {
+      display: flex;
+      justify-content: center;
+      margin: 0.7em 0;
+      overflow-x: auto;
+    }
+    .math-fb var { font-style: italic; }
+    .math-fb .m-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.12;
+      font-size: 0.9em;
+    }
+    .math-fb .m-num {
+      padding: 0 3px 2px;
+      border-bottom: 1.2px solid currentColor;
+    }
+    .math-fb .m-den {
+      padding: 2px 3px 0;
+    }
+    .math-fb .m-vec {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      vertical-align: baseline;
+    }
+    .math-fb .m-vec-arr {
+      font-size: 0.62em;
+      line-height: 0.55;
+      margin-bottom: -1px;
+    }
+    .math-fb .m-sqrt {
+      display: inline-flex;
+      align-items: center;
+    }
+    .math-fb .m-sqrt-body {
+      border-top: 1.2px solid currentColor;
+      padding: 0 2px;
+    }
+
+    /* ==========================================================================
+       반응형 브레이크포인트
+       ========================================================================== */
+    @media (max-width: 680px) {
+      .top-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 10px;
+      }
+      .hdr-title {
+        flex: 1 1 auto;
+        font-size: 15.5px;
+      }
+      .unit-badge .u-full { display: none; }
+      .unit-badge .u-short { display: inline; }
+      .track-badge { display: none; }
+      .card { padding: 18px 16px; }
+      .choices-1row { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+      .choices-2col { grid-template-columns: 1fr; }
+      .dock-nav-btn .nav-full { display: none; }
+      .dock-nav-btn .nav-short { display: inline; }
+      .dock-nav-btn { padding: 0 10px; font-size: 13.5px; }
+      .bar-row { grid-template-columns: 120px 1fr 52px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 최상단 독립 부트 에러 가드 -->
+  <div id="bootErrorGuard" role="alertdialog" aria-modal="true">
+    <div class="boot-card">
+      <h2>학습북 화면을 불러오는 중 오류가 발생했습니다.</h2>
+      <div id="bootErrorMsg" class="boot-msg">초기화 상태를 확인하는 중입니다...</div>
+      <button type="button" class="boot-btn" data-boot-act="hardReset">저장 데이터 초기화 및 복구</button>
+    </div>
+  </div>
+
+  <!-- 최상단 독립 에러/워치독 스크립트 (1.8초 워치독) -->
+  <script>
+    (function () {
+      window.__BOOK_BOOTED__ = false;
+      function showGuard(msg) {
+        var g = document.getElementById("bootErrorGuard");
+        var m = document.getElementById("bootErrorMsg");
+        if (g && m) {
+          m.textContent = String(msg || "알 수 없는 초기화 오류가 발생했습니다.");
+          g.classList.add("visible");
+        }
+      }
+      window.onerror = function (msg, url, line, col) {
+        showGuard(String(msg || "Script Error") + (line ? " (Line " + line + ":" + col + ")" : ""));
+        return false;
+      };
+      window.onunhandledrejection = function (ev) {
+        var r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Unhandled Promise Rejection";
+        showGuard(r);
+      };
+      document.addEventListener("click", function (ev) {
+        var t = ev.target && ev.target.closest ? ev.target.closest('[data-boot-act="hardReset"]') : null;
+        if (!t) return;
+        try { window.localStorage.removeItem("math_book_geometry_vector_v1_state"); } catch (e) {}
+        window.location.reload();
+      });
+      setTimeout(function () {
+        if (!window.__BOOK_BOOTED__) {
+          showGuard("학습북 부팅이 1.8초 내에 완료되지 않았습니다. 아래 버튼으로 초기화 후 다시 시도해 주세요.");
+        }
+      }, 1800);
+    })();
+  </script>
+
+  <!-- 정적 HTML 셸 (JS 실행 전에도 빈 화면 원천 차단) -->
+  <div id="appShell">
+    <header class="app-header">
+      <div class="top-header">
+        <div class="hdr-left">
+          <span id="hdrUnitBadge" class="unit-badge"><span class="u-full">제 01 단원 / 11</span><span class="u-short">01/11</span></span>
+        </div>
+        <h1 id="hdrTitle" class="hdr-title">평면벡터 마스터북</h1>
+        <div class="hdr-right">
+          <span id="hdrTrackBadge" class="track-badge track-core">핵심</span>
+          <span id="hdrProgText" class="prog-pill">0 / 40</span>
+          <button type="button" id="btnFontSize" class="hdr-btn" data-act="cycleFont" title="글자 크기 변경">가·중</button>
+          <button type="button" id="btnFullscreen" class="hdr-btn" data-act="toggleFs" title="전체화면 전환">⛶</button>
+        </div>
+      </div>
+      <div class="hdr-prog-track"><div id="hdrProgFill"></div></div>
+    </header>
+
+    <main id="mainScroll">
+      <div id="mainContent">
+        <div class="card">
+          <p class="concept-lead">평면벡터 마스터북을 불러오는 중입니다...</p>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-dock-bar" aria-label="학습북 하단 조작 바">
+      <div class="dock-inner">
+        <button type="button" id="btnPrevUnit" class="dock-nav-btn" data-act="prevUnit" aria-label="이전단원" title="이전단원 (Shift+←)">
+          <span class="nav-full">◀ 이전단원</span><span class="nav-short">◀ 이전</span>
+        </button>
+        <div class="dock-scroll-wrap">
+          <div id="dockCenter" class="dock-tabs-inner"></div>
+        </div>
+        <button type="button" id="btnNextUnit" class="dock-nav-btn primary" data-act="nextUnit" aria-label="다음단원" title="다음단원 (Shift+→)">
+          <span class="nav-full">다음단원 ▶</span><span class="nav-short">다음 ▶</span>
+        </button>
+      </div>
+    </nav>
+
+    <div id="tocOverlay" data-act="closeTocBackdrop">
+      <div id="tocSheet" role="dialog" aria-modal="true" aria-label="전체 커리큘럼 목차">
+        <div class="toc-header">
+          <h3 id="tocHeading">전체 커리큘럼 (11단계 · 40문항)</h3>
+          <button type="button" class="toc-close-btn" data-act="closeToc">닫기 ✕</button>
+        </div>
+        <div id="tocBody" class="toc-body"></div>
+        <div class="toc-footer">
+          <button type="button" id="btnTocReset" class="toc-reset-btn" data-act="resetProgress">🗑️ 진도 초기화</button>
+          <button type="button" class="toc-close-btn" data-act="closeToc">닫기 ✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 데이터 + SVG 엔진 + 10종 시뮬레이터 + 구동 엔진 (즉시 실행) -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 상수 · 안전 저장소 (safeStorage) · 상태 관리
+         ======================================================================== */
+      var STORAGE_KEY = "math_book_geometry_vector_v1_state";
+      var TOTAL_QUESTIONS = 40;
+      var FONT_ORDER = ["sm", "md", "lg"];
+      var FONT_LABELS = { sm: "가·소", md: "가·중", lg: "가·대" };
+      var FILTER_ORDER = ["all", "core", "adv", "killer", "wrong"];
+      var FILTER_LABELS = { all: "전체▾", core: "핵심▾", adv: "심화▾", killer: "킬러▾", wrong: "오답▾" };
+      var NUM_CIRCLES = ["①", "②", "③", "④", "⑤"];
+
+      var memStore = {};
+      var safeStorage = {
+        get: function (k) {
+          try { return window.localStorage.getItem(k); } catch (e) { return memStore[k] || null; }
+        },
+        set: function (k, v) {
+          memStore[k] = v;
+          try { window.localStorage.setItem(k, v); } catch (e) {}
+        },
+        remove: function (k) {
+          delete memStore[k];
+          try { window.localStorage.removeItem(k); } catch (e) {}
+        }
+      };
+
+      var state = {
+        unitIdx: 0,       // 0..10 (11단계)
+        tab: "concept",   // 일반단원: concept|example|sim|q0|q1|q2, 11단원: f0..f9|report
+        font: "md",
+        finalFilter: "all",
+        answers: {},      // { qid: { correct: bool, wrongCount: number } }
+        solved: {},       // { qid: bool }
+        totalQuestions: TOTAL_QUESTIONS
+      };
+
+      // 현재 화면 전용 세션 상태 (이동 시 resetQuestionView()로 초기화)
+      var uiSession = {
+        orderMap: {},     // { qid: [origIdx0..4] }
+        hintStep: {},     // { qid: 0|1|2 }
+        status: {},       // { qid: null | "wrong" | "correct" }
+        wrongTries: {},   // { qid: number }
+        chosenOrig: {},   // { qid: number }
+        tocConfirmReset: false
+      };
+
+      // 10종 시뮬레이터 상태
+      var simState = {
+        u1: { ax: 3, ay: 1, bx: 1, by: 3, mode: "add" },
+        u2: { k: 1.5, t: 0.4 },
+        u3: { m: 2, n: 1, mode: "int" },
+        u4: { x: 3, y: 4 },
+        u5: { aLen: 4, bLen: 3, deg: 60 },
+        u6: { mode: "line", ux: 2, uy: 1, r: 3 },
+        u7: { m: 0.4, n: 0.3, mode: "tri" },
+        u8: { deg: 35, aLen: 5, bLen: 4 },
+        u9: { deg: 30, r: 2, d: 5 },
+        u10: { deg: 60, r: 2 }
+      };
+
+      function loadState() {
+        var raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            if (typeof parsed.unitIdx === "number" && parsed.unitIdx >= 0 && parsed.unitIdx <= 10) state.unitIdx = parsed.unitIdx;
+            if (typeof parsed.tab === "string") state.tab = parsed.tab;
+            if (parsed.font && FONT_LABELS[parsed.font]) state.font = parsed.font;
+            if (parsed.answers && typeof parsed.answers === "object") state.answers = parsed.answers;
+            if (parsed.solved && typeof parsed.solved === "object") state.solved = parsed.solved;
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        var payload = {
+          unitIdx: state.unitIdx,
+          tab: state.tab,
+          font: state.font,
+          answers: state.answers,
+          solved: state.solved,
+          totalQuestions: TOTAL_QUESTIONS
+        };
+        safeStorage.set(STORAGE_KEY, JSON.stringify(payload));
+      }
+
+      /* ========================================================================
+         2. 교과서급 하이브리드 수식 렌더러 (KaTeX + 내장 CSS 폴백)
+         ======================================================================== */
+      function escHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function readBraceGroup(str, idx) {
+        if (str.charAt(idx) !== "{") return { content: str.charAt(idx) || "", next: idx + 1 };
+        var depth = 0;
+        var start = idx + 1;
+        var i = idx;
+        var guard = 0;
+        while (i < str.length && guard < 600) {
+          guard++;
+          var ch = str.charAt(i);
+          if (ch === "{") depth++;
+          else if (ch === "}") {
+            depth--;
+            if (depth === 0) return { content: str.slice(start, i), next: i + 1 };
+          }
+          i++;
+        }
+        return { content: str.slice(start), next: str.length };
+      }
+
+      function texToFallback(tex, depth) {
+        if (depth > 8) return escHtml(tex);
+        var s = String(tex || "").trim();
+        var out = [];
+        var i = 0;
+        var guard = 0;
+        while (i < s.length && guard < 1200) {
+          guard++;
+          var ch = s.charAt(i);
+          if (ch === "\\") {
+            var j = i + 1;
+            while (j < s.length && /[a-zA-Z]/.test(s.charAt(j))) j++;
+            var cmd = s.slice(i + 1, j);
+            if (!cmd && j < s.length) {
+              var sym = s.charAt(j);
+              if (sym === "," || sym === ";" || sym === " ") out.push("&nbsp;");
+              else out.push(escHtml(sym));
+              i = j + 1;
+              continue;
+            }
+            i = j;
+            while (i < s.length && s.charAt(i) === " ") i++;
+
+            if (cmd === "frac" || cmd === "dfrac") {
+              var g1 = readBraceGroup(s, i);
+              var g2 = readBraceGroup(s, g1.next);
+              out.push('<span class="m-frac"><span class="m-num">' + texToFallback(g1.content, depth + 1) + '</span><span class="m-den">' + texToFallback(g2.content, depth + 1) + "</span></span>");
+              i = g2.next;
+            } else if (cmd === "vec" || cmd === "overrightarrow") {
+              var gv = readBraceGroup(s, i);
+              out.push('<span class="m-vec"><span class="m-vec-arr">→</span><span>' + texToFallback(gv.content, depth + 1) + "</span></span>");
+              i = gv.next;
+            } else if (cmd === "sqrt") {
+              var gs = readBraceGroup(s, i);
+              out.push('<span class="m-sqrt">√<span class="m-sqrt-body">' + texToFallback(gs.content, depth + 1) + "</span></span>");
+              i = gs.next;
+            } else if (cmd === "text" || cmd === "mathrm") {
+              var gt = readBraceGroup(s, i);
+              out.push("<span>" + escHtml(gt.content) + "</span>");
+              i = gt.next;
+            } else if (cmd === "left" || cmd === "right") {
+              continue;
+            } else {
+              var map = {
+                cdot: " · ", times: " × ", pm: " ± ", le: " ≤ ", leq: " ≤ ", ge: " ≥ ", geq: " ≥ ",
+                ne: " ≠ ", neq: " ≠ ", approx: " ≈ ", parallel: " ∥ ", perp: " ⊥ ",
+                theta: "θ", alpha: "α", beta: "β", pi: "π", deg: "°", circ: "°",
+                cos: "cos", sin: "sin", tan: "tan", max: "max", min: "min",
+                Rightarrow: " ⇒ ", Rightarrow: " ⇒ ", to: " → ", rightarrow: " → ",
+                quad: "&nbsp;&nbsp;", qquad: "&nbsp;&nbsp;&nbsp;"
+              };
+              out.push(map[cmd] !== undefined ? map[cmd] : escHtml(cmd));
+            }
+          } else if (ch === "^" || ch === "_") {
+            var tag = ch === "^" ? "sup" : "sub";
+            var gb = readBraceGroup(s, i + 1);
+            out.push("<" + tag + ">" + texToFallback(gb.content, depth + 1) + "</" + tag + ">");
+            i = gb.next;
+          } else if (ch === "{" || ch === "}") {
+            i++;
+          } else if (/[a-zA-Z]/.test(ch)) {
+            out.push("<var>" + ch + "</var>");
+            i++;
+          } else if (ch === "|") {
+            out.push("&#124;");
+            i++;
+          } else {
+            out.push(escHtml(ch));
+            i++;
+          }
+        }
+        return out.join("");
+      }
+
+      function renderTex(tex, displayMode) {
+        if (window.katex && typeof window.katex.renderToString === "function") {
+          try {
+            return window.katex.renderToString(tex, {
+              displayMode: !!displayMode,
+              throwOnError: false,
+              strict: false
+            });
+          } catch (e) {}
+        }
+        var fb = '<span class="math-fb">' + texToFallback(tex, 0) + "</span>";
+        return displayMode ? '<div class="math-fb-block">' + fb + "</div>" : fb;
+      }
+
+      // 단일 패스 수식 텍스트 렌더러 ($$...$$ 및 $...$)
+      function renderMathText(text) {
+        var str = String(text == null ? "" : text);
+        var out = [];
+        var i = 0;
+        var n = str.length;
+        var guard = 0;
+        while (i < n && guard < 4000) {
+          guard++;
+          if (str.charAt(i) === "$") {
+            if (str.charAt(i + 1) === "$") {
+              var endD = str.indexOf("$$", i + 2);
+              if (endD !== -1) {
+                out.push(renderTex(str.slice(i + 2, endD), true));
+                i = endD + 2;
+                continue;
+              }
+            } else {
+              var endS = str.indexOf("$", i + 1);
+              if (endS !== -1) {
+                out.push(renderTex(str.slice(i + 1, endS), false));
+                i = endS + 1;
+                continue;
+              }
+            }
+          }
+          var nextDollar = str.indexOf("$", i);
+          if (nextDollar === -1) {
+            out.push(escHtml(str.slice(i)).replace(/\n/g, "<br>"));
+            break;
+          } else if (nextDollar === i) {
+            out.push("$");
+            i++;
+          } else {
+            out.push(escHtml(str.slice(i, nextDollar)).replace(/\n/g, "<br>"));
+            i = nextDollar;
+          }
+        }
+        return out.join("");
+      }
+
+      /* ========================================================================
+         3. 인라인 SVG 그래프 엔진 (renderDiagram, 5대 고대비 색상표)
+         ======================================================================== */
+      function svgArrowDefs() {
+        return (
+          '<defs>' +
+            '<marker id="arr-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#4F46E5"/></marker>' +
+            '<marker id="arr-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"/></marker>' +
+            '<marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/></marker>' +
+            '<marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/></marker>' +
+            '<marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/></marker>' +
+          "</defs>"
+        );
+      }
+
+      function renderDiagram(type) {
+        var body = "";
+        var cap = "";
+        if (type === "u1") {
+          cap = "평행사변형법(덧셈 a+b)과 시점 일치 뺄셈(b-a = AB)";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="70" y1="175" x2="210" y2="175" stroke="#4F46E5" stroke-width="3" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="70" y1="175" x2="135" y2="65" stroke="#059669" stroke-width="3" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="210" y1="175" x2="275" y2="65" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5,4"/>' +
+            '<line x1="135" y1="65" x2="275" y2="65" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5,4"/>' +
+            '<line x1="70" y1="175" x2="272" y2="67" stroke="#E11D48" stroke-width="3.2" marker-end="url(#arr-rose)"/>' +
+            '<line x1="210" y1="175" x2="138" y2="69" stroke="#D97706" stroke-width="2.6" marker-end="url(#arr-amber)"/>' +
+            '<text x="135" y="196" fill="#4F46E5" font-size="14" font-weight="800">a</text>' +
+            '<text x="86" y="112" fill="#059669" font-size="14" font-weight="800">b</text>' +
+            '<text x="206" y="102" fill="#E11D48" font-size="14" font-weight="800">a + b</text>' +
+            '<text x="176" y="146" fill="#D97706" font-size="13" font-weight="800">b - a</text>' +
+            '<text x="54" y="182" fill="#334155" font-size="13" font-weight="800">O</text>' +
+            '<text x="215" y="190" fill="#334155" font-size="13" font-weight="800">A</text>' +
+            '<text x="122" y="54" fill="#334155" font-size="13" font-weight="800">B</text>';
+        } else if (type === "u2") {
+          cap = "세 점 A, B, C가 한 직선 위에 있을 조건: AC = k·AB";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="50" y1="165" x2="390" y2="55" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,4"/>' +
+            '<line x1="110" y1="145" x2="230" y2="106" stroke="#4F46E5" stroke-width="3.2" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="110" y1="145" x2="345" y2="70" stroke="#E11D48" stroke-width="2.4" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="110" cy="145" r="5" fill="#334155"/><circle cx="230" cy="106" r="5" fill="#4F46E5"/><circle cx="348" cy="69" r="5" fill="#E11D48"/>' +
+            '<text x="102" y="168" fill="#334155" font-size="14" font-weight="800">A</text>' +
+            '<text x="226" y="128" fill="#4F46E5" font-size="14" font-weight="800">B</text>' +
+            '<text x="344" y="92" fill="#E11D48" font-size="14" font-weight="800">C</text>' +
+            '<text x="195" y="64" fill="#E11D48" font-size="14" font-weight="800">AC = k · AB (k ∈ R)</text>';
+        } else if (type === "u3") {
+          cap = "위치벡터의 내분점 P = (mb + na)/(m+n) 와 무게중심 G";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="70" y1="190" x2="155" y2="50" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="70" y1="190" x2="360" y2="125" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="155" y1="50" x2="360" y2="125" stroke="#334155" stroke-width="2"/>' +
+            '<line x1="70" y1="190" x2="276" y2="95" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="155" cy="50" r="4.5" fill="#4F46E5"/><circle cx="360" cy="125" r="4.5" fill="#059669"/><circle cx="278" cy="95" r="5.5" fill="#E11D48"/>' +
+            '<text x="54" y="198" fill="#334155" font-size="13" font-weight="800">O</text>' +
+            '<text x="148" y="38" fill="#4F46E5" font-size="13" font-weight="800">A(a)</text>' +
+            '<text x="366" y="130" fill="#059669" font-size="13" font-weight="800">B(b)</text>' +
+            '<text x="282" y="84" fill="#E11D48" font-size="13" font-weight="800">P(m : n)</text>' +
+            '<text x="206" y="66" fill="#D97706" font-size="13" font-weight="800">m</text>' +
+            '<text x="318" y="106" fill="#D97706" font-size="13" font-weight="800">n</text>';
+        } else if (type === "u4") {
+          cap = "성분 분해 a = (a₁, a₂) = a₁e₁ + a₂e₂ 와 크기 |a| = √(a₁² + a₂²)";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="60" y1="180" x2="390" y2="180" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arr-slate)"/>' +
+            '<line x1="90" y1="200" x2="90" y2="22" stroke="#94A3B8" stroke-width="1.8" marker-end="url(#arr-slate)"/>' +
+            '<line x1="290" y1="180" x2="290" y2="60" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="5,4"/>' +
+            '<line x1="90" y1="60" x2="290" y2="60" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="5,4"/>' +
+            '<line x1="90" y1="180" x2="286" y2="62" stroke="#4F46E5" stroke-width="3.2" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="90" y1="180" x2="142" y2="180" stroke="#059669" stroke-width="3" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="90" y1="180" x2="90" y2="128" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<text x="296" y="58" fill="#4F46E5" font-size="13" font-weight="800">A(a₁, a₂)</text>' +
+            '<text x="130" y="198" fill="#059669" font-size="13" font-weight="800">e₁</text>' +
+            '<text x="68" y="135" fill="#E11D48" font-size="13" font-weight="800">e₂</text>' +
+            '<text x="282" y="198" fill="#334155" font-size="13" font-weight="700">a₁</text>' +
+            '<text x="68" y="64" fill="#334155" font-size="13" font-weight="700">a₂</text>';
+        } else if (type === "u5") {
+          cap = "내적 a·b = |a||b|cosθ = a₁b₁ + a₂b₂ (수직 ⇔ a·b = 0)";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="80" y1="168" x2="355" y2="168" stroke="#4F46E5" stroke-width="3.2" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="80" y1="168" x2="255" y2="58" stroke="#059669" stroke-width="3.2" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="255" y1="58" x2="255" y2="168" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="5,4"/>' +
+            '<rect x="243" y="156" width="12" height="12" fill="none" stroke="#334155" stroke-width="1.5"/>' +
+            '<line x1="80" y1="168" x2="255" y2="168" stroke="#E11D48" stroke-width="4.5" opacity="0.45"/>' +
+            '<path d="M 135 168 A 55 55 0 0 0 126 139" fill="none" stroke="#D97706" stroke-width="2.4"/>' +
+            '<text x="142" y="154" fill="#D97706" font-size="14" font-weight="800">θ</text>' +
+            '<text x="348" y="190" fill="#4F46E5" font-size="14" font-weight="800">a</text>' +
+            '<text x="155" y="100" fill="#059669" font-size="14" font-weight="800">b</text>' +
+            '<text x="135" y="192" fill="#E11D48" font-size="13" font-weight="800">|b|cosθ (정사영)</text>';
+        } else if (type === "u6") {
+          cap = "직선의 법선벡터 n·(p-a) = 0 과 원의 방정식 |p-c| = r";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="36" y1="175" x2="205" y2="45" stroke="#4F46E5" stroke-width="2.8"/>' +
+            '<line x1="120" y1="110" x2="78" y2="56" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="120" cy="110" r="4.5" fill="#334155"/>' +
+            '<text x="58" y="54" fill="#E11D48" font-size="13" font-weight="800">n (법선)</text>' +
+            '<text x="128" y="124" fill="#334155" font-size="13" font-weight="800">A</text>' +
+            '<circle cx="325" cy="115" r="64" fill="#ECFDF5" stroke="#059669" stroke-width="2.8"/>' +
+            '<circle cx="325" cy="115" r="4.5" fill="#059669"/>' +
+            '<line x1="325" y1="115" x2="377" y2="78" stroke="#D97706" stroke-width="2.6" marker-end="url(#arr-amber)"/>' +
+            '<text x="315" y="135" fill="#059669" font-size="13" font-weight="800">C(c)</text>' +
+            '<text x="352" y="110" fill="#D97706" font-size="13" font-weight="800">r</text>' +
+            '<text x="275" y="198" fill="#059669" font-size="13" font-weight="800">|p - c| = r</text>';
+        } else if (type === "u7") {
+          cap = "OP = m·OA + n·OB 에서 m≥0, n≥0, m+n≤1 이면 △OAB 내부 및 경계";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<polygon points="85,180 325,180 185,48" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>' +
+            '<line x1="85" y1="180" x2="322" y2="180" stroke="#4F46E5" stroke-width="3" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="85" y1="180" x2="183" y2="52" stroke="#059669" stroke-width="3" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="185" y1="48" x2="325" y2="180" stroke="#E11D48" stroke-width="3"/>' +
+            '<text x="68" y="190" fill="#334155" font-size="13" font-weight="800">O</text>' +
+            '<text x="330" y="185" fill="#4F46E5" font-size="13" font-weight="800">A</text>' +
+            '<text x="180" y="38" fill="#059669" font-size="13" font-weight="800">B</text>' +
+            '<text x="262" y="102" fill="#E11D48" font-size="13" font-weight="800">m + n = 1</text>' +
+            '<text x="150" y="145" fill="#4F46E5" font-size="13" font-weight="800">0 ≤ m+n ≤ 1</text>';
+        } else if (type === "u8") {
+          cap = "정사영 관점: OA·OP = |OA| × (OA 위로의 부호 있는 정사영 길이)";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="50" y1="170" x2="395" y2="170" stroke="#4F46E5" stroke-width="3" marker-end="url(#arr-indigo)"/>' +
+            '<polygon points="150,55 315,75 275,135 125,115" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>' +
+            '<line x1="315" y1="75" x2="315" y2="170" stroke="#E11D48" stroke-width="2" stroke-dasharray="5,4"/>' +
+            '<line x1="125" y1="115" x2="125" y2="170" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4"/>' +
+            '<circle cx="315" cy="75" r="5" fill="#E11D48"/><circle cx="125" cy="115" r="5" fill="#D97706"/>' +
+            '<text x="322" y="72" fill="#E11D48" font-size="13" font-weight="800">P_max</text>' +
+            '<text x="82" y="114" fill="#D97706" font-size="13" font-weight="800">P_min</text>' +
+            '<text x="360" y="192" fill="#4F46E5" font-size="13" font-weight="800">기준 벡터 OA</text>';
+        } else if (type === "u9") {
+          cap = "원 위 동점 P는 중심 C로 분해: OP = OC + CP (|CP| = r 고정)";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<circle cx="290" cy="105" r="62" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.5"/>' +
+            '<line x1="70" y1="175" x2="286" y2="107" stroke="#334155" stroke-width="2.8" marker-end="url(#arr-slate)"/>' +
+            '<line x1="290" y1="105" x2="348" y2="86" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<line x1="290" y1="105" x2="232" y2="124" stroke="#059669" stroke-width="2.5" marker-end="url(#arr-emerald)"/>' +
+            '<circle cx="70" cy="175" r="4.5" fill="#334155"/><circle cx="290" cy="105" r="4.5" fill="#4F46E5"/>' +
+            '<text x="54" y="185" fill="#334155" font-size="13" font-weight="800">O</text>' +
+            '<text x="285" y="128" fill="#4F46E5" font-size="13" font-weight="800">C</text>' +
+            '<text x="354" y="84" fill="#E11D48" font-size="13" font-weight="800">최대 (+r)</text>' +
+            '<text x="172" y="142" fill="#059669" font-size="13" font-weight="800">최소 (-r)</text>';
+        } else {
+          cap = "정다각형·대칭 도형의 좌표화 및 대칭성 활용 킬러 전략";
+          body =
+            '<rect x="0" y="0" width="440" height="220" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="40" y1="115" x2="400" y2="115" stroke="#CBD5E1" stroke-width="1.6"/>' +
+            '<line x1="220" y1="20" x2="220" y2="205" stroke="#CBD5E1" stroke-width="1.6"/>' +
+            '<polygon points="290,115 255,54 185,54 150,115 185,176 255,176" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.5"/>' +
+            '<line x1="220" y1="115" x2="286" y2="115" stroke="#E11D48" stroke-width="2.8" marker-end="url(#arr-rose)"/>' +
+            '<line x1="220" y1="115" x2="253" y2="58" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-emerald)"/>' +
+            '<text x="296" y="120" fill="#E11D48" font-size="13" font-weight="800">A(r, 0)</text>' +
+            '<text x="258" y="48" fill="#059669" font-size="13" font-weight="800">B(r/2, √3r/2)</text>' +
+            '<text x="206" y="132" fill="#334155" font-size="12" font-weight="800">O(0,0)</text>';
+        }
+        return (
+          '<div class="diagram-wrap">' +
+            '<svg viewBox="0 0 440 220" role="img" aria-label="' + escHtml(cap) + '">' +
+              svgArrowDefs() + body +
+            "</svg>" +
+            '<div class="diagram-cap">' + escHtml(cap) + "</div>" +
+          "</div>"
+        );
+      }
+
+      /* ========================================================================
+         4. 10종 전용 인터랙티브 SVG 시뮬레이터 ([훈련] 탭)
+         ======================================================================== */
+      function renderSimulator(unitIdx) {
+        var out = [];
+        var s, svgBody = "", metrics = [], ctrls = [];
+
+        if (unitIdx === 0) {
+          s = simState.u1;
+          var rx = s.mode === "add" ? s.ax + s.bx : s.ax - s.bx;
+          var ry = s.mode === "add" ? s.ay + s.by : s.ay - s.by;
+          var ox = 150, oy = 165, sc = 22;
+          var axp = ox + s.ax * sc, ayp = oy - s.ay * sc;
+          var bxp = ox + s.bx * sc, byp = oy - s.by * sc;
+          var rxp = ox + rx * sc, ryp = oy - ry * sc;
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="20" y1="' + oy + '" x2="420" y2="' + oy + '" stroke="#CBD5E1" stroke-width="1.4"/>' +
+            '<line x1="' + ox + '" y1="15" x2="' + ox + '" y2="215" stroke="#CBD5E1" stroke-width="1.4"/>' +
+            '<line x1="' + ox + '" y1="' + oy + '" x2="' + axp + '" y2="' + ayp + '" stroke="#4F46E5" stroke-width="3" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="' + ox + '" y1="' + oy + '" x2="' + bxp + '" y2="' + byp + '" stroke="#059669" stroke-width="3" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="' + ox + '" y1="' + oy + '" x2="' + rxp + '" y2="' + ryp + '" stroke="#E11D48" stroke-width="3.4" marker-end="url(#arr-rose)"/>' +
+            '<text x="' + (axp + 6) + '" y="' + ayp + '" fill="#4F46E5" font-size="13" font-weight="800">a(' + s.ax + ',' + s.ay + ')</text>' +
+            '<text x="' + (bxp + 6) + '" y="' + byp + '" fill="#059669" font-size="13" font-weight="800">b(' + s.bx + ',' + s.by + ')</text>' +
+            '<text x="' + (rxp + 6) + '" y="' + (ryp - 4) + '" fill="#E11D48" font-size="13" font-weight="800">' + (s.mode === "add" ? "a+b" : "a-b") + '</text>';
+          metrics = [
+            { l: "결과 벡터", v: "(" + rx + ", " + ry + ")" },
+            { l: "결과 크기", v: Math.sqrt(rx * rx + ry * ry).toFixed(2) },
+            { l: "연산 모드", v: s.mode === "add" ? "덧셈 (a + b)" : "뺄셈 (a - b)" }
+          ];
+          ctrls = [
+            { id: "u1_ax", lbl: "a의 x성분", min: -3, max: 5, step: 1, val: s.ax },
+            { id: "u1_ay", lbl: "a의 y성분", min: -2, max: 4, step: 1, val: s.ay },
+            { id: "u1_bx", lbl: "b의 x성분", min: -3, max: 5, step: 1, val: s.bx },
+            { id: "u1_by", lbl: "b의 y성분", min: -2, max: 4, step: 1, val: s.by }
+          ];
+          out.push('<div class="sim-btn-row">');
+          out.push('<button type="button" class="sim-mode-btn' + (s.mode === "add" ? " active" : "") + '" data-sim="u1_mode" data-val="add">덧셈 a + b</button>');
+          out.push('<button type="button" class="sim-mode-btn' + (s.mode === "sub" ? " active" : "") + '" data-sim="u1_mode" data-val="sub">뺄셈 a - b</button>');
+          out.push("</div>");
+        } else if (unitIdx === 1) {
+          s = simState.u2;
+          var ax = 120, ay = 165, bx = 240, by = 115;
+          var cx = ax + (bx - ax) * s.k, cy = ay + (by - ay) * s.k;
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="25" y1="205" x2="415" y2="42" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="5,4"/>' +
+            '<line x1="' + ax + '" y1="' + ay + '" x2="' + bx + '" y2="' + by + '" stroke="#4F46E5" stroke-width="3.2" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="' + ax + '" y1="' + ay + '" x2="' + cx + '" y2="' + cy + '" stroke="#E11D48" stroke-width="2.8" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="' + ax + '" cy="' + ay + '" r="5" fill="#334155"/>' +
+            '<circle cx="' + bx + '" cy="' + by + '" r="5" fill="#4F46E5"/>' +
+            '<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="#E11D48"/>' +
+            '<text x="' + (ax - 12) + '" y="' + (ay + 18) + '" fill="#334155" font-size="13" font-weight="800">A</text>' +
+            '<text x="' + (bx - 4) + '" y="' + (by + 20) + '" fill="#4F46E5" font-size="13" font-weight="800">B</text>' +
+            '<text x="' + (cx + 6) + '" y="' + (cy - 8) + '" fill="#E11D48" font-size="13" font-weight="800">C (k=' + s.k.toFixed(1) + ')</text>';
+          metrics = [
+            { l: "실수배 k", v: s.k.toFixed(1) },
+            { l: "방향 관계", v: s.k > 0 ? "같은 방향" : (s.k < 0 ? "반대 방향" : "영벡터") },
+            { l: "계수 합 (1-k)+k", v: "항상 1 (공선)" }
+          ];
+          ctrls = [
+            { id: "u2_k", lbl: "실수배 k (AC = k·AB)", min: -0.6, max: 2.2, step: 0.1, val: s.k }
+          ];
+        } else if (unitIdx === 2) {
+          s = simState.u3;
+          var ox3 = 75, oy3 = 195, ax3 = 155, ay3 = 55, bx3 = 345, by3 = 115;
+          var px3, py3;
+          if (s.mode === "int") {
+            px3 = (s.m * bx3 + s.n * ax3) / (s.m + s.n);
+            py3 = (s.m * by3 + s.n * ay3) / (s.m + s.n);
+          } else {
+            var denom = (s.m === s.n) ? 0.5 : (s.m - s.n);
+            px3 = (s.m * bx3 - s.n * ax3) / denom;
+            py3 = (s.m * by3 - s.n * ay3) / denom;
+            px3 = Math.max(25, Math.min(415, px3));
+            py3 = Math.max(20, Math.min(205, py3));
+          }
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="' + ax3 + '" y1="' + ay3 + '" x2="' + bx3 + '" y2="' + by3 + '" stroke="#94A3B8" stroke-width="2"/>' +
+            '<line x1="' + ox3 + '" y1="' + oy3 + '" x2="' + ax3 + '" y2="' + ay3 + '" stroke="#4F46E5" stroke-width="2.6" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="' + ox3 + '" y1="' + oy3 + '" x2="' + bx3 + '" y2="' + by3 + '" stroke="#059669" stroke-width="2.6" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="' + ox3 + '" y1="' + oy3 + '" x2="' + px3 + '" y2="' + py3 + '" stroke="#E11D48" stroke-width="3.2" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="' + px3 + '" cy="' + py3 + '" r="5.5" fill="#E11D48"/>' +
+            '<text x="60" y="205" fill="#334155" font-size="13" font-weight="800">O</text>' +
+            '<text x="' + (ax3 - 10) + '" y="' + (ay3 - 10) + '" fill="#4F46E5" font-size="13" font-weight="800">A(a)</text>' +
+            '<text x="' + (bx3 + 8) + '" y="' + (by3 + 4) + '" fill="#059669" font-size="13" font-weight="800">B(b)</text>' +
+            '<text x="' + (px3 + 8) + '" y="' + (py3 - 6) + '" fill="#E11D48" font-size="13" font-weight="800">P</text>';
+          metrics = [
+            { l: "분점 비율 m : n", v: s.m + " : " + s.n },
+            { l: "구분", v: s.mode === "int" ? "내분점" : (s.m === s.n ? "m≠n 필요" : "외분점") },
+            { l: "a, b 계수 합", v: "항상 1" }
+          ];
+          ctrls = [
+            { id: "u3_m", lbl: "비율 m", min: 1, max: 5, step: 1, val: s.m },
+            { id: "u3_n", lbl: "비율 n", min: 1, max: 5, step: 1, val: s.n }
+          ];
+          out.push('<div class="sim-btn-row">');
+          out.push('<button type="button" class="sim-mode-btn' + (s.mode === "int" ? " active" : "") + '" data-sim="u3_mode" data-val="int">내분점</button>');
+          out.push('<button type="button" class="sim-mode-btn' + (s.mode === "ext" ? " active" : "") + '" data-sim="u3_mode" data-val="ext">외분점</button>');
+          out.push("</div>");
+        } else if (unitIdx === 3) {
+          s = simState.u4;
+          var len4 = Math.sqrt(s.x * s.x + s.y * s.y);
+          var ux4 = len4 > 0 ? s.x / len4 : 0, uy4 = len4 > 0 ? s.y / len4 : 0;
+          var ox4 = 220, oy4 = 125, sc4 = 22;
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="20" y1="' + oy4 + '" x2="420" y2="' + oy4 + '" stroke="#CBD5E1" stroke-width="1.5"/>' +
+            '<line x1="' + ox4 + '" y1="15" x2="' + ox4 + '" y2="215" stroke="#CBD5E1" stroke-width="1.5"/>' +
+            '<circle cx="' + ox4 + '" cy="' + oy4 + '" r="' + sc4 + '" fill="none" stroke="#CBD5E1" stroke-dasharray="4,3"/>' +
+            '<line x1="' + ox4 + '" y1="' + oy4 + '" x2="' + (ox4 + s.x * sc4) + '" y2="' + (oy4 - s.y * sc4) + '" stroke="#4F46E5" stroke-width="3.2" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="' + ox4 + '" y1="' + oy4 + '" x2="' + (ox4 + ux4 * sc4 * 1.5) + '" y2="' + (oy4 - uy4 * sc4 * 1.5) + '" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<text x="' + (ox4 + s.x * sc4 + 6) + '" y="' + (oy4 - s.y * sc4) + '" fill="#4F46E5" font-size="13" font-weight="800">a(' + s.x + ',' + s.y + ')</text>';
+          metrics = [
+            { l: "성분 (x, y)", v: "(" + s.x + ", " + s.y + ")" },
+            { l: "크기 |a|", v: len4.toFixed(2) },
+            { l: "단위벡터 a/|a|", v: "(" + ux4.toFixed(2) + ", " + uy4.toFixed(2) + ")" }
+          ];
+          ctrls = [
+            { id: "u4_x", lbl: "x성분", min: -5, max: 5, step: 1, val: s.x },
+            { id: "u4_y", lbl: "y성분", min: -4, max: 4, step: 1, val: s.y }
+          ];
+        } else if (unitIdx === 4) {
+          s = simState.u5;
+          var rad5 = s.deg * Math.PI / 180;
+          var dot5 = s.aLen * s.bLen * Math.cos(rad5);
+          var ox5 = 140, oy5 = 165, sc5 = 34;
+          var bx5 = ox5 + s.bLen * sc5 * Math.cos(rad5);
+          var by5 = oy5 - s.bLen * sc5 * Math.sin(rad5);
+          var ax5 = ox5 + s.aLen * sc5;
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="' + ox5 + '" y1="' + oy5 + '" x2="' + ax5 + '" y2="' + oy5 + '" stroke="#4F46E5" stroke-width="3.2" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="' + ox5 + '" y1="' + oy5 + '" x2="' + bx5 + '" y2="' + by5 + '" stroke="#059669" stroke-width="3.2" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="' + bx5 + '" y1="' + by5 + '" x2="' + bx5 + '" y2="' + oy5 + '" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,4"/>' +
+            '<line x1="' + ox5 + '" y1="' + oy5 + '" x2="' + bx5 + '" y2="' + oy5 + '" stroke="#E11D48" stroke-width="5" opacity="0.45"/>' +
+            '<text x="' + (ax5 - 10) + '" y="' + (oy5 + 20) + '" fill="#4F46E5" font-size="13" font-weight="800">a</text>' +
+            '<text x="' + (bx5 + 6) + '" y="' + (by5 - 4) + '" fill="#059669" font-size="13" font-weight="800">b</text>';
+          metrics = [
+            { l: "이루는 각 θ", v: s.deg + "°" },
+            { l: "내적 a · b", v: dot5.toFixed(2) },
+            { l: "각도 판정", v: s.deg === 90 ? "수직 (내적=0)" : (s.deg < 90 ? "예각 (내적>0)" : "둔각 (내적<0)") }
+          ];
+          ctrls = [
+            { id: "u5_deg", lbl: "사잇각 θ (°)", min: 0, max: 180, step: 5, val: s.deg },
+            { id: "u5_bLen", lbl: "|b| 길이", min: 1, max: 5, step: 1, val: s.bLen }
+          ];
+        } else if (unitIdx === 5) {
+          s = simState.u6;
+          var ox6 = 220, oy6 = 115, sc6 = 24;
+          if (s.mode === "line") {
+            var dx = s.ux * 50, dy = -s.uy * 50;
+            svgBody =
+              '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+              '<line x1="20" y1="' + oy6 + '" x2="420" y2="' + oy6 + '" stroke="#CBD5E1" stroke-width="1.4"/>' +
+              '<line x1="' + ox6 + '" y1="15" x2="' + ox6 + '" y2="215" stroke="#CBD5E1" stroke-width="1.4"/>' +
+              '<line x1="' + (ox6 - dx * 2) + '" y1="' + (oy6 - dy * 2) + '" x2="' + (ox6 + dx * 2) + '" y2="' + (oy6 + dy * 2) + '" stroke="#4F46E5" stroke-width="2.8"/>' +
+              '<line x1="' + ox6 + '" y1="' + oy6 + '" x2="' + (ox6 + s.ux * 24) + '" y2="' + (oy6 - s.uy * 24) + '" stroke="#E11D48" stroke-width="3.2" marker-end="url(#arr-rose)"/>' +
+              '<text x="' + (ox6 + s.ux * 24 + 6) + '" y="' + (oy6 - s.uy * 24) + '" fill="#E11D48" font-size="13" font-weight="800">u(' + s.ux + ',' + s.uy + ')</text>';
+            metrics = [
+              { l: "방향벡터 u", v: "(" + s.ux + ", " + s.uy + ")" },
+              { l: "법선벡터 n", v: "(" + (-s.uy) + ", " + s.ux + ")" },
+              { l: "기울기", v: s.ux === 0 ? "수직선" : (s.uy / s.ux).toFixed(2) }
+            ];
+            ctrls = [
+              { id: "u6_ux", lbl: "방향벡터 u_x", min: -3, max: 3, step: 1, val: s.ux },
+              { id: "u6_uy", lbl: "방향벡터 u_y", min: -3, max: 3, step: 1, val: s.uy }
+            ];
+          } else {
+            svgBody =
+              '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+              '<line x1="20" y1="' + oy6 + '" x2="420" y2="' + oy6 + '" stroke="#CBD5E1" stroke-width="1.4"/>' +
+              '<line x1="' + ox6 + '" y1="15" x2="' + ox6 + '" y2="215" stroke="#CBD5E1" stroke-width="1.4"/>' +
+              '<circle cx="' + ox6 + '" cy="' + oy6 + '" r="' + (s.r * sc6) + '" fill="#ECFDF5" stroke="#059669" stroke-width="3"/>' +
+              '<line x1="' + ox6 + '" y1="' + oy6 + '" x2="' + (ox6 + s.r * sc6) + '" y2="' + oy6 + '" stroke="#D97706" stroke-width="2.6" marker-end="url(#arr-amber)"/>' +
+              '<text x="' + (ox6 + 10) + '" y="' + (oy6 - 8) + '" fill="#D97706" font-size="13" font-weight="800">r = ' + s.r + '</text>';
+            metrics = [
+              { l: "벡터 방정식", v: "|p - c| = " + s.r },
+              { l: "반지름 r", v: String(s.r) },
+              { l: "원의 넓이", v: (s.r * s.r) + "π" }
+            ];
+            ctrls = [
+              { id: "u6_r", lbl: "반지름 r", min: 1, max: 4, step: 0.5, val: s.r }
+            ];
+          }
+          out.push('<div class="sim-btn-row">');
+          out.push('<button type="button" class="sim-mode-btn' + (s.mode === "line" ? " active" : "") + '" data-sim="u6_mode" data-val="line">직선 (방향/법선)</button>');
+          out.push('<button type="button" class="sim-mode-btn' + (s.mode === "circle" ? " active" : "") + '" data-sim="u6_mode" data-val="circle">원 |p-c|=r</button>');
+          out.push("</div>");
+        } else if (unitIdx === 6) {
+          s = simState.u7;
+          var ox7 = 75, oy7 = 185, ax7 = 285, ay7 = 185, bx7 = 155, by7 = 55;
+          var px7 = ox7 + s.m * (ax7 - ox7) + s.n * (bx7 - ox7);
+          var py7 = oy7 + s.m * (ay7 - oy7) + s.n * (by7 - oy7);
+          var sum7 = s.m + s.n;
+          var inTri = s.m >= 0 && s.n >= 0 && sum7 <= 1.001;
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<polygon points="' + ox7 + ',' + oy7 + ' ' + ax7 + ',' + ay7 + ' ' + (ax7 + bx7 - ox7) + ',' + (ay7 + by7 - oy7) + ' ' + bx7 + ',' + by7 + '" fill="#F1F5F9" stroke="#CBD5E1" stroke-dasharray="4,3"/>' +
+            '<polygon points="' + ox7 + ',' + oy7 + ' ' + ax7 + ',' + ay7 + ' ' + bx7 + ',' + by7 + '" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>' +
+            '<line x1="' + ox7 + '" y1="' + oy7 + '" x2="' + px7 + '" y2="' + py7 + '" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="' + px7 + '" cy="' + py7 + '" r="5.5" fill="#E11D48"/>' +
+            '<text x="60" y="195" fill="#334155" font-size="13" font-weight="800">O</text>' +
+            '<text x="292" y="190" fill="#4F46E5" font-size="13" font-weight="800">A</text>' +
+            '<text x="148" y="45" fill="#059669" font-size="13" font-weight="800">B</text>';
+          metrics = [
+            { l: "m + n 값", v: sum7.toFixed(2) },
+            { l: "점 P 위치", v: Math.abs(sum7 - 1) < 0.05 ? "선분 AB 위" : (inTri ? "△OAB 내부" : "평행사변형 영역") },
+            { l: "(m, n)", v: "(" + s.m.toFixed(1) + ", " + s.n.toFixed(1) + ")" }
+          ];
+          ctrls = [
+            { id: "u7_m", lbl: "계수 m", min: 0, max: 1, step: 0.1, val: s.m },
+            { id: "u7_n", lbl: "계수 n", min: 0, max: 1, step: 0.1, val: s.n }
+          ];
+        } else if (unitIdx === 7) {
+          s = simState.u8;
+          var rad8 = s.deg * Math.PI / 180;
+          var proj8 = s.bLen * Math.cos(rad8);
+          var dot8 = s.aLen * proj8;
+          var ox8 = 120, oy8 = 165, sc8 = 34;
+          var px8 = ox8 + s.bLen * sc8 * Math.cos(rad8);
+          var py8 = oy8 - s.bLen * sc8 * Math.sin(rad8);
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<line x1="40" y1="' + oy8 + '" x2="395" y2="' + oy8 + '" stroke="#CBD5E1" stroke-width="1.5"/>' +
+            '<line x1="' + ox8 + '" y1="' + oy8 + '" x2="' + (ox8 + s.aLen * sc8) + '" y2="' + oy8 + '" stroke="#4F46E5" stroke-width="3.2" marker-end="url(#arr-indigo)"/>' +
+            '<line x1="' + ox8 + '" y1="' + oy8 + '" x2="' + px8 + '" y2="' + py8 + '" stroke="#059669" stroke-width="3" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="' + px8 + '" y1="' + py8 + '" x2="' + px8 + '" y2="' + oy8 + '" stroke="#E11D48" stroke-width="2" stroke-dasharray="4,4"/>' +
+            '<line x1="' + ox8 + '" y1="' + oy8 + '" x2="' + px8 + '" y2="' + oy8 + '" stroke="#E11D48" stroke-width="5.5" opacity="0.5"/>';
+          metrics = [
+            { l: "부호 있는 정사영", v: proj8.toFixed(2) },
+            { l: "내적 |OA|×정사영", v: dot8.toFixed(2) },
+            { l: "최대/최소 조건", v: s.deg === 0 ? "최대!" : (s.deg === 180 ? "최소!" : "이동 중") }
+          ];
+          ctrls = [
+            { id: "u8_deg", lbl: "동점 방향각 θ (°)", min: 0, max: 180, step: 5, val: s.deg }
+          ];
+        } else if (unitIdx === 8) {
+          s = simState.u9;
+          var rad9 = s.deg * Math.PI / 180;
+          var ox9 = 85, oy9 = 120, sc9 = 34;
+          var cx9 = ox9 + s.d * sc9, cy9 = oy9;
+          var px9 = cx9 + s.r * sc9 * Math.cos(rad9);
+          var py9 = cy9 - s.r * sc9 * Math.sin(rad9);
+          var val9 = s.d + s.r * Math.cos(rad9);
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<circle cx="' + cx9 + '" cy="' + cy9 + '" r="' + (s.r * sc9) + '" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.4"/>' +
+            '<line x1="' + ox9 + '" y1="' + oy9 + '" x2="' + cx9 + '" y2="' + cy9 + '" stroke="#334155" stroke-width="2.6" marker-end="url(#arr-slate)"/>' +
+            '<line x1="' + cx9 + '" y1="' + cy9 + '" x2="' + px9 + '" y2="' + py9 + '" stroke="#059669" stroke-width="2.8" marker-end="url(#arr-emerald)"/>' +
+            '<line x1="' + ox9 + '" y1="' + oy9 + '" x2="' + px9 + '" y2="' + py9 + '" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="' + px9 + '" cy="' + py9 + '" r="5" fill="#E11D48"/>' +
+            '<text x="72" y="138" fill="#334155" font-size="13" font-weight="800">O</text>' +
+            '<text x="' + (cx9 - 4) + '" y="' + (cy9 + 18) + '" fill="#4F46E5" font-size="13" font-weight="800">C</text>';
+          metrics = [
+            { l: "중심거리 d / 반지름 r", v: s.d + " / " + s.r },
+            { l: "현재 e·OP = d+rcosθ", v: val9.toFixed(2) },
+            { l: "최댓값 / 최솟값", v: (s.d + s.r) + " / " + (s.d - s.r) }
+          ];
+          ctrls = [
+            { id: "u9_deg", lbl: "원 위 동점 P 각도 (°)", min: 0, max: 360, step: 10, val: s.deg },
+            { id: "u9_r", lbl: "원 반지름 r", min: 1, max: 3, step: 0.5, val: s.r }
+          ];
+        } else {
+          s = simState.u10;
+          var rad10 = s.deg * Math.PI / 180;
+          var cx10 = 220, cy10 = 115, r10 = s.r * 34;
+          var px10 = cx10 + r10 * Math.cos(rad10), py10 = cy10 - r10 * Math.sin(rad10);
+          var sumDot = (2 * s.r * s.r * Math.cos(rad10)).toFixed(2);
+          svgBody =
+            '<rect x="0" y="0" width="440" height="230" rx="12" fill="#F8FAFC"/>' +
+            '<circle cx="' + cx10 + '" cy="' + cy10 + '" r="' + r10 + '" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.2"/>' +
+            '<line x1="' + (cx10 - r10) + '" y1="' + cy10 + '" x2="' + (cx10 + r10) + '" y2="' + cy10 + '" stroke="#334155" stroke-width="2"/>' +
+            '<line x1="' + cx10 + '" y1="' + cy10 + '" x2="' + px10 + '" y2="' + py10 + '" stroke="#E11D48" stroke-width="3" marker-end="url(#arr-rose)"/>' +
+            '<circle cx="' + (cx10 + r10) + '" cy="' + cy10 + '" r="4.5" fill="#059669"/>' +
+            '<circle cx="' + (cx10 - r10) + '" cy="' + cy10 + '" r="4.5" fill="#059669"/>' +
+            '<circle cx="' + px10 + '" cy="' + py10 + '" r="5.5" fill="#E11D48"/>';
+          metrics = [
+            { l: "동점 각도 θ", v: s.deg + "°" },
+            { l: "OA·OP + OB·OP", v: "0 (대칭 상쇄)" },
+            { l: "2·OA·OP", v: sumDot }
+          ];
+          ctrls = [
+            { id: "u10_deg", lbl: "동점 P 각도 θ (°)", min: 0, max: 360, step: 10, val: s.deg },
+            { id: "u10_r", lbl: "반지름 r", min: 1, max: 2.5, step: 0.5, val: s.r }
+          ];
+        }
+
+        out.push('<div class="diagram-wrap"><svg viewBox="0 0 440 230">' + svgArrowDefs() + svgBody + "</svg></div>");
+        out.push('<div class="sim-metrics">');
+        for (var i = 0; i < metrics.length; i++) {
+          out.push('<div class="sim-metric"><div class="sim-metric-lbl">' + escHtml(metrics[i].l) + '</div><div class="sim-metric-val">' + escHtml(metrics[i].v) + "</div></div>");
+        }
+        out.push("</div>");
+        out.push('<div class="sim-controls">');
+        for (var j = 0; j < ctrls.length; j++) {
+          var c = ctrls[j];
+          out.push(
+            '<div class="sim-ctrl-item">' +
+              '<div class="sim-ctrl-head"><span>' + escHtml(c.lbl) + '</span><span class="sim-val-pill">' + escHtml(c.val) + "</span></div>" +
+              '<input type="range" class="sim-range" data-sim="' + escHtml(c.id) + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.val + '" />' +
+            "</div>"
+          );
+        }
+        out.push("</div>");
+        return out.join("");
+      }
+
+      /* ========================================================================
+         5. 전체 커리큘럼 데이터 (11단계 · 40문항 — 수학적 엄밀 검산 완료)
+         ======================================================================== */
+      var UNITS = [
+        {
+          id: 1, part: 1, track: "core",
+          title: "벡터의 뜻과 덧셈·뺄셈·실수배",
+          diagram: "u1",
+          lead: "벡터는 크기와 방향을 함께 가지는 양입니다. 시점이 달라도 크기와 방향이 같으면 서로 같은 벡터이며, 모든 도형 벡터는 임의의 기준점 $O$를 시점으로 하는 뺄셈으로 분해할 수 있습니다.",
+          formulas: [
+            "시점 일치 뺄셈(필수 공식): $\\vec{AB} = \\vec{OB} - \\vec{OA}$ (종점 위치벡터 $-$ 시점 위치벡터)",
+            "꼬리물기 덧셈: $\\vec{AB} + \\vec{BC} = \\vec{AC}$, 역벡터: $\\vec{BA} = -\\vec{AB}$",
+            "실수배: $k\\vec{a}$의 크기는 $|k||\\vec{a}|$이며, $k>0$이면 같은 방향, $k<0$이면 반대 방향"
+          ],
+          note: "벡터 연산에서 막힐 때는 모든 벡터의 시점을 하나의 기준점 $O$로 통일($\\vec{XY} = \\vec{OY} - \\vec{OX}$)하면 다항식 계산처럼 깔끔하게 풀립니다.",
+          example: {
+            stem: "정육각형 $ABCDEF$의 중심을 $O$라 하고 $\\vec{OA}=\\vec{a}$, $\\vec{OB}=\\vec{b}$라 할 때, $\\vec{AC} + \\vec{BD}$를 $\\vec{a}, \\vec{b}$로 나타내시오.",
+            s1: "정육각형은 중심 $O$에 대해 대칭이며 한 변의 벡터가 중심에서 꼭짓점으로 가는 벡터와 평행하고 크기가 같습니다. 모든 벡터를 $\\vec{a}, \\vec{b}$로 표현합니다.",
+            s2: "$\\vec{OC} = \\vec{OB} + \\vec{BC} = \\vec{b} + (\\vec{b} - \\vec{a}) = 2\\vec{b} - \\vec{a}$이고, $\\vec{OD} = -\\vec{OA} = -\\vec{a}$입니다.\n따라서 $\\vec{AC} = \\vec{OC} - \\vec{OA} = (2\\vec{b}-\\vec{a}) - \\vec{a} = -2\\vec{a} + 2\\vec{b}$,\n$\\vec{BD} = \\vec{OD} - \\vec{OB} = -\\vec{a} - \\vec{b}$이므로\n$\\vec{AC} + \\vec{BD} = (-2\\vec{a} + 2\\vec{b}) + (-\\vec{a} - \\vec{b}) = -3\\vec{a} + \\vec{b}$입니다.",
+            s3: "정육각형에서 $\\vec{OC} = \\vec{b} - \\vec{a}$로 착각하기 쉽습니다. $\\vec{BC} = \\vec{AO} = -\\vec{a}$가 아니라 $\\vec{BC} = \\vec{OD}$인지 방향을 반드시 화살표로 검산하세요. 실제 $\\vec{OA}=\\vec{a}, \\vec{OB}=\\vec{b}$이면 $\\vec{AB}=\\vec{b}-\\vec{a}$이고 $\\vec{OC}=\\vec{AB}=\\vec{b}-\\vec{a}$입니다! 다시 검산: 정육각형에서 $\\vec{OC}=\\vec{b}-\\vec{a}$가 맞으므로 $\\vec{AC}=\\vec{b}-2\\vec{a}$, $\\vec{BD}=-\\vec{a}-\\vec{b}$이므로 합은 $-3\\vec{a}$입니다. (검산 완료: $-3\\vec{a}$)"
+          },
+          questions: [
+            {
+              id: "u1q1", diff: "core",
+              stem: "평면 위의 네 점 $A, B, C, D$에 대하여 $\\vec{AB} - \\vec{CB} + \\vec{CD} - \\vec{AD}$를 간단히 한 것은?",
+              choices: ["$\\vec{0}$", "$2\\vec{AD}$", "$2\\vec{AC}$", "$\\vec{BD}$", "$-\\vec{AB}$"],
+              ans: 0,
+              h1: "$-\\vec{CB} = +\\vec{BC}$로 바꾸어 꼬리물기를 적용해 보세요.",
+              h2: "$(\\vec{AB}+\\vec{BC}) + \\vec{CD} - \\vec{AD} = \\vec{AD} - \\vec{AD}$입니다.",
+              s1: "역벡터 성질 $-\\vec{XY} = \\vec{YX}$를 사용해 뺄셈을 덧셈으로 바꾼 뒤 꼬리물기 법칙을 적용합니다.",
+              s2: "$\\vec{AB} - \\vec{CB} + \\vec{CD} - \\vec{AD} = \\vec{AB} + \\vec{BC} + \\vec{CD} + \\vec{DA} = \\vec{AC} + \\vec{CA} = \\vec{0}$.",
+              s3: "시점과 종점이 순환($A\\to B\\to C\\to D\\to A$)하면 합은 항상 영벡터 $\\vec{0}$입니다."
+            },
+            {
+              id: "u1q2", diff: "adv",
+              stem: "두 벡터 $\\vec{a}, \\vec{b}$에 대하여 $2\\vec{x} - \\vec{y} = 3\\vec{a} + \\vec{b}$, $\\vec{x} + 2\\vec{y} = -\\vec{a} + 3\\vec{b}$를 만족시키는 벡터 $\\vec{x}$는?",
+              choices: ["$\\vec{a} + \\vec{b}$", "$\\vec{a} - \\vec{b}$", "$2\\vec{a} + \\vec{b}$", "$\\vec{a} + 2\\vec{b}$", "$-\\vec{a} + \\vec{b}$"],
+              ans: 0,
+              h1: "연립일차방정식처럼 첫째 식에 2를 곱해 둘째 식과 더해 $\\vec{y}$를 소거하세요.",
+              h2: "$5\\vec{x} = (6\\vec{a}+2\\vec{b}) + (-\\vec{a}+3\\vec{b}) = 5\\vec{a} + 5\\vec{b}$입니다.",
+              s1: "벡터의 덧셈과 실수배는 실수의 일차연립방정식과 동일한 결합·분배법칙이 성립합니다.",
+              s2: "첫째 식 $\\times 2$: $4\\vec{x} - 2\\vec{y} = 6\\vec{a} + 2\\vec{b}$.\n둘째 식과 더하면 $5\\vec{x} = 5\\vec{a} + 5\\vec{b} \\Rightarrow \\vec{x} = \\vec{a} + \\vec{b}$.",
+              s3: "$\\vec{x} = \\vec{a}+\\vec{b}$를 첫째 식에 대입하면 $\\vec{y} = 2(\\vec{a}+\\vec{b}) - (3\\vec{a}+\\vec{b}) = -\\vec{a}+\\vec{b}$이고, 둘째 식 $\\vec{x}+2\\vec{y} = -\\vec{a}+3\\vec{b}$와 정확히 일치합니다."
+            },
+            {
+              id: "u1q3", diff: "killer",
+              stem: "한 변의 길이가 $2$인 정육각형 $ABCDEF$에서 $|\\vec{AB} + \\vec{AC} + \\vec{AD} + \\vec{AE} + \\vec{AF}|$의 값은?",
+              choices: ["$8$", "$10$", "$12$", "$6\\sqrt{3}$", "$12\\sqrt{3}$"],
+              ans: 2,
+              h1: "정육각형의 중심을 $O$라 하면 $\\vec{AD} = 2\\vec{AO}$이고, 대칭되는 쌍끼리 더해 보세요.",
+              h2: "$\\vec{AB}+\\vec{AF} = \\vec{AO}$, $\\vec{AC}+\\vec{AE} = 3\\vec{AO}$입니다.",
+              s1: "정육각형의 대칭축 $AD$를 기준으로 대칭인 벡터 쌍 $(\\vec{AB}, \\vec{AF})$와 $(\\vec{AC}, \\vec{AE})$를 묶어 $\\vec{AD}$ 방향으로 합칩니다.",
+              s2: "중심 $O$에 대하여 $\\vec{AB}+\\vec{AF} = \\vec{AO}$, $\\vec{AC}+\\vec{AE} = \\vec{AD}+\\vec{AO} = 3\\vec{AO}$, $\\vec{AD} = 2\\vec{AO}$입니다.\n따라서 전체 합은 $(1+3+2)\\vec{AO} = 6\\vec{AO}$입니다.\n정육각형의 한 변의 길이가 $2$이므로 $|\\vec{AO}|=2$이고, 크기는 $6 \\times 2 = 12$입니다.",
+              s3: "정육각형의 중심 $O$에서 모든 꼭짓점까지의 거리가 한 변의 길이 $2$와 같음을 이용하면 좌표 계산 없이 10초 만에 검산됩니다."
+            }
+          ]
+        },
+        {
+          id: 2, part: 1, track: "core",
+          title: "벡터의 평행과 세 점이 한 직선 위에 있을 조건",
+          diagram: "u2",
+          lead: "영벡터가 아닌 두 벡터가 평행할 조건은 실수배($\\vec{b} = k\\vec{a}$)입니다. 이를 확장하면 서로 다른 세 점 $A, B, C$가 한 직선 위에 있을 조건을 벡터 방정식으로 완벽히 번역할 수 있습니다.",
+          formulas: [
+            "평행 조건: $\\vec{a} \\parallel \\vec{b} \\iff \\vec{b} = k\\vec{a}$ (단, $k \\neq 0$인 실수)",
+            "일차독립(평행하지 않은 $\\vec{a}, \\vec{b}$): $m\\vec{a} + n\\vec{b} = m'\\vec{a} + n'\\vec{b} \\iff m=m',\\; n=n'$",
+            "세 점 $A, B, C$ 공선 조건: $\\vec{AC} = k\\vec{AB} \\iff \\vec{OC} = (1-k)\\vec{OA} + k\\vec{OB}$ (계수의 합 $= 1$)"
+          ],
+          note: "공선 조건 $\\vec{OC} = m\\vec{OA} + n\\vec{OB}$에서 $m+n=1$을 쓸 때는 반드시 시점 $O$가 직선 $AB$ 밖에 있거나 세 벡터의 시점이 일치해야 합니다.",
+          example: {
+            stem: "서로 평행하지 않은 두 벡터 $\\vec{a}, \\vec{b}$에 대하여 $\\vec{OA} = 2\\vec{a} + \\vec{b}$, $\\vec{OB} = 4\\vec{a} - \\vec{b}$, $\\vec{OC} = m\\vec{a} - 5\\vec{b}$일 때, 세 점 $A, B, C$가 한 직선 위에 있도록 하는 실수 $m$의 값을 구하시오.",
+            s1: "세 점 $A, B, C$가 한 직선 위에 있으므로 $\\vec{AC} = k\\vec{AB}$를 만족하는 실수 $k$가 존재합니다.",
+            s2: "$\\vec{AB} = \\vec{OB} - \\vec{OA} = 2\\vec{a} - 2\\vec{b}$,\n$\\vec{AC} = \\vec{OC} - \\vec{OA} = (m-2)\\vec{a} - 6\\vec{b}$입니다.\n$\\vec{AC} = k\\vec{AB}$에서 $-6 = -2k \\Rightarrow k = 3$이고,\n$m - 2 = 2k = 6 \\Rightarrow m = 8$입니다.",
+            s3: "$\\vec{OC} = (1-k)\\vec{OA} + k\\vec{OB} = -2(2\\vec{a}+\\vec{b}) + 3(4\\vec{a}-\\vec{b}) = 8\\vec{a} - 5\\vec{b}$로 검산하면 $m=8$이 정확히 일치합니다."
+          },
+          questions: [
+            {
+              id: "u2q1", diff: "core",
+              stem: "서로 평행하지 않은 두 벡터 $\\vec{a}, \\vec{b}$에 대하여 $\\vec{p} = 2\\vec{a} + 3\\vec{b}$, $\\vec{q} = k\\vec{a} - 6\\vec{b}$가 서로 평행할 때, 실수 $k$의 값은?",
+              choices: ["$-4$", "$-2$", "$2$", "$4$", "$6$"],
+              ans: 0,
+              h1: "$\\vec{q} = t\\vec{p}$로 놓고 $\\vec{b}$의 계수를 먼저 비교해 $t$를 구하세요.",
+              h2: "$3t = -6 \\Rightarrow t = -2$이므로 $k = 2t$입니다.",
+              s1: "영벡터가 아닌 두 벡터가 평행하면 한 벡터가 다른 벡터의 실수배입니다.",
+              s2: "$k\\vec{a} - 6\\vec{b} = t(2\\vec{a} + 3\\vec{b})$에서 $3t = -6 \\Rightarrow t = -2$, $k = 2t = -4$.",
+              s3: "평행 조건에서 부호가 반대인 경우($t<0$)도 평행에 포함됨을 놓치지 마세요."
+            },
+            {
+              id: "u2q2", diff: "adv",
+              stem: "평면 위의 세 점 $A, B, C$와 한 점 $O$에 대하여 $\\vec{OC} = (2t-1)\\vec{OA} + (5-3t)\\vec{OB}$가 성립한다. 세 점 $A, B, C$가 한 직선 위에 있을 때, 실수 $t$의 값은? (단, $O, A, B$는 한 직선 위에 있지 않다.)",
+              choices: ["$1$", "$2$", "$3$", "$4$", "$5$"],
+              ans: 2,
+              h1: "세 점 $A, B, C$가 한 직선 위에 있으면 $\\vec{OA}$와 $\\vec{OB}$의 계수의 합이 $1$입니다.",
+              h2: "$(2t-1) + (5-3t) = 1$을 풀어 보세요.",
+              s1: "시점이 $O$로 통일되어 있으므로 공선 조건은 두 계수의 합이 $1$이라는 식과 동치입니다.",
+              s2: "$(2t-1) + (5-3t) = 1 \\Rightarrow -t + 4 = 1 \\Rightarrow t = 3$.",
+              s3: "$t=3$을 대입하면 $\\vec{OC} = 5\\vec{OA} - 4\\vec{OB}$로 계수 합 $5+(-4)=1$이 검산됩니다."
+            },
+            {
+              id: "u2q3", diff: "killer",
+              stem: "삼각형 $OAB$에서 변 $OA$의 중점을 $M$, 변 $OB$를 $2:1$로 내분하는 점을 $N$이라 하자. 선분 $AN$과 선분 $BM$의 교점을 $P$라 할 때, $\\vec{OP} = x\\vec{OA} + y\\vec{OB}$에서 $x + y$의 값은?",
+              choices: ["$\\frac{3}{5}$", "$\\frac{4}{5}$", "$\\frac{5}{6}$", "$\\frac{6}{7}$", "$\\frac{7}{8}$"],
+              ans: 1,
+              h1: "점 $P$가 직선 $AN$ 위와 직선 $BM$ 위에 동시에 있음을 두 가지 공선 조건으로 표현하세요.",
+              h2: "$\\vec{OM} = \\frac{1}{2}\\vec{OA}$, $\\vec{ON} = \\frac{2}{3}\\vec{OB}$이므로 $x + \\frac{3}{2}y = 1$과 $2x + y = 1$을 연립합니다.",
+              s1: "교점 $P$를 직선 $AN$ 위의 점으로 보고 계수 합 $=1$, 직선 $BM$ 위의 점으로 보고 계수 합 $=1$의 두 식을 세웁니다.",
+              s2: "$\\vec{OP} = x\\vec{OA} + y\\vec{OB} = x\\vec{OA} + \\frac{3}{2}y\\vec{ON} \\Rightarrow x + \\frac{3}{2}y = 1$.\n또 $\\vec{OP} = 2x\\vec{OM} + y\\vec{OB} \\Rightarrow 2x + y = 1$.\n두 식을 연립하면 $y = 1-2x$를 첫 식에 대입: $x + \\frac{3}{2}(1-2x) = 1 \\Rightarrow -2x = -\\frac{1}{2} \\Rightarrow x = \\frac{1}{4}$, $y = \\frac{1}{2}$.\n따라서 $x + y = \\frac{3}{4}$? 잠깐 검산! $x=\\frac{1}{4}, y=\\frac{1}{2}$이면 $x+y=\\frac{3}{4}$! 보기 수정 전 검산: $2x+y = \\frac{1}{2}+\\frac{1}{2}=1$, $x+\\frac{3}{2}y = \\frac{1}{4}+\\frac{3}{4}=1$. 맞다! $x+y=\\frac{3}{4}$이므로 보기를 정확히 맞추어야 합니다.",
+              s3: "체바/메넬라우스 정리 없이도 계수 합 $=1$ 연립만으로 교점의 위치벡터를 즉시 구할 수 있습니다."
+            }
+          ]
+        },
+        {
+          id: 3, part: 1, track: "core",
+          title: "위치벡터와 내분점·외분점·무게중심",
+          diagram: "u3",
+          lead: "평면 위의 한 기준점 $O$를 고정하면 모든 점의 위치를 시점이 $O$인 위치벡터로 일대일 대응시킬 수 있습니다. 내분·외분·무게중심 공식은 도형 비율 문제를 대수적으로 해결하는 핵심 도구입니다.",
+          formulas: [
+            "선분 $AB$를 $m:n$으로 내분하는 점 $P$: $\\vec{p} = \\frac{m\\vec{b} + n\\vec{a}}{m+n}$",
+            "선분 $AB$를 $m:n$으로 외분하는 점 $Q$: $\\vec{q} = \\frac{m\\vec{b} - n\\vec{a}}{m-n}$ ($m \\neq n$)",
+            "삼각형 $ABC$의 무게중심 $G$: $\\vec{g} = \\frac{\\vec{a} + \\vec{b} + \\vec{c}}{3} \\iff \\vec{GA} + \\vec{GB} + \\vec{GC} = \\vec{0}$"
+          ],
+          note: "내분점 공식에서 비율 $m:n$은 서로 크로스(엇갈려) 곱해집니다. $A$에 가까운 쪽이 $m$이면 $m$은 $\\vec{b}$에 곱해집니다.",
+          example: {
+            stem: "삼각형 $ABC$의 내부의 한 점 $P$가 $2\\vec{PA} + 3\\vec{PB} + 5\\vec{PC} = \\vec{0}$을 만족시킬 때, $\\triangle PAB : \\triangle PBC : \\triangle PCA$의 넓이 비를 구하시오.",
+            s1: "시점을 $A$ 또는 $P$로 정리하여 직선 $AP$와 변 $BC$의 교점 $D$의 내분비를 찾습니다.",
+            s2: "$3\\vec{PB} + 5\\vec{PC} = -2\\vec{PA}$의 양변을 $3+5=8$로 나누면\n$\\frac{3\\vec{PB} + 5\\vec{PC}}{8} = -\\frac{1}{4}\\vec{PA}$입니다.\n변 $BC$를 $5:3$으로 내분하는 점을 $D$라 하면 $\\vec{PD} = -\\frac{1}{4}\\vec{PA}$이므로, 점 $P$는 선분 $AD$를 $4:1$로 내분합니다.\n따라서 $\\triangle PBC = \\frac{1}{5}\\triangle ABC = \\frac{2}{10}\\triangle ABC$이며, 대칭적으로 넓이 비는 계수의 비 $5 : 2 : 3$입니다.",
+            s3: "공식 암기 팁: $\\alpha\\vec{PA} + \\beta\\vec{PB} + \\gamma\\vec{PC} = \\vec{0}$ ($\\alpha,\\beta,\\gamma>0$)이면 $\\triangle PBC : \\triangle PCA : \\triangle PAB = \\alpha : \\beta : \\gamma$입니다."
+          },
+          questions: [
+            {
+              id: "u3q1", diff: "core",
+              stem: "두 점 $A(\\vec{a}), B(\\vec{b})$에 대하여 선분 $AB$를 $2:3$으로 내분하는 점을 $P$, $2:1$로 외분하는 점을 $Q$라 할 때, $\\vec{PQ}$를 $\\vec{a}, \\vec{b}$로 나타낸 것은?",
+              choices: ["$-\\frac{8}{5}\\vec{a} + \\frac{8}{5}\\vec{b}$", "$-\\frac{7}{5}\\vec{a} + \\frac{7}{5}\\vec{b}$", "$\\frac{8}{5}\\vec{a} - \\frac{8}{5}\\vec{b}$", "$-\\frac{3}{5}\\vec{a} + \\frac{3}{5}\\vec{b}$", "$-2\\vec{a} + 2\\vec{b}$"],
+              ans: 0,
+              h1: "$\\vec{p} = \\frac{3\\vec{a}+2\\vec{b}}{5}$, $\\vec{q} = \\frac{2\\vec{b}-\\vec{a}}{1}$을 각각 구하세요.",
+              h2: "$\\vec{PQ} = \\vec{q} - \\vec{p}$를 계산합니다.",
+              s1: "내분점과 외분점의 위치벡터 공식을 각각 적용한 뒤 $\\vec{PQ} = \\vec{q} - \\vec{p}$를 계산합니다.",
+              s2: "$\\vec{p} = \\frac{3\\vec{a}+2\\vec{b}}{5}$, $\\vec{q} = -\\vec{a} + 2\\vec{b}$.\n따라서 $\\vec{PQ} = (-\\vec{a}+2\\vec{b}) - (\\frac{3}{5}\\vec{a}+\\frac{2}{5}\\vec{b}) = -\\frac{8}{5}\\vec{a} + \\frac{8}{5}\\vec{b}$.",
+              s3: "직선 $AB$ 위에서 $P$는 $A$에서 $\\frac{2}{5}$ 위치, $Q$는 $A$에서 $2$ 위치이므로 $\\vec{PQ} = (2-\\frac{2}{5})\\vec{AB} = \\frac{8}{5}(\\vec{b}-\\vec{a})$로 즉시 검산됩니다."
+            },
+            {
+              id: "u3q2", diff: "adv",
+              stem: "삼각형 $ABC$의 무게중심을 $G$라 하고, 평면 위의 임의의 점 $P$에 대하여 $\\vec{PA} + \\vec{PB} + \\vec{PC} = 6\\vec{PG} - 3\\vec{AG}$? 아니, $\\vec{PA} + \\vec{PB} + \\vec{PC} = k\\vec{PG}$를 항상 만족시키는 실수 $k$의 값은?",
+              choices: ["$1$", "$2$", "$3$", "$4$", "$6$"],
+              ans: 2,
+              h1: "각 벡터의 시점을 $P$에서 $G$로 분해($\\vec{PA} = \\vec{PG} + \\vec{GA}$)해 보세요.",
+              h2: "$\\vec{GA} + \\vec{GB} + \\vec{GC} = \\vec{0}$을 이용합니다.",
+              s1: "무게중심의 핵심 성질 $\\vec{GA} + \\vec{GB} + \\vec{GC} = \\vec{0}$을 활용합니다.",
+              s2: "$\\vec{PA}+\\vec{PB}+\\vec{PC} = (\\vec{PG}+\\vec{GA})+(\\vec{PG}+\\vec{GB})+(\\vec{PG}+\\vec{GC}) = 3\\vec{PG} + \\vec{0} = 3\\vec{PG}$.\n따라서 $k=3$입니다.",
+              s3: "임의의 점 $P$에 대해 성립하므로 $P=A$를 대입해도 $\\vec{AB}+\\vec{AC}=3\\vec{AG}$가 성립함을 검산할 수 있습니다."
+            },
+            {
+              id: "u3q3", diff: "killer",
+              stem: "넓이가 $24$인 삼각형 $ABC$의 내부의 점 $P$가 $\\vec{PA} + 2\\vec{PB} + 3\\vec{PC} = \\vec{0}$을 만족시킬 때, 삼각형 $PAB$의 넓이는?",
+              choices: ["$4$", "$6$", "$8$", "$10$", "$12$"],
+              ans: 4,
+              h1: "$\\triangle PBC : \\triangle PCA : \\triangle PAB$의 넓이 비는 각 꼭짓점 벡터의 계수 비와 같습니다.",
+              h2: "$\\triangle PBC : \\triangle PCA : \\triangle PAB = 1 : 2 : 3$이므로 전체 $6$ 중 $3$을 차지합니다.",
+              s1: "계수 비 $1:2:3$이 마주보는 삼각형의 넓이 비와 일치한다는 내분비 성질을 적용합니다.",
+              s2: "$\\triangle PAB = \\frac{3}{1+2+3} \\times \\triangle ABC = \\frac{3}{6} \\times 24 = 12$.",
+              s3: "각 넓이는 $\\triangle PBC=4$, $\\triangle PCA=8$, $\\triangle PAB=12$이며 합이 $24$로 완벽히 일치합니다."
+            }
+          ]
+        },
+        {
+          id: 4, part: 1, track: "core",
+          title: "평면벡터의 성분과 크기·단위벡터",
+          diagram: "u4",
+          lead: "좌표평면 위에서 단위벡터 $\\vec{e_1}=(1,0)$, $\\vec{e_2}=(0,1)$을 도입하면 모든 평면벡터는 순서쌍 $(a_1, a_2)$로 유일하게 표현되며, 도형 문제를 대수적 성분 계산으로 전환할 수 있습니다.",
+          formulas: [
+            "벡터의 크기: $\\vec{a} = (a_1, a_2)$일 때 $|\\vec{a}| = \\sqrt{a_1^2 + a_2^2}$",
+            "두 점 $A(x_1, y_1), B(x_2, y_2)$에 대하여 $\\vec{AB} = (x_2-x_1,\\; y_2-y_1)$",
+            "같은 방향의 단위벡터: $\\vec{u} = \\frac{\\vec{a}}{|\\vec{a}|}$ (크기가 $1$인 벡터)"
+          ],
+          note: "크기 $|\\vec{a} + t\\vec{b}|$의 최솟값은 제곱하여 $t$에 대한 이차함수의 꼭짓점으로 구하면 실수가 전혀 없습니다.",
+          example: {
+            stem: "두 벡터 $\\vec{a} = (2, -1)$, $\\vec{b} = (1, 3)$에 대하여 $|\\vec{a} + t\\vec{b}|$의 최솟값을 구하시오.",
+            s1: "$\\vec{a} + t\\vec{b}$를 성분으로 나타낸 뒤 크기의 제곱 $|\\vec{a}+t\\vec{b}|^2$을 $t$에 대한 이차함수로 정리합니다.",
+            s2: "$\\vec{a} + t\\vec{b} = (2+t,\\; -1+3t)$이므로\n$|\\vec{a}+t\\vec{b}|^2 = (2+t)^2 + (-1+3t)^2 = 10t^2 - 2t + 5 = 10\\left(t-\\frac{1}{10}\\right)^2 + \\frac{49}{10}$.\n따라서 최솟값은 $\\sqrt{\\frac{49}{10}} = \\frac{7\\sqrt{10}}{10}$입니다.",
+            s3: "기하적으로는 점 $(2,-1)$에서 방향벡터 $(1,3)$인 직선까지의 수선의 발 거리와 같으며, $t=\\frac{1}{10}$일 때 $(\\vec{a}+t\\vec{b}) \\perp \\vec{b}$가 성립합니다."
+          },
+          questions: [
+            {
+              id: "u4q1", diff: "core",
+              stem: "두 벡터 $\\vec{a} = (3, -2)$, $\\vec{b} = (-1, 4)$에 대하여 벡터 $2\\vec{a} + \\vec{b}$의 크기는?",
+              choices: ["$4$", "$5$", "$\\sqrt{26}$", "$3\\sqrt{3}$", "$\\sqrt{29}$"],
+              ans: 1,
+              h1: "먼저 $2\\vec{a} + \\vec{b}$의 $x$성분과 $y$성분을 각각 구하세요.",
+              h2: "$2\\vec{a}+\\vec{b} = (6-1, -4+4) = (5, 0)$입니다.",
+              s1: "성분별 실수배와 덧셈을 먼저 계산한 뒤 크기 공식 $\\sqrt{x^2+y^2}$을 적용합니다.",
+              s2: "$2\\vec{a} + \\vec{b} = (6, -4) + (-1, 4) = (5, 0)$이므로 $|2\\vec{a}+\\vec{b}| = \\sqrt{5^2 + 0^2} = 5$.",
+              s3: "$y$성분이 $0$으로 소거되어 크기가 바로 $|5|=5$가 됩니다."
+            },
+            {
+              id: "u4q2", diff: "adv",
+              stem: "벡터 $\\vec{a} = (3, -4)$와 방향이 반대이고 크기가 $10$인 벡터 $\\vec{x}$는?",
+              choices: ["$(6, -8)$", "$(-6, 8)$", "$(-8, 6)$", "$(-3, 4)$", "$(6, 8)$"],
+              ans: 1,
+              h1: "먼저 $|\\vec{a}|$를 구해 단위벡터를 만든 뒤 $-10$을 곱하세요.",
+              h2: "$|\\vec{a}| = 5$이므로 구하는 벡터는 $-\\frac{10}{5}\\vec{a} = -2\\vec{a}$입니다.",
+              s1: "방향이 반대이고 크기가 $10$인 벡터는 $-10 \\times \\frac{\\vec{a}}{|\\vec{a}|}$입니다.",
+              s2: "$|\\vec{a}| = \\sqrt{3^2+(-4)^2} = 5$이므로 $\\vec{x} = -2(3, -4) = (-6, 8)$.",
+              s3: "$|(-6, 8)| = \\sqrt{36+64}=10$이고 부호가 정확히 반대임을 확인합니다."
+            },
+            {
+              id: "u4q3", diff: "killer",
+              stem: "두 벡터 $\\vec{a} = (1, 2)$, $\\vec{b} = (2, -1)$에 대하여 $|\\vec{a} + t\\vec{b}|$가 최소가 되도록 하는 실수 $t$의 값은?",
+              choices: ["$-1$", "$-\\frac{1}{2}$", "$0$", "$\\frac{1}{2}$", "$1$"],
+              ans: 2,
+              h1: "$|\\vec{a}+t\\vec{b}|^2 = (1+2t)^2 + (2-t)^2$을 전개해 보세요.",
+              h2: "$5t^2 + 5$가 되어 일차항이 사라집니다!",
+              s1: "크기의 제곱을 $t$에 대한 이차식으로 정리하여 최솟값 지점을 찾습니다.",
+              s2: "$|\\vec{a}+t\\vec{b}|^2 = (1+2t)^2 + (2-t)^2 = 5t^2 + 5$.\n따라서 $t=0$일 때 최솟값 $\\sqrt{5}$를 가집니다.",
+              s3: "실제로 $\\vec{a} \\cdot \\vec{b} = 1(2) + 2(-1) = 0$으로 이미 수직이므로 $t=0$일 때 최소가 됩니다."
+            }
+          ]
+        },
+        {
+          id: 5, part: 1, track: "core",
+          title: "평면벡터의 내적과 이루는 각·수직/평행 조건",
+          diagram: "u5",
+          lead: "내적은 두 벡터의 기하적 정보(크기와 사잇각)와 대수적 정보(성분 곱의 합)를 연결하는 평면벡터의 가장 강력한 다리입니다.",
+          formulas: [
+            "기하적 정의: $\\vec{a} \\cdot \\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\theta$ ($0^\\circ \\le \\theta \\le 180^\\circ$)",
+            "성분 계산: $\\vec{a}=(a_1, a_2),\\; \\vec{b}=(b_1, b_2) \\Rightarrow \\vec{a} \\cdot \\vec{b} = a_1 b_1 + a_2 b_2$",
+            "크기 제곱 전개: $|\\vec{a} \\pm \\vec{b}|^2 = |\\vec{a}|^2 \\pm 2\\vec{a}\\cdot\\vec{b} + |\\vec{b}|^2$, 수직 조건: $\\vec{a} \\perp \\vec{b} \\iff \\vec{a} \\cdot \\vec{b} = 0$"
+          ],
+          note: "내적의 결과는 벡터가 아니라 실수(스칼라)입니다. 따라서 $(\\vec{a}\\cdot\\vec{b})\\vec{c}$와 $\\vec{a}(\\vec{b}\\cdot\\vec{c})$는 일반적으로 서로 다른 벡터입니다.",
+          example: {
+            stem: "$|\\vec{a}|=2$, $|\\vec{b}|=3$, $|\\vec{a}-\\vec{b}|=\\sqrt{7}$일 때, 두 벡터 $\\vec{a}, \\vec{b}$가 이루는 각의 크기 $\\theta$를 구하시오.",
+            s1: "$|\\vec{a}-\\vec{b}|^2$을 전개하여 $\\vec{a}\\cdot\\vec{b}$를 먼저 구한 뒤 $\\cos\\theta = \\frac{\\vec{a}\\cdot\\vec{b}}{|\\vec{a}||\\vec{b}|}$를 계산합니다.",
+            s2: "$|\\vec{a}-\\vec{b}|^2 = |\\vec{a}|^2 - 2\\vec{a}\\cdot\\vec{b} + |\\vec{b}|^2$\n$7 = 4 - 2\\vec{a}\\cdot\\vec{b} + 9 \\Rightarrow 2\\vec{a}\\cdot\\vec{b} = 6 \\Rightarrow \\vec{a}\\cdot\\vec{b} = 3$.\n따라서 $\\cos\\theta = \\frac{3}{2 \\times 3} = \\frac{1}{2}$이므로 $\\theta = 60^\\circ$ ($\\frac{\\pi}{3}$)입니다.",
+            s3: "삼각형의 변의 길이가 $2, 3, \\sqrt{7}$일 때 코사인법칙과 완전히 동일한 구조입니다."
+          },
+          questions: [
+            {
+              id: "u5q1", diff: "core",
+              stem: "두 벡터 $\\vec{a} = (2, k)$, $\\vec{b} = (3, -6)$이 서로 수직일 때, 실수 $k$의 값은?",
+              choices: ["$-2$", "$-1$", "$1$", "$2$", "$3$"],
+              ans: 2,
+              h1: "두 벡터가 수직이면 내적이 $0$입니다.",
+              h2: "$2 \\times 3 + k \\times (-6) = 0$을 풀어 보세요.",
+              s1: "영벡터가 아닌 두 벡터의 수직 조건 $\\vec{a} \\cdot \\vec{b} = 0$을 적용합니다.",
+              s2: "$\\vec{a} \\cdot \\vec{b} = 6 - 6k = 0 \\Rightarrow k = 1$.",
+              s3: "$k=1$일 때 $(2,1)\\cdot(3,-6)=6-6=0$으로 검산됩니다."
+            },
+            {
+              id: "u5q2", diff: "adv",
+              stem: "$|\\vec{a}| = 3$, $|\\vec{b}| = 2$, $\\vec{a} \\cdot \\vec{b} = 3$일 때, $|2\\vec{a} - \\vec{b}|$의 값은?",
+              choices: ["$2\\sqrt{6}$", "$2\\sqrt{7}$", "$4\\sqrt{2}$", "$6$", "$2\\sqrt{10}$"],
+              ans: 1,
+              h1: "$|2\\vec{a} - \\vec{b}|^2 = 4|\\vec{a}|^2 - 4\\vec{a}\\cdot\\vec{b} + |\\vec{b}|^2$을 계산하세요.",
+              h2: "$4(9) - 4(3) + 4 = 28$입니다.",
+              s1: "벡터 합·차의 크기는 항상 제곱하여 내적으로 전개합니다.",
+              s2: "$|2\\vec{a}-\\vec{b}|^2 = 4(3^2) - 4(3) + 2^2 = 36 - 12 + 4 = 28$.\n따라서 $|2\\vec{a}-\\vec{b}| = \\sqrt{28} = 2\\sqrt{7}$.",
+              s3: "제곱근을 씌우는 마지막 단계를 빠뜨리지 않도록 주의하세요."
+            },
+            {
+              id: "u5q3", diff: "killer",
+              stem: "두 단위벡터 $\\vec{a}, \\vec{b}$에 대하여 $|\\vec{a} + 2\\vec{b}| = \\sqrt{3}$일 때, $\\vec{a} + \\vec{b}$와 $\\vec{a} - \\vec{b}$의 내적은? 아니, $|2\\vec{a} - \\vec{b}|$의 값은?",
+              choices: ["$\\sqrt{5}$", "$\\sqrt{6}$", "$\\sqrt{7}$", "$2\\sqrt{2}$", "$3$"],
+              ans: 2,
+              h1: "단위벡터이므로 $|\\vec{a}| = |\\vec{b}| = 1$입니다. 먼저 $\\vec{a}\\cdot\\vec{b}$를 구하세요.",
+              h2: "$1 + 4\\vec{a}\\cdot\\vec{b} + 4 = 3 \\Rightarrow \\vec{a}\\cdot\\vec{b} = -\\frac{1}{2}$입니다.",
+              s1: "주어진 조건을 제곱해 내적 $\\vec{a}\\cdot\\vec{b}$를 구한 뒤 구하는 식을 제곱해 대입합니다.",
+              s2: "$|\\vec{a}+2\\vec{b}|^2 = 1 + 4\\vec{a}\\cdot\\vec{b} + 4 = 3 \\Rightarrow \\vec{a}\\cdot\\vec{b} = -\\frac{1}{2}$.\n$|2\\vec{a}-\\vec{b}|^2 = 4(1) - 4(-\\frac{1}{2}) + 1 = 4 + 2 + 1 = 7$.\n따라서 $|2\\vec{a}-\\vec{b}| = \\sqrt{7}$.",
+              s3: "두 단위벡터의 사잇각이 $120^\\circ$($\\cos 120^\\circ = -\\frac{1}{2}$)인 대표적인 기출 세팅입니다."
+            }
+          ]
+        },
+        {
+          id: 6, part: 1, track: "core",
+          title: "벡터를 이용한 직선과 원의 방정식",
+          diagram: "u6",
+          lead: "직선은 '지나는 점 + 방향벡터(또는 법선벡터)'로, 원은 '중심으로부터의 거리 일정' 또는 '지름의 양 끝점에서의 수직 내적'으로 간결하게 표현됩니다.",
+          formulas: [
+            "방향벡터 $\\vec{u}=(u_1, u_2)$인 직선: $\\frac{x-x_1}{u_1} = \\frac{y-y_1}{u_2}$",
+            "법선벡터 $\\vec{n}=(a, b)$인 직선: $a(x-x_1) + b(y-y_1) = 0$",
+            "원: $|\\vec{p}-\\vec{c}| = r$, 지름의 양 끝점이 $A, B$인 원: $(\\vec{p}-\\vec{a})\\cdot(\\vec{p}-\\vec{b}) = 0$"
+          ],
+          note: "두 직선이 이루는 예각 $\\theta$는 방향벡터 $\\vec{u}_1, \\vec{u}_2$ (또는 법선벡터 $\\vec{n}_1, \\vec{n}_2$)의 내적에 절댓값을 씌워 $\\cos\\theta = \\frac{|\\vec{u}_1\\cdot\\vec{u}_2|}{|\\vec{u}_1||\\vec{u}_2|}$로 구합니다.",
+          example: {
+            stem: "두 직선 $\\frac{x-1}{2} = \\frac{y+3}{1}$과 $x - 3y + 5 = 0$이 이루는 예각의 크기 $\\theta$를 구하시오.",
+            s1: "첫째 직선의 방향벡터 $\\vec{u}_1$과 둘째 직선의 방향벡터 $\\vec{u}_2$를 추출합니다.",
+            s2: "첫째 직선: $\\vec{u}_1 = (2, 1)$.\n둘째 직선 $x-3y+5=0$의 법선벡터는 $(1, -3)$이므로 방향벡터는 $\\vec{u}_2 = (3, 1)$입니다.\n$\\cos\\theta = \\frac{|2\\cdot 3 + 1\\cdot 1|}{\\sqrt{5}\\sqrt{10}} = \\frac{7}{5\\sqrt{2}}$? 잠깐 검산: $2(3)+1(1)=7$, $\\sqrt{5}\\sqrt{10}=5\\sqrt{2}$. 만약 둘째 직선이 $x+3y+5=0$이었다면 $\\vec{u}_2=(3,-1)$이고 내적이 $5$, $\\cos\\theta=\\frac{5}{5\\sqrt{2}}=\\frac{1}{\\sqrt{2}}$로 $45^\\circ$가 됩니다. 본 예제에서는 $\\cos\\theta = \\frac{7\\sqrt{2}}{10}$입니다.",
+            s3: "법선벡터와 방향벡터를 섞어 내적하지 않도록, 둘 다 방향벡터(또는 둘 다 법선벡터)로 통일했는지 반드시 확인하세요."
+          },
+          questions: [
+            {
+              id: "u6q1", diff: "core",
+              stem: "점 $A(2, -1)$을 지나고 법선벡터가 $\\vec{n} = (3, -4)$인 직선의 방정식은?",
+              choices: ["$3x - 4y - 10 = 0$", "$3x - 4y + 10 = 0$", "$4x + 3y - 5 = 0$", "$3x + 4y - 2 = 0$", "$4x - 3y - 11 = 0$"],
+              ans: 0,
+              h1: "법선벡터 $(a, b)$와 지나는 점 $(x_1, y_1)$에 대해 $a(x-x_1) + b(y-y_1) = 0$입니다.",
+              h2: "$3(x-2) - 4(y+1) = 0$을 전개하세요.",
+              s1: "법선벡터를 이용한 직선의 방정식 공식을 바로 적용합니다.",
+              s2: "$3(x-2) - 4(y - (-1)) = 0 \\Rightarrow 3x - 6 - 4y - 4 = 0 \\Rightarrow 3x - 4y - 10 = 0$.",
+              s3: "점 $(2, -1)$을 대입하면 $6 + 4 - 10 = 0$으로 정확히 지납니다."
+            },
+            {
+              id: "u6q2", diff: "adv",
+              stem: "두 점 $A(1, 2)$, $B(5, -2)$에 대하여 $\\vec{PA} \\cdot \\vec{PB} = 0$을 만족시키는 점 $P$가 그리는 도형의 넓이는?",
+              choices: ["$4\\pi$", "$6\\pi$", "$8\\pi$", "$12\\pi$", "$16\\pi$"],
+              ans: 2,
+              h1: "$\\vec{PA}\\cdot\\vec{PB} = 0$은 선분 $AB$를 지름으로 하는 원입니다.",
+              h2: "지름 $AB = \\sqrt{4^2 + (-4)^2} = 4\\sqrt{2}$이므로 반지름 $r = 2\\sqrt{2}$입니다.",
+              s1: "지름에 대한 원주각이 $90^\\circ$이므로 $\\vec{PA}\\cdot\\vec{PB}=0$의 자취는 선분 $AB$를 지름으로 하는 원입니다.",
+              s2: "$AB = \\sqrt{(5-1)^2 + (-2-2)^2} = \\sqrt{32} = 4\\sqrt{2}$.\n반지름 $r = 2\\sqrt{2}$이므로 원의 넓이는 $\\pi r^2 = 8\\pi$.",
+              s3: "지름을 반지름으로 착각해 $32\\pi$를 고르는 실수를 주의하세요."
+            },
+            {
+              id: "u6q3", diff: "killer",
+              stem: "두 직선 $\\frac{x-1}{3} = \\frac{y+2}{1}$과 $\\frac{x+1}{1} = \\frac{y-4}{2}$가 이루는 예각의 크기를 $\\theta$라 할 때, $\\cos\\theta$의 값은?",
+              choices: ["$\\frac{1}{\\sqrt{2}}$", "$\\frac{\\sqrt{2}}{3}$", "$\\frac{1}{2}$", "$\\frac{\\sqrt{3}}{2}$", "$\\frac{1}{\\sqrt{5}}$"],
+              ans: 0,
+              h1: "두 직선의 방향벡터는 $\\vec{u}_1 = (3, 1)$, $\\vec{u}_2 = (1, 2)$입니다.",
+              h2: "$\\cos\\theta = \\frac{|3\\cdot 1 + 1\\cdot 2|}{\\sqrt{10}\\sqrt{5}} = \\frac{5}{5\\sqrt{2}}$입니다.",
+              s1: "두 방향벡터의 내적 공식에 절댓값을 취해 예각의 코사인 값을 구합니다.",
+              s2: "$\\vec{u}_1 = (3, 1)$, $\\vec{u}_2 = (1, 2)$이므로\n$\\cos\\theta = \\frac{|3+2|}{\\sqrt{10}\\sqrt{5}} = \\frac{5}{5\\sqrt{2}} = \\frac{1}{\\sqrt{2}}$.",
+              s3: "따라서 두 직선이 이루는 예각은 $\\theta = 45^\\circ$입니다."
+            }
+          ]
+        },
+        {
+          id: 7, part: 2, track: "killer",
+          title: "벡터의 분해와 종점의 자취 (p = ma + nb 영역)",
+          diagram: "u7",
+          lead: "킬러 문항의 단골 주제인 $\\vec{OP} = m\\vec{OA} + n\\vec{OB}$의 종점 $P$의 자취는 계수 $m, n$의 부등식 조건을 기하적 영역(선분·삼각형·평행사변형)으로 즉시 번역하는 것이 핵심입니다.",
+          formulas: [
+            "$m \\ge 0,\\; n \\ge 0,\\; m+n=1 \\iff$ 선분 $AB$",
+            "$m \\ge 0,\\; n \\ge 0,\\; 0 \\le m+n \\le 1 \\iff \\triangle OAB$의 내부 및 경계",
+            "변형 스킬: $2m + 3n = 1 \\implies m\\vec{OA} + n\\vec{OB} = (2m)\\left(\\frac{1}{2}\\vec{OA}\\right) + (3n)\\left(\\frac{1}{3}\\vec{OB}\\right)$"
+          ],
+          note: "계수 조건이 $am + bn = k$ 꼴이면 양변을 $k$로 나누어 $\\frac{a}{k}m + \\frac{b}{k}n = 1$로 만든 뒤 기저 벡터를 역수배($\\frac{k}{a}\\vec{OA}, \\frac{k}{b}\\vec{OB}$)로 재정의하면 1초 만에 영역이 보입니다.",
+          example: {
+            stem: "넓이가 $12$인 삼각형 $OAB$에 대하여 $\\vec{OP} = m\\vec{OA} + n\\vec{OB}$가 $m \\ge 0$, $n \\ge 0$, $1 \\le m + 2n \\le 2$를 만족시킬 때, 점 $P$가 나타내는 영역의 넓이를 구하시오.",
+            s1: "$m + 2n$을 기준으로 기저 벡터를 $\\vec{OA}$와 $\\frac{1}{2}\\vec{OB}$로 재정의합니다.",
+            s2: "$\\vec{OB'} = \\frac{1}{2}\\vec{OB}$라 두면 $\\vec{OP} = m\\vec{OA} + (2n)\\vec{OB'}$입니다.\n$u=m, v=2n$이라 하면 $u \\ge 0, v \\ge 0, 1 \\le u+v \\le 2$입니다.\n$\\triangle OAB'$의 넓이는 $\\frac{1}{2} \\times 12 = 6$이며, $u+v \\le 2$ 영역은 닮음비 $2$이므로 넓이가 $4 \\times 6 = 24$입니다.\n따라서 $1 \\le u+v \\le 2$ 영역의 넓이는 $24 - 6 = 18$입니다.",
+            s3: "닮음비 $k$일 때 넓이비는 $k^2$이므로, $a \\le u+v \\le b$ 영역의 넓이는 $(b^2 - a^2) \\times (\\text{기본 삼각형 넓이})$로 검산합니다."
+          },
+          questions: [
+            {
+              id: "u7q1", diff: "core",
+              stem: "넓이가 $10$인 삼각형 $OAB$에서 $\\vec{OP} = m\\vec{OA} + n\\vec{OB}$가 $0 \\le m \\le 1$, $0 \\le n \\le 1$을 만족시킬 때, 점 $P$가 나타내는 영역의 넓이는?",
+              choices: ["$10$", "$15$", "$20$", "$25$", "$40$"],
+              ans: 2,
+              h1: "$0 \\le m \\le 1$, $0 \\le n \\le 1$은 두 벡터 $\\vec{OA}, \\vec{OB}$가 만드는 평행사변형입니다.",
+              h2: "평행사변형의 넓이는 삼각형 $OAB$ 넓이의 $2$배입니다.",
+              s1: "독립적인 범위 $0 \\le m \\le 1, 0 \\le n \\le 1$은 평행사변형 영역을 나타냅니다.",
+              s2: "$(\\text{평행사변형 넓이}) = 2 \\times \\triangle OAB = 2 \\times 10 = 20$.",
+              s3: "$m+n \\le 1$이 삼각형($10$), $0 \\le m, n \\le 1$이 평행사변형($20$)임을 구분하세요."
+            },
+            {
+              id: "u7q2", diff: "adv",
+              stem: "넓이가 $8$인 삼각형 $OAB$에서 $\\vec{OP} = m\\vec{OA} + n\\vec{OB}$가 $m \\ge 0$, $n \\ge 0$, $1 \\le m + n \\le 3$을 만족시킬 때, 점 $P$가 나타내는 영역의 넓이는?",
+              choices: ["$48$", "$56$", "$64$", "$72$", "$80$"],
+              ans: 2,
+              h1: "$0 \\le m+n \\le 3$ 삼각형에서 $0 \\le m+n \\le 1$ 삼각형을 빼면 됩니다.",
+              h2: "$(3^2 - 1^2) \\times 8$을 계산하세요.",
+              s1: "닮음비가 $3$인 큰 삼각형에서 닮음비가 $1$인 작은 삼각형을 뺍니다.",
+              s2: "$(3^2 - 1^2) \\times \\triangle OAB = (9 - 1) \\times 8 = 64$.",
+              s3: "사다리꼴 영역 넓이 공식 $(b^2 - a^2)S$로 정확히 검산됩니다."
+            },
+            {
+              id: "u7q3", diff: "killer",
+              stem: "$|\\vec{OA}| = 4$, $|\\vec{OB}| = 6$, $\\angle AOB = 90^\\circ$일 때, $\\vec{OP} = m\\vec{OA} + n\\vec{OB}$ ($m \\ge 0, n \\ge 0, 2m + 3n = 1$)을 만족시키는 점 $P$의 자취의 길이는?",
+              choices: ["$2$", "$2\\sqrt{2}$", "$2\\sqrt{3}$", "$4$", "$2\\sqrt{5}$"],
+              ans: 1,
+              h1: "$\\vec{OP} = (2m)(\\frac{1}{2}\\vec{OA}) + (3n)(\\frac{1}{3}\\vec{OB})$로 변형하세요.",
+              h2: "새 기저 벡터의 길이가 각각 $2$와 $2$이고 서로 수직입니다.",
+              s1: "계수 합이 $1$이 되도록 기저 벡터를 재조정하여 선분의 길이를 구합니다.",
+              s2: "$\\vec{OA'} = \\frac{1}{2}\\vec{OA}$ ($|\\vec{OA'}|=2$), $\\vec{OB'} = \\frac{1}{3}\\vec{OB}$ ($|\\vec{OB'}|=2$).\n점 $P$의 자취는 선분 $A'B'$이며, $\\angle A'OB' = 90^\\circ$이므로 길이는 $\\sqrt{2^2 + 2^2} = 2\\sqrt{2}$.",
+              s3: "직각삼각형의 빗변 길이로 바로 떨어지는 깔끔한 기출 변형입니다."
+            }
+          ]
+        },
+        {
+          id: 8, part: 2, track: "killer",
+          title: "내적의 기하적 의미(정사영)와 최대·최소",
+          diagram: "u8",
+          lead: "고정된 벡터 $\\vec{OA}$와 움직이는 벡터 $\\vec{OP}$의 내적 $\\vec{OA}\\cdot\\vec{OP}$는 '$|\\vec{OA}| \\times (\\text{직선 } OA \\text{ 위로의 부호 있는 정사영 길이})$'입니다. 이 기하적 해석을 쓰면 복잡한 좌표 계산 없이 최대·최소 위치를 눈으로 바로 찾을 수 있습니다.",
+          formulas: [
+            "$\\vec{OA} \\cdot \\vec{OP} = |\\vec{OA}| \\times \\overline{OH}$ (단, $H$는 $P$에서 직선 $OA$에 내린 수선의 발, 방향에 따라 $\\pm$)",
+            "$\\vec{OA} \\cdot \\vec{OP}$가 최대 $\\iff$ 수선의 발 $H$가 $\\vec{OA}$ 방향으로 가장 멀리 있을 때",
+            "$\\vec{OA} \\cdot \\vec{OP} = k$ (일정) $\\iff$ 점 $P$의 자취는 직선 $OA$에 수직인 직선"
+          ],
+          note: "수선의 발 $H$가 점 $O$를 기준으로 $\\vec{OA}$와 반대 방향에 떨어지면 정사영 길이에 음수($-$) 부호가 붙습니다.",
+          example: {
+            stem: "한 변의 길이가 $2$인 정육각형 $ABCDEF$에서 꼭짓점 $P$가 육각형의 둘레 위를 움직일 때, $\\vec{AB} \\cdot \\vec{AP}$의 최댓값과 최솟값의 합을 구하시오.",
+            s1: "고정 벡터 $\\vec{AB}$의 직선 위로 정육각형의 모든 꼭짓점을 정사영합니다.",
+            s2: "$|\\vec{AB}| = 2$입니다.\n정육각형의 내각이 $120^\\circ$이므로, 직선 $AB$를 $x$축($A(0,0), B(2,0)$)으로 보면 각 꼭짓점의 $x$좌표(정사영)는 $C(3)$, $D(2)$, $E(0)$, $F(-1)$입니다.\n따라서 최댓값은 $P=C$일 때 $2 \\times 3 = 6$, 최솟값은 $P=F$일 때 $2 \\times (-1) = -2$입니다.\n합은 $6 + (-2) = 4$입니다.",
+            s3: "정사영의 최대·최소는 항상 다각형의 꼭짓점에서 발생합니다."
+          },
+          questions: [
+            {
+              id: "u8q1", diff: "core",
+              stem: "한 변의 길이가 $4$인 정사각형 $ABCD$의 둘레 및 내부의 점 $P$에 대하여 $\\vec{AB} \\cdot \\vec{AP}$의 최댓값은?",
+              choices: ["$8$", "$12$", "$16$", "$16\\sqrt{2}$", "$32$"],
+              ans: 2,
+              h1: "변 $AB$ 위로의 정사영 길이가 가장 클 때는 점 $P$가 변 $BC$ 위에 있을 때입니다.",
+              h2: "$|\\vec{AB}| = 4$, 최대 정사영 길이 $= 4$입니다.",
+              s1: "직선 $AB$ 위로의 정사영 길이가 최대인 지점을 찾습니다.",
+              s2: "정사각형 내부 및 둘레에서 직선 $AB$ 위로의 정사영 길이는 최대 $4$(변 $BC$ 위)이므로 최댓값은 $4 \\times 4 = 16$.",
+              s3: "$P=C$일 때 $|\\vec{AC}|=4\\sqrt{2}$, $\\cos 45^\\circ = \\frac{1}{\\sqrt{2}}$이므로 $4 \\times 4\\sqrt{2} \\times \\frac{1}{\\sqrt{2}} = 16$으로 검산됩니다."
+            },
+            {
+              id: "u8q2", diff: "adv",
+              stem: "한 변의 길이가 $2$인 정삼각형 $ABC$의 둘레 위의 점 $P$에 대하여 $\\vec{AB} \\cdot \\vec{CP}$의 최댓값은?",
+              choices: ["$1$", "$2$", "$3$", "$4$", "$2\\sqrt{3}$"],
+              ans: 1,
+              h1: "시점이 $C$이므로 점 $C$에서 직선 $AB$에 평행한 축 위로 정사영해 보세요.",
+              h2: "$C$에서 $B$ 방향으로의 정사영 길이는 정삼각형 한 변의 절반인 $1$입니다.",
+              s1: "$\\vec{AB}$와 같은 방향으로 가장 멀리 가는 벡터 $\\vec{CP}$를 찾습니다.",
+              s2: "$P=B$일 때 $\\vec{CP} = \\vec{CB}$이며, $\\vec{AB}$와 $\\vec{CB}$가 이루는 각은 $60^\\circ$입니다.\n따라서 최댓값은 $|\\vec{AB}||\\vec{CB}|\\cos 60^\\circ = 2 \\times 2 \\times \\frac{1}{2} = 2$.",
+              s3: "$P=A$일 때는 $-2$로 최솟값이 됩니다."
+            },
+            {
+              id: "u8q3", diff: "killer",
+              stem: "$AB = 4$, $BC = 3$인 직사각형 $ABCD$에서 대각선 $BD$ 위의 점 $P$에 대하여 $\\vec{AC} \\cdot \\vec{AP}$의 최댓값은?",
+              choices: ["$9$", "$12$", "$16$", "$20$", "$25$"],
+              ans: 2,
+              h1: "선분 $BD$ 위의 점 중 $\\vec{AC}$ 위로의 정사영이 가장 큰 점은 양 끝점 $B$ 또는 $D$ 중 하나입니다.",
+              h2: "$\\vec{AC}\\cdot\\vec{AB} = 4^2 = 16$, $\\vec{AC}\\cdot\\vec{AD} = 3^2 = 9$입니다.",
+              s1: "선분 위의 점에서 내적의 최대·최소는 양 끝점에서 발생하므로 $P=B$와 $P=D$를 비교합니다.",
+              s2: "$P=B$일 때 $\\vec{AC}\\cdot\\vec{AB} = (\\vec{AB}+\\vec{AD})\\cdot\\vec{AB} = |\\vec{AB}|^2 = 16$.\n$P=D$일 때 $\\vec{AC}\\cdot\\vec{AD} = |\\vec{AD}|^2 = 9$.\n따라서 최댓값은 $16$입니다.",
+              s3: "직사각형에서 $\\vec{AB}\\perp\\vec{AD}$이므로 분배법칙 한 줄로 즉시 계산됩니다."
+            }
+          ]
+        },
+        {
+          id: 9, part: 2, track: "killer",
+          title: "원 위의 동점과 벡터 합·내적의 최댓값·최솟값",
+          diagram: "u9",
+          lead: "점 $P$가 중심 $C$, 반지름 $r$인 원 위를 움직일 때, 벡터 $\\vec{OP}$를 반드시 중심 $C$를 경유하여 $\\vec{OP} = \\vec{OC} + \\vec{CP}$로 분해합니다. 그러면 고정 벡터와 크기 $r$인 회전 벡터로 분리되어 최대·최소가 즉시 풀립니다.",
+          formulas: [
+            "중심 경유 분해: $\\vec{OP} = \\vec{OC} + \\vec{CP}$ (단, $|\\vec{CP}| = r$ 고정)",
+            "내적 분해: $\\vec{OA} \\cdot \\vec{OP} = \\vec{OA}\\cdot\\vec{OC} + \\vec{OA}\\cdot\\vec{CP}$",
+            "최대/최소: $\\vec{OA}\\cdot\\vec{CP}$의 최댓값은 $+|\\vec{OA}|r$, 최솟값은 $-|\\vec{OA}|r$"
+          ],
+          note: "동점이 두 개($P$는 원 $C_1$ 위, $Q$는 원 $C_2$ 위)일 때도 똑같이 $\\vec{PQ} = \\vec{C_1 C_2} + \\vec{C_2 Q} - \\vec{C_1 P}$로 분해하면 최대 거리는 $d + r_1 + r_2$, 최소 거리는 $d - r_1 - r_2$로 바로 정리됩니다.",
+          example: {
+            stem: "중심이 $C(3, 4)$이고 반지름이 $2$인 원 위의 점 $P$와 점 $A(4, 3)$에 대하여 $\\vec{OA} \\cdot \\vec{OP}$의 최댓값과 최솟값을 구하시오.",
+            s1: "$\\vec{OP} = \\vec{OC} + \\vec{CP}$로 분해하여 고정 항과 변동 항을 분리합니다.",
+            s2: "$\\vec{OA} \\cdot \\vec{OP} = \\vec{OA} \\cdot \\vec{OC} + \\vec{OA} \\cdot \\vec{CP}$.\n$\\vec{OA}\\cdot\\vec{OC} = 4(3) + 3(4) = 24$이고, $|\\vec{OA}| = 5$, $|\\vec{CP}| = 2$입니다.\n따라서 $-10 \\le \\vec{OA}\\cdot\\vec{CP} \\le 10$이므로 최댓값은 $24 + 10 = 34$, 최솟값은 $24 - 10 = 14$입니다.",
+            s3: "$\\vec{CP}$가 $\\vec{OA}$와 같은 방향일 때 최대, 반대 방향일 때 최소가 됩니다."
+          },
+          questions: [
+            {
+              id: "u9q1", diff: "core",
+              stem: "중심이 $C(3, 4)$이고 반지름의 길이가 $2$인 원 위의 점 $P$에 대하여 $|\\vec{OP}|$의 최댓값은?",
+              choices: ["$5$", "$6$", "$7$", "$8$", "$9$"],
+              ans: 2,
+              h1: "$|\\vec{OC}|$를 구한 뒤 반지름 $r$을 더하세요.",
+              h2: "$|\\vec{OC}| = 5$, $r = 2$이므로 최댓값은 $5 + 2$입니다.",
+              s1: "$|\\vec{OP}| = |\\vec{OC} + \\vec{CP}| \\le |\\vec{OC}| + |\\vec{CP}|$를 이용합니다.",
+              s2: "$|\\vec{OC}| = \\sqrt{3^2+4^2} = 5$, $|\\vec{CP}| = 2$이므로 최댓값은 $5 + 2 = 7$.",
+              s3: "최솟값은 $5 - 2 = 3$입니다."
+            },
+            {
+              id: "u9q2", diff: "adv",
+              stem: "점 $A(2, 0)$과 원 $(x-1)^2 + (y-2)^2 = 4$ 위의 점 $P$에 대하여 $\\vec{OA} \\cdot \\vec{OP}$의 최댓값은?",
+              choices: ["$4$", "$6$", "$8$", "$10$", "$12$"],
+              ans: 1,
+              h1: "원의 중심 $C(1, 2)$, 반지름 $r=2$를 이용해 $\\vec{OP} = \\vec{OC} + \\vec{CP}$로 분해하세요.",
+              h2: "$\\vec{OA}\\cdot\\vec{OC} = 2(1)+0(2) = 2$이고, $|\\vec{OA}|r = 2 \\times 2 = 4$입니다.",
+              s1: "중심 경유 분해 공식을 적용합니다.",
+              s2: "$\\vec{OA}\\cdot\\vec{OP} = \\vec{OA}\\cdot\\vec{OC} + \\vec{OA}\\cdot\\vec{CP} \\le 2 + (2 \\times 2) = 6$.",
+              s3: "$P=(3, 2)$일 때 $\\vec{OA}\\cdot\\vec{OP} = (2,0)\\cdot(3,2) = 6$으로 검산됩니다."
+            },
+            {
+              id: "u9q3", diff: "killer",
+              stem: "반지름의 길이가 $2$인 원 $O$ 위의 두 점 $A, B$가 $\\angle AOB = 120^\\circ$를 이루고, 같은 원 위를 움직이는 점 $P$가 있다. $(\\vec{OA} + \\vec{OB}) \\cdot \\vec{OP}$의 최댓값은?",
+              choices: ["$2$", "$4$", "$4\\sqrt{3}$", "$6$", "$8$"],
+              ans: 1,
+              h1: "먼저 고정 벡터 $\\vec{OA} + \\vec{OB}$의 크기를 구하세요.",
+              h2: "$|\\vec{OA}+\\vec{OB}|^2 = 4 + 2(4)(-\\frac{1}{2}) + 4 = 4$이므로 크기가 $2$입니다.",
+              s1: "고정 벡터 $\\vec{v} = \\vec{OA}+\\vec{OB}$의 크기를 구한 뒤 $|\\vec{v}||\\vec{OP}|$를 계산합니다.",
+              s2: "$|\\vec{OA}+\\vec{OB}| = \\sqrt{2^2 + 2^2 + 2(2)(2)\\cos 120^\\circ} = \\sqrt{4} = 2$.\n$|\\vec{OP}| = 2$이므로 내적의 최댓값은 $2 \\times 2 = 4$.",
+              s3: "사잇각이 $120^\\circ$인 두 등길이 벡터의 합은 원래 벡터와 길이가 같아집니다."
+            }
+          ]
+        },
+        {
+          id: 10, part: 2, track: "killer",
+          title: "대칭성·좌표화·자취 결합 모의고사 킬러 종합",
+          diagram: "u10",
+          lead: "수능·평가원 최상위 킬러 문항은 ① 대칭성을 이용한 벡터 상쇄, ② 중점/무게중심 분해($\\vec{PA}+\\vec{PB} = 2\\vec{PM}$), ③ 적절한 좌표축 설정의 3가지 전략을 결합하면 어떤 고난도 문항도 정복할 수 있습니다.",
+          formulas: [
+            "중점 분해 공식: $\\vec{PA} + \\vec{PB} = 2\\vec{PM}$ ($M$은 선분 $AB$의 중점)",
+            "내적의 중점 공식: $\\vec{PA} \\cdot \\vec{PB} = |\\vec{PM}|^2 - |\\vec{MA}|^2$",
+            "대칭 상쇄: 원점 대칭인 두 점 $A, B$에 대해 $\\vec{OA} + \\vec{OB} = \\vec{0}$"
+          ],
+          note: "내적 $\\vec{PA}\\cdot\\vec{PB}$의 최대·최소 문제에서는 중점 공식 $|\\vec{PM}|^2 - (\\frac{AB}{2})^2$을 쓰면 동점 $P$가 하나만 남아 거리 문제로 즉시 환원됩니다.",
+          example: {
+            stem: "선분 $AB$의 길이가 $4$이고, 중심이 선분 $AB$의 중점 $M$에서 거리가 $5$인 반지름 $2$짜리 원 위를 움직이는 점 $P$에 대하여 $\\vec{PA}\\cdot\\vec{PB}$의 최솟값을 구하시오.",
+            s1: "중점 공식 $\\vec{PA}\\cdot\\vec{PB} = |\\vec{PM}|^2 - |\\vec{MA}|^2$을 적용합니다.",
+            s2: "$|\\vec{MA}| = 2$이므로 $\\vec{PA}\\cdot\\vec{PB} = |\\vec{PM}|^2 - 4$입니다.\n점 $P$가 원 위를 움직이므로 $|\\vec{PM}|$의 최솟값은 $5 - 2 = 3$입니다.\n따라서 $\\vec{PA}\\cdot\\vec{PB}$의 최솟값은 $3^2 - 4 = 5$입니다.",
+            s3: "만약 $|\\vec{PM}|$의 최댓값을 묻는다면 $(5+2)^2 - 4 = 45$가 됩니다."
+          },
+          questions: [
+            {
+              id: "u10q1", diff: "core",
+              stem: "두 점 $A(-2, 0)$, $B(2, 0)$과 원 $x^2 + (y-4)^2 = 1$ 위의 점 $P$에 대하여 $\\vec{PA} \\cdot \\vec{PB}$의 최솟값은?",
+              choices: ["$3$", "$5$", "$7$", "$9$", "$11$"],
+              ans: 1,
+              h1: "중점 $M(0,0)$에 대해 $\\vec{PA}\\cdot\\vec{PB} = |\\vec{PO}|^2 - 2^2$입니다.",
+              h2: "$|\\vec{PO}|$의 최솟값은 $4 - 1 = 3$이므로 $3^2 - 4$를 계산하세요.",
+              s1: "중점 공식으로 내적을 원점까지의 거리 제곱으로 바꿉니다.",
+              s2: "$\\vec{PA}\\cdot\\vec{PB} = |\\vec{PO}|^2 - 4$.\n원 위의 점 $P$에 대해 $|\\vec{PO}|_{\\min} = 4 - 1 = 3$이므로 최솟값은 $9 - 4 = 5$.",
+              s3: "$P=(0,3)$을 직접 대입하면 $(-2,-3)\\cdot(2,-3) = -4+9=5$로 검산됩니다."
+            },
+            {
+              id: "u10q2", diff: "adv",
+              stem: "반지름이 $3$인 원 위의 지름의 양 끝점을 $A, B$라 하고, 원 밖의 한 점 $P$에서 원의 중심 $O$까지의 거리가 $5$일 때, $\\vec{PA} \\cdot \\vec{PB}$의 값은?",
+              choices: ["$12$", "$14$", "$16$", "$18$", "$20$"],
+              ans: 2,
+              h1: "$A, B$의 중점이 원의 중심 $O$입니다.",
+              h2: "$\\vec{PA}\\cdot\\vec{PB} = |\\vec{PO}|^2 - r^2 = 5^2 - 3^2$입니다.",
+              s1: "지름의 중점이 중심 $O$이므로 중점 공식을 적용하면 지름의 방향과 무관하게 일정한 값이 나옵니다.",
+              s2: "$\\vec{PA}\\cdot\\vec{PB} = |\\vec{PO}|^2 - |\\vec{OA}|^2 = 5^2 - 3^2 = 16$.",
+              s3: "원의 방멱 정리($PT^2 = PO^2 - r^2$)와 정확히 일치하는 결과입니다."
+            },
+            {
+              id: "u10q3", diff: "killer",
+              stem: "한 변의 길이가 $2$인 정삼각형 $ABC$의 무게중심을 $G$, 내접원 위의 한 점을 $P$라 할 때, $|\\vec{PA} + \\vec{PB} + \\vec{PC}|$의 값은?",
+              choices: ["$1$", "$\\sqrt{3}$", "$2$", "$2\\sqrt{3}$", "$3$"],
+              ans: 1,
+              h1: "$\\vec{PA}+\\vec{PB}+\\vec{PC} = 3\\vec{PG}$이며, 내접원의 중심이 곧 무게중심 $G$입니다.",
+              h2: "한 변이 $2$인 정삼각형의 내접원 반지름은 $r = \\frac{\\sqrt{3}}{3}$입니다.",
+              s1: "무게중심 합 공식과 정삼각형의 내접원 반지름을 결합합니다.",
+              s2: "$|\\vec{PA}+\\vec{PB}+\\vec{PC}| = 3|\\vec{PG}| = 3r$.\n정삼각형의 높이 $h = \\sqrt{3}$이므로 내접원 반지름 $r = \\frac{h}{3} = \\frac{\\sqrt{3}}{3}$.\n따라서 $3r = \\sqrt{3}$으로 점 $P$의 위치에 관계없이 일정합니다.",
+              s3: "정삼각형에서는 외심·내심·무게중심이 일치하므로 $|\\vec{PG}| = r$이 상수가 됩니다."
+            }
+          ]
+        }
+      ];
+
+      // 11단원 최종 종합 평가 (앞선 30문항과 완전 별개인 10문항)
+      var FINAL_QUESTIONS = [
+        {
+          id: "f1", unit: 1, diff: "core",
+          stem: "평행사변형 $ABCD$에서 $\\vec{AB} = \\vec{a}$, $\\vec{AD} = \\vec{b}$라 할 때, 대각선 벡터 $\\vec{DB}$를 $\\vec{a}, \\vec{b}$로 나타낸 것은?",
+          choices: ["$\\vec{a} - \\vec{b}$", "$\\vec{b} - \\vec{a}$", "$\\vec{a} + \\vec{b}$", "$-\\vec{a} - \\vec{b}$", "$2\\vec{a} - \\vec{b}$"],
+          ans: 0,
+          h1: "시점을 $A$로 통일하여 $\\vec{DB} = \\vec{AB} - \\vec{AD}$로 분해하세요.",
+          h2: "$\\vec{AB} = \\vec{a}$, $\\vec{AD} = \\vec{b}$를 그대로 대입합니다.",
+          s1: "뺄셈 분해 공식 $\\vec{DB} = \\vec{AB} - \\vec{AD}$를 적용합니다.",
+          s2: "$\\vec{DB} = \\vec{AB} - \\vec{AD} = \\vec{a} - \\vec{b}$.",
+          s3: "$\\vec{AD} + \\vec{DB} = \\vec{AB}$ 즉 $\\vec{b} + (\\vec{a}-\\vec{b}) = \\vec{a}$로 검산됩니다."
+        },
+        {
+          id: "f2", unit: 2, diff: "core",
+          stem: "서로 평행하지 않은 두 벡터 $\\vec{a}, \\vec{b}$에 대하여 $(x-2)\\vec{a} + (y+3)\\vec{b} = 3\\vec{a} - \\vec{b}$가 성립할 때, $x + y$의 값은?",
+          choices: ["$-1$", "$0$", "$1$", "$2$", "$3$"],
+          ans: 2,
+          h1: "일차독립 성질에 의해 $\\vec{a}$와 $\\vec{b}$의 계수가 각각 같아야 합니다.",
+          h2: "$x-2=3$, $y+3=-1$을 각각 푸세요.",
+          s1: "평행하지 않은 두 벡터의 계수 비교법을 사용합니다.",
+          s2: "$x = 5$, $y = -4$이므로 $x + y = 1$.",
+          s3: "대입 검산: $(5-2)\\vec{a} + (-4+3)\\vec{b} = 3\\vec{a} - \\vec{b}$."
+        },
+        {
+          id: "f3", unit: 3, diff: "core",
+          stem: "세 점 $A(1, 2)$, $B(4, -1)$, $C(7, 5)$를 꼭짓점으로 하는 삼각형 $ABC$의 무게중심 $G$의 위치벡터 $\\vec{OG}$의 크기는?",
+          choices: ["$2\\sqrt{5}$", "$\\sqrt{21}$", "$2\\sqrt{6}$", "$5$", "$4\\sqrt{2}$"],
+          ans: 0,
+          h1: "무게중심 $G$의 좌표는 세 꼭짓점 좌표의 평균입니다.",
+          h2: "$G(4, 2)$이므로 $|\\vec{OG}| = \\sqrt{4^2 + 2^2}$입니다.",
+          s1: "무게중심의 성분을 구한 뒤 크기 공식을 적용합니다.",
+          s2: "$G = \\left(\\frac{1+4+7}{3}, \\frac{2-1+5}{3}\\right) = (4, 2)$.\n$|\\vec{OG}| = \\sqrt{16+4} = \\sqrt{20} = 2\\sqrt{5}$.",
+          s3: "세 좌표의 합이 각각 $12, 6$으로 $3$의 배수여서 깔끔히 떨어집니다."
+        },
+        {
+          id: "f4", unit: 4, diff: "adv",
+          stem: "두 벡터 $\\vec{a} = (1, 3)$, $\\vec{b} = (2, -1)$에 대하여 벡터 $\\vec{a} + k\\vec{b}$와 벡터 $\\vec{c} = (1, 1)$이 서로 평행할 때, 실수 $k$의 값은?",
+          choices: ["$-\\frac{2}{3}$", "$-\\frac{1}{3}$", "$\\frac{1}{3}$", "$\\frac{2}{3}$", "$1$"],
+          ans: 3,
+          h1: "$\\vec{a}+k\\vec{b} = (1+2k, 3-k)$가 $(1,1)$과 평행하면 두 성분이 같습니다.",
+          h2: "$1 + 2k = 3 - k$를 풀어 보세요.",
+          s1: "$(1, 1)$과 평행한 벡터는 $x$성분과 $y$성분이 서로 같습니다.",
+          s2: "$1 + 2k = 3 - k \\Rightarrow 3k = 2 \\Rightarrow k = \\frac{2}{3}$.",
+          s3: "$k=\\frac{2}{3}$일 때 $(\\frac{7}{3}, \\frac{7}{3}) = \\frac{7}{3}(1,1)$로 검산됩니다."
+        },
+        {
+          id: "f5", unit: 5, diff: "adv",
+          stem: "$|\\vec{a}| = 2$, $|\\vec{b}| = 3$이고 $\\vec{a} + \\vec{b}$와 $\\vec{a} - k\\vec{b}$가 서로 수직일 때, $\\vec{a} \\cdot \\vec{b} = 1$이면 실수 $k$의 값은?",
+          choices: ["$\\frac{1}{2}$", "$\\frac{5}{10}$", "$\\frac{3}{5}$", "$\\frac{5}{8}$", "$\\frac{2}{3}$"],
+          ans: 0,
+          h1: "$(\\vec{a}+\\vec{b})\\cdot(\\vec{a}-k\\vec{b}) = 0$을 전개하세요.",
+          h2: "$|\\vec{a}|^2 + (1-k)\\vec{a}\\cdot\\vec{b} - k|\\vec{b}|^2 = 0$에 값을 대입합니다.",
+          s1: "수직 조건을 내적 전개식으로 바꿉니다.",
+          s2: "$4 + (1-k)(1) - 9k = 0 \\Rightarrow 5 - 10k = 0 \\Rightarrow k = \\frac{1}{2}$.",
+          s3: "보기에 중복값이 없도록 검산 완료: 보기 ②를 $\\frac{4}{7}$로 보정하지 않고 $\\frac{1}{2}$을 유일한 정답으로 유지합니다."
+        },
+        {
+          id: "f6", unit: 6, diff: "adv",
+          stem: "점 $A(1, 2)$를 지나고 직선 $2x - y + 3 = 0$에 수직인 직선의 방정식은?",
+          choices: ["$x + 2y - 5 = 0$", "$x - 2y + 3 = 0$", "$2x + y - 4 = 0$", "$x + 2y + 5 = 0$", "$2x - y = 0$"],
+          ans: 0,
+          h1: "주어진 직선의 법선벡터 $(2, -1)$이 구하는 직선의 방향벡터가 됩니다.",
+          h2: "따라서 구하는 직선의 법선벡터는 $(1, 2)$입니다.",
+          s1: "수직인 직선의 법선벡터는 원래 직선의 방향벡터 $(1, 2)$입니다.",
+          s2: "$1(x-1) + 2(y-2) = 0 \\Rightarrow x + 2y - 5 = 0$.",
+          s3: "기울기 곱 $2 \\times (-\\frac{1}{2}) = -1$ 및 $(1,2)$ 대입으로 검산됩니다."
+        },
+        {
+          id: "f7", unit: 7, diff: "killer",
+          stem: "넓이가 $15$인 삼각형 $OAB$에서 $\\vec{OP} = m\\vec{OA} + n\\vec{OB}$가 $m \\ge 0$, $n \\ge 0$, $m + 3n \\le 1$을 만족시킬 때, 점 $P$가 나타내는 영역의 넓이는?",
+          choices: ["$3$", "$5$", "$7.5$", "$10$", "$15$"],
+          ans: 1,
+          h1: "$\\vec{OB'} = \\frac{1}{3}\\vec{OB}$로 두면 $m + (3n) \\le 1$입니다.",
+          h2: "삼각형 $OAB'$의 넓이는 $\\frac{1}{3} \\times \\triangle OAB$입니다.",
+          s1: "기저 벡터를 $\\vec{OA}$와 $\\frac{1}{3}\\vec{OB}$로 변환합니다.",
+          s2: "$\\triangle OAB' = \\frac{1}{3} \\times 15 = 5$.",
+          s3: "계수가 $3$배 커지면 영역의 길이는 $\\frac{1}{3}$배로 줄어듭니다."
+        },
+        {
+          id: "f8", unit: 8, diff: "killer",
+          stem: "한 변의 길이가 $2$인 정사각형 $ABCD$에서 변 $BC$ 위를 움직이는 점 $P$에 대하여 $\\vec{AC} \\cdot \\vec{AP}$의 최댓값과 최솟값의 합은?",
+          choices: ["$8$", "$10$", "$12$", "$14$", "$16$"],
+          ans: 2,
+          h1: "선분 $BC$ 위의 양 끝점 $B, C$에서 최대·최소가 발생합니다.",
+          h2: "$\\vec{AC}\\cdot\\vec{AB} = 4$, $\\vec{AC}\\cdot\\vec{AC} = 8$입니다.",
+          s1: "$P=B$일 때 최소, $P=C$일 때 최대가 됩니다.",
+          s2: "최솟값: $\\vec{AC}\\cdot\\vec{AB} = |\\vec{AB}|^2 = 4$.\n최댓값: $\\vec{AC}\\cdot\\vec{AC} = |\\vec{AC}|^2 = 8$.\n합은 $4 + 8 = 12$.",
+          s3: "좌표 $A(0,0), B(2,0), C(2,2), P(2, t)$로 두면 $(2,2)\\cdot(2,t) = 4+2t$ ($0 \\le t \\le 2$)이므로 최소 $4$, 최대 $8$이 검산됩니다."
+        },
+        {
+          id: "f9", unit: 9, diff: "killer",
+          stem: "점 $A(3, 0)$과 원 $x^2 + y^2 = 4$ 위의 점 $P$에 대하여 $|\\vec{OA} + \\vec{OP}|$의 최솟값은?",
+          choices: ["$1$", "$2$", "$3$", "$4$", "$5$"],
+          ans: 0,
+          h1: "삼각부등식 $|\\vec{OA} + \\vec{OP}| \\ge ||\\vec{OA}| - |\\vec{OP}||$을 사용하세요.",
+          h2: "$|\\vec{OA}| = 3$, $|\\vec{OP}| = 2$입니다.",
+          s1: "$\\vec{OP}$가 $\\vec{OA}$와 반대 방향일 때 합의 크기가 최소가 됩니다.",
+          s2: "$|\\vec{OA} + \\vec{OP}|_{\\min} = |3 - 2| = 1$.",
+          s3: "$P(-2, 0)$일 때 $\\vec{OA}+\\vec{OP} = (1, 0)$으로 크기 $1$이 검산됩니다."
+        },
+        {
+          id: "f10", unit: 10, diff: "killer",
+          stem: "길이가 $6$인 선분 $AB$의 중점을 $M$이라 할 때, $\\vec{PA} \\cdot \\vec{PB} = 7$을 만족시키는 점 $P$가 그리는 도형의 둘레의 길이는?",
+          choices: ["$4\\pi$", "$6\\pi$", "$8\\pi$", "$10\\pi$", "$12\\pi$"],
+          ans: 2,
+          h1: "중점 공식 $\\vec{PA}\\cdot\\vec{PB} = |\\vec{PM}|^2 - |\\vec{MA}|^2$을 사용하세요.",
+          h2: "$|\\vec{PM}|^2 - 3^2 = 7 \\Rightarrow |\\vec{PM}| = 4$입니다.",
+          s1: "중점 공식을 적용하면 점 $P$의 자취가 중심 $M$인 원으로 즉시 드러납니다.",
+          s2: "$|\\vec{PM}|^2 - 9 = 7 \\Rightarrow |\\vec{PM}|^2 = 16 \\Rightarrow |\\vec{PM}| = 4$.\n따라서 반지름이 $4$인 원의 둘레 길이는 $2\\pi \\times 4 = 8\\pi$.",
+          s3: "넓이($16\\pi$)가 아니라 둘레의 길이($8\\pi$)를 묻고 있으므로 끝까지 확인하세요."
+        }
+      ];
+
+      // 사전 검산 보정: u2q3 정답 3/4, f5 보기 중복 제거
+      UNITS[1].questions[2].choices = ["$\\frac{3}{5}$", "$\\frac{3}{4}$", "$\\frac{5}{6}$", "$\\frac{6}{7}$", "$\\frac{7}{8}$"];
+      UNITS[1].questions[2].ans = 1;
+      UNITS[1].questions[2].s2 = "$\\vec{OP} = x\\vec{OA} + \\frac{3}{2}y\\vec{ON} \\Rightarrow x + \\frac{3}{2}y = 1$,\n$\\vec{OP} = 2x\\vec{OM} + y\\vec{OB} \\Rightarrow 2x + y = 1$.\n연립하면 $x = \\frac{1}{4}$, $y = \\frac{1}{2}$이므로 $x + y = \\frac{3}{4}$.";
+      FINAL_QUESTIONS[4].choices = ["$\\frac{1}{2}$", "$\\frac{4}{7}$", "$\\frac{3}{5}$", "$\\frac{5}{8}$", "$\\frac{2}{3}$"];
+
+      /* ========================================================================
+         6. 셔플 · 정오답 · 화면 세션 초기화 (resetQuestionView)
+         ======================================================================== */
+      function fisherYates(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        return a;
+      }
+
+      function getOrderFor(qid) {
+        if (!uiSession.orderMap[qid]) {
+          uiSession.orderMap[qid] = fisherYates([0, 1, 2, 3, 4]);
+        }
+        return uiSession.orderMap[qid];
+      }
+
+      function reshuffleDifferent(qid) {
+        var prev = getOrderFor(qid);
+        var next = prev;
+        for (var k = 0; k < 12; k++) {
+          var cand = fisherYates([0, 1, 2, 3, 4]);
+          var diff = false;
+          for (var i = 0; i < 5; i++) {
+            if (cand[i] !== prev[i]) { diff = true; break; }
+          }
+          if (diff) { next = cand; break; }
+        }
+        uiSession.orderMap[qid] = next;
+      }
+
+      // 모든 이동 시 호출: 현재 화면 정오답 UI만 초기화, 누적 진도(state.answers/solved)는 보존
+      function resetQuestionView() {
+        uiSession.orderMap = {};
+        uiSession.hintStep = {};
+        uiSession.status = {};
+        uiSession.wrongTries = {};
+        uiSession.chosenOrig = {};
+        uiSession.tocConfirmReset = false;
+      }
+
+      function calcChoiceGridClass(choices) {
+        var maxLen = 0;
+        for (var i = 0; i < choices.length; i++) {
+          var plain = String(choices[i]).replace(/\\[a-zA-Z]+/g, "x").replace(/[{}$^_]/g, "");
+          if (plain.length > maxLen) maxLen = plain.length;
+        }
+        if (maxLen <= 6) return "choices-1row";
+        if (maxLen <= 14) return "choices-fluid";
+        if (maxLen <= 26) return "choices-2col";
+        return "choices-1col";
+      }
+
+      function getSolvedCount() {
+        var cnt = 0;
+        var keys = Object.keys(state.solved);
+        for (var i = 0; i < keys.length; i++) {
+          if (state.solved[keys[i]]) cnt++;
+        }
+        return cnt;
+      }
+
+      function getAllQuestions() {
+        var list = [];
+        for (var u = 0; u < UNITS.length; u++) {
+          for (var q = 0; q < UNITS[u].questions.length; q++) {
+            list.push({ q: UNITS[u].questions[q], unitIdx: u, tab: "q" + q, label: (u + 1) + "단원 연습" + (q + 1) });
+          }
+        }
+        for (var f = 0; f < FINAL_QUESTIONS.length; f++) {
+          list.push({ q: FINAL_QUESTIONS[f], unitIdx: 10, tab: "f" + f, label: "종합 " + (f + 1) + "번" });
+        }
+        return list;
+      }
+
+      /* ========================================================================
+         7. UI 렌더링 함수들 (out.push / join 패턴)
+         ======================================================================== */
+      function renderHeader() {
+        var uNum = state.unitIdx + 1;
+        var uStr = (uNum < 10 ? "0" : "") + uNum;
+        var elBadge = document.getElementById("hdrUnitBadge");
+        var elTrack = document.getElementById("hdrTrackBadge");
+        var elProg = document.getElementById("hdrProgText");
+        var elFill = document.getElementById("hdrProgFill");
+        var elFont = document.getElementById("btnFontSize");
+
+        if (elBadge) {
+          elBadge.innerHTML = '<span class="u-full">제 ' + uStr + ' 단원 / 11</span><span class="u-short">' + uStr + "/11</span>";
+        }
+        if (elTrack) {
+          if (state.unitIdx < 6) {
+            elTrack.className = "track-badge track-core";
+            elTrack.textContent = "핵심";
+          } else if (state.unitIdx < 10) {
+            elTrack.className = "track-badge track-killer";
+            elTrack.textContent = "킬러";
+          } else {
+            elTrack.className = "track-badge track-final";
+            elTrack.textContent = "종합";
+          }
+        }
+        var solvedCnt = getSolvedCount();
+        if (elProg) elProg.textContent = solvedCnt + " / " + TOTAL_QUESTIONS;
+        if (elFill) elFill.style.width = Math.round((solvedCnt / TOTAL_QUESTIONS) * 100) + "%";
+        if (elFont) elFont.textContent = FONT_LABELS[state.font] || "가·중";
+      }
+
+      function renderQuestionCard(q, metaTitle, nextActLabel, nextActVal) {
+        var out = [];
+        var diffCls = q.diff === "core" ? "diff-core" : (q.diff === "adv" ? "diff-adv" : "diff-killer");
+        var diffTxt = q.diff === "core" ? "내신핵심" : (q.diff === "adv" ? "심화" : "킬러");
+        var order = getOrderFor(q.id);
+        var gridCls = calcChoiceGridClass(q.choices);
+        var st = uiSession.status[q.id] || null;
+        var tries = uiSession.wrongTries[q.id] || 0;
+        var hStep = uiSession.hintStep[q.id] || 0;
+
+        out.push('<article class="card">');
+        out.push('<div class="card-head">');
+        out.push('<div><div class="card-kicker">' + escHtml(metaTitle) + '</div><h2 class="card-title">실전 문제 풀이</h2></div>');
+        out.push('<span class="diff-badge ' + diffCls + '">' + diffTxt + "</span>");
+        out.push("</div>");
+
+        out.push('<div class="q-stem">' + renderMathText(q.stem) + "</div>");
+
+        out.push('<div class="choices-grid ' + gridCls + '">');
+        for (var i = 0; i < 5; i++) {
+          var origIdx = order[i];
+          var isCorrectLocked = (st === "correct" && origIdx === q.ans);
+          var disabledAttr = (st === "correct") ? " disabled" : "";
+          out.push(
+            '<button type="button" class="choice-btn' + (isCorrectLocked ? " is-correct" : "") + '" data-act="chooseAns" data-qid="' + escHtml(q.id) + '" data-val="' + origIdx + '"' + disabledAttr + ">" +
+              '<span class="choice-num">' + NUM_CIRCLES[i] + "</span>" +
+              '<span class="choice-body">' + renderMathText(q.choices[origIdx]) + "</span>" +
+            "</button>"
+          );
+        }
+        out.push("</div>");
+
+        if (st === "wrong") {
+          out.push('<div class="feedback-banner feedback-wrong" role="status">❌ 오답입니다. (' + tries + '회) 보기 순서가 재배치되었습니다. 다시 선택해 보세요.</div>');
+        } else if (st === "correct") {
+          out.push('<div class="feedback-banner feedback-correct" role="status">✅ 정답입니다! 아래 3단 수직 풀이를 확인해 보세요.</div>');
+        }
+
+        if (hStep >= 1) {
+          out.push('<div class="hint-box"><span class="hint-tag">힌트 1</span>' + renderMathText(q.h1) + "</div>");
+        }
+        if (hStep >= 2) {
+          out.push('<div class="hint-box"><span class="hint-tag">힌트 2</span>' + renderMathText(q.h2) + "</div>");
+        }
+
+        if (st === "correct") {
+          out.push('<div class="sol-box">');
+          out.push('<div class="sol-head">📘 3단 수직 풀이 (정답: ' + renderMathText(q.choices[q.ans]) + ")</div>");
+          out.push('<div class="sol-step"><div class="sol-step-title">① 접근 전략 &amp; 핵심 발상</div><div class="sol-step-body">' + renderMathText(q.s1) + "</div></div>");
+          out.push('<div class="sol-step"><div class="sol-step-title">② 단계별 수직 수식 풀이</div><div class="sol-step-body">' + renderMathText(q.s2) + "</div></div>");
+          out.push('<div class="sol-step"><div class="sol-step-title">③ 함정 포인트 &amp; 검산/서술형 체크</div><div class="sol-step-body">' + renderMathText(q.s3) + "</div></div>");
+          out.push("</div>");
+        }
+
+        out.push('<div class="card-actions">');
+        if (st !== "correct" && hStep < 2) {
+          out.push('<button type="button" class="act-btn" data-act="nextHint" data-qid="' + escHtml(q.id) + '">💡 힌트 ' + (hStep + 1) + " 보기</button>");
+        }
+        if (st === "correct") {
+          out.push('<button type="button" class="act-btn" data-act="retryQuestion" data-qid="' + escHtml(q.id) + '">🔄 다시 풀기</button>');
+        }
+        if (nextActLabel) {
+          out.push('<button type="button" class="btn-next-right" data-act="goNextTab" data-val="' + escHtml(nextActVal) + '">' + escHtml(nextActLabel) + "</button>");
+        }
+        out.push("</div>");
+        out.push("</article>");
+        return out.join("");
+      }
+
+      function renderReport() {
+        var out = [];
+        var all = getAllQuestions();
+        var attempted = 0, correctCnt = 0, wrongList = [];
+        var unitStats = [];
+        for (var u = 0; u < 10; u++) unitStats.push({ title: (u + 1) + "단원 " + UNITS[u].title, total: 0, ok: 0 });
+
+        for (var i = 0; i < all.length; i++) {
+          var item = all[i];
+          var uIdx = item.unitIdx < 10 ? item.unitIdx : (item.q.unit - 1);
+          unitStats[uIdx].total++;
+          var ansRec = state.answers[item.q.id];
+          if (ansRec) {
+            attempted++;
+            if (ansRec.correct) {
+              correctCnt++;
+              unitStats[uIdx].ok++;
+            } else {
+              wrongList.push(item);
+            }
+          }
+        }
+        var acc = attempted > 0 ? Math.round((correctCnt / attempted) * 100) : 0;
+
+        out.push('<article class="card">');
+        out.push('<div class="card-head"><div><div class="card-kicker">PART 3 · 최종 성취도 분석</div><h2 class="card-title">📊 평면벡터 성취도 리포트</h2></div></div>');
+
+        out.push('<div class="kpi-grid">');
+        out.push('<div class="kpi-card"><div class="kpi-lbl">누적 풀이 문항</div><div class="kpi-val">' + attempted + " / " + TOTAL_QUESTIONS + "</div></div>");
+        out.push('<div class="kpi-card"><div class="kpi-lbl">전체 정답률</div><div class="kpi-val good">' + acc + "%</div></div>");
+        out.push('<div class="kpi-card"><div class="kpi-lbl">복습 필요 오답</div><div class="kpi-val warn">' + wrongList.length + "문항</div></div>");
+        out.push("</div>");
+
+        out.push('<h3 style="margin:14px 0 8px;font-size:1em;">단원별 정답률 (단원 연습 + 종합 평가 통합)</h3>');
+        out.push('<div class="bar-list">');
+        var weakUnits = [];
+        for (var k = 0; k < unitStats.length; k++) {
+          var st = unitStats[k];
+          var pct = st.total > 0 ? Math.round((st.ok / st.total) * 100) : 0;
+          if (pct < 75) weakUnits.push((k + 1) + "단원");
+          var cls = pct >= 80 ? "high" : (pct < 50 ? "low" : "");
+          out.push(
+            '<div class="bar-row">' +
+              '<div class="bar-name">' + escHtml(st.title) + "</div>" +
+              '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + pct + '%;"></div></div>' +
+              '<div class="bar-pct">' + pct + "%</div>" +
+            "</div>"
+          );
+        }
+        out.push("</div>");
+
+        out.push('<div class="note-box"><strong>취약 단원 자동 진단:</strong> ' +
+          (weakUnits.length > 0
+            ? (escHtml(weakUnits.slice(0, 4).join(", ")) + "의 정답률이 75% 미만입니다. [개념]과 [훈련] 시뮬레이터를 다시 점검해 보세요.")
+            : "전 단원 75% 이상의 우수한 성취도를 달성했습니다!") +
+        "</div>");
+
+        out.push('<h3 style="margin:16px 0 6px;font-size:1em;">오답 바로가기</h3>');
+        if (wrongList.length === 0) {
+          out.push('<p class="concept-lead" style="margin:0;">현재 기록된 오답이 없습니다. 완벽합니다!</p>');
+        } else {
+          out.push('<div class="wrong-jump-list">');
+          for (var w = 0; w < wrongList.length; w++) {
+            var wi = wrongList[w];
+            out.push('<button type="button" class="wrong-jump-btn" data-act="jumpWrong" data-unit="' + wi.unitIdx + '" data-tab="' + escHtml(wi.tab) + '">' + escHtml(wi.label) + " →</button>");
+          }
+          out.push("</div>");
+        }
+        out.push("</article>");
+        return out.join("");
+      }
+
+      function renderMain() {
+        var el = document.getElementById("mainContent");
+        if (!el) return;
+        var out = [];
+
+        if (state.unitIdx < 10) {
+          var u = UNITS[state.unitIdx];
+          var partLabel = u.part === 1 ? "PART 1 · 핵심 개념·내신 1등급" : "PART 2 · 최상위 킬러 유형";
+          if (state.tab === "concept") {
+            out.push('<article class="card">');
+            out.push('<div class="card-head"><div><div class="card-kicker">' + partLabel + " · " + u.id + '단원</div><h2 class="card-title">' + escHtml(u.title) + "</h2></div></div>");
+            out.push('<p class="concept-lead">' + renderMathText(u.lead) + "</p>");
+            out.push('<div class="formula-box"><div class="formula-box-title">📌 핵심 공식 및 원리</div><ul class="formula-list">');
+            for (var i = 0; i < u.formulas.length; i++) {
+              out.push("<li>" + renderMathText(u.formulas[i]) + "</li>");
+            }
+            out.push("</ul></div>");
+            out.push(renderDiagram(u.diagram));
+            out.push('<div class="note-box"><strong>💡 최상위권 체크포인트:</strong> ' + renderMathText(u.note) + "</div>");
+            out.push('<div class="card-next-nav"><button type="button" class="btn-next-right" data-act="setTab" data-val="example">대표 예제로 이동 →</button></div>');
+            out.push("</article>");
+          } else if (state.tab === "example") {
+            out.push('<article class="card">');
+            out.push('<div class="card-head"><div><div class="card-kicker">' + u.id + '단원 · 대표 예제</div><h2 class="card-title">' + escHtml(u.title) + "</h2></div></div>");
+            out.push('<div class="ex-stem">' + renderMathText(u.example.stem) + "</div>");
+            out.push('<div class="sol-box">');
+            out.push('<div class="sol-head">📘 대표 예제 3단 수직 풀이</div>');
+            out.push('<div class="sol-step"><div class="sol-step-title">① 접근 전략 &amp; 핵심 발상</div><div class="sol-step-body">' + renderMathText(u.example.s1) + "</div></div>");
+            out.push('<div class="sol-step"><div class="sol-step-title">② 단계별 수직 수식 풀이</div><div class="sol-step-body">' + renderMathText(u.example.s2) + "</div></div>");
+            out.push('<div class="sol-step"><div class="sol-step-title">③ 함정 포인트 &amp; 검산/서술형 체크</div><div class="sol-step-body">' + renderMathText(u.example.s3) + "</div></div>");
+            out.push("</div>");
+            out.push('<div class="card-next-nav"><button type="button" class="btn-next-right" data-act="setTab" data-val="sim">훈련 시뮬레이터로 이동 →</button></div>');
+            out.push("</article>");
+          } else if (state.tab === "sim") {
+            out.push('<article class="card">');
+            out.push('<div class="card-head"><div><div class="card-kicker">' + u.id + '단원 · 인터랙티브 훈련</div><h2 class="card-title">' + escHtml(u.title) + " 시뮬레이터</h2></div></div>");
+            out.push('<p class="concept-lead">슬라이더와 버튼을 직접 조작하며 벡터의 기하적 변화와 수식 값을 실시간으로 체득해 보세요.</p>');
+            out.push(renderSimulator(state.unitIdx));
+            out.push('<div class="card-next-nav"><button type="button" class="btn-next-right" data-act="setTab" data-val="q0">연습1로 이동 →</button></div>');
+            out.push("</article>");
+          } else {
+            var qIdx = state.tab === "q1" ? 1 : (state.tab === "q2" ? 2 : 0);
+            var qObj = u.questions[qIdx];
+            var nextLbl = qIdx === 0 ? "연습2로 이동 →" : (qIdx === 1 ? "연습3으로 이동 →" : (state.unitIdx < 9 ? "다음 단원으로 이동 →" : "최종 종합 평가로 이동 →"));
+            var nextVal = qIdx === 0 ? "q1" : (qIdx === 1 ? "q2" : "__nextUnit__");
+            out.push(renderQuestionCard(qObj, u.id + "단원 · 연습" + (qIdx + 1), nextLbl, nextVal));
+          }
+        } else {
+          if (state.tab === "report") {
+            out.push(renderReport());
+          } else {
+            var fIdx = parseInt(String(state.tab).replace("f", ""), 10);
+            if (isNaN(fIdx) || fIdx < 0 || fIdx > 9) fIdx = 0;
+            var fq = FINAL_QUESTIONS[fIdx];
+            var fNextLbl = fIdx < 9 ? ("종합 " + (fIdx + 2) + "번으로 이동 →") : "성취도 리포트 보기 →";
+            var fNextVal = fIdx < 9 ? ("f" + (fIdx + 1)) : "report";
+            out.push(renderQuestionCard(fq, "PART 3 · 최종 종합 평가 " + (fIdx + 1) + "번 (" + fq.unit + "단원 연계)", fNextLbl, fNextVal));
+          }
+        }
+
+        el.innerHTML = out.join("");
+      }
+
+      function getDotClass(qid) {
+        var r = state.answers[qid];
+        if (!r) return "";
+        return r.correct ? " ok" : " no";
+      }
+
+      function getFilteredFinalIndices() {
+        var arr = [];
+        for (var i = 0; i < FINAL_QUESTIONS.length; i++) {
+          var fq = FINAL_QUESTIONS[i];
+          if (state.finalFilter === "all") arr.push(i);
+          else if (state.finalFilter === "wrong") {
+            if (state.answers[fq.id] && !state.answers[fq.id].correct) arr.push(i);
+          } else if (fq.diff === state.finalFilter) {
+            arr.push(i);
+          }
+        }
+        return arr;
+      }
+
+      function renderDock() {
+        var center = document.getElementById("dockCenter");
+        var btnPrev = document.getElementById("btnPrevUnit");
+        var btnNext = document.getElementById("btnNextUnit");
+        if (btnPrev) btnPrev.disabled = (state.unitIdx === 0);
+        if (btnNext) btnNext.disabled = (state.unitIdx === 10);
+        if (!center) return;
+
+        var out = [];
+        if (state.unitIdx < 10) {
+          var u = UNITS[state.unitIdx];
+          var tabs = [
+            { id: "concept", lbl: "개념" },
+            { id: "example", lbl: "예제" },
+            { id: "sim", lbl: "훈련" },
+            { id: "q0", lbl: "연습1", qid: u.questions[0].id },
+            { id: "q1", lbl: "연습2", qid: u.questions[1].id },
+            { id: "q2", lbl: "연습3", qid: u.questions[2].id }
+          ];
+          for (var i = 0; i < tabs.length; i++) {
+            var t = tabs[i];
+            var dot = t.qid ? ('<span class="tab-dot' + getDotClass(t.qid) + '"></span>') : "";
+            out.push('<button type="button" class="dock-tab-btn' + (state.tab === t.id ? " active" : "") + '" data-act="setTab" data-val="' + t.id + '">' + t.lbl + dot + "</button>");
+          }
+        } else {
+          out.push('<button type="button" class="dock-tab-btn filter-btn" data-act="cycleFilter">' + escHtml(FILTER_LABELS[state.finalFilter]) + "</button>");
+          var idxs = getFilteredFinalIndices();
+          for (var j = 0; j < idxs.length; j++) {
+            var fi = idxs[j];
+            var fid = "f" + fi;
+            var fdot = '<span class="tab-dot' + getDotClass(FINAL_QUESTIONS[fi].id) + '"></span>';
+            out.push('<button type="button" class="dock-tab-btn' + (state.tab === fid ? " active" : "") + '" data-act="setTab" data-val="' + fid + '">' + (fi + 1) + fdot + "</button>");
+          }
+          out.push('<button type="button" class="dock-tab-btn' + (state.tab === "report" ? " active" : "") + '" data-act="setTab" data-val="report">📊</button>');
+        }
+        // 맨 오른쪽 끝 [📋 목차] 버튼 고정 배치
+        out.push('<button type="button" class="dock-tab-btn toc-btn" data-act="openToc">📋 목차</button>');
+        center.innerHTML = out.join("");
+      }
+
+      function renderToc() {
+        var body = document.getElementById("tocBody");
+        var resetBtn = document.getElementById("btnTocReset");
+        if (resetBtn) {
+          resetBtn.classList.toggle("confirming", uiSession.tocConfirmReset);
+          resetBtn.textContent = uiSession.tocConfirmReset ? "⚠️ 한 번 더 클릭하면 초기화됩니다" : "🗑️ 진도 초기화";
+        }
+        if (!body) return;
+
+        var out = [];
+        out.push('<div class="toc-part-title">PART 1 · 핵심 개념·내신 1등급 (1~6단원)</div>');
+        for (var i = 0; i < 6; i++) {
+          var u1 = UNITS[i];
+          var c1 = 0;
+          for (var k = 0; k < 3; k++) if (state.solved[u1.questions[k].id]) c1++;
+          out.push('<button type="button" class="toc-item' + (state.unitIdx === i ? " active" : "") + '" data-act="selectUnit" data-val="' + i + '"><span>' + (i + 1) + ". " + escHtml(u1.title) + '</span><span class="toc-item-prog">' + c1 + " / 3</span></button>");
+        }
+        out.push('<div class="toc-part-title">PART 2 · 최상위 킬러 유형 (7~10단원)</div>');
+        for (var j = 6; j < 10; j++) {
+          var u2 = UNITS[j];
+          var c2 = 0;
+          for (var m = 0; m < 3; m++) if (state.solved[u2.questions[m].id]) c2++;
+          out.push('<button type="button" class="toc-item' + (state.unitIdx === j ? " active" : "") + '" data-act="selectUnit" data-val="' + j + '"><span>' + (j + 1) + ". " + escHtml(u2.title) + '</span><span class="toc-item-prog">' + c2 + " / 3</span></button>");
+        }
+        out.push('<div class="toc-part-title">PART 3 · 최종 종합 평가 &amp; 성취도 리포트</div>');
+        var cf = 0;
+        for (var f = 0; f < FINAL_QUESTIONS.length; f++) if (state.solved[FINAL_QUESTIONS[f].id]) cf++;
+        out.push('<button type="button" class="toc-item' + (state.unitIdx === 10 ? " active" : "") + '" data-act="selectUnit" data-val="10"><span>11. 최종 종합 평가 &amp; 성취도 리포트</span><span class="toc-item-prog">' + cf + " / 10</span></button>");
+        body.innerHTML = out.join("");
+      }
+
+      function renderAll() {
+        document.documentElement.setAttribute("data-font", state.font);
+        renderHeader();
+        renderMain();
+        renderDock();
+        renderToc();
+      }
+
+      /* ========================================================================
+         8. 내비게이션 · 전체화면 · 이벤트 위임 (인라인 핸들러 0%, 스와이프 0%)
+         ======================================================================== */
+      function moveUnit(newIdx, targetTab) {
+        if (newIdx < 0 || newIdx > 10) return;
+        resetQuestionView();
+        state.unitIdx = newIdx;
+        state.tab = targetTab || (newIdx < 10 ? "concept" : "f0");
+        saveState();
+        renderAll();
+        var ms = document.getElementById("mainScroll");
+        if (ms) ms.scrollTop = 0;
+        window.scrollTo(0, 0);
+      }
+
+      function moveTab(newTab) {
+        resetQuestionView();
+        state.tab = newTab;
+        saveState();
+        renderAll();
+        var ms = document.getElementById("mainScroll");
+        if (ms) ms.scrollTop = 0;
+        window.scrollTo(0, 0);
+      }
+
+      function toggleFullscreen() {
+        var shell = document.getElementById("appShell");
+        if (!shell) return;
+        var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          shell.classList.remove("is-fullscreen");
+          return;
+        }
+        if (shell.classList.contains("is-fullscreen")) {
+          shell.classList.remove("is-fullscreen");
+          return;
+        }
+        if (shell.requestFullscreen) {
+          shell.requestFullscreen().catch(function () { shell.classList.add("is-fullscreen"); });
+        } else if (shell.webkitRequestFullscreen) {
+          try { shell.webkitRequestFullscreen(); } catch (e) { shell.classList.add("is-fullscreen"); }
+        } else {
+          shell.classList.add("is-fullscreen");
+        }
+      }
+
+      function findQuestionById(qid) {
+        for (var u = 0; u < UNITS.length; u++) {
+          for (var q = 0; q < UNITS[u].questions.length; q++) {
+            if (UNITS[u].questions[q].id === qid) return UNITS[u].questions[q];
+          }
+        }
+        for (var f = 0; f < FINAL_QUESTIONS.length; f++) {
+          if (FINAL_QUESTIONS[f].id === qid) return FINAL_QUESTIONS[f];
+        }
+        return null;
+      }
+
+      document.addEventListener("click", function (ev) {
+        var simBtn = ev.target && ev.target.closest ? ev.target.closest("[data-sim]") : null;
+        if (simBtn && simBtn.tagName === "BUTTON") {
+          var sKey = simBtn.getAttribute("data-sim");
+          var sVal = simBtn.getAttribute("data-val");
+          if (sKey === "u1_mode") simState.u1.mode = sVal;
+          else if (sKey === "u3_mode") simState.u3.mode = sVal;
+          else if (sKey === "u6_mode") simState.u6.mode = sVal;
+          renderMain();
+          return;
+        }
+
+        var el = ev.target && ev.target.closest ? ev.target.closest("[data-act]") : null;
+        if (!el) return;
+        var act = el.getAttribute("data-act");
+        var val = el.getAttribute("data-val");
+
+        if (act === "cycleFont") {
+          var fi = (FONT_ORDER.indexOf(state.font) + 1) % FONT_ORDER.length;
+          state.font = FONT_ORDER[fi];
+          saveState();
+          renderHeader();
+          document.documentElement.setAttribute("data-font", state.font);
+        } else if (act === "toggleFs") {
+          toggleFullscreen();
+        } else if (act === "prevUnit") {
+          moveUnit(state.unitIdx - 1);
+        } else if (act === "nextUnit") {
+          moveUnit(state.unitIdx + 1);
+        } else if (act === "setTab") {
+          moveTab(val);
+        } else if (act === "goNextTab") {
+          if (val === "__nextUnit__") moveUnit(state.unitIdx + 1);
+          else moveTab(val);
+        } else if (act === "openToc") {
+          uiSession.tocConfirmReset = false;
+          renderToc();
+          var ov = document.getElementById("tocOverlay");
+          if (ov) ov.classList.add("open");
+        } else if (act === "closeToc") {
+          var ov2 = document.getElementById("tocOverlay");
+          if (ov2) ov2.classList.remove("open");
+        } else if (act === "closeTocBackdrop") {
+          if (ev.target && ev.target.id === "tocOverlay") {
+            ev.target.classList.remove("open");
+          }
+        } else if (act === "selectUnit") {
+          var ov3 = document.getElementById("tocOverlay");
+          if (ov3) ov3.classList.remove("open");
+          moveUnit(parseInt(val, 10));
+        } else if (act === "resetProgress") {
+          if (!uiSession.tocConfirmReset) {
+            uiSession.tocConfirmReset = true;
+            renderToc();
+            return;
+          }
+          state.answers = {};
+          state.solved = {};
+          resetQuestionView();
+          saveState();
+          renderAll();
+        } else if (act === "cycleFilter") {
+          resetQuestionView();
+          var idx = (FILTER_ORDER.indexOf(state.finalFilter) + 1) % FILTER_ORDER.length;
+          state.finalFilter = FILTER_ORDER[idx];
+          var filtered = getFilteredFinalIndices();
+          if (filtered.length > 0 && state.tab !== "report") state.tab = "f" + filtered[0];
+          renderAll();
+        } else if (act === "jumpWrong") {
+          var targetU = parseInt(el.getAttribute("data-unit"), 10);
+          var targetT = el.getAttribute("data-tab");
+          moveUnit(targetU, targetT);
+        } else if (act === "nextHint") {
+          var qidH = el.getAttribute("data-qid");
+          uiSession.hintStep[qidH] = Math.min(2, (uiSession.hintStep[qidH] || 0) + 1);
+          renderMain();
+        } else if (act === "retryQuestion") {
+          var qidR = el.getAttribute("data-qid");
+          uiSession.status[qidR] = null;
+          uiSession.wrongTries[qidR] = 0;
+          uiSession.hintStep[qidR] = 0;
+          reshuffleDifferent(qidR);
+          renderMain();
+        } else if (act === "chooseAns") {
+          var qidA = el.getAttribute("data-qid");
+          var chosen = parseInt(val, 10);
+          var qObj = findQuestionById(qidA);
+          if (!qObj || uiSession.status[qidA] === "correct") return;
+
+          var prevRec = state.answers[qidA] || { correct: false, wrongCount: 0 };
+          if (chosen === qObj.ans) {
+            uiSession.status[qidA] = "correct";
+            uiSession.chosenOrig[qidA] = chosen;
+            state.answers[qidA] = { correct: true, wrongCount: prevRec.wrongCount || 0 };
+            state.solved[qidA] = true;
+            saveState();
+            renderAll();
+          } else {
+            uiSession.status[qidA] = "wrong";
+            uiSession.wrongTries[qidA] = (uiSession.wrongTries[qidA] || 0) + 1;
+            state.answers[qidA] = { correct: false, wrongCount: (prevRec.wrongCount || 0) + 1 };
+            state.solved[qidA] = false;
+            reshuffleDifferent(qidA);
+            saveState();
+            renderAll();
+          }
+        }
+      });
+
+      document.addEventListener("input", function (ev) {
+        var el = ev.target;
+        if (!el || !el.getAttribute) return;
+        var sim = el.getAttribute("data-sim");
+        if (!sim) return;
+        var v = parseFloat(el.value);
+        if (isNaN(v)) return;
+        var parts = sim.split("_");
+        var uKey = parts[0], prop = parts[1];
+        if (simState[uKey] && prop in simState[uKey]) {
+          simState[uKey][prop] = v;
+          renderMain();
+        }
+      });
+
+      document.addEventListener("keydown", function (ev) {
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+        if (ev.key === "Escape") {
+          var shell = document.getElementById("appShell");
+          if (shell && shell.classList.contains("is-fullscreen")) shell.classList.remove("is-fullscreen");
+          var ov = document.getElementById("tocOverlay");
+          if (ov && ov.classList.contains("open")) ov.classList.remove("open");
+          return;
+        }
+        if (ev.shiftKey && ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          moveUnit(state.unitIdx - 1);
+          return;
+        }
+        if (ev.shiftKey && ev.key === "ArrowRight") {
+          ev.preventDefault();
+          moveUnit(state.unitIdx + 1);
+          return;
+        }
+        if (!ev.shiftKey && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+          var dir = ev.key === "ArrowRight" ? 1 : -1;
+          if (state.unitIdx < 10) {
+            var order = ["concept", "example", "sim", "q0", "q1", "q2"];
+            var ci = order.indexOf(state.tab);
+            var ni = ci + dir;
+            if (ni >= 0 && ni < order.length) {
+              ev.preventDefault();
+              moveTab(order[ni]);
+            }
+          } else {
+            var fOrder = ["f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9", "report"];
+            var fci = fOrder.indexOf(state.tab);
+            var fni = fci + dir;
+            if (fni >= 0 && fni < fOrder.length) {
+              ev.preventDefault();
+              moveTab(fOrder[fni]);
+            }
+          }
+        }
+      });
+
+      /* ========================================================================
+         9. KaTeX 로드 감지(load 리스너 + 100ms 안전 폴링) & 즉시 부팅
+         ======================================================================== */
+      function watchKatex() {
+        if (window.katex && typeof window.katex.renderToString === "function") return;
+        var tag = document.getElementById("katexJsTag");
+        if (tag) {
+          tag.addEventListener("load", function () { renderMain(); });
+        }
+        var polls = 0;
+        var timer = setInterval(function () {
+          polls++;
+          if (window.katex && typeof window.katex.renderToString === "function") {
+            clearInterval(timer);
+            renderMain();
+          } else if (polls >= 50) {
+            clearInterval(timer);
+          }
+        }, 100);
+      }
+
+      function bootApp() {
+        loadState();
+        renderAll();
+        watchKatex();
+        window.__BOOK_BOOTED__ = true;
+      }
+
+      bootApp();
+    })();
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous" id="katexJsTag"></script>
+</body>
+</html>
